@@ -25,10 +25,10 @@ jobs:
         run: npm install
 
       - name: Lint (web)
-        run: npm run -w apps/web lint
+        run: npm --workspace @piyoway/web run lint
 
       - name: Build (web)
-        run: npm run -w apps/web build
+        run: npm --workspace @piyoway/web run build
 
   api:
     name: API Lint Test and Build
@@ -48,13 +48,13 @@ jobs:
         run: npm install
 
       - name: Prisma generate
-        run: npm run -w apps/api prisma:generate
+        run: npm --workspace @piyoway/api run prisma:generate
 
       - name: Lint (api)
-        run: npm run -w apps/api lint
+        run: npm --workspace @piyoway/api run lint
 
       - name: Test (api)
-        run: npm run -w apps/api test
+        run: npm --workspace @piyoway/api run test
 
       - name: Build (api)
-        run: npm run -w apps/api build
+        run: npm --workspace @piyoway/api run build
