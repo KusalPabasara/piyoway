@@ -7,7 +7,8 @@ on:
       - main
 
 jobs:
-  ci:
+  web:
+    name: Web Lint and Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,11 +24,58 @@ jobs:
       - name: Install
         run: npm install
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint (web)
+        run: npm run -w apps/web lint
 
-      - name: Test
-        run: npm run test
+      - name: Build (web)
+        run: npm run -w apps/web build
 
-      - name: Build
-        run: npm run build
+  api:
+    name: API Lint Test and Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm install
+
+      - name: Prisma generate
+        run: npm run -w apps/api prisma:generate
+
+      - name: Lint (api)
+        run: npm run -w apps/api lint
+
+      - name: Test (api)
+        run: npm run -w apps/api test
+
+      - name: Build (api)
+        run: npm run -w apps/api build
+
+  security-audit:
+    name: Security Audit (Non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm install
+
+      - name: npm audit
+        run: npm audit --audit-level=high
