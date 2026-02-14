@@ -6,8 +6,13 @@
     "apps/api"
   ],
   "scripts": {
-    "build": "npm run -w apps/web build && npm run -w apps/api build",
-    "lint": "npm run -w apps/web lint && npm run -w apps/api lint",
-    "test": "npm run -w apps/api test"
+    "build": "npm --workspace @piyoway/web run build && npm --workspace @piyoway/api run build",
+    "lint": "npm --workspace @piyoway/web run lint && npm --workspace @piyoway/api run lint",
+    "test": "npm --workspace @piyoway/api run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
   }
 }
