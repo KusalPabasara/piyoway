@@ -109,6 +109,7 @@ model Region {
   foods       FoodItem[]
   events      Event[]
   listings    Listing[]
+  itineraries Itinerary[]
 }
 
 model Category {
@@ -235,6 +236,7 @@ model Review {
   status     ReviewStatus     @default(VISIBLE)
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
+  reports    ReviewReport[]
 
   @@index([targetType, targetId])
 }
