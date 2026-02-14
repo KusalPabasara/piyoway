@@ -1,0 +1,13 @@
+{
+  "name": "piyoway-tourist-guide",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "build": "npm run -w apps/web build && npm run -w apps/api build",
+    "lint": "npm run -w apps/web lint && npm run -w apps/api lint",
+    "test": "npm run -w apps/api test"
+  }
+}

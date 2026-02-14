@@ -1,0 +1,86 @@
+/* apps/web/src/styles/daisyui-themes.css
+Final recommendation for Tourist Guide (Galle MVP)
+*/
+@plugin "daisyui" {
+  themes: sltour --default, sltour-dark --prefersdark;
+}
+
+/* LIGHT THEME: sltour */
+@plugin "daisyui/theme" {
+  name: sltour;
+  color-scheme: light;
+
+  /* Base */
+  --color-base-100: #ffffff;
+  --color-base-200: #f8fafc;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+
+  /* Brand hierarchy */
+  --color-primary: #14b8a6; /* Teal: main actions */
+  --color-primary-content: #ffffff; /* White on teal */
+  --color-secondary: #334155; /* Slate: secondary actions */
+  --color-secondary-content: #f8fafc;
+  --color-accent: #f59e0b; /* Amber: prices/special only */
+  --color-accent-content: #0f172a;
+  --color-neutral: #0f172a;
+  --color-neutral-content: #f8fafc;
+
+  /* Status / semantic */
+  --color-info: #6366f1; /* Indigo: info/tips/AI notes */
+  --color-info-content: #f8fafc;
+  --color-success: #22c55e;
+  --color-success-content: #0f172a;
+  --color-warning: #f59e0b;
+  --color-warning-content: #0f172a;
+  --color-error: #f43f5e; /* Rose: scams/critical */
+  --color-error-content: #f8fafc;
+
+  /* Shape */
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* DARK THEME: sltour-dark */
+@plugin "daisyui/theme" {
+  name: sltour-dark;
+  color-scheme: dark;
+
+  /* Base */
+  --color-base-100: #0f172a;
+  --color-base-200: #1e293b;
+  --color-base-300: #334155;
+  --color-base-content: #f8fafc;
+
+  /* Brand hierarchy */
+  --color-primary: #20e3c8; /* Brighter teal for accessibility */
+  --color-primary-content: #0f172a; /* Dark on bright teal */
+  --color-secondary: #475569;
+  --color-secondary-content: #f8fafc;
+  --color-accent: #f59e0b;
+  --color-accent-content: #0f172a;
+  --color-neutral: #1e293b;
+  --color-neutral-content: #f8fafc;
+
+  /* Status / semantic */
+  --color-info: #6366f1;
+  --color-info-content: #f8fafc;
+  --color-success: #22c55e;
+  --color-success-content: #0f172a;
+  --color-warning: #f59e0b;
+  --color-warning-content: #0f172a;
+  --color-error: #f43f5e;
+  --color-error-content: #f8fafc;
+
+  /* Shape */
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}

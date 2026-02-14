@@ -1,0 +1,279 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  TOURIST
+  ADMIN
+  MODERATOR
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ListingType {
+  HOTEL
+  GUIDE
+  RENTAL
+}
+
+enum ReviewTargetType {
+  POI
+  LISTING
+}
+
+enum ReviewStatus {
+  VISIBLE
+  HIDDEN
+  PENDING
+}
+
+enum BudgetRange {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TravelStyle {
+  SOLO
+  COUPLE
+  GROUP
+}
+
+enum TipType {
+  ARRIVAL
+  SAFETY
+  SCAM
+  ETIQUETTE
+  TRANSPORT
+  MONEY
+  INSURANCE
+}
+
+enum PriceLevel {
+  FREE
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TimeBlock {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  role          UserRole       @default(TOURIST)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  profile       Profile?
+  reviews       Review[]
+  reviewReports ReviewReport[]
+  itineraries   Itinerary[]
+}
+
+model Profile {
+  id          String      @id @default(cuid())
+  userId      String      @unique
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country     String?
+  travelStyle TravelStyle @default(SOLO)
+  budgetRange BudgetRange @default(MEDIUM)
+  interests   String[]    @default([])
+  constraints String[]    @default([])
+  updatedAt   DateTime    @updatedAt
+  createdAt   DateTime    @default(now())
+}
+
+model Region {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  name        String
+  description String?
+  status      PublishStatus @default(PUBLISHED)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  pois        POI[]
+  tips        Tip[]
+  foods       FoodItem[]
+  events      Event[]
+  listings    Listing[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  pois      POI[]
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  poiTags   POITag[]
+  foodTags  FoodTag[]
+}
+
+model POI {
+  id             String          @id @default(cuid())
+  regionId       String
+  categoryId     String
+  region         Region          @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title          String
+  shortDesc      String?
+  description    String
+  lat            Float?
+  lng            Float?
+  bestTime       String?
+  durationMin    Int?
+  equipment      String[]        @default([])
+  warnings       String[]        @default([])
+  priceLevel     PriceLevel      @default(LOW)
+  status         PublishStatus   @default(PUBLISHED)
+  images         String[]        @default([])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  tags           POITag[]
+  itineraryItems ItineraryItem[]
+
+  @@index([regionId, categoryId])
+  @@index([regionId])
+}
+
+model POITag {
+  poiId String
+  tagId String
+  poi   POI @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  tag   Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([poiId, tagId])
+}
+
+model Tip {
+  id        String        @id @default(cuid())
+  regionId  String
+  region    Region        @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  type      TipType
+  title     String?
+  content   String
+  status    PublishStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model FoodItem {
+  id          String        @id @default(cuid())
+  regionId    String
+  region      Region        @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  status      PublishStatus @default(PUBLISHED)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  tags        FoodTag[]
+}
+
+model FoodTag {
+  foodId String
+  tagId  String
+  food   FoodItem @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  tag    Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([foodId, tagId])
+}
+
+model Event {
+  id          String        @id @default(cuid())
+  regionId    String
+  region      Region        @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  startDate   DateTime?
+  endDate     DateTime?
+  status      PublishStatus @default(PUBLISHED)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Listing {
+  id           String        @id @default(cuid())
+  regionId     String
+  region       Region        @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  type         ListingType
+  name         String
+  contact      String?
+  pricingRange String?
+  description  String
+  status       PublishStatus @default(PUBLISHED)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Review {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType ReviewTargetType
+  targetId   String
+  rating     Int
+  text       String
+  status     ReviewStatus     @default(VISIBLE)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([targetType, targetId])
+}
+
+model ReviewReport {
+  id        String   @id @default(cuid())
+  reviewId  String
+  userId    String
+  reason    String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([reviewId])
+}
+
+model Itinerary {
+  id                  String          @id @default(cuid())
+  userId              String
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  regionId            String
+  region              Region          @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  startDate           DateTime?
+  daysCount           Int
+  preferencesSnapshot Json?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  items               ItineraryItem[]
+}
+
+model ItineraryItem {
+  id          String    @id @default(cuid())
+  itineraryId String
+  itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  dayNumber   Int
+  timeBlock   TimeBlock
+  poiId       String?
+  poi         POI?      @relation(fields: [poiId], references: [id], onDelete: SetNull)
+  notes       String?
+
+  @@index([itineraryId, dayNumber])
+}
