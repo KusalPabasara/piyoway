@@ -1,0 +1,189 @@
+import { ConflictException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { User, UserRole } from "@prisma/client";
+import * as bcrypt from "bcrypt";
+import { randomBytes } from "crypto";
+import { PrismaService } from "../../prisma/prisma.service";
+import { LoginDto } from "./dto/login.dto";
+import { RegisterDto } from "./dto/register.dto";
+
+type JwtPayload = {
+  sub: string;
+  email: string;
+  role: UserRole;
+};
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService
+  ) {}
+
+  async register(dto: RegisterDto) {
+    const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (existingUser) {
+      throw new ConflictException("Email is already registered");
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+
+    const user = await this.prisma.user.create({
+      data: {
+        email: dto.email,
+        passwordHash,
+        profile: {
+          create: {}
+        }
+      }
+    });
+
+    return this.createAuthResponse(user);
+  }
+
+  async login(dto: LoginDto) {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+
+    if (!user) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    return this.createAuthResponse(user);
+  }
+
+  async refresh(refreshToken: string) {
+    let payload: JwtPayload;
+    try {
+      payload = this.jwtService.verify<JwtPayload>(refreshToken, {
+        secret: this.getRefreshSecret()
+      });
+    } catch {
+      throw new UnauthorizedException("Invalid refresh token");
+    }
+
+    const tokens = await this.prisma.refreshToken.findMany({
+      where: {
+        userId: payload.sub,
+        revokedAt: null,
+        expiresAt: {
+          gt: new Date()
+        }
+      },
+      orderBy: {
+        createdAt: "desc"
+      }
+    });
+
+    const tokenRecord = await this.findMatchingRefreshToken(tokens, refreshToken);
+    if (!tokenRecord) {
+      throw new UnauthorizedException("Invalid refresh token");
+    }
+
+    await this.prisma.refreshToken.update({
+      where: { id: tokenRecord.id },
+      data: { revokedAt: new Date() }
+    });
+
+    const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    return this.createAuthResponse(user);
+  }
+
+  private async createAuthResponse(user: User) {
+    const payload: JwtPayload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role
+    };
+
+    const accessToken = this.jwtService.sign(payload, {
+      secret: this.getAccessSecret(),
+      expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m"
+    });
+
+    const refreshTokenJti = randomBytes(16).toString("hex");
+    const refreshToken = this.jwtService.sign(
+      {
+        ...payload,
+        jti: refreshTokenJti
+      },
+      {
+        secret: this.getRefreshSecret(),
+        expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d"
+      }
+    );
+
+    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+    const refreshExpiresAt = this.getTokenExpiryDate(process.env.JWT_REFRESH_EXPIRES_IN || "7d");
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        tokenHash: refreshTokenHash,
+        expiresAt: refreshExpiresAt
+      }
+    });
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role
+      },
+      accessToken,
+      refreshToken
+    };
+  }
+
+  private getTokenExpiryDate(input: string): Date {
+    const now = new Date();
+    const match = input.match(/^(\d+)([smhd])$/);
+
+    if (!match) {
+      now.setDate(now.getDate() + 7);
+      return now;
+    }
+
+    const amount = Number(match[1]);
+    const unit = match[2];
+
+    const unitMap: Record<string, number> = {
+      s: 1000,
+      m: 60 * 1000,
+      h: 60 * 60 * 1000,
+      d: 24 * 60 * 60 * 1000
+    };
+
+    return new Date(Date.now() + amount * unitMap[unit]);
+  }
+
+  private async findMatchingRefreshToken(
+    tokens: { id: string; tokenHash: string }[],
+    refreshToken: string
+  ) {
+    for (const token of tokens) {
+      const isMatch = await bcrypt.compare(refreshToken, token.tokenHash);
+      if (isMatch) {
+        return token;
+      }
+    }
+
+    return null;
+  }
+
+  private getAccessSecret(): string {
+    return process.env.JWT_ACCESS_SECRET || "change-me-access-secret";
+  }
+
+  private getRefreshSecret(): string {
+    return process.env.JWT_REFRESH_SECRET || "change-me-refresh-secret";
+  }
+}

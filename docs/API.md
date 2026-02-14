@@ -5,10 +5,24 @@ This file tracks API changes introduced during implementation and links to full 
 ## Canonical MVP Specification
 - `docs/API Specification (NestJS) — Galle MVP Piyoway.md`
 
-## Scaffolded Endpoints (Current)
+## Implemented Endpoints (Current)
 - `GET /api/v1/health`
-  - Success response envelope:
-    - `{ "success": true, "data": { "status": "ok", "service": "piyoway-api" } }`
+  - Success: `{ "success": true, "data": { "status": "ok", "service": "piyoway-api" } }`
+- `POST /api/v1/auth/register`
+  - Body: `{ "email": "user@example.com", "password": "Password123" }`
+  - Success: user + accessToken + refreshToken
+- `POST /api/v1/auth/login`
+  - Body: `{ "email": "user@example.com", "password": "Password123" }`
+  - Success: user + accessToken + refreshToken
+- `POST /api/v1/auth/refresh`
+  - Body: `{ "refreshToken": "..." }`
+  - Success: rotated accessToken + refreshToken
+- `GET /api/v1/admin/ping`
+  - Guarded endpoint for RBAC skeleton (`ADMIN` role only)
+
+## Runtime Docs
+- Swagger UI: `/api/docs`
 
 ## Notes
-- All future endpoint additions or contract changes should be reflected here and in the full API spec.
+- API response wrapper is enforced globally.
+- Auth uses JWT access and refresh token rotation.

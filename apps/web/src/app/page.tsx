@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-base-100 text-base-content">
@@ -7,8 +9,12 @@ export default function HomePage() {
           Galle MVP scaffold is ready. Next steps: auth, content browsing, itinerary generation.
         </p>
         <div className="mt-8 flex gap-3">
-          <button className="btn btn-primary">Start MVP</button>
-          <button className="btn btn-secondary">View Docs</button>
+          <Link className="btn btn-primary" href="/register">
+            Start MVP
+          </Link>
+          <Link className="btn btn-secondary" href="/login">
+            Login
+          </Link>
         </div>
       </section>
     </main>
