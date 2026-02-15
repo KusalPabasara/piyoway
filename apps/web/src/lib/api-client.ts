@@ -16,6 +16,22 @@ type ApiError = {
 
 type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
+export async function apiGet<TResponse>(path: string): Promise<ApiSuccess<TResponse>> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "GET",
+    cache: "no-store"
+  });
+
+  const payload = (await response.json()) as ApiResponse<TResponse>;
+
+  if (!response.ok || !payload.success) {
+    const message = !payload.success ? payload.error.message : "Request failed";
+    throw new Error(message);
+  }
+
+  return payload;
+}
+
 export async function apiPost<TResponse, TBody extends Record<string, unknown>>(
   path: string,
   body: TBody
