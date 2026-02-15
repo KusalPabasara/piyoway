@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getApiBaseUrl } from "../../../lib/api-client";
+import { PoiReviewsSection } from "../../../components/reviews/PoiReviewsSection";
 
 type PoiDetail = {
   id: string;
@@ -77,6 +78,8 @@ export default async function PoiDetailPage({ params }: { params: { id: string }
             {poi.warnings.length ? poi.warnings.map((warning) => <li key={warning}>{warning}</li>) : <li>No warnings listed</li>}
           </ul>
         </article>
+
+        <PoiReviewsSection poiId={poi.id} />
       </section>
     </main>
   );
