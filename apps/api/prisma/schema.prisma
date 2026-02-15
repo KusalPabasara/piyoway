@@ -155,6 +155,7 @@ model POI {
 
   @@index([regionId, categoryId])
   @@index([regionId])
+  @@index([regionId, status, createdAt])
 }
 
 model POITag {
@@ -176,6 +177,8 @@ model Tip {
   status    PublishStatus @default(PUBLISHED)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+
+  @@index([regionId, status, type])
 }
 
 model FoodItem {
@@ -188,6 +191,8 @@ model FoodItem {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   tags        FoodTag[]
+
+  @@index([regionId, status])
 }
 
 model FoodTag {
@@ -210,6 +215,8 @@ model Event {
   status      PublishStatus @default(PUBLISHED)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+
+  @@index([regionId, status, startDate])
 }
 
 model Listing {
