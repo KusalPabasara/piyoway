@@ -1,18 +1,16 @@
-version: "3.9"
-
 services:
-  postgres:
+  db:
     image: postgres:16
-    container_name: piyoway-postgres
+    container_name: piyoway-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: piyoway
+      POSTGRES_DB: piyoway_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "55434:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - piyoway_db_data:/var/lib/postgresql/data
 
   api:
     build:
@@ -21,10 +19,10 @@ services:
     container_name: piyoway-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/piyoway?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/piyoway_db?schema=public
       PORT: 4000
     depends_on:
-      - postgres
+      - db
     ports:
       - "4000:4000"
 
@@ -52,4 +50,4 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
 
 volumes:
-  postgres_data:
+  piyoway_db_data:

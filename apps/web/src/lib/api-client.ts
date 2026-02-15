@@ -1,0 +1,44 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+
+type ApiSuccess<T> = {
+  success: true;
+  data: T;
+};
+
+type ApiError = {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+};
+
+type ApiResponse<T> = ApiSuccess<T> | ApiError;
+
+export async function apiPost<TResponse, TBody extends Record<string, unknown>>(
+  path: string,
+  body: TBody
+): Promise<ApiSuccess<TResponse>> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body),
+    cache: "no-store"
+  });
+
+  const payload = (await response.json()) as ApiResponse<TResponse>;
+
+  if (!response.ok || !payload.success) {
+    const message = !payload.success ? payload.error.message : "Request failed";
+    throw new Error(message);
+  }
+
+  return payload;
+}
+
+export function getApiBaseUrl() {
+  return API_BASE_URL;
+}

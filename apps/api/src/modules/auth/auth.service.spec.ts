@@ -1,0 +1,78 @@
+import { ConflictException, UnauthorizedException } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { UserRole } from "@prisma/client";
+import { PrismaService } from "../../prisma/prisma.service";
+import { AuthService } from "./auth.service";
+
+jest.mock("bcrypt", () => ({
+  hash: jest.fn().mockResolvedValue("hashed-password"),
+  compare: jest.fn().mockResolvedValue(true)
+}));
+
+describe("AuthService", () => {
+  const prisma = {
+    user: {
+      findUnique: jest.fn(),
+      create: jest.fn()
+    },
+    refreshToken: {
+      create: jest.fn(),
+      findMany: jest.fn(),
+      update: jest.fn()
+    }
+  } as unknown as PrismaService;
+
+  const jwtService = {
+    sign: jest.fn(),
+    verify: jest.fn()
+  } as unknown as JwtService;
+
+  const service = new AuthService(prisma, jwtService);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("should reject duplicate registration", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "u1" });
+
+    await expect(service.register({ email: "test@example.com", password: "Password123" })).rejects.toBeInstanceOf(
+      ConflictException
+    );
+  });
+
+  it("should reject login when user does not exist", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+
+    await expect(service.login({ email: "missing@example.com", password: "Password123" })).rejects.toBeInstanceOf(
+      UnauthorizedException
+    );
+  });
+
+  it("should reject invalid refresh token", async () => {
+    (jwtService.verify as jest.Mock).mockImplementation(() => {
+      throw new Error("invalid");
+    });
+
+    await expect(service.refresh("bad-token")).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it("should return auth response on successful login", async () => {
+    const user = {
+      id: "u1",
+      email: "test@example.com",
+      passwordHash: "hashed-password",
+      role: UserRole.TOURIST
+    };
+
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(user);
+    (jwtService.sign as jest.Mock).mockReturnValueOnce("access").mockReturnValueOnce("refresh");
+    (prisma.refreshToken.create as jest.Mock).mockResolvedValue({ id: "r1" });
+
+    const result = await service.login({ email: "test@example.com", password: "Password123" });
+
+    expect(result.accessToken).toBe("access");
+    expect(result.refreshToken).toBe("refresh");
+    expect(result.user.email).toBe("test@example.com");
+  });
+});
