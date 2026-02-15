@@ -418,3 +418,29 @@ The MVP is accepted when:
 
 ---
 
+
+
+# 10. Implementation Mapping (Day 4 Status)
+
+Implemented endpoint mapping for current MVP progress:
+
+- FR-50/FR-51 Listings:
+  - `GET /api/v1/regions/:slug/listings`
+  - `GET /api/v1/listings/:id`
+- FR-60/FR-61 Reviews create/view:
+  - `POST /api/v1/reviews`
+  - `GET /api/v1/reviews`
+- FR-62 Report review:
+  - `POST /api/v1/reviews/:id/report`
+- FR-63 Moderation:
+  - `GET /api/v1/admin/review-reports`
+  - `PATCH /api/v1/admin/reviews/:id/status`
+
+Current UI mapping:
+- Public listings pages: `/listings`, `/listings/[id]`
+- POI review display and create/report actions on `/pois/[id]`
+
+Notes:
+- DTO validation is globally enforced.
+- Baseline rate limiting is enabled via Nest throttler.
+- Listings remain informational only in MVP (no booking/payment flow).

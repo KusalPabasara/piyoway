@@ -9,14 +9,13 @@ This file tracks API changes introduced during implementation and links to full 
 
 ### Health
 - `GET /api/v1/health`
-  - Success: `{ "success": true, "data": { "status": "ok", "service": "piyoway-api" } }`
 
 ### Auth
 - `POST /api/v1/auth/register`
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/refresh`
 
-### Content Read APIs (Day 3)
+### Content Read APIs
 - `GET /api/v1/regions`
 - `GET /api/v1/regions/:slug/pois?page=&limit=&category=&q=`
 - `GET /api/v1/pois/:id`
@@ -24,54 +23,43 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/foods?page=&limit=`
 - `GET /api/v1/regions/:slug/events?page=&limit=`
 
-### Admin Skeleton
-- `GET /api/v1/admin/ping` (ADMIN only)
+### Listings (Day 4)
+- `GET /api/v1/regions/:slug/listings?page=&limit=&type=`
+- `GET /api/v1/listings/:id`
 
-## Sample Responses
+### Reviews (Day 4)
+- `POST /api/v1/reviews`
+- `GET /api/v1/reviews?targetType=&targetId=&page=&limit=`
+- `POST /api/v1/reviews/:id/report`
 
-### GET /api/v1/regions/galle/pois?page=1&limit=2
+### Moderation (Day 4)
+- `GET /api/v1/admin/review-reports?page=&limit=`
+- `PATCH /api/v1/admin/reviews/:id/status`
+
+## Example (Listings list)
 ```json
 {
   "success": true,
   "data": {
-    "region": { "id": "...", "slug": "galle", "name": "Galle" },
+    "region": { "slug": "galle", "name": "Galle" },
     "items": [
       {
-        "id": "seed-poi-galle-fort",
-        "title": "Galle Fort",
-        "shortDesc": "UNESCO heritage fort area",
-        "bestTime": "Late afternoon",
-        "durationMin": 120,
-        "warnings": ["Watch traffic in narrow streets"],
-        "equipment": ["water", "hat"],
-        "category": { "slug": "heritage", "name": "Heritage" }
+        "id": "seed-listing-01",
+        "type": "HOTEL",
+        "name": "Fort Stay Galle",
+        "contact": "+94-91-000-1001",
+        "pricingRange": "MEDIUM",
+        "description": "Boutique stay close to Galle Fort."
       }
     ],
     "page": 1,
-    "limit": 2,
+    "limit": 20,
     "total": 10
   }
 }
 ```
 
-### GET /api/v1/pois/seed-poi-galle-fort
-```json
-{
-  "success": true,
-  "data": {
-    "id": "seed-poi-galle-fort",
-    "title": "Galle Fort",
-    "bestTime": "Late afternoon",
-    "durationMin": 120,
-    "warnings": ["Watch traffic in narrow streets"],
-    "equipment": ["water", "hat"],
-    "region": { "slug": "galle", "name": "Galle" },
-    "category": { "slug": "heritage", "name": "Heritage" }
-  }
-}
-```
-
 ## Notes
-- Global response wrapper remains enforced.
-- Pagination defaults: `page=1`, `limit=20`, max `limit=50`.
-- Added indexes for content query paths to keep list endpoints fast.
+- Global response wrapper is enforced.
+- DTO validation is enforced on all endpoints.
+- Baseline global rate limiting is enabled.

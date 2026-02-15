@@ -5,134 +5,133 @@
     "description": "Base API collection for Galle MVP"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:4000/api/v1"
-    },
-    {
-      "key": "accessToken",
-      "value": ""
-    },
-    {
-      "key": "refreshToken",
-      "value": ""
-    }
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "poiId", "value": "seed-poi-galle-fort" },
+    { "key": "listingId", "value": "seed-listing-01" },
+    { "key": "reviewId", "value": "" }
   ],
   "item": [
     {
       "name": "Health",
       "request": {
         "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "health"
-          ]
-        }
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
       }
     },
     {
       "name": "Auth Register",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"tourist@example.com\",\n  \"password\": \"Password123\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/auth/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "register"
-          ]
-        }
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"tourist@example.com\",\n  \"password\": \"Password123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
       }
     },
     {
       "name": "Auth Login",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"tourist@example.com\",\n  \"password\": \"Password123\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "login"
-          ]
-        }
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"tourist@example.com\",\n  \"password\": \"Password123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
       }
     },
     {
       "name": "Auth Refresh",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
-        },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+      }
+    },
+    {
+      "name": "List Regions",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/regions", "host": ["{{baseUrl}}"], "path": ["regions"] }
+      }
+    },
+    {
+      "name": "List POIs",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/regions/galle/pois?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["regions", "galle", "pois"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] }
+      }
+    },
+    {
+      "name": "Get POI Detail",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/pois/{{poiId}}", "host": ["{{baseUrl}}"], "path": ["pois", "{{poiId}}"] }
+      }
+    },
+    {
+      "name": "List Listings",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/regions/galle/listings?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["regions", "galle", "listings"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] }
+      }
+    },
+    {
+      "name": "Get Listing Detail",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/listings/{{listingId}}", "host": ["{{baseUrl}}"], "path": ["listings", "{{listingId}}"] }
+      }
+    },
+    {
+      "name": "Create Review (POI)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"targetType\": \"POI\",\n  \"targetId\": \"{{poiId}}\",\n  \"rating\": 5,\n  \"text\": \"Great place with beautiful views\"\n}" },
+        "url": { "raw": "{{baseUrl}}/reviews", "host": ["{{baseUrl}}"], "path": ["reviews"] }
+      }
+    },
+    {
+      "name": "List Reviews (POI)",
+      "request": {
+        "method": "GET",
         "url": {
-          "raw": "{{baseUrl}}/auth/refresh",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "refresh"
+          "raw": "{{baseUrl}}/reviews?targetType=POI&targetId={{poiId}}&page=1&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["reviews"],
+          "query": [
+            { "key": "targetType", "value": "POI" },
+            { "key": "targetId", "value": "{{poiId}}" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "20" }
           ]
         }
       }
     },
     {
-      "name": "Admin Ping",
+      "name": "Report Review",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Spam content\"\n}" },
+        "url": { "raw": "{{baseUrl}}/reviews/{{reviewId}}/report", "host": ["{{baseUrl}}"], "path": ["reviews", "{{reviewId}}", "report"] }
+      }
+    },
+    {
+      "name": "List Review Reports (Admin)",
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/admin/ping",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "admin",
-            "ping"
-          ]
-        }
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/admin/review-reports?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["admin", "review-reports"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] }
+      }
+    },
+    {
+      "name": "Moderate Review (Admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"HIDDEN\"\n}" },
+        "url": { "raw": "{{baseUrl}}/admin/reviews/{{reviewId}}/status", "host": ["{{baseUrl}}"], "path": ["admin", "reviews", "{{reviewId}}", "status"] }
       }
     }
   ]
