@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { apiPost } from "../../lib/api-client";
 
@@ -11,6 +12,7 @@ type AuthResponse = {
 };
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,8 +34,10 @@ export default function LoginPage() {
       localStorage.setItem("accessToken", response.data.accessToken);
       localStorage.setItem("refreshToken", response.data.refreshToken);
       localStorage.setItem("user", JSON.stringify(response.data.user));
+      document.cookie = `role=${response.data.user.role}; Path=/; Max-Age=86400; SameSite=Lax`;
 
       setSuccess("Login successful. Tokens saved in local storage for development.");
+      router.push(response.data.user.role === "ADMIN" ? "/admin" : "/pois");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Login failed");
     } finally {

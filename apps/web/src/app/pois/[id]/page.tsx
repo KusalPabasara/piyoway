@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getApiBaseUrl } from "../../../lib/api-client";
 import { PoiReviewsSection } from "../../../components/reviews/PoiReviewsSection";
 
@@ -22,12 +23,16 @@ type PoiDetail = {
   };
 };
 
-async function fetchPoi(id: string): Promise<PoiDetail> {
+async function fetchPoi(id: string): Promise<PoiDetail | null> {
   const response = await fetch(`${getApiBaseUrl()}/pois/${id}`, {
     cache: "no-store"
   });
 
   const payload = await response.json();
+  if (response.status === 404 || payload?.error?.message === "POI not found") {
+    return null;
+  }
+
   if (!response.ok || !payload.success) {
     throw new Error(payload?.error?.message || "Failed to load POI details");
   }
@@ -37,6 +42,9 @@ async function fetchPoi(id: string): Promise<PoiDetail> {
 
 export default async function PoiDetailPage({ params }: { params: { id: string } }) {
   const poi = await fetchPoi(params.id);
+  if (!poi) {
+    notFound();
+  }
 
   return (
     <main className="min-h-screen bg-base-100 text-base-content">

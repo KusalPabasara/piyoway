@@ -11,32 +11,117 @@ Monorepo scaffold for:
 - `infra`
 - `docs`
 
-## Quick Start (Local)
-1. Install dependencies:
-   - `npm install`
-2. API setup:
-   - `cd apps/api`
-   - `cp .env.example .env`
-   - `npx prisma migrate dev --name init`
-   - `npx prisma db seed`
-   - `npm run start:dev`
-3. Web setup:
-   - `cd apps/web`
-   - `npm run dev`
+## Local Setup (Recommended)
+
+### 1. Install dependencies
+```bash
+cd /Users/k.e.oshada/Documents/Piyoway
+npm install
+```
+
+### 2. Start only the development database (Docker)
+```bash
+cd /Users/k.e.oshada/Documents/Piyoway
+docker compose -f infra/docker-compose.dev.yml up -d db
+```
+
+### 3. Configure environment files
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+```
+
+Set these values:
+- `apps/api/.env`
+  - `DATABASE_URL=postgresql://postgres:postgres@localhost:55434/piyoway_db?schema=public`
+  - `PORT=4000`
+- `apps/web/.env.local`
+  - `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1`
+
+### 4. Run migrations and seed
+```bash
+cd /Users/k.e.oshada/Documents/Piyoway/apps/api
+npx prisma migrate dev
+npx prisma db seed
+```
+
+### 5. Run backend
+```bash
+cd /Users/k.e.oshada/Documents/Piyoway/apps/api
+npm run start:dev
+```
+- API: `http://localhost:4000/api/v1`
+- Swagger: `http://localhost:4000/api/docs`
+
+### 6. Run frontend
+```bash
+cd /Users/k.e.oshada/Documents/Piyoway/apps/web
+npm run dev
+```
+- Web: `http://localhost:3000`
+
+## Admin Access Setup
+
+Newly registered users are `TOURIST` by default.
+
+To access `/admin`, promote a user manually:
+
+```bash
+cd /Users/k.e.oshada/Documents/Piyoway/apps/api
+npx prisma studio
+```
+
+In `User` table:
+1. Find your user (example: `admin@piyoway.com`)
+2. Change `role` from `TOURIST` to `ADMIN`
+3. Save
+4. Logout and login again
+
+Notes:
+- `/admin` route protection currently checks `role` cookie in middleware.
+- Login/Register sets this cookie after successful auth.
+
+## Current Web Routes
+- `/`
+- `/login`
+- `/register`
+- `/pois`
+- `/pois/[id]`
+- `/listings`
+- `/listings/[id]`
+- `/itinerary` (currently skeleton UI)
+- `/admin` (ADMIN only)
 
 ## Required Commands
+
 ### API
-- `cd apps/api`
-- `npm run lint`
-- `npm run test`
-- `npm run build`
-- `npx prisma migrate dev`
-- `npx prisma db seed`
+```bash
+cd apps/api
+npm run lint
+npm run test
+npm run build
+npx prisma migrate dev
+npx prisma db seed
+```
 
 ### Web
-- `cd apps/web`
-- `npm run lint`
-- `npm run build`
+```bash
+cd apps/web
+npm run lint
+npm run build
+```
+
+## Troubleshooting
+- If `@nestjs/throttler` missing: run `npm install -w @piyoway/api @nestjs/throttler@5.2.0`
+- If DB connection fails: verify Docker DB is running and `DATABASE_URL` uses port `55434`
+- If `/admin` redirects to `/`: user is not `ADMIN` or cookie is stale; login again after role update
+
+## Documentation Index
+- API: `docs/API.md`
+- SRS: `docs/SRS — Tourist Guide Assistant (Galle MVP) Piyoway.md`
+- Frontend standards: `docs/frontend/Frontend Design Standards.md`
+- Design system basics: `docs/frontend/Design System Basics.md`
+- QA checklist: `docs/qa/QA Checklist.md`
 
 ## Notes
 - API prefix is `/api/v1`.
