@@ -6,12 +6,12 @@ import { SRI_LANKAN_CUISINE } from '../../data/MockData';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 const spiceColors: Record<string, string> = {
-    'Mild': 'bg-green-100 text-green-700',
-    'Medium': 'bg-yellow-100 text-yellow-700',
-    'Medium-Hot': 'bg-orange-100 text-orange-700',
-    'Hot': 'bg-red-100 text-red-700',
-    'Varies': 'bg-blue-100 text-blue-700',
-    'None': 'bg-gray-100 text-gray-600',
+    'Mild': 'bg-success/10 text-success',
+    'Medium': 'bg-warning/10 text-warning',
+    'Medium-Hot': 'bg-secondary/10 text-secondary',
+    'Hot': 'bg-error/10 text-error',
+    'Varies': 'bg-info/10 text-info',
+    'None': 'bg-base-300 text-base-content/60',
 };
 
 export const CuisineShowcase = () => {
