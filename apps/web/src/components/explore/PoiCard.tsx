@@ -1,7 +1,8 @@
 'use client';
 import { motion } from 'framer-motion';
-import { MapPin, Star, Clock, AlertTriangle } from 'lucide-react';
+import { MapPin, Star, Clock, Sparkles } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { useChat } from '../../context/ChatContext';
 
 interface PoiCardProps {
     id: string;
@@ -28,6 +29,13 @@ export const PoiCard = ({
     tags = [],
     onClick
 }: PoiCardProps) => {
+    const { openChat } = useChat();
+
+    const handleAskAI = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        openChat(`Tell me about ${name} in ${region}. What should I know before visiting?`);
+    };
+
     return (
         <motion.div
             layout
@@ -52,6 +60,17 @@ export const PoiCard = ({
                     <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
                         {category}
                     </span>
+                </div>
+
+                {/* Ask AI hover overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3">
+                    <button
+                        onClick={handleAskAI}
+                        className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs px-4 py-2 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                    >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Ask AI
+                    </button>
                 </div>
             </div>
 

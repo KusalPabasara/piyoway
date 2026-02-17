@@ -1,0 +1,160 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useAuth } from "../../../context/AuthContext";
+import { PageHeader } from "../../../components/ui/PageHeader";
+import { REGIONS, POIS } from "../../../data/MockData";
+import { Calendar, MapPin, Clock, Star, Share2, Printer, ArrowLeft } from "lucide-react";
+import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
+
+type SavedItinerary = {
+    id: string;
+    userId: string;
+    createdAt: string; // ISO date
+    regionId: string;
+    days: number;
+    pois: any[];
+};
+
+export default function ItineraryDetailPage({ params }: { params: { id: string } }) {
+    const { user, loading } = useAuth();
+    const router = useRouter();
+    const [itinerary, setItinerary] = useState<SavedItinerary | null>(null);
+
+    useEffect(() => {
+        if (!loading && !user) {
+            router.push("/login"); // Redirect to login
+        } else if (user) {
+            // Load itineraries
+            const allSaved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+            const found = allSaved.find((it: SavedItinerary) => it.id === params.id && it.userId === user.id);
+
+            if (found) {
+                setItinerary(found);
+            } else {
+                // Not found or not owned by user
+                setTimeout(() => router.push("/itinerary"), 100);
+            }
+        }
+    }, [user, loading, router, params.id]);
+
+    if (loading || !user || !itinerary) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-base-100">
+                <span className="loading loading-spinner loading-lg text-primary"></span>
+            </div>
+        );
+    }
+
+    const region = REGIONS.find(r => r.id === itinerary.regionId) || REGIONS[0];
+
+    return (
+        <main className="min-h-screen bg-base-100 text-base-content pb-20">
+            <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+                <div className="mb-6">
+                    <Link href="/itinerary" className="btn btn-ghost btn-sm gap-2 pl-0 hover:bg-transparent hover:text-primary">
+                        <ArrowLeft className="w-4 h-4" /> Back to My Trips
+                    </Link>
+                </div>
+
+                <div className="flex flex-col md:flex-row justify-between items-start gap-6 border-b border-base-200 pb-8 mb-8">
+                    <div>
+                        <h1 className="text-3xl font-bold font-display">{itinerary.days} Days in {region.name}</h1>
+                        <p className="text-base-content/60 mt-2 flex items-center gap-4 text-sm">
+                            <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> Created {new Date(itinerary.createdAt).toLocaleDateString()}</span>
+                            <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {itinerary.pois.length} stops</span>
+                        </p>
+                    </div>
+
+                    <div className="flex gap-2">
+                        <button onClick={() => window.print()} className="btn btn-outline btn-sm gap-2">
+                            <Printer className="w-4 h-4" /> Print
+                        </button>
+                        <button
+                            onClick={() => alert("Link copied to clipboard!")}
+                            className="btn btn-primary btn-sm gap-2"
+                        >
+                            <Share2 className="w-4 h-4" /> Share
+                        </button>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Itinerary Timeline */}
+                    <div className="lg:col-span-2 space-y-6">
+                        {itinerary.pois.map((poi: typeof POIS[0], index: number) => (
+                            <div key={index} className="flex gap-4 group">
+                                <div className="flex flex-col items-center">
+                                    <div className="w-8 h-8 rounded-full bg-primary text-primary-content flex items-center justify-center font-bold text-sm shrink-0 shadow-md z-10">
+                                        {index + 1}
+                                    </div>
+                                    {index < itinerary.pois.length - 1 && (
+                                        <div className="w-0.5 h-full bg-base-300 group-hover:bg-primary/20 transition-colors my-2" />
+                                    )}
+                                </div>
+
+                                <Link href={`/explore/${poi.id}`} className="flex-1 card card-side bg-base-100 border border-base-200 hover:shadow-lg transition-all p-4 cursor-pointer">
+                                    <figure className="w-24 h-24 sm:w-32 sm:h-32 shrink-0 rounded-xl overflow-hidden relative">
+                                        <ImageWithFallback src={poi.image} alt={poi.name} className="w-full h-full object-cover" />
+                                    </figure>
+                                    <div className="card-body p-0 pl-4 py-1">
+                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{poi.name}</h3>
+                                        <div className="flex flex-wrap gap-3 text-xs text-base-content/60 mt-1">
+                                            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {poi.duration}</span>
+                                            <span className="flex items-center gap-1"><Star className="w-3 h-3 text-secondary fill-secondary" /> {poi.rating}</span>
+                                            <span className="badge badge-sm badge-ghost">{poi.category}</span>
+                                        </div>
+                                        <p className="text-sm mt-2 line-clamp-2">{poi.description}</p>
+                                    </div>
+                                </Link>
+                            </div>
+                        ))}
+
+                        <div className="flex gap-4 opacity-50">
+                            <div className="flex flex-col items-center">
+                                <div className="w-8 h-8 rounded-full bg-base-300 flex items-center justify-center font-bold text-sm shrink-0">
+                                    🏁
+                                </div>
+                            </div>
+                            <div className="py-1">
+                                <p className="font-bold">End of Trip</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Sidebar Info */}
+                    <div className="lg:col-span-1">
+                        <div className="card bg-base-200 border border-base-300 sticky top-24">
+                            <div className="card-body p-6">
+                                <h3 className="font-bold text-lg mb-4">Trip Summary</h3>
+                                <div className="space-y-3 text-sm">
+                                    <div className="flex justify-between pb-2 border-b border-base-content/10">
+                                        <span className="opacity-70">Destination</span>
+                                        <span className="font-semibold">{region.name}</span>
+                                    </div>
+                                    <div className="flex justify-between pb-2 border-b border-base-content/10">
+                                        <span className="opacity-70">Duration</span>
+                                        <span className="font-semibold">{itinerary.days} Days</span>
+                                    </div>
+                                    <div className="flex justify-between pb-2 border-b border-base-content/10">
+                                        <span className="opacity-70">Experiences</span>
+                                        <span className="font-semibold">{itinerary.pois.length} Places</span>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6">
+                                    <Link href="/planner" className="btn btn-outline btn-block btn-sm">
+                                        Modify Plan
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    );
+}

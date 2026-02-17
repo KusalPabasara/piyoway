@@ -1,19 +1,50 @@
 'use client';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CalendarDays, CheckCircle2, MapPin, ArrowRight, ArrowLeft, Compass, Clock, Star, ChevronRight } from 'lucide-react';
+import {
+    MapPin, Calendar, Clock, DollarSign,
+    Users, Star, ArrowRight, ArrowLeft,
+    CheckCircle2, AlertCircle, Compass, ChevronRight, UtensilsCrossed
+} from "lucide-react";
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { CATEGORIES, REGIONS, QUICK_ROUTES, POIS } from '../../data/MockData';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '../../context/AuthContext';
 
 const STEPS = ['Interests', 'Regions', 'Duration', 'Your Itinerary'];
 
 export default function PlannerPage() {
+    const { user } = useAuth();
+    const router = useRouter();
     const [step, setStep] = useState(0);
     const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
     const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
     const [days, setDays] = useState(5);
+    const [isSaving, setIsSaving] = useState(false);
+
+    const handleSaveItinerary = () => {
+        if (!user) {
+            router.push("/login");
+            return;
+        }
+        setIsSaving(true);
+        // Simulate API call
+        setTimeout(() => {
+            const newItinerary = {
+                id: crypto.randomUUID(),
+                userId: user.id,
+                createdAt: new Date().toISOString(),
+                regionId: selectedRegions[0] || "galle",
+                days: days,
+                pois: suggestedPois
+            };
+            const saved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+            localStorage.setItem("saved_itineraries", JSON.stringify([...saved, newItinerary]));
+            router.push("/itinerary");
+        }, 1000);
+    };
 
     const toggleInterest = (id: string) => {
         setSelectedInterests((prev) => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
@@ -93,8 +124,8 @@ export default function PlannerPage() {
                                         key={cat.id}
                                         onClick={() => toggleInterest(cat.id)}
                                         className={`p-6 rounded-2xl border-2 text-center font-bold transition-all ${selectedInterests.includes(cat.id)
-                                                ? 'border-primary bg-primary/5 text-primary'
-                                                : 'border-base-200 hover:border-base-300 text-base-content/60'
+                                            ? 'border-primary bg-primary/5 text-primary'
+                                            : 'border-base-200 hover:border-base-300 text-base-content/60'
                                             }`}
                                     >
                                         <div className="text-2xl mb-2">
@@ -191,36 +222,67 @@ export default function PlannerPage() {
                             ) : (
                                 <div className="space-y-4">
                                     {suggestedPois.map((poi, i) => (
-                                        <Link key={poi.id} href={`/explore/${poi.id}`}>
-                                            <div className="group flex gap-5 p-4 bg-white rounded-2xl border border-base-200 hover:shadow-md transition-all cursor-pointer">
-                                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                                                    <span className="font-bold text-primary text-sm">D{i + 1}</span>
+                                        <div key={poi.id} className="bg-white rounded-2xl border border-base-200 overflow-hidden hover:shadow-md transition-all">
+                                            <Link href={`/explore/${poi.id}`}>
+                                                <div className="group flex gap-5 p-4 cursor-pointer">
+                                                    <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                                                        <span className="font-bold text-primary text-sm">D{i + 1}</span>
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <h3 className="font-bold text-base-content group-hover:text-primary transition-colors">{poi.name}</h3>
+                                                        <div className="flex items-center gap-3 text-xs text-base-content/50 mt-1">
+                                                            <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{poi.region}</span>
+                                                            <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{poi.duration}</span>
+                                                            <span className="flex items-center gap-1"><Star className="w-3 h-3 text-secondary fill-secondary" />{poi.rating}</span>
+                                                        </div>
+                                                    </div>
+                                                    <ChevronRight className="w-5 h-5 text-base-content/20 group-hover:text-primary transition-colors self-center" />
                                                 </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <h3 className="font-bold text-base-content group-hover:text-primary transition-colors">{poi.name}</h3>
-                                                    <div className="flex items-center gap-3 text-xs text-base-content/50 mt-1">
-                                                        <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{poi.region}</span>
-                                                        <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{poi.duration}</span>
-                                                        <span className="flex items-center gap-1"><Star className="w-3 h-3 text-secondary fill-secondary" />{poi.rating}</span>
+                                            </Link>
+                                            {/* Venue Suggestions */}
+                                            {(poi.hotels && poi.hotels.length > 0) && (
+                                                <div className="px-4 pb-4 pt-0 border-t border-base-100">
+                                                    <div className="flex items-center gap-4 mt-3 flex-wrap">
+                                                        {poi.hotels.slice(0, 2).map((h: { name: string; price: string; rating: number }) => (
+                                                            <div key={h.name} className="flex items-center gap-2 text-xs bg-base-100 px-3 py-1.5 rounded-full border border-base-200">
+                                                                <span className="font-bold">{h.name}</span>
+                                                                <span className="text-primary font-bold">{h.price}</span>
+                                                            </div>
+                                                        ))}
+                                                        {'restaurants' in poi && Array.isArray((poi as Record<string, unknown>).restaurants) && ((poi as Record<string, unknown>).restaurants as Array<{ name: string }>).slice(0, 1).map((r) => (
+                                                            <div key={r.name} className="flex items-center gap-2 text-xs bg-base-100 px-3 py-1.5 rounded-full border border-base-200">
+                                                                <UtensilsCrossed className="w-3 h-3 text-secondary" />
+                                                                <span className="font-bold">{r.name}</span>
+                                                            </div>
+                                                        ))}
                                                     </div>
                                                 </div>
-                                                <ChevronRight className="w-5 h-5 text-base-content/20 group-hover:text-primary transition-colors self-center" />
-                                            </div>
-                                        </Link>
+                                            )}
+                                        </div>
                                     ))}
                                 </div>
                             )}
 
                             {/* Print / Share Actions */}
                             <div className="flex gap-3 mt-8">
+                                {user ? (
+                                    <button
+                                        onClick={handleSaveItinerary}
+                                        disabled={isSaving}
+                                        className="px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition-colors flex items-center gap-2"
+                                    >
+                                        {isSaving ? "Saving..." : "Save Itinerary"}
+                                    </button>
+                                ) : (
+                                    <Link href="/login" className="px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition-colors">
+                                        Login to Save
+                                    </Link>
+                                )}
                                 <button
                                     onClick={() => window.print()}
-                                    className="px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition-colors"
+                                    className="px-6 py-3 bg-base-200 text-base-content rounded-xl font-bold hover:bg-base-300 transition-colors"
                                 >
-                                    Print Itinerary
-                                </button>
-                                <button className="px-6 py-3 bg-base-200 text-base-content rounded-xl font-bold hover:bg-base-300 transition-colors">
-                                    Share
+                                    Print
                                 </button>
                             </div>
                         </motion.div>

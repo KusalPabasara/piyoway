@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { RatingStars } from "../ratings/RatingStars";
+import { Flag, X } from "lucide-react";
 
 type ReviewItem = {
   id: string;
@@ -27,6 +28,9 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("Spam");
 
   const loadReviews = useCallback(async () => {
     const response = await fetch(`${API_BASE_URL}/reviews?targetType=POI&targetId=${poiId}&page=1&limit=20`, {
@@ -85,7 +89,7 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
     }
   }
 
-  async function onReportReview(reviewId: string) {
+  async function onReportReview(reviewId: string, reason: string) {
     setError("");
     try {
       const accessToken = localStorage.getItem("accessToken");
@@ -99,17 +103,36 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`
         },
-        body: JSON.stringify({ reason: "Inappropriate or misleading content" })
+        body: JSON.stringify({ reason })
       });
 
       const payload = await response.json();
       if (!response.ok || !payload.success) {
         throw new Error(payload?.error?.message || "Failed to report review");
       }
+      alert("Report submitted successfully.");
     } catch (reportError) {
       setError(reportError instanceof Error ? reportError.message : "Failed to report review");
     }
   }
+
+  const openReportModal = (id: string) => {
+    setReportingId(id);
+    setReportModalOpen(true);
+  };
+
+  const closeReportModal = () => {
+    setReportModalOpen(false);
+    setReportingId(null);
+    setReportReason("Spam");
+  };
+
+  const handleReportSubmit = async () => {
+    if (reportingId) {
+      await onReportReview(reportingId, reportReason);
+      closeReportModal();
+    }
+  };
 
   return (
     <section className="mt-8 rounded-box border border-base-300 bg-base-200 p-4">
@@ -164,14 +187,51 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
               <p className="mt-2 text-sm text-base-content/85">{review.text}</p>
               <div className="mt-3 flex items-center justify-between text-xs text-base-content/70">
                 <span>{new Date(review.createdAt).toLocaleString()}</span>
-                <button className="btn btn-ghost btn-xs" onClick={() => onReportReview(review.id)}>
-                  Report
+                <button className="btn btn-ghost btn-xs text-base-content/50 hover:text-error" onClick={() => openReportModal(review.id)}>
+                  <Flag className="w-3 h-3 mr-1" /> Report
                 </button>
               </div>
             </article>
           ))
         )}
       </div>
+
+      {/* Report Modal */}
+      {reportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-base-100 rounded-box max-w-sm w-full p-6 shadow-xl relative animate-in fade-in zoom-in duration-200">
+            <button onClick={closeReportModal} className="absolute top-4 right-4 btn btn-circle btn-ghost btn-sm">
+              <X className="w-4 h-4" />
+            </button>
+            <h3 className="font-bold text-lg mb-4">Report Review</h3>
+            <p className="text-sm mb-4">Why are you reporting this review?</p>
+
+            <div className="form-control">
+              <label className="label cursor-pointer justify-start gap-2">
+                <input type="radio" name="reason" className="radio radio-primary radio-sm" checked={reportReason === "Spam"} onChange={() => setReportReason("Spam")} />
+                <span className="label-text">Spam or advertising</span>
+              </label>
+              <label className="label cursor-pointer justify-start gap-2">
+                <input type="radio" name="reason" className="radio radio-primary radio-sm" checked={reportReason === "Inappropriate"} onChange={() => setReportReason("Inappropriate")} />
+                <span className="label-text">Inappropriate content</span>
+              </label>
+              <label className="label cursor-pointer justify-start gap-2">
+                <input type="radio" name="reason" className="radio radio-primary radio-sm" checked={reportReason === "Misleading"} onChange={() => setReportReason("Misleading")} />
+                <span className="label-text">Misleading information</span>
+              </label>
+              <label className="label cursor-pointer justify-start gap-2">
+                <input type="radio" name="reason" className="radio radio-primary radio-sm" checked={reportReason === "Other"} onChange={() => setReportReason("Other")} />
+                <span className="label-text">Other</span>
+              </label>
+            </div>
+
+            <div className="modal-action mt-6">
+              <button className="btn btn-ghost" onClick={closeReportModal}>Cancel</button>
+              <button className="btn btn-error" onClick={handleReportSubmit}>Submit Report</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

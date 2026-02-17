@@ -4,11 +4,14 @@ import { Menu, X, Compass, User, Bell, MessageCircle, ArrowRight, Globe, Instagr
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '../../context/AuthContext';
+import { useChat } from '../../context/ChatContext';
 
 export const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
+    const { user, logout } = useAuth();
     const isHome = pathname === '/';
 
     useEffect(() => {
@@ -29,8 +32,8 @@ export const Header = () => {
 
     return (
         <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isTransparent
-                ? 'bg-transparent border-b border-white/10'
-                : 'bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-sm'
+            ? 'bg-transparent border-b border-white/10'
+            : 'bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-sm'
             }`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-20">
@@ -51,8 +54,8 @@ export const Header = () => {
                                 key={item.name}
                                 href={item.href}
                                 className={`text-sm font-bold transition-colors relative py-1 ${pathname === item.href
-                                        ? isTransparent ? 'text-white' : 'text-primary'
-                                        : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
+                                    ? isTransparent ? 'text-white' : 'text-primary'
+                                    : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
                                     }`}
                             >
                                 {item.name}
@@ -65,16 +68,35 @@ export const Header = () => {
                             </Link>
                         ))}
                         <div className={`flex items-center gap-4 border-l-2 pl-6 ml-2 h-8 ${isTransparent ? 'border-white/20' : 'border-neutral/10'}`}>
-                            <Link
-                                href="/login"
-                                className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all ${isTransparent
+                            {user ? (
+                                <div className="dropdown dropdown-end">
+                                    <div tabIndex={0} role="button" className={`flex items-center gap-2 text-sm font-bold px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
+                                        <div className="avatar placeholder">
+                                            <div className="bg-neutral text-neutral-content rounded-full w-8">
+                                                <span className="text-xs">{user.email.charAt(0).toUpperCase()}</span>
+                                            </div>
+                                        </div>
+                                        <span className="max-w-[100px] truncate">{user.email.split('@')[0]}</span>
+                                    </div>
+                                    <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52 mt-4 text-base-content">
+                                        <li><Link href="/profile">My Profile</Link></li>
+                                        <li><Link href="/itinerary">My Trips</Link></li>
+                                        <div className="divider my-0"></div>
+                                        <li><button onClick={logout} className="text-error">Sign Out</button></li>
+                                    </ul>
+                                </div>
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all ${isTransparent
                                         ? 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'
                                         : 'bg-primary text-white hover:bg-primary/90'
-                                    }`}
-                            >
-                                <User className="w-4 h-4" />
-                                <span>Sign In</span>
-                            </Link>
+                                        }`}
+                                >
+                                    <User className="w-4 h-4" />
+                                    <span>Sign In</span>
+                                </Link>
+                            )}
                         </div>
                     </div>
 
@@ -106,22 +128,38 @@ export const Header = () => {
                                     href={item.href}
                                     onClick={() => setIsOpen(false)}
                                     className={`block w-full text-left px-3 py-4 text-base font-medium rounded-lg transition-colors ${pathname === item.href
-                                            ? 'text-primary bg-primary/5'
-                                            : 'text-base-content/70 hover:text-primary hover:bg-base-200'
+                                        ? 'text-primary bg-primary/5'
+                                        : 'text-base-content/70 hover:text-primary hover:bg-base-200'
                                         }`}
                                 >
                                     {item.name}
                                 </Link>
                             ))}
                             <div className="pt-4 border-t border-base-200 mt-4">
-                                <Link
-                                    href="/login"
-                                    onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
-                                >
-                                    <User className="w-5 h-5" />
-                                    <span>Sign In</span>
-                                </Link>
+                                {user ? (
+                                    <>
+                                        <div className="flex items-center gap-3 px-3 py-2">
+                                            <div className="avatar placeholder">
+                                                <div className="bg-neutral text-neutral-content rounded-full w-8">
+                                                    <span className="text-xs">{user.email.charAt(0).toUpperCase()}</span>
+                                                </div>
+                                            </div>
+                                            <span className="font-bold">{user.email}</span>
+                                        </div>
+                                        <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-lg">My Profile</Link>
+                                        <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-lg">My Trips</Link>
+                                        <button onClick={() => { logout(); setIsOpen(false); }} className="w-full text-left px-3 py-3 text-error hover:bg-error/10 rounded-lg">Sign Out</button>
+                                    </>
+                                ) : (
+                                    <Link
+                                        href="/login"
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
+                                    >
+                                        <User className="w-5 h-5" />
+                                        <span>Sign In</span>
+                                    </Link>
+                                )}
                             </div>
                         </div>
                     </motion.div>
@@ -212,7 +250,21 @@ export const Footer = () => (
 );
 
 export const Chatbot = ({ currentPage }: { currentPage: string }) => {
-    const [isOpen, setIsOpen] = useState(false);
+    const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();
+    const [inputValue, setInputValue] = useState("");
+
+    const toggleChat = () => {
+        if (isOpen) closeChat();
+        else openChat();
+    };
+
+    // Set input value from prefill
+    useEffect(() => {
+        if (prefill) {
+            setInputValue(prefill);
+            clearPrefill();
+        }
+    }, [prefill, clearPrefill]);
 
     const getSuggestions = () => {
         switch (currentPage) {
@@ -247,20 +299,30 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                             </div>
                             <div className="flex flex-wrap gap-2 mt-4">
                                 {getSuggestions().map((s, i) => (
-                                    <button key={i} className="text-[10px] font-bold bg-white border border-gray-200 px-3 py-1.5 rounded-full text-primary hover:bg-primary/5 transition-all text-left">
+                                    <button
+                                        key={i}
+                                        onClick={() => setInputValue(s)}
+                                        className="text-[10px] font-bold bg-white border border-gray-200 px-3 py-1.5 rounded-full text-primary hover:bg-primary/5 transition-all text-left"
+                                    >
                                         {s}
                                     </button>
                                 ))}
                             </div>
                         </div>
                         <div className="p-4 border-t border-gray-200 bg-white">
-                            <input type="text" placeholder="Type a message..." className="w-full px-4 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white text-gray-800" />
+                            <input
+                                type="text"
+                                placeholder="Type a message..."
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                className="w-full px-4 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white text-gray-800"
+                            />
                         </div>
                     </motion.div>
                 )}
             </AnimatePresence>
             <button
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={toggleChat}
                 className="w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform cursor-pointer pointer-events-auto"
             >
                 {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
