@@ -45,9 +45,20 @@ const config: Config = {
           "--rounded-box": "1rem",
           "--rounded-btn": "0.5rem",
         },
+        "sltour-dark": {
+          "primary": "hsl(197 75% 30%)",
+          "secondary": "hsl(30 89% 67%)",
+          "accent": "hsl(173 58% 39%)",
+          "neutral": "hsl(210 11% 85%)",
+          "base-100": "hsl(210 11% 10%)",
+          "base-200": "hsl(210 11% 15%)",
+          "base-300": "hsl(210 11% 20%)",
+          "base-content": "hsl(210 20% 98%)",
+
+          "--rounded-box": "1rem",
+          "--rounded-btn": "0.5rem",
+        },
       },
-      "light",
-      "dark",
     ],
   },
 };
