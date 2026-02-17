@@ -1,0 +1,378 @@
+'use client';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { HERO_SLIDES, SEASONAL_HIGHLIGHTS, FEATURED_EXPERIENCES, CATEGORIES } from '../../data/MockData';
+import { ImageWithFallback } from '../common/ImageWithFallback';
+import { StatsBanner } from './StatsBanner';
+import { DiscoverRegions } from './DiscoverRegions';
+import { CulturalEvents } from './CulturalEvents';
+import { UniqueExperiences } from './UniqueExperiences';
+import { CuisineShowcase } from './CuisineShowcase';
+import { Testimonials } from './Testimonials';
+
+const categoryIcons: Record<string, React.ReactNode> = {
+    'Beaches': <Umbrella className="w-8 h-8" />,
+    'Heritage': <Landmark className="w-8 h-8" />,
+    'Food': <Utensils className="w-8 h-8" />,
+    'Nature': <Leaf className="w-8 h-8" />,
+};
+
+export const LandingPage = () => {
+    const router = useRouter();
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [time, setTime] = useState<Date | null>(null);
+
+    useEffect(() => {
+        setTime(new Date());
+        const timer = setInterval(() => setTime(new Date()), 1000);
+        const slider = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+        }, 6000);
+        return () => {
+            clearInterval(timer);
+            clearInterval(slider);
+        };
+    }, []);
+
+    const formatTime = (date: Date | null) => {
+        if (!date) return 'Loading...';
+        return date.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
+    const formatDate = (date: Date | null) => {
+        if (!date) return 'Loading...';
+        return date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    };
+
+    const slide = HERO_SLIDES[currentSlide];
+
+    return (
+        <div className="bg-base-100 min-h-screen">
+            {/* ═══════════════════ HERO SECTION ═══════════════════ */}
+            <section className="relative h-screen flex items-center overflow-hidden">
+                {/* Background Image Carousel with Ken Burns */}
+                <div className="absolute inset-0 z-0">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={slide.id}
+                            initial={{ opacity: 0, scale: 1.15 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 1.05 }}
+                            transition={{ duration: 1.8, ease: 'easeOut' }}
+                            className="absolute inset-0"
+                        >
+                            <ImageWithFallback
+                                src={slide.image}
+                                alt={slide.alt}
+                                className="w-full h-full object-cover"
+                            />
+                        </motion.div>
+                    </AnimatePresence>
+                    <div className="absolute inset-0 bg-gradient-to-r from-neutral/75 via-neutral/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-neutral/30 via-transparent to-transparent" />
+                </div>
+
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-20">
+                    <motion.div
+                        initial={{ opacity: 0, x: -30 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="max-w-2xl text-white"
+                    >
+                        {/* Award badge */}
+                        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-secondary px-4 py-1.5 rounded-full text-xs font-bold mb-6 uppercase tracking-wider">
+                            <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+                            </span>
+                            The Wonder of Asia
+                        </div>
+
+                        {/* Dynamic headline per slide */}
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={slide.id + '-text'}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -20 }}
+                                transition={{ duration: 0.6 }}
+                            >
+                                <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-4 leading-[1.08] tracking-tight drop-shadow-lg font-display">
+                                    {slide.title}
+                                </h1>
+                                <p className="text-lg md:text-xl text-white/85 mb-8 leading-relaxed max-w-xl drop-shadow-md">
+                                    {slide.subtitle}
+                                </p>
+                            </motion.div>
+                        </AnimatePresence>
+
+                        <div className="flex flex-wrap gap-4">
+                            <button
+                                onClick={() => router.push(slide.ctaLink)}
+                                className="bg-secondary text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                            >
+                                {slide.cta}
+                                <ArrowRight className="w-5 h-5" />
+                            </button>
+                            <button
+                                onClick={() => router.push('/explore')}
+                                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-white hover:text-primary transition-all shadow-lg"
+                            >
+                                Explore Sri Lanka
+                            </button>
+                        </div>
+
+                        {/* Slide indicators */}
+                        <div className="flex gap-2 mt-12">
+                            {HERO_SLIDES.map((_, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => setCurrentSlide(idx)}
+                                    className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === idx ? 'w-10 bg-secondary' : 'w-2.5 bg-white/40 hover:bg-white/60'}`}
+                                    aria-label={`Go to slide ${idx + 1}`}
+                                />
+                            ))}
+                        </div>
+                    </motion.div>
+                </div>
+
+                {/* Floating Info Bar */}
+                <div className="absolute bottom-6 left-0 right-0 px-4 z-20">
+                    <div className="max-w-5xl mx-auto bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-neutral/10 border border-white/20">
+                        <div className="flex items-center gap-3 px-2">
+                            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                                <MapPin className="text-primary w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Location</p>
+                                <p className="text-xs font-bold text-primary truncate">Colombo, Sri Lanka</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3 px-2">
+                            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                                <Clock className="text-primary w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Local Time</p>
+                                <p className="text-xs font-bold text-primary truncate tabular-nums">{formatTime(time)}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3 px-2">
+                            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                                <Calendar className="text-primary w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Date</p>
+                                <p className="text-xs font-bold text-primary truncate">{formatDate(time)}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3 px-2">
+                            <div className="w-9 h-9 bg-secondary/10 rounded-xl flex items-center justify-center shrink-0">
+                                <Sun className="text-secondary w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Weather</p>
+                                <div className="flex items-center gap-1.5">
+                                    <p className="text-xs font-bold text-primary">29°C</p>
+                                    <span className="text-[9px] font-bold text-accent uppercase">Sunny</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════════════════ STATS BANNER ═══════════════════ */}
+            <StatsBanner />
+
+            {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
+            <DiscoverRegions />
+
+            {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
+            <section className="py-20 px-4 bg-primary/[0.02]">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                        <div>
+                            <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Must-Do</p>
+                            <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Featured Experiences</h2>
+                            <p className="text-base-content/60 mt-2 max-w-lg">
+                                Iconic adventures that define Sri Lanka — from ancient rock fortresses to world-famous train journeys.
+                            </p>
+                        </div>
+                        <Link href="/explore" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
+                            Browse all experiences
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        </Link>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {FEATURED_EXPERIENCES.map((exp, index) => (
+                            <motion.div
+                                key={exp.id}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.1, duration: 0.5 }}
+                            >
+                                <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300">
+                                    <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
+                                    <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
+                                        <div className="flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
+                                            <MapPin className="w-3.5 h-3.5" />
+                                            {exp.location}
+                                        </div>
+                                        <h3 className="text-2xl font-bold mb-2 font-display">{exp.name}</h3>
+                                        <p className="text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════════════════ CULTURAL EVENTS ═══════════════════ */}
+            <CulturalEvents />
+
+            {/* ═══════════════════ UNIQUE EXPERIENCES ═══════════════════ */}
+            <UniqueExperiences />
+
+            {/* ═══════════════════ CUISINE ═══════════════════ */}
+            <CuisineShowcase />
+
+            {/* ═══════════════════ SEASONAL HIGHLIGHTS ═══════════════════ */}
+            <section className="py-20 px-4 bg-base-100">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                        <div>
+                            <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">When to Go</p>
+                            <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Seasonal Highlights</h2>
+                            <p className="text-base-content/60 mt-2 max-w-lg">
+                                Plan your visit around Sri Lanka's unique weather patterns and unmissable natural events.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {SEASONAL_HIGHLIGHTS.map((item, index) => (
+                            <motion.div
+                                key={item.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.08, duration: 0.4 }}
+                                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200"
+                            >
+                                <div className="relative h-48 overflow-hidden">
+                                    <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    <div className="absolute top-3 left-3">
+                                        <span className="bg-secondary text-white px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-md">
+                                            {item.months}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="p-5">
+                                    <h3 className="font-bold text-base text-base-content mb-2 group-hover:text-primary transition-colors font-display line-clamp-1">{item.name}</h3>
+                                    <p className="text-xs text-base-content/60 leading-relaxed line-clamp-2">{item.description}</p>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════════════════ TESTIMONIALS ═══════════════════ */}
+            <Testimonials />
+
+            {/* ═══════════════════ CATEGORIES QUICK LINKS ═══════════════════ */}
+            <section className="py-20 px-4 bg-base-100">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-12">
+                        <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Browse by</p>
+                        <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Explore Categories</h2>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        {CATEGORIES.map((cat, index) => (
+                            <motion.div
+                                key={cat.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.1, duration: 0.4 }}
+                                whileHover={{ y: -5 }}
+                            >
+                                <Link
+                                    href={`/explore?category=${cat.id}`}
+                                    className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft border border-base-200 hover:border-primary/30 transition-all group"
+                                >
+                                    <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
+                                        <div className="text-primary group-hover:text-white transition-colors duration-300">
+                                            {categoryIcons[cat.name] || <Umbrella className="w-8 h-8" />}
+                                        </div>
+                                    </div>
+                                    <h3 className="font-bold mb-2 text-lg text-base-content font-display">{cat.name}</h3>
+                                    <p className="text-xs text-base-content/60 uppercase tracking-wider font-semibold">Explore {cat.name.toLowerCase()}</p>
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════════════════ WEATHER & SAFETY ═══════════════════ */}
+            <section className="py-24 bg-gradient-to-b from-trip-beige/30 to-base-100 px-4">
+                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div className="space-y-8">
+                        <div>
+                            <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Stay Informed</p>
+                            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-base-content font-display">Real-time Weather & Safety</h2>
+                            <p className="text-base-content/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-200">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <Sun className="text-secondary w-8 h-8" />
+                                        <span className="text-2xl font-bold text-base-content">29°C</span>
+                                    </div>
+                                    <p className="font-bold text-base-content">Galle, SL</p>
+                                    <p className="text-xs text-base-content/60 mt-1">Sunny with ocean breeze</p>
+                                </div>
+                                <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-200">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <CloudRain className="text-primary w-8 h-8" />
+                                        <span className="text-2xl font-bold text-base-content">24°C</span>
+                                    </div>
+                                    <p className="font-bold text-base-content">Kandy, SL</p>
+                                    <p className="text-xs text-base-content/60 mt-1">Light rain expected</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-primary text-white p-8 rounded-3xl shadow-xl flex items-start gap-5">
+                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
+                                <ShieldCheck className="w-6 h-6 text-secondary" />
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-xl mb-2 font-display">Stay Safe with Piyoway</h3>
+                                <p className="text-sm text-white/80 leading-relaxed">Get instant alerts about monsoon warnings, local transport price checks, and safe-travel routes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="relative isolate px-6 pt-10 sm:px-10 sm:pt-14 md:pl-0 md:pt-0 lg:px-0 lg:pt-0">
+                        <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl relative z-10">
+                            <ImageWithFallback
+                                src="https://images.unsplash.com/photo-1743615132653-d6bfc6f8fac6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
+                                alt="Safety in Galle"
+                                className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
+                            />
+                        </div>
+                        <div className="absolute -bottom-6 -right-4 md:-right-8 bg-secondary p-6 md:p-8 rounded-3xl shadow-xl text-white max-w-[260px] z-20">
+                            <p className="text-5xl font-bold mb-2 tracking-tight font-display">98%</p>
+                            <p className="text-sm font-bold leading-snug opacity-90">Safety satisfaction among active travelers.</p>
+                        </div>
+                        <div className="absolute -top-12 -left-12 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+};
