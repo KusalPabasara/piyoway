@@ -10,6 +10,12 @@ import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 
 import { Suspense } from "react";
+import dynamic from 'next/dynamic';
+
+const InteractiveMap = dynamic(() => import('../../components/explore/Map').then(mod => mod.ExploreMap), {
+    ssr: false,
+    loading: () => <div className="w-full h-full bg-base-200 animate-pulse rounded-xl flex items-center justify-center text-xs text-base-content/30">Loading Map...</div>
+});
 
 function ExploreContent() {
     const router = useRouter();
@@ -17,6 +23,7 @@ function ExploreContent() {
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get("region") || null);
+    const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
@@ -154,12 +161,17 @@ function ExploreContent() {
                                 <h3 className="text-sm font-bold text-base-content/70 uppercase tracking-wider mb-4 text-center">
                                     Destinations Map
                                 </h3>
-                                <SriLankaMap
-                                    pois={mapPois}
-                                    activePoi={hoveredPoi}
-                                    onPoiClick={handleMapPoiClick}
-                                    onPoiHover={setHoveredPoi}
-                                />
+                                <div className="w-full aspect-[3/4] overflow-hidden rounded-xl">
+                                    <InteractiveMap
+                                        selectedProvince={selectedProvince}
+                                        onProvinceSelect={(p: string) => {
+                                            setSelectedProvince(p);
+                                            // Optional: Sync with region filter if matches
+                                            // const region = REGIONS.find(r => r.name.includes(p));
+                                            // if (region) setSelectedRegion(region.id);
+                                        }}
+                                    />
+                                </div>
                                 <p className="text-[10px] text-base-content/40 text-center mt-3">
                                     Click a marker to find the destination
                                 </p>
