@@ -12,7 +12,9 @@ export const EXPERIENCE_ITEMS: DiscoverItem[] = [
         tips: ['Best time: 7 AM or 3:30 PM to avoid heat', 'Wear gripping shoes', 'Watch out for cheeky monkeys'],
         location: 'Dambulla / Sigiriya',
         bestTime: 'Jan - April',
-        tags: ['Adventure', 'History', 'UNESCO']
+        tags: ['Adventure', 'History', 'UNESCO'],
+        coordinates: { lat: 7.9570, lng: 80.7603 },
+        district: 'Matale District'
     },
     {
         id: 'train-ella',
@@ -24,7 +26,9 @@ export const EXPERIENCE_ITEMS: DiscoverItem[] = [
         longDescription: 'Often cited as the most beautiful train ride in the world, this journey takes you through the heart of Sri Lanka\'s hill country. The blue train winds through emerald tea estates, crosses the Nine Arch Bridge, and passes through clouds. The open doors allow you to feel the cool mountain breeze and buy spicy "wade" snacks from hopping vendors.',
         tips: ['Book reserved seats 30 days ahead', 'Sit on the RIGHT side for Kandy-Nuwara Eliya leg', 'Sit on the LEFT for Nuwara Eliya-Ella leg'],
         location: 'Central Highlands',
-        tags: ['Scenic', 'Transport', 'Iconic']
+        tags: ['Scenic', 'Transport', 'Iconic'],
+        coordinates: { lat: 6.8781, lng: 81.0500 },
+        district: 'Badulla District'
     },
     {
         id: 'whale-watching',
@@ -37,7 +41,9 @@ export const EXPERIENCE_ITEMS: DiscoverItem[] = [
         tips: ['Best Season: Nov - April', 'Take seasickness pills 1hr before', 'Choose an ethical operator (e.g., Raja & the Whales)'],
         location: 'Mirissa (South Coast)',
         bestTime: 'Nov - April',
-        tags: ['Wildlife', 'Ocean', 'Nature']
+        tags: ['Wildlife', 'Ocean', 'Nature'],
+        coordinates: { lat: 5.9482, lng: 80.4716 },
+        district: 'Matara District'
     },
     {
         id: 'yala-safari',
@@ -50,6 +56,8 @@ export const EXPERIENCE_ITEMS: DiscoverItem[] = [
         tips: ['Best time: Feb - July (Dry season)', 'Book a full-day safari for best odds', 'Wear dust protection'],
         location: 'Yala National Park',
         bestTime: 'Feb - July',
-        tags: ['Wildlife', 'Adventure', 'Safari']
+        tags: ['Wildlife', 'Adventure', 'Safari'],
+        coordinates: { lat: 6.3667, lng: 81.5333 },
+        district: 'Hambantota District'
     }
 ];

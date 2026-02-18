@@ -28,7 +28,12 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
             router.push("/login"); // Redirect to login
         } else if (user) {
             // Load itineraries
-            const allSaved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+            let allSaved: SavedItinerary[] = [];
+            try {
+                allSaved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+            } catch (e) {
+                console.error("Failed to parse itineraries", e);
+            }
             const found = allSaved.find((it: SavedItinerary) => it.id === params.id && it.userId === user.id);
 
             if (found) {

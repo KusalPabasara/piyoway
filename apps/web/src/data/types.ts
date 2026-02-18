@@ -17,4 +17,7 @@ export interface DiscoverItem {
     // Event specific
     date?: string;
     month?: string;
+    // Map specific
+    coordinates?: { lat: number; lng: number };
+    district?: string;
 }

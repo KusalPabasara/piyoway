@@ -15,6 +15,7 @@ interface PoiCardProps {
     duration?: string;
     tags?: string[];
     onClick?: () => void;
+    onAddToTrip?: (e: React.MouseEvent) => void;
 }
 
 export const PoiCard = ({
@@ -27,7 +28,8 @@ export const PoiCard = ({
     price,
     duration,
     tags = [],
-    onClick
+    onClick,
+    onAddToTrip
 }: PoiCardProps) => {
     const { openChat } = useChat();
 
@@ -62,15 +64,27 @@ export const PoiCard = ({
                     </span>
                 </div>
 
-                {/* Ask AI hover overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3">
+                {/* Ask AI & Add to Trip hover overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3 gap-2">
                     <button
                         onClick={handleAskAI}
-                        className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs px-4 py-2 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                        className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         Ask AI
                     </button>
+                    {onAddToTrip && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onAddToTrip(e);
+                            }}
+                            className="flex items-center gap-1.5 bg-primary/95 backdrop-blur-sm text-white font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary-focus transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                            Add
+                        </button>
+                    )}
                 </div>
             </div>
 

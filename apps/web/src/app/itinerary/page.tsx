@@ -29,7 +29,12 @@ export default function ItineraryListPage() {
     } else if (user) {
       // Load itineraries from local storage
       // In a real app, this would be an API call: GET /itineraries
-      const allSaved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+      let allSaved: SavedItinerary[] = [];
+      try {
+        allSaved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+      } catch (e) {
+        console.error("Failed to parse itineraries", e);
+      }
       const userItineraries = allSaved.filter((it: SavedItinerary) => it.userId === user.id);
 
       // Sort by newest first

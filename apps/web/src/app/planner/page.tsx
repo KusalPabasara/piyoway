@@ -40,7 +40,12 @@ export default function PlannerPage() {
                 days: days,
                 pois: suggestedPois
             };
-            const saved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+            let saved = [];
+            try {
+                saved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
+            } catch (error) {
+                console.error("Failed to parse saved_itineraries", error);
+            }
             localStorage.setItem("saved_itineraries", JSON.stringify([...saved, newItinerary]));
             router.push("/itinerary");
         }, 1000);

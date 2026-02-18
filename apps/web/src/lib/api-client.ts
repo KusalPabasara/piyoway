@@ -22,7 +22,12 @@ export async function apiGet<TResponse>(path: string): Promise<ApiSuccess<TRespo
     cache: "no-store"
   });
 
-  const payload = (await response.json()) as ApiResponse<TResponse>;
+  let payload: ApiResponse<TResponse>;
+  try {
+    payload = (await response.json()) as ApiResponse<TResponse>;
+  } catch (error) {
+    throw new Error(`Failed to parse JSON response: ${response.status} ${response.statusText}`);
+  }
 
   if (!response.ok || !payload.success) {
     const message = !payload.success ? payload.error.message : "Request failed";
@@ -45,7 +50,12 @@ export async function apiPost<TResponse, TBody extends Record<string, unknown>>(
     cache: "no-store"
   });
 
-  const payload = (await response.json()) as ApiResponse<TResponse>;
+  let payload: ApiResponse<TResponse>;
+  try {
+    payload = (await response.json()) as ApiResponse<TResponse>;
+  } catch (error) {
+    throw new Error(`Failed to parse JSON response: ${response.status} ${response.statusText}`);
+  }
 
   if (!response.ok || !payload.success) {
     const message = !payload.success ? payload.error.message : "Request failed";

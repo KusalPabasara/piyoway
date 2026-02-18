@@ -5,9 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
 import { SriLankaMap } from "../../components/explore/SriLankaMap";
-import { POIS, REGIONS, CATEGORIES } from "../../data/MockData";
+import { AddToTripModal } from "../../components/explore/AddToTripModal";
+import { DISCOVER_CONTENT, REGIONS, CATEGORIES } from "../../data/MockData";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
+import { DiscoverItem } from "../../data/types";
 
 import { Suspense } from "react";
 import dynamic from 'next/dynamic';
@@ -24,38 +26,63 @@ function ExploreContent() {
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get("region") || null);
     const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
+    const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
+    const [isAddToTripOpen, setIsAddToTripOpen] = useState(false);
+    const [poiForTrip, setPoiForTrip] = useState<DiscoverItem | null>(null);
 
-    const filteredPois = useMemo(() => {
-        return POIS.filter(poi => {
+    const filteredContent = useMemo(() => {
+        return DISCOVER_CONTENT.filter(item => {
+            // Region Filter
             let matchRegion = true;
             if (selectedRegion) {
                 const regionMetadata = REGIONS.find(r => r.id === selectedRegion);
-                matchRegion = regionMetadata ? poi.region === regionMetadata.name : false;
+                // Fuzzy match location or use tags/region field if available
+                if (regionMetadata) {
+                    const loc = (item.location || '').toLowerCase();
+                    const regName = regionMetadata.name.toLowerCase();
+                    const subRegs = regionMetadata.subRegions.map(s => s.toLowerCase());
+
+                    matchRegion = loc.includes(regName) || subRegs.some(s => loc.includes(s)) || (item.region || '').toLowerCase().includes(regName);
+                }
             }
-            const matchCategory = selectedCategory
-                ? poi.category.toLowerCase() === selectedCategory.toLowerCase()
-                : true;
+
+            // Category Filter
+            let matchCategory = true;
+            if (selectedCategory) {
+                const catLower = selectedCategory.toLowerCase();
+                // Map old/display categories to data categories
+                if (catLower === 'food') matchCategory = item.category === 'cuisine';
+                else if (catLower === 'heritage') matchCategory = item.category === 'culture' || item.tags.includes('History');
+                else if (catLower === 'nature') matchCategory = item.category === 'experience' && (item.tags.includes('Wildlife') || item.tags.includes('Nature'));
+                else if (catLower === 'beaches') matchCategory = item.tags.includes('Beach') || item.tags.includes('Ocean');
+                else matchCategory = item.category === catLower;
+            }
+
+            // Search Filter
             const matchSearch =
-                poi.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                poi.description.toLowerCase().includes(searchQuery.toLowerCase());
-            return matchRegion && matchCategory && matchSearch;
+                item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                item.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                item.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+
+            // District Filter
+            let matchDistrict = true;
+            if (selectedDistrict) {
+                matchDistrict = item.district === selectedDistrict || (item.location || '').toLowerCase().includes(selectedDistrict.toLowerCase());
+            }
+
+            return matchRegion && matchCategory && matchSearch && matchDistrict;
         });
-    }, [selectedRegion, selectedCategory, searchQuery]);
+    }, [selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
-    const mapPois = filteredPois.map(poi => ({
-        id: poi.id,
-        name: poi.name,
-        region: poi.region,
-        x: 0, y: 0, // coords handled inside SriLankaMap
-    }));
-
-    const hasFilters = selectedRegion || selectedCategory;
+    const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
     const clearFilters = () => {
         setSelectedRegion(null);
+        setSelectedProvince(null);
+        setSelectedDistrict(null);
         setSelectedCategory(null);
         setSearchQuery("");
         router.push("/explore", { scroll: false });
@@ -71,13 +98,9 @@ function ExploreContent() {
         setSelectedCategory(next);
     };
 
-    const handleMapPoiClick = (id: string) => {
-        const el = cardRefs.current[id];
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-            setHoveredPoi(id);
-            setTimeout(() => setHoveredPoi(null), 2000);
-        }
+    const handleAddToTrip = (item: DiscoverItem) => {
+        setPoiForTrip(item);
+        setIsAddToTripOpen(true);
     };
 
     return (
@@ -147,61 +170,54 @@ function ExploreContent() {
                                     <X className="w-3 h-3" /> Clear
                                 </button>
                             )}
+
+                            {selectedDistrict && (
+                                <div className="w-full flex justify-center mt-2">
+                                    <span className="badge badge-primary gap-1">
+                                        <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedDistrict(null)} />
+                                        {selectedDistrict}
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </section>
 
-                {/* Main Content: Map + Cards */}
-                <section className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
-                    <div className="flex flex-col lg:flex-row gap-10">
+                {/* Main Content: Split Screen */}
+                <section className="mx-auto max-w-[1920px] px-4 sm:px-6 py-6 h-full">
+                    <div className="flex flex-col lg:flex-row gap-6 h-full">
 
-                        {/* Map Sidebar */}
-                        <aside className="lg:w-[300px] shrink-0 order-2 lg:order-1">
-                            <div className="sticky top-24 bg-base-200/50 rounded-2xl border border-base-300 p-5">
-                                <h3 className="text-sm font-bold text-base-content/70 uppercase tracking-wider mb-4 text-center">
-                                    Destinations Map
-                                </h3>
-                                <div className="w-full aspect-[3/4] overflow-hidden rounded-xl">
-                                    <InteractiveMap
-                                        selectedProvince={selectedProvince}
-                                        onProvinceSelect={(p: string) => {
-                                            setSelectedProvince(p);
-                                            // Optional: Sync with region filter if matches
-                                            // const region = REGIONS.find(r => r.name.includes(p));
-                                            // if (region) setSelectedRegion(region.id);
-                                        }}
-                                    />
-                                </div>
-                                <p className="text-[10px] text-base-content/40 text-center mt-3">
-                                    Click a marker to find the destination
-                                </p>
-                            </div>
-                        </aside>
-
-                        {/* Cards Grid */}
-                        <div className="flex-1 order-1 lg:order-2">
-                            <div className="mb-5 flex items-center justify-between">
-                                <p className="text-sm text-base-content/50">
-                                    {filteredPois.length} {filteredPois.length === 1 ? "destination" : "destinations"} found
+                        {/* Cards Grid (Left) */}
+                        <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
+                            <div className="mb-4 flex items-center justify-between sticky top-0 bg-base-100/95 backdrop-blur z-10 py-2">
+                                <p className="text-sm font-medium text-base-content/70">
+                                    {filteredContent.length} {filteredContent.length === 1 ? "destination" : "destinations"} found
                                 </p>
                             </div>
 
-                            {filteredPois.length > 0 ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                                    {filteredPois.map(poi => (
+                            {filteredContent.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-5 pb-20">
+                                    {filteredContent.map(item => (
                                         <div
-                                            key={poi.id}
-                                            ref={el => { cardRefs.current[poi.id] = el; }}
-                                            className={`transition-all duration-300 rounded-2xl ${hoveredPoi === poi.id ? "ring-2 ring-primary ring-offset-2" : ""
+                                            key={item.id}
+                                            ref={el => { cardRefs.current[item.id] = el; }}
+                                            className={`transition-all duration-300 rounded-2xl ${hoveredPoi === item.id ? "ring-2 ring-primary ring-offset-2" : ""
                                                 }`}
-                                            onMouseEnter={() => setHoveredPoi(poi.id)}
+                                            onMouseEnter={() => setHoveredPoi(item.id)}
                                             onMouseLeave={() => setHoveredPoi(null)}
                                         >
                                             <PoiCard
-                                                {...poi}
-                                                region={poi.region}
-                                                tags={poi.tags || []}
-                                                onClick={() => router.push(`/explore/${poi.id}`)}
+                                                id={item.id}
+                                                name={item.title}
+                                                region={item.location || item.region || 'Sri Lanka'}
+                                                category={item.category}
+                                                image={item.image}
+                                                rating={4.8} // Default rating as data might be missing it
+                                                price={item.category === 'cuisine' ? '$' : '$$'}
+                                                duration={'2-3 hrs'}
+                                                tags={item.tags || []}
+                                                onClick={() => router.push(`/explore/${item.id}`)}
+                                                onAddToTrip={() => handleAddToTrip(item)}
                                             />
                                         </div>
                                     ))}
@@ -214,11 +230,39 @@ function ExploreContent() {
                                 </div>
                             )}
                         </div>
+
+                        {/* Map Sidebar (Right) */}
+                        <aside className="lg:w-[45%] xl:w-[40%] 2xl:w-[35%] shrink-0 order-1 lg:order-2 h-[50vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
+                            <div className="w-full h-full rounded-2xl overflow-hidden border border-base-300 shadow-lg relative bg-base-200">
+                                <InteractiveMap
+                                    selectedProvince={selectedProvince}
+                                    onProvinceSelect={(p: string | null) => {
+                                        setSelectedProvince(p);
+                                        setSelectedDistrict(null); // Reset district when province changes
+                                    }}
+                                    onDistrictSelect={(d: string | null) => {
+                                        setSelectedDistrict(d);
+                                    }}
+                                    pois={filteredContent}
+                                    onAddToTrip={handleAddToTrip}
+                                />
+                                {/* Overlay Legend or Info could go here */}
+                                <div className="absolute bottom-4 left-4 right-4 z-[400] bg-base-100/90 backdrop-blur px-4 py-2 rounded-xl text-xs shadow-sm border border-base-200/50 text-center pointer-events-none">
+                                    Click a province to explore districts
+                                </div>
+                            </div>
+                        </aside>
+
                     </div>
                 </section>
             </main>
             <Footer />
             <Chatbot currentPage="explore" />
+            <AddToTripModal
+                isOpen={isAddToTripOpen}
+                onClose={() => setIsAddToTripOpen(false)}
+                poi={poiForTrip}
+            />
         </>
     );
 }
