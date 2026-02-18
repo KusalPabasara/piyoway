@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { REGIONS } from "../../data/MockData";
-import { Calendar, MapPin, ArrowRight, Trash2 } from "lucide-react";
+import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft } from "lucide-react";
 import { ImageWithFallback } from "../../components/common/ImageWithFallback";
 
 type SavedItinerary = {
@@ -61,6 +61,11 @@ export default function ItineraryListPage() {
   return (
     <main className="min-h-screen bg-base-100 text-base-content pb-20">
       <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-6">
+          <Link href="/profile" className="btn btn-ghost btn-sm gap-2 pl-0 hover:bg-transparent hover:text-primary">
+            <ArrowLeft className="w-4 h-4" /> Back to Profile
+          </Link>
+        </div>
         <PageHeader title="My Trips" subtitle="Your saved itineraries and future adventures." />
 
         {itineraries.length === 0 ? (

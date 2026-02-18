@@ -63,7 +63,7 @@ export default function RegisterPage() {
       setSuccess("Account created successfully! Redirecting...");
 
       setTimeout(() => {
-        router.push(response.data.user.role === "ADMIN" ? "/admin" : "/explore");
+        router.push(response.data.user.role === "ADMIN" ? "/admin" : "/profile");
       }, 800);
 
     } catch (submitError) {

@@ -49,7 +49,7 @@ export default function LoginPage() {
 
       // Small delay for better UX
       setTimeout(() => {
-        router.push(response.data.user.role === "ADMIN" ? "/admin" : "/explore");
+        router.push(response.data.user.role === "ADMIN" ? "/admin" : "/profile");
       }, 800);
 
     } catch (submitError) {

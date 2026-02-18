@@ -54,8 +54,8 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
         <main className="min-h-screen bg-base-100 text-base-content pb-20">
             <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
                 <div className="mb-6">
-                    <Link href="/itinerary" className="btn btn-ghost btn-sm gap-2 pl-0 hover:bg-transparent hover:text-primary">
-                        <ArrowLeft className="w-4 h-4" /> Back to My Trips
+                    <Link href="/profile" className="btn btn-ghost btn-sm gap-2 pl-0 hover:bg-transparent hover:text-primary">
+                        <ArrowLeft className="w-4 h-4" /> Back to Profile
                     </Link>
                 </div>
 
