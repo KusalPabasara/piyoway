@@ -12,6 +12,10 @@ import { CulturalEvents } from './CulturalEvents';
 import { UniqueExperiences } from './UniqueExperiences';
 import { CuisineShowcase } from './CuisineShowcase';
 import { Testimonials } from './Testimonials';
+import { MicroStory } from './MicroStory';
+import { SeasonalBanner } from './SeasonalBanner';
+import { HumanConnection } from './HumanConnection';
+import { TrendingExperiences } from './TrendingExperiences';
 
 const categoryIcons: Record<string, React.ReactNode> = {
     'Beaches': <Umbrella className="w-8 h-8" />,
@@ -54,12 +58,12 @@ export const LandingPage = () => {
             <section className="relative h-screen flex items-center overflow-hidden">
                 {/* Background Image Carousel with Ken Burns */}
                 <div className="absolute inset-0 z-0">
-                    <AnimatePresence mode="wait">
+                    <AnimatePresence>
                         <motion.div
                             key={slide.id}
                             initial={{ opacity: 0, scale: 1.15 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 1.05 }}
+                            exit={{ opacity: 0, scale: 1.05, position: 'absolute' }}
                             transition={{ duration: 1.8, ease: 'easeOut' }}
                             className="absolute inset-0"
                         >
@@ -91,22 +95,24 @@ export const LandingPage = () => {
                         </div>
 
                         {/* Dynamic headline per slide */}
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={slide.id + '-text'}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -20 }}
-                                transition={{ duration: 0.6 }}
-                            >
-                                <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-4 leading-[1.08] tracking-tight drop-shadow-lg font-display">
-                                    {slide.title}
-                                </h1>
-                                <p className="text-lg md:text-xl text-white/85 mb-8 leading-relaxed max-w-xl drop-shadow-md">
-                                    {slide.subtitle}
-                                </p>
-                            </motion.div>
-                        </AnimatePresence>
+                        <div className="relative">
+                            <AnimatePresence>
+                                <motion.div
+                                    key={slide.id + '-text'}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0, position: 'absolute', top: 0, left: 0, width: '100%' }}
+                                    transition={{ duration: 1.0, ease: "easeInOut" }}
+                                >
+                                    <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-4 leading-[1.08] tracking-tight drop-shadow-lg font-display">
+                                        {slide.title}
+                                    </h1>
+                                    <p className="text-lg md:text-xl text-white/85 mb-8 leading-relaxed max-w-xl drop-shadow-md">
+                                        {slide.subtitle}
+                                    </p>
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
 
                         <div className="flex flex-wrap gap-4">
                             <button
@@ -187,11 +193,18 @@ export const LandingPage = () => {
             {/* ═══════════════════ STATS BANNER ═══════════════════ */}
             <StatsBanner />
 
+            {/* ═══════════════════ SEASONAL BANNER & MICRO STORY ═══════════════════ */}
+            <SeasonalBanner />
+            <MicroStory />
+
             {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
             <DiscoverRegions />
 
+            {/* ═══════════════════ TRENDING EXPERIENCES (NEW) ═══════════════════ */}
+            <TrendingExperiences />
+
             {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
-            <section className="py-20 px-4 bg-primary/[0.02]">
+            <section className="py-24 px-4 bg-primary/[0.02]">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                         <div>
@@ -215,7 +228,7 @@ export const LandingPage = () => {
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.1, duration: 0.5 }}
                             >
-                                <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300">
+                                <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                                     <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
                                     <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
@@ -242,8 +255,11 @@ export const LandingPage = () => {
             {/* ═══════════════════ CUISINE ═══════════════════ */}
             <CuisineShowcase />
 
+            {/* ═══════════════════ HUMAN CONNECTION (NEW) ═══════════════════ */}
+            <HumanConnection />
+
             {/* ═══════════════════ SEASONAL HIGHLIGHTS ═══════════════════ */}
-            <section className="py-20 px-4 bg-base-100">
+            <section className="py-24 px-4 bg-base-100">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                         <div>
@@ -262,7 +278,7 @@ export const LandingPage = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.08, duration: 0.4 }}
-                                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200"
+                                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-card transition-all duration-300 border border-base-200"
                             >
                                 <div className="relative h-48 overflow-hidden">
                                     <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -286,7 +302,7 @@ export const LandingPage = () => {
             <Testimonials />
 
             {/* ═══════════════════ CATEGORIES QUICK LINKS ═══════════════════ */}
-            <section className="py-20 px-4 bg-base-100">
+            <section className="py-24 px-4 bg-base-100">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-12">
                         <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Browse by</p>
@@ -304,7 +320,7 @@ export const LandingPage = () => {
                             >
                                 <Link
                                     href={`/explore?category=${cat.id}`}
-                                    className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft border border-base-200 hover:border-primary/30 transition-all group"
+                                    className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft hover:shadow-card border border-base-200 hover:border-primary/30 transition-all group"
                                 >
                                     <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
                                         <div className="text-primary group-hover:text-white transition-colors duration-300">

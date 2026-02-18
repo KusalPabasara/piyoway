@@ -44,7 +44,7 @@ export const PoiCard = ({
             exit={{ opacity: 0, scale: 0.9 }}
             whileHover={{ y: -5 }}
             onClick={onClick}
-            className="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer border border-base-200"
+            className="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-card transition-all duration-300 cursor-pointer border border-base-200"
         >
             <div className="relative h-48 overflow-hidden">
                 <ImageWithFallback

@@ -30,7 +30,7 @@ export const UniqueExperiences = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.5 }}
                         >
-                            <div className="group relative h-[340px] rounded-3xl overflow-hidden shadow-soft hover:shadow-2xl transition-all duration-500 cursor-pointer">
+                            <div className="group relative h-[340px] rounded-3xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-500 cursor-pointer">
                                 <ImageWithFallback
                                     src={exp.image}
                                     alt={exp.name}

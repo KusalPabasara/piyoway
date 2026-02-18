@@ -21,10 +21,13 @@ const config: Config = {
       },
       boxShadow: {
         soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+        card: "0 10px 30px -5px rgba(0, 0, 0, 0.08)",
+        float: "0 20px 40px -5px rgba(0, 0, 0, 0.1)",
       },
       borderRadius: {
-        xl: "var(--rounded-box, 1rem)",
-        "2xl": "1rem",
+        xl: "12px",
+        "2xl": "16px",
+        "3xl": "24px",
       },
     },
   },
@@ -43,7 +46,7 @@ const config: Config = {
           "base-content": "#212529",
 
           "--rounded-box": "1rem",
-          "--rounded-btn": "0.5rem",
+          "--rounded-btn": "9999px",
         },
         "sltour-dark": {
           "primary": "hsl(197 75% 30%)",
@@ -56,7 +59,7 @@ const config: Config = {
           "base-content": "hsl(210 20% 98%)",
 
           "--rounded-box": "1rem",
-          "--rounded-btn": "0.5rem",
+          "--rounded-btn": "9999px",
         },
       },
     ],

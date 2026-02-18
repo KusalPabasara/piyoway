@@ -10,28 +10,28 @@ export const SEASONAL_HIGHLIGHTS = [
     id: '1',
     name: 'South & West Coast Beach Season',
     months: 'Dec – March',
-    image: 'https://images.pexels.com/photos/1007657/pexels-photo-1007657.jpeg?auto=compress&cs=tinysrgb&w=800',
+    image: '/images/highlights/south-west-beach-season.jpg',
     description: 'The golden period for sun-seekers and surfers on the southern coast.'
   },
   {
     id: '2',
     name: 'Whale Watching in Mirissa',
     months: 'Dec – April',
-    image: 'https://images.pexels.com/photos/892548/pexels-photo-892548.jpeg?auto=compress&cs=tinysrgb&w=800',
+    image: '/images/highlights/whale-watching-mirissa.jpg',
     description: 'Top marine life experience: Witness blue whales in their natural habitat.'
   },
   {
     id: '3',
     name: 'Cultural Triangle Dry Season',
     months: 'Dec – April',
-    image: 'https://images.pexels.com/photos/3225531/pexels-photo-3225531.jpeg?auto=compress&cs=tinysrgb&w=800',
+    image: '/images/highlights/cultural-triangle-dry-season.jpg',
     description: 'Perfect weather for exploring Sigiriya, Dambulla, and Polonnaruwa.'
   },
   {
     id: '4',
     name: 'East Coast Surf Season',
     months: 'May – Sept',
-    image: 'https://images.pexels.com/photos/390051/surfer-wave-sunset-the-indian-ocean-390051.jpeg?auto=compress&cs=tinysrgb&w=800',
+    image: '/images/highlights/east-coast-surf-season.jpg',
     description: 'World-class surfing conditions in Trincomalee and Arugam Bay.'
   }
 ];
@@ -41,21 +41,21 @@ export const FEATURED_EXPERIENCES = [
     id: '1',
     name: 'The Pekoe Trail',
     location: 'Central Highlands',
-    image: 'https://images.pexels.com/photos/4666748/pexels-photo-4666748.jpeg?auto=compress&cs=tinysrgb&w=1080',
+    image: '/images/featured/pekoe-trail.jpg',
     description: 'A 300km walking trail through tea plantations and hill country villages.'
   },
   {
     id: '2',
     name: 'Train to Ella',
     location: 'Kandy to Ella',
-    image: 'https://images.pexels.com/photos/7740114/pexels-photo-7740114.jpeg?auto=compress&cs=tinysrgb&w=1080',
+    image: '/images/featured/train-to-ella.jpg',
     description: 'One of the most scenic train journeys in the world crossing the Nine Arch Bridge.'
   },
   {
     id: '3',
     name: 'Leopard Safari',
     location: 'Yala National Park',
-    image: 'https://images.pexels.com/photos/38534/leopard-mara-big-cat-safari-38534.jpeg?auto=compress&cs=tinysrgb&w=1080',
+    image: '/images/featured/leopard-safari.jpg',
     description: 'Spot the elusive leopards and elephants in the wild.'
   }
 ];
@@ -65,42 +65,42 @@ export const REGIONS = [
     id: 'south',
     name: 'Southern Coast',
     subRegions: ['Galle', 'Mirissa', 'Unawatuna', 'Weligama', 'Hikkaduwa'],
-    image: 'https://images.unsplash.com/photo-1743615132653-d6bfc6f8fac6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
+    image: '/images/regions/southern-coast.jpg',
     coords: { x: 45, y: 85 }
   },
   {
     id: 'triangle',
     name: 'Cultural Triangle',
     subRegions: ['Sigiriya', 'Dambulla', 'Polonnaruwa', 'Anuradhapura'],
-    image: 'https://images.unsplash.com/photo-1541018501306-73f15629c193?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
+    image: '/images/regions/cultural-triangle.jpg',
     coords: { x: 55, y: 40 }
   },
   {
     id: 'hills',
     name: 'Hill Country',
     subRegions: ['Kandy', 'Nuwara Eliya', 'Ella'],
-    image: 'https://images.unsplash.com/photo-1542856391-010fb87dcfed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
+    image: '/images/regions/hill-country.jpg',
     coords: { x: 55, y: 60 }
   },
   {
     id: 'east',
     name: 'East Coast',
     subRegions: ['Trincomalee', 'Arugam Bay', 'Passikudah'],
-    image: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
+    image: '/images/regions/east-coast.jpg',
     coords: { x: 75, y: 45 }
   },
   {
     id: 'wildlife',
     name: 'Wildlife Parks',
     subRegions: ['Yala', 'Udawalawe', 'Wilpattu'],
-    image: 'https://images.unsplash.com/photo-1540804485894-22bb63a52994?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
+    image: '/images/regions/wildlife-parks.jpg',
     coords: { x: 65, y: 75 }
   },
   {
     id: 'urban',
     name: 'Capital & Urban',
     subRegions: ['Colombo', 'Negombo'],
-    image: 'https://images.unsplash.com/photo-1582236162334-a698993f49f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
+    image: '/images/regions/capital-urban.jpg',
     coords: { x: 30, y: 65 }
   },
 ];
@@ -111,7 +111,7 @@ export const POIS = [
     name: 'Galle Fort',
     region: 'Southern Coast',
     category: 'heritage',
-    image: 'https://images.unsplash.com/photo-1743615132653-d6bfc6f8fac6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    image: '/images/pois/galle-fort.jpg',
     bestTime: 'Dec - April',
     duration: '3-4 Hours',
     price: 'Free',
@@ -135,7 +135,7 @@ export const POIS = [
     name: 'Sigiriya Lion Rock',
     region: 'Cultural Triangle',
     category: 'heritage',
-    image: 'https://images.unsplash.com/photo-1541018501306-73f15629c193?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    image: '/images/pois/sigiriya.jpg',
     bestTime: 'Jan - April',
     duration: '2-3 Hours',
     price: '$30',
@@ -152,7 +152,7 @@ export const POIS = [
     name: 'Yala National Park',
     region: 'Wildlife Parks',
     category: 'nature',
-    image: 'https://images.unsplash.com/photo-1540804485894-22bb63a52994?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    image: '/images/pois/yala-park.jpg',
     bestTime: 'Feb - June',
     duration: 'Full Day',
     price: '$$',
@@ -169,7 +169,7 @@ export const POIS = [
     name: 'Tea Hill Train Journey',
     region: 'Hill Country',
     category: 'nature',
-    image: 'https://images.unsplash.com/photo-1542856391-010fb87dcfed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    image: '/images/pois/ell-train.jpg',
     bestTime: 'Jan - May',
     duration: '7 Hours',
     price: '$',
@@ -221,7 +221,7 @@ export const HERO_SLIDES = [
     subtitle: 'Ancient kingdoms, golden beaches, and misty highlands — Sri Lanka awaits.',
     cta: 'Plan Your Journey',
     ctaLink: '/planner',
-    image: 'https://images.unsplash.com/photo-1541018501306-73f15629c193?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920',
+    image: '/images/hero/Sigiriya.jpg',
     alt: 'Sigiriya Lion Rock fortress at sunrise',
   },
   {
@@ -230,7 +230,7 @@ export const HERO_SLIDES = [
     subtitle: 'Wind through emerald tea plantations on the iconic Kandy-to-Ella train.',
     cta: 'Explore Hill Country',
     ctaLink: '/explore?region=hills',
-    image: 'https://images.unsplash.com/photo-1542856391-010fb87dcfed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920',
+    image: '/images/hero/train.avif',
     alt: 'Blue train crossing Nine Arch Bridge in Ella',
   },
   {
@@ -239,7 +239,7 @@ export const HERO_SLIDES = [
     subtitle: 'From the golden sands of Unawatuna to the surf breaks of Arugam Bay.',
     cta: 'Find Your Beach',
     ctaLink: '/explore?category=beaches',
-    image: 'https://images.unsplash.com/photo-1578405827843-dba01140f07c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920',
+    image: '/images/hero/beach.avif',
     alt: 'Tropical beach in southern Sri Lanka',
   },
   {
@@ -248,7 +248,7 @@ export const HERO_SLIDES = [
     subtitle: 'Walk through 2,500 years of spiritual history at ancient temples and dagobas.',
     cta: 'Explore Heritage',
     ctaLink: '/explore?category=heritage',
-    image: 'https://images.unsplash.com/photo-1586613835340-b4093419f343?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920',
+    image: '/images/hero/temple.jpg',
     alt: 'Buddhist temple in Kandy Sri Lanka',
   },
   {
@@ -257,7 +257,7 @@ export const HERO_SLIDES = [
     subtitle: 'The highest leopard density on Earth — witness it at Yala National Park.',
     cta: 'Safari Adventures',
     ctaLink: '/explore?category=nature',
-    image: 'https://images.unsplash.com/photo-1540804485894-22bb63a52994?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920',
+    image: '/images/hero/Elephants.jpg',
     alt: 'Elephant at Yala National Park',
   },
 ];
@@ -332,7 +332,7 @@ export const UNIQUE_EXPERIENCES = [
     id: 'stilt-fishing',
     name: 'Stilt Fishing',
     tagline: 'An ancient fishing tradition found nowhere else on earth',
-    image: 'https://images.unsplash.com/photo-1590123793-0fdb8b9f4a07?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1560060141-72901682a833?auto=format&fit=crop&q=80',
     location: 'Weligama & Koggala Coast',
     description: 'Watch fishermen perched on wooden poles rising from the Indian Ocean, a centuries-old technique unique to southern Sri Lanka.',
   },
@@ -340,7 +340,7 @@ export const UNIQUE_EXPERIENCES = [
     id: 'ceylon-tea',
     name: 'Ceylon Tea Trails',
     tagline: 'Walk through the world\'s finest tea gardens',
-    image: 'https://images.unsplash.com/photo-4666748/pexels-photo-4666748.jpeg?auto=compress&cs=tinysrgb&w=800',
+    image: 'https://images.unsplash.com/photo-1544451822-38e32b887c08?auto=format&fit=crop&q=80',
     location: 'Central Highlands — Nuwara Eliya',
     description: 'Tour a working tea estate, hand-pick leaves with Tamil pickers, and taste the freshest cup of Ceylon tea at its origin.',
   },
@@ -356,7 +356,7 @@ export const UNIQUE_EXPERIENCES = [
     id: 'tuktuk-safari',
     name: 'Tuk-Tuk Adventure',
     tagline: 'See the island the way locals do',
-    image: 'https://images.unsplash.com/photo-1582236162334-a698993f49f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1582208037628-8686d11f71df?auto=format&fit=crop&q=80',
     location: 'Colombo & Countryside',
     description: 'Rent a colorful three-wheeler and navigate bustling Colombo streets or wind through rural villages with the wind in your hair.',
   },
@@ -526,4 +526,63 @@ export const STATS = [
   { id: 'coastline', value: 1340, suffix: 'km', label: 'Pristine Coastline', icon: 'Waves' },
   { id: 'waterfalls', value: 130, suffix: '+', label: 'Stunning Waterfalls', icon: 'Droplets' },
   { id: 'history', value: 2500, suffix: '+', label: 'Years of Rich History', icon: 'Clock' },
+];
+
+// ─── HUMAN CONNECTION (LOCALS) ──────────────────────────────
+export const LOCALS = [
+  {
+    id: 'l1',
+    name: 'Raja',
+    role: 'Stilt Fisherman',
+    location: 'Koggala',
+    quote: 'The ocean gives what it wants. Patience is the only net you need.',
+    image: 'https://images.unsplash.com/photo-1560060141-72901682a833?auto=format&fit=crop&q=80&w=600',
+  },
+  {
+    id: 'l2',
+    name: 'Lakshmi',
+    role: 'Tea Plucker',
+    location: 'Nuwara Eliya',
+    quote: 'Every two leaves and a bud has a story. This is the heart of our hills.',
+    image: 'https://images.unsplash.com/photo-1544451822-38e32b887c08?auto=format&fit=crop&q=80&w=600', // Reusing tea image for now
+  },
+  {
+    id: 'l3',
+    name: 'Kamal',
+    role: 'Temple Guardian',
+    location: 'Kandy',
+    quote: 'To guard the tooth relic is to guard the soul of our nation.',
+    image: 'https://images.unsplash.com/photo-1590123793-0fdb8b9f4a07?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', // Generic temple/monk vibe
+  },
+];
+
+// ─── TRENDING EXPERIENCES ─────────────────────────────────────
+export const TRENDING_EXPERIENCES = [
+  {
+    id: 't1',
+    name: 'Hot Air Ballooning',
+    location: 'Dambulla',
+    category: 'Adventure',
+    rating: 4.9,
+    image: 'https://images.unsplash.com/photo-1582234057635-f0932da1e84d?auto=format&fit=crop&q=80&w=600',
+    tag: 'Trending Now'
+  },
+  {
+    id: 't2',
+    name: 'Surfing Lessons',
+    location: 'Weligama',
+    category: 'Water Sports',
+    rating: 4.8,
+    image: 'https://images.unsplash.com/photo-1517482866657-3a17e0828552?auto=format&fit=crop&q=80&w=600',
+    tag: 'Popular'
+  },
+  {
+    id: 't3',
+    name: 'Street Food Tour',
+    location: 'Colombo',
+    category: 'Food',
+    rating: 4.7,
+    image: 'https://images.unsplash.com/photo-1601639017688-2cb2c9d64bef?auto=format&fit=crop&q=80&w=600',
+    tag: 'Must Try'
+  }
 ];

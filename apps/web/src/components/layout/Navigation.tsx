@@ -88,7 +88,7 @@ export const Header = () => {
                             ) : (
                                 <Link
                                     href="/login"
-                                    className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all ${isTransparent
+                                    className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-full transition-all ${isTransparent
                                         ? 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'
                                         : 'bg-primary text-white hover:bg-primary/90'
                                         }`}
@@ -154,7 +154,7 @@ export const Header = () => {
                                     <Link
                                         href="/login"
                                         onClick={() => setIsOpen(false)}
-                                        className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
+                                        className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-full hover:bg-primary/90 transition-colors"
                                     >
                                         <User className="w-5 h-5" />
                                         <span>Sign In</span>
