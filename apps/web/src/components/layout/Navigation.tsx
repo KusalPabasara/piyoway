@@ -22,7 +22,7 @@ export const Header = () => {
 
     const navItems = [
         { name: 'Explore', href: '/explore' },
-        { name: 'Events', href: '/events' },
+        { name: 'Discover', href: '/discover' },
         { name: 'Trip Planner', href: '/planner' },
         { name: 'Guides', href: '/guides' },
         { name: 'Essentials', href: '/essentials' },
@@ -198,7 +198,7 @@ export const Footer = () => (
                     <h4 className="font-display font-bold text-sm mb-5 uppercase tracking-wider text-secondary">Explore</h4>
                     <ul className="space-y-3 text-sm text-white/60">
                         <li><Link href="/explore" className="hover:text-white transition-colors">Destinations</Link></li>
-                        <li><Link href="/events" className="hover:text-white transition-colors">Events & Festivals</Link></li>
+                        <li><Link href="/discover" className="hover:text-white transition-colors">Discover Sri Lanka</Link></li>
                         <li><Link href="/guides" className="hover:text-white transition-colors">Find a Guide</Link></li>
                         <li><Link href="/essentials" className="hover:text-white transition-colors">Travel Essentials</Link></li>
                     </ul>

@@ -9,7 +9,9 @@ import { POIS, REGIONS, CATEGORIES } from "../../data/MockData";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 
-export default function ExplorePage() {
+import { Suspense } from "react";
+
+function ExploreContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -110,8 +112,8 @@ export default function ExplorePage() {
                                     key={r.id}
                                     onClick={() => toggleRegion(r.id)}
                                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${selectedRegion === r.id
-                                            ? "bg-primary text-white border-primary shadow-sm"
-                                            : "bg-base-100 text-base-content/60 border-base-300 hover:border-primary hover:text-primary"
+                                        ? "bg-primary text-white border-primary shadow-sm"
+                                        : "bg-base-100 text-base-content/60 border-base-300 hover:border-primary hover:text-primary"
                                         }`}
                                 >
                                     {r.name}
@@ -125,8 +127,8 @@ export default function ExplorePage() {
                                     key={c.id}
                                     onClick={() => toggleCategory(c.id)}
                                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${selectedCategory === c.id
-                                            ? "bg-secondary text-white border-secondary shadow-sm"
-                                            : "bg-base-100 text-base-content/60 border-base-300 hover:border-secondary hover:text-secondary"
+                                        ? "bg-secondary text-white border-secondary shadow-sm"
+                                        : "bg-base-100 text-base-content/60 border-base-300 hover:border-secondary hover:text-secondary"
                                         }`}
                                 >
                                     {c.name}
@@ -206,5 +208,13 @@ export default function ExplorePage() {
             <Footer />
             <Chatbot currentPage="explore" />
         </>
+    );
+}
+
+export default function ExplorePage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><span className="loading loading-spinner loading-lg"></span></div>}>
+            <ExploreContent />
+        </Suspense>
     );
 }

@@ -20,7 +20,7 @@ export const TrendingExperiences = () => {
                         </h2>
                     </div>
                     <Link
-                        href="/explore"
+                        href="/discover#experiences"
                         className="hidden md:flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group"
                     >
                         View all

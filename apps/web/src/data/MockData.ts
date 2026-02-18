@@ -263,68 +263,6 @@ export const HERO_SLIDES = [
 ];
 
 // ─── CULTURAL EVENTS & FESTIVALS ─────────────────────────────
-export const CULTURAL_EVENTS = [
-  {
-    id: 'vesak',
-    name: 'Vesak Full Moon Poya',
-    month: 'May',
-    date: 'May Full Moon',
-    location: 'Island-wide',
-    image: 'https://images.unsplash.com/photo-1590123793-0fdb8b9f4a07?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
-    description: 'The most sacred Buddhist festival celebrating the birth, enlightenment, and passing of Lord Buddha. Streets come alive with illuminated pandals, lanterns, and free food stalls (dansalas).',
-    highlights: ['Colombo Vesak Zone', 'Gangaramaya Temple', 'Nationwide Dansalas'],
-  },
-  {
-    id: 'perahera',
-    name: 'Kandy Esala Perahera',
-    month: 'July/August',
-    date: 'Jul — Aug (10 nights)',
-    location: 'Kandy',
-    image: 'https://images.unsplash.com/photo-1625128223410-ed5ca8e10210?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
-    description: 'Asia\'s grandest Buddhist pageant — over 100 caparisoned elephants, Kandyan dancers, fire-spinners, and whip-crackers parade through the streets of Kandy under moonlight.',
-    highlights: ['Sacred Tooth Relic', 'Temple Elephants', 'Kandyan Dance'],
-  },
-  {
-    id: 'sinhala-new-year',
-    name: 'Sinhala & Tamil New Year',
-    month: 'April',
-    date: 'April 13–14',
-    location: 'Island-wide',
-    image: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
-    description: 'The dawn of the traditional new year — marked by rituals, family gatherings, traditional games (avurudu kreeda), oil baths, and tables laden with kavum, kokis, and kiribath.',
-    highlights: ['Traditional Games', 'Kavum & Kokis', 'Community Celebrations'],
-  },
-  {
-    id: 'poson',
-    name: 'Poson Full Moon Poya',
-    month: 'June',
-    date: 'June Full Moon',
-    location: 'Anuradhapura & Mihintale',
-    image: 'https://images.unsplash.com/photo-1565688534245-05d6b5be184a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
-    description: 'Commemorates the arrival of Buddhism to Sri Lanka. Pilgrims climb the sacred Mihintale rock, illuminated by thousands of lanterns and oil lamps.',
-    highlights: ['Mihintale Pilgrimage', 'Ancient City Lights', 'Meditation Retreats'],
-  },
-  {
-    id: 'nallur',
-    name: 'Nallur Festival',
-    month: 'August',
-    date: 'Aug (25 days)',
-    location: 'Jaffna',
-    image: 'https://images.unsplash.com/photo-1544070078-a212eda27b49?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
-    description: 'A spectacular 25-day Hindu festival at Nallur Kandaswamy Kovil in Jaffna, featuring elaborate chariot processions, kavadi dancers, and fire-walking ceremonies.',
-    highlights: ['Chariot Procession', 'Kavadi Dance', 'Fire Walking'],
-  },
-  {
-    id: 'deepavali',
-    name: 'Deepavali — Festival of Lights',
-    month: 'October/November',
-    date: 'Oct — Nov',
-    location: 'Island-wide',
-    image: 'https://images.unsplash.com/photo-1574265935812-27e8c11a6a61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
-    description: 'The Hindu festival of lights transforms homes and temples with oil lamps, rangoli, firecrackers, and festive sweets. Best experienced in Colombo\'s Pettah and Jaffna.',
-    highlights: ['Oil Lamp Displays', 'Temple Celebrations', 'Traditional Sweets'],
-  },
-];
 
 // ─── UNIQUE "ONLY IN SRI LANKA" EXPERIENCES ───────────────────
 export const UNIQUE_EXPERIENCES = [
@@ -378,57 +316,6 @@ export const UNIQUE_EXPERIENCES = [
   },
 ];
 
-// ─── SRI LANKAN CUISINE ───────────────────────────────────────
-export const SRI_LANKAN_CUISINE = [
-  {
-    id: 'hoppers',
-    name: 'Hoppers (Appa)',
-    image: 'https://images.unsplash.com/photo-1567337710282-00832b415979?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
-    description: 'Bowl-shaped fermented rice flour pancakes — crispy edges, soft center, often served with an egg nestled inside.',
-    region: 'Island-wide',
-    spiceLevel: 'Mild',
-  },
-  {
-    id: 'kottu',
-    name: 'Kottu Roti',
-    image: 'https://images.unsplash.com/photo-1625398407796-82650a8c135f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
-    description: 'Chopped flatbread stir-fried with vegetables, egg, and spices on a hot griddle — listen for the rhythmic clanging of the kottu maker.',
-    region: 'Island-wide',
-    spiceLevel: 'Medium-Hot',
-  },
-  {
-    id: 'crab-curry',
-    name: 'Jaffna Crab Curry',
-    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
-    description: 'Fiery and fragrant crab curry cooked in roasted spices, coconut milk, and tamarind — a Jaffna masterpiece.',
-    region: 'Northern Province',
-    spiceLevel: 'Hot',
-  },
-  {
-    id: 'rice-curry',
-    name: 'Rice & Curry',
-    image: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
-    description: 'The quintessential Sri Lankan meal — a plate of steamed rice surrounded by up to 8 different curries, sambols, and pickles.',
-    region: 'Island-wide',
-    spiceLevel: 'Varies',
-  },
-  {
-    id: 'wood-apple',
-    name: 'Wood Apple Juice',
-    image: 'https://images.unsplash.com/photo-1546173159-315724a31696?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
-    description: 'A uniquely Sri Lankan drink — the hard-shelled wood apple is cracked open and blended with jaggery and water into a tangy, refreshing juice.',
-    region: 'Island-wide',
-    spiceLevel: 'None',
-  },
-  {
-    id: 'lamprais',
-    name: 'Lamprais',
-    image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',
-    description: 'A Dutch-Burgher legacy — rice, meats, sambol, and prawn paste baked together in a banana leaf parcel. A Sri Lankan Sunday special.',
-    region: 'Colombo & Western',
-    spiceLevel: 'Medium',
-  },
-];
 
 // ─── TRAVEL ESSENTIALS ────────────────────────────────────────
 export const TRAVEL_ESSENTIALS = [
@@ -582,7 +469,31 @@ export const TRENDING_EXPERIENCES = [
     location: 'Colombo',
     category: 'Food',
     rating: 4.7,
+
     image: 'https://images.unsplash.com/photo-1601639017688-2cb2c9d64bef?auto=format&fit=crop&q=80&w=600',
     tag: 'Must Try'
   }
 ];
+
+// ─── DISCOVER PAGE DATA ─────────────────────────────────────
+
+import { DiscoverItem } from './types';
+export type { DiscoverItem }; // Re-export for compatibility
+
+import { CULTURE_ITEMS } from './culture';
+import { EXPERIENCE_ITEMS } from './experiences';
+import { CUISINE_ITEMS } from './cuisine';
+import { EVENT_ITEMS } from './events';
+
+export const DISCOVER_CONTENT: DiscoverItem[] = [
+  ...CULTURE_ITEMS,
+  ...EXPERIENCE_ITEMS,
+  ...CUISINE_ITEMS,
+  ...EVENT_ITEMS
+];
+
+// Keep backward compatibility for other components if needed, or point them to this new source
+export const CULTURAL_EVENTS = DISCOVER_CONTENT.filter(i => i.category === 'event');
+export const CULTURE_HIGHLIGHTS = DISCOVER_CONTENT.filter(i => i.category === 'culture');
+export const SIGNATURE_DETAILS = DISCOVER_CONTENT.filter(i => i.category === 'experience');
+export const SRI_LANKAN_CUISINE = DISCOVER_CONTENT.filter(i => i.category === 'cuisine');

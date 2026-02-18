@@ -29,7 +29,7 @@ export const CuisineShowcase = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {SRI_LANKAN_CUISINE.map((dish, index) => (
+                    {SRI_LANKAN_CUISINE.slice(0, 6).map((dish, index) => (
                         <motion.div
                             key={dish.id}
                             initial={{ opacity: 0, y: 20 }}
@@ -41,23 +41,17 @@ export const CuisineShowcase = () => {
                             <div className="relative h-[200px] overflow-hidden">
                                 <ImageWithFallback
                                     src={dish.image}
-                                    alt={dish.name}
+                                    alt={dish.title}
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 />
-                                <div className="absolute top-3 right-3">
-                                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${spiceColors[dish.spiceLevel] || 'bg-gray-100'}`}>
-                                        <Flame className="w-3 h-3" />
-                                        {dish.spiceLevel}
-                                    </span>
-                                </div>
                             </div>
                             <div className="p-5">
                                 <h3 className="text-lg font-bold text-base-content mb-1 group-hover:text-primary transition-colors font-display">
-                                    {dish.name}
+                                    {dish.title}
                                 </h3>
                                 <p className="text-xs text-accent font-medium mb-2">{dish.region}</p>
                                 <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3">
-                                    {dish.description}
+                                    {dish.shortDescription}
                                 </p>
                             </div>
                         </motion.div>

@@ -20,7 +20,7 @@ export const CulturalEvents = () => {
                             Experience vibrant festivals, ancient rituals, and living traditions that have shaped the island for millennia.
                         </p>
                     </div>
-                    <Link href="/events" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
+                    <Link href="/discover#events" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
                         View all events & festivals
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Link>
@@ -40,7 +40,7 @@ export const CulturalEvents = () => {
                             <div className="relative h-48 shrink-0 overflow-hidden">
                                 <ImageWithFallback
                                     src={event.image}
-                                    alt={event.name}
+                                    alt={event.title}
                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                 />
                                 <div className="absolute top-4 left-4 bg-secondary text-white px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md">
@@ -53,13 +53,13 @@ export const CulturalEvents = () => {
                                     <span>{event.location}</span>
                                 </div>
                                 <h3 className="text-lg font-bold text-base-content mb-2 group-hover:text-primary transition-colors font-display line-clamp-1">
-                                    {event.name}
+                                    {event.title}
                                 </h3>
                                 <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3 mb-4 grow">
-                                    {event.description}
+                                    {event.shortDescription}
                                 </p>
                                 <div className="flex flex-wrap gap-1.5 mt-auto">
-                                    {event.highlights.map((h) => (
+                                    {(event.highlights || []).map((h) => (
                                         <span key={h} className="text-[10px] bg-primary/5 text-primary px-2.5 py-1 rounded-full font-medium">
                                             {h}
                                         </span>

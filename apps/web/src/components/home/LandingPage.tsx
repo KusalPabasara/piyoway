@@ -214,7 +214,7 @@ export const LandingPage = () => {
                                 Iconic adventures that define Sri Lanka — from ancient rock fortresses to world-famous train journeys.
                             </p>
                         </div>
-                        <Link href="/explore" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
+                        <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
                             Browse all experiences
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </Link>
