@@ -3,7 +3,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { REGIONS } from '../../data/MockData';
+import { REGIONS } from '../../data/regions';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const DiscoverRegions = () => {

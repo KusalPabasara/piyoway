@@ -1,12 +1,87 @@
 import { DiscoverItem } from './types';
 
+export const FEATURED_EXPERIENCES = [
+    {
+        id: '1',
+        name: 'The Pekoe Trail',
+        location: 'Central Highlands',
+        image: '/images/experiences/pekoe-trail.jpg',
+        description: 'A 300km walking trail through tea plantations and hill country villages.'
+    },
+    {
+        id: '2',
+        name: 'Train to Ella',
+        location: 'Kandy to Ella',
+        image: '/images/experiences/train-to-ella.jpg',
+        description: 'One of the most scenic train journeys in the world crossing the Nine Arch Bridge.'
+    },
+    {
+        id: '3',
+        name: 'Leopard Safari',
+        location: 'Yala National Park',
+        image: '/images/experiences/leopard-safari.jpg',
+        description: 'Spot the elusive leopards and elephants in the wild.'
+    }
+];
+
+export const UNIQUE_EXPERIENCES = [
+    {
+        id: 'stilt-fishing',
+        name: 'Stilt Fishing',
+        tagline: 'An ancient fishing tradition found nowhere else on earth',
+        image: 'https://images.unsplash.com/photo-1560060141-72901682a833?auto=format&fit=crop&q=80',
+        location: 'Weligama & Koggala Coast',
+        description: 'Watch fishermen perched on wooden poles rising from the Indian Ocean, a centuries-old technique unique to southern Sri Lanka.',
+    },
+    {
+        id: 'ceylon-tea',
+        name: 'Ceylon Tea Trails',
+        tagline: 'Walk through the world\'s finest tea gardens',
+        image: 'https://images.unsplash.com/photo-1544451822-38e32b887c08?auto=format&fit=crop&q=80',
+        location: 'Central Highlands — Nuwara Eliya',
+        description: 'Tour a working tea estate, hand-pick leaves with Tamil pickers, and taste the freshest cup of Ceylon tea at its origin.',
+    },
+    {
+        id: 'ayurveda',
+        name: 'Traditional Ayurveda',
+        tagline: '3,000 years of natural healing wisdom',
+        image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
+        location: 'Bentota & Beruwala',
+        description: 'Immerse yourself in authentic Ayurvedic treatments — herbal baths, oil massages, and wellness retreats refined over millennia.',
+    },
+    {
+        id: 'tuktuk-safari',
+        name: 'Tuk-Tuk Adventure',
+        tagline: 'See the island the way locals do',
+        image: 'https://images.unsplash.com/photo-1582208037628-8686d11f71df?auto=format&fit=crop&q=80',
+        location: 'Colombo & Countryside',
+        description: 'Rent a colorful three-wheeler and navigate bustling Colombo streets or wind through rural villages with the wind in your hair.',
+    },
+    {
+        id: 'gem-mining',
+        name: 'Sapphire & Gem Mining',
+        tagline: 'The island of gems — Ratnapura awaits',
+        image: 'https://images.unsplash.com/photo-1615655114865-4cc16e6ae00a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
+        location: 'Ratnapura — City of Gems',
+        description: 'Visit traditional gem mines, watch artisans cut blue sapphires, and learn about Sri Lanka\'s 2,000-year gemstone legacy.',
+    },
+    {
+        id: 'cooking-class',
+        name: 'Sri Lankan Cooking Class',
+        tagline: 'Master the art of spice and fire',
+        image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
+        location: 'Galle, Kandy, Ella',
+        description: 'Learn to prepare authentic rice & curry, hoppers, and coconut sambol in a village kitchen with local cooks as your guide.',
+    },
+];
+
 export const EXPERIENCE_ITEMS: DiscoverItem[] = [
     {
         id: 'sigiriya',
         category: 'experience',
         title: 'Sigiriya: The Lion Rock',
         subtitle: 'The 8th Wonder of the World',
-        image: '/images/pois/sigiriya.jpg',
+        image: '/images/home/Sigiriya.jpg',
         shortDescription: 'Climb the ancient rock fortress built by King Kasyapa, featuring frescoes, the Mirror Wall, and water gardens.',
         longDescription: 'Rising 200 meters from the jungle, Sigiriya is an ancient rock fortress and palace built by King Kasyapa in the 5th century. It is an engineering marvel with functioning hydraulic systems. The climb takes you past the famous "Mirror Wall" (ancient graffiti) and the beautiful frescoes of the "Cloud Maidens" before reaching the lion paw entrance at the summit.',
         tips: ['Best time: 7 AM or 3:30 PM to avoid heat', 'Wear gripping shoes', 'Watch out for cheeky monkeys'],
@@ -21,7 +96,7 @@ export const EXPERIENCE_ITEMS: DiscoverItem[] = [
         category: 'experience',
         title: 'Kandy to Ella Train',
         subtitle: 'The Most Beautiful Journey',
-        image: '/images/featured/train-to-ella.jpg',
+        image: '/images/experiences/train-to-ella.jpg',
         shortDescription: 'A 7-hour scenic ride through misty tea plantations, pine forests, and waterfalls.',
         longDescription: 'Often cited as the most beautiful train ride in the world, this journey takes you through the heart of Sri Lanka\'s hill country. The blue train winds through emerald tea estates, crosses the Nine Arch Bridge, and passes through clouds. The open doors allow you to feel the cool mountain breeze and buy spicy "wade" snacks from hopping vendors.',
         tips: ['Book reserved seats 30 days ahead', 'Sit on the RIGHT side for Kandy-Nuwara Eliya leg', 'Sit on the LEFT for Nuwara Eliya-Ella leg'],

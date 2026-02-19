@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import { FEATURED_EXPERIENCES } from '../../data/MockData';
+import { FEATURED_EXPERIENCES } from '../../data/experiences';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const FeaturedExperiences = () => {

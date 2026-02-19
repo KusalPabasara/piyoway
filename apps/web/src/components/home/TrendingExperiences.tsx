@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { Star, TrendingUp, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { TRENDING_EXPERIENCES } from '../../data/MockData';
+import { TRENDING_EXPERIENCES } from '../../data/home';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const TrendingExperiences = () => {

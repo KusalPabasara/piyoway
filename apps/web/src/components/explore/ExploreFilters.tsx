@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Filter, X } from 'lucide-react';
-import { REGIONS, CATEGORIES } from '../../data/MockData';
+import { CATEGORIES } from '../../data/categories';
+import { REGIONS } from '../../data/regions';
 
 interface ExploreFiltersProps {
     selectedRegion: string | null;
@@ -60,8 +61,8 @@ export const ExploreFilters = ({
                                 key={region.id}
                                 onClick={() => handleRegionClick(region.id)}
                                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-all ${selectedRegion === region.id
-                                        ? 'bg-primary text-white font-medium shadow-md'
-                                        : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+                                    ? 'bg-primary text-white font-medium shadow-md'
+                                    : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
                                     }`}
                             >
                                 <span>{region.name}</span>
@@ -82,8 +83,8 @@ export const ExploreFilters = ({
                                 key={cat.id}
                                 onClick={() => handleCategoryClick(cat.id)}
                                 className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${selectedCategory === cat.id
-                                        ? 'bg-secondary text-white border-secondary shadow-sm'
-                                        : 'bg-white text-gray-600 border-gray-200 hover:border-secondary hover:text-secondary'
+                                    ? 'bg-secondary text-white border-secondary shadow-sm'
+                                    : 'bg-white text-gray-600 border-gray-200 hover:border-secondary hover:text-secondary'
                                     }`}
                             >
                                 {cat.name}
