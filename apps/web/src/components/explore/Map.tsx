@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, GeoJSON, useMap, Marker, Popup } from 'react-leaflet';
+import { useEffect, useRef, useState } from 'react';
+import { MapContainer, TileLayer, GeoJSON, useMap, Marker, Popup, ZoomControl } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import PROVINCES from '../../data/geo/provinces.json';
 import DISTRICTS from '../../data/geo/districts.json';
 import { DISTRICTS_BY_PROVINCE } from '../../data/geo/provinceDistricts';
 import L from 'leaflet';
-import { DiscoverItem } from '../../data/types'; // Import DiscoverItem type
+import { DiscoverItem } from '../../data/types';
 import Link from 'next/link';
+import { Maximize2, Minimize2 } from 'lucide-react';
 
 // Fix for default marker icons
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -18,33 +19,59 @@ L.Icon.Default.mergeOptions({
     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
-// Custom Icons
-const createCustomIcon = (color: string) => new L.Icon({
-    iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
-    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41]
+// Category-specific Div Icons with emojis
+const createCategoryIcon = (emoji: string, color: string) => L.divIcon({
+    html: `<div style="
+        background: ${color};
+        width: 36px;
+        height: 36px;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    ">
+        <span style="transform: rotate(45deg); font-size: 16px; line-height: 1;">${emoji}</span>
+    </div>`,
+    className: 'custom-category-marker',
+    iconSize: [36, 36],
+    iconAnchor: [18, 36],
+    popupAnchor: [0, -36],
 });
 
-const icons = {
-    culture: createCustomIcon('violet'),
-    cuisine: createCustomIcon('orange'),
-    experience: createCustomIcon('green'),
-    event: createCustomIcon('red'),
-    default: createCustomIcon('blue')
+const categoryIcons: Record<string, L.DivIcon> = {
+    heritage: createCategoryIcon('🏛️', '#8B5CF6'),
+    nature: createCategoryIcon('🌿', '#10B981'),
+    experience: createCategoryIcon('⭐', '#F59E0B'),
+    cuisine: createCategoryIcon('🍽️', '#EF4444'),
+    culture: createCategoryIcon('🎭', '#8B5CF6'),
+    event: createCategoryIcon('🎉', '#EC4899'),
+};
+
+const defaultIcon = createCategoryIcon('📍', '#3B82F6');
+
+// Map region filter ID to province name
+const REGION_TO_PROVINCE: Record<string, string> = {
+    'south': 'Southern Province',
+    'triangle': 'North Central Province',
+    'hills': 'Central Province',
+    'east': 'Eastern Province',
+    'wildlife': 'Uva Province',
+    'urban': 'Western Province',
 };
 
 interface MapProps {
     selectedProvince: string | null;
+    selectedRegion?: string | null;
     onProvinceSelect: (provinceName: string | null) => void;
-    pois?: DiscoverItem[]; // Add POIs prop
+    pois?: DiscoverItem[];
     onAddToTrip?: (poi: DiscoverItem) => void;
     onDistrictSelect?: (districtName: string | null) => void;
 }
 
-// Coordinates for all 9 provinces (Keys must match shapeName in provinces.json)
+// Province center coordinates
 const PROVINCE_CENTERS: Record<string, { lat: number, lng: number, zoom: number }> = {
     "Central Province": { lat: 7.2, lng: 80.6, zoom: 9 },
     "Eastern Province": { lat: 7.8, lng: 81.5, zoom: 9 },
@@ -65,18 +92,57 @@ function MapUpdater({ center, zoom }: { center: [number, number], zoom: number }
     return null;
 }
 
-const Map = ({ selectedProvince, onProvinceSelect, pois = [], onAddToTrip, onDistrictSelect }: MapProps) => {
+// Sync selectedRegion → province on map
+function RegionSyncer({ selectedRegion, onProvinceSelect }: { selectedRegion?: string | null, onProvinceSelect: (p: string | null) => void }) {
+    useEffect(() => {
+        if (selectedRegion) {
+            const provinceName = REGION_TO_PROVINCE[selectedRegion];
+            if (provinceName) {
+                onProvinceSelect(provinceName);
+            }
+        }
+    }, [selectedRegion, onProvinceSelect]);
+    return null;
+}
+
+const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], onAddToTrip, onDistrictSelect }: MapProps) => {
     const mapRef = useRef<L.Map | null>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [isFullscreen, setIsFullscreen] = useState(false);
 
     useEffect(() => {
         return () => {
-            // Cleanup map instance on unmount to prevent "Map container is already initialized" error
             if (mapRef.current) {
                 mapRef.current.remove();
                 mapRef.current = null;
             }
         };
     }, []);
+
+    // Handle fullscreen change (e.g. user presses Escape)
+    useEffect(() => {
+        const handleFSChange = () => {
+            setIsFullscreen(!!document.fullscreenElement);
+        };
+        document.addEventListener('fullscreenchange', handleFSChange);
+        return () => document.removeEventListener('fullscreenchange', handleFSChange);
+    }, []);
+
+    const toggleFullscreen = () => {
+        if (!containerRef.current) return;
+        if (!document.fullscreenElement) {
+            containerRef.current.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    };
+
+    // Map invalidateSize after fullscreen toggle
+    useEffect(() => {
+        if (mapRef.current) {
+            setTimeout(() => mapRef.current?.invalidateSize(), 300);
+        }
+    }, [isFullscreen]);
 
     // Default view (Sri Lanka Center)
     let center: [number, number] = [7.8731, 80.7718];
@@ -90,11 +156,10 @@ const Map = ({ selectedProvince, onProvinceSelect, pois = [], onAddToTrip, onDis
 
     const provinceStyle = (feature: any) => {
         const isSelected = selectedProvince === feature.properties.shapeName;
-        // If a province is selected, others are dimmed. If none selected, all are default blue.
         const isOthersDimmed = selectedProvince && !isSelected;
 
         return {
-            fillColor: isSelected ? '#10b981' : isOthersDimmed ? '#9ca3af' : '#3b82f6', // Emerald if selected, Gray if inactive, Blue default
+            fillColor: isSelected ? '#10b981' : isOthersDimmed ? '#9ca3af' : '#3b82f6',
             weight: isSelected ? 2 : 1,
             opacity: 1,
             color: 'white',
@@ -103,39 +168,36 @@ const Map = ({ selectedProvince, onProvinceSelect, pois = [], onAddToTrip, onDis
         };
     };
 
-    const districtStyle = (feature: any) => {
-        return {
-            fillColor: '#10b981', // Emerald-500
-            weight: 2,
-            opacity: 1,
-            color: 'white',
-            dashArray: '3',
-            fillOpacity: 0.4
-        };
-    };
+    const districtStyle = () => ({
+        fillColor: '#10b981',
+        weight: 2,
+        opacity: 1,
+        color: 'white',
+        dashArray: '3',
+        fillOpacity: 0.4
+    });
 
     const onEachProvince = (feature: any, layer: L.Layer) => {
         const provinceName = feature.properties.shapeName;
 
         layer.on({
             mouseover: (e) => {
-                const layer = e.target;
-                if (selectedProvince !== provinceName) { // Only highlight if not the currently selected one (optional)
-                    layer.setStyle({
+                const target = e.target;
+                if (selectedProvince !== provinceName) {
+                    target.setStyle({
                         weight: 3,
                         color: '#666',
                         fillOpacity: 0.5
                     });
-                    layer.bringToFront();
+                    target.bringToFront();
                 }
             },
             mouseout: (e) => {
-                const layer = e.target;
-                // Reset style based on selection state
+                const target = e.target;
                 const isSelected = selectedProvince === provinceName;
                 const isOthersDimmed = selectedProvince && !isSelected;
 
-                (layer as L.Path).setStyle({
+                (target as L.Path).setStyle({
                     weight: isSelected ? 2 : 1,
                     color: 'white',
                     fillOpacity: isSelected ? 0.4 : isOthersDimmed ? 0.3 : 0.2,
@@ -146,32 +208,21 @@ const Map = ({ selectedProvince, onProvinceSelect, pois = [], onAddToTrip, onDis
                 onProvinceSelect(provinceName);
             }
         });
+        layer.bindTooltip(provinceName.replace(' Province', ''), { sticky: true, direction: 'center', className: 'province-tooltip' });
     };
 
     const onEachDistrict = (feature: any, layer: L.Layer) => {
         const districtName = feature.properties.shapeName;
         layer.on({
             mouseover: (e) => {
-                const layer = e.target;
-                layer.setStyle({
-                    weight: 3,
-                    color: '#333',
-                    fillOpacity: 0.7
-                });
+                e.target.setStyle({ weight: 3, color: '#333', fillOpacity: 0.7 });
             },
             mouseout: (e) => {
-                const layer = e.target;
-                (layer as L.Path).setStyle({
-                    weight: 2,
-                    color: 'white',
-                    fillOpacity: 0.4
-                });
+                (e.target as L.Path).setStyle({ weight: 2, color: 'white', fillOpacity: 0.4 });
             },
             click: (e) => {
                 L.DomEvent.stopPropagation(e.originalEvent);
-                if (onDistrictSelect) {
-                    onDistrictSelect(districtName);
-                }
+                if (onDistrictSelect) onDistrictSelect(districtName);
             }
         });
         layer.bindTooltip(districtName, { sticky: true, direction: 'center' });
@@ -186,36 +237,63 @@ const Map = ({ selectedProvince, onProvinceSelect, pois = [], onAddToTrip, onDis
         }
         : PROVINCES;
 
+    const getPoiIcon = (category: string) => categoryIcons[category] || defaultIcon;
+
     return (
-        <div className="relative w-full h-full">
-            {selectedProvince && (
+        <div ref={containerRef} className={`relative w-full h-full ${isFullscreen ? 'bg-base-100' : ''}`}>
+            {/* Controls overlay */}
+            <div className="absolute top-3 right-3 z-[1000] flex flex-col gap-2">
+                {selectedProvince && (
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onProvinceSelect(null);
+                        }}
+                        className="px-3 py-2 bg-white/90 backdrop-blur-sm text-slate-800 text-xs font-medium rounded-lg shadow-lg hover:bg-white transition-all flex items-center gap-1.5"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12" /><path d="M3 3v9h9" /></svg>
+                        Reset
+                    </button>
+                )}
                 <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onProvinceSelect(null);
-                    }}
-                    className="absolute top-4 right-4 z-[1000] px-4 py-2 bg-white/90 backdrop-blur-sm text-slate-800 text-sm font-medium rounded-full shadow-lg hover:bg-white transition-all flex items-center gap-2"
+                    onClick={toggleFullscreen}
+                    className="p-2 bg-white/90 backdrop-blur-sm text-slate-800 rounded-lg shadow-lg hover:bg-white transition-all"
+                    title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12" /><path d="M3 3v9h9" /></svg>
-                    Reset View
+                    {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                 </button>
-            )}
+            </div>
+
+            {/* Map Legend */}
+            <div className="absolute bottom-3 left-3 z-[1000] bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-lg text-xs">
+                <div className="font-semibold mb-1.5 text-slate-700">Legend</div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+                    <span className="flex items-center gap-1"><span>🏛️</span> Heritage</span>
+                    <span className="flex items-center gap-1"><span>🌿</span> Nature</span>
+                    <span className="flex items-center gap-1"><span>⭐</span> Experience</span>
+                    <span className="flex items-center gap-1"><span>🍽️</span> Food</span>
+                </div>
+            </div>
+
             <MapContainer
                 ref={mapRef}
                 center={center}
                 zoom={zoom}
-                scrollWheelZoom={false}
-                doubleClickZoom={false}
-                dragging={false}
+                scrollWheelZoom={true}
+                doubleClickZoom={true}
+                dragging={true}
                 zoomControl={false}
-                touchZoom={false}
+                touchZoom={true}
                 attributionControl={false}
-                maxBounds={[[5.5, 79.0], [10.0, 82.5]]} // Restrict to Sri Lanka
-                maxBoundsViscosity={1.0}
+                maxBounds={[[4.5, 78.0], [11.0, 83.5]]}
+                maxBoundsViscosity={0.8}
+                minZoom={7}
+                maxZoom={16}
                 className="w-full h-full min-h-[400px] rounded-xl z-0 bg-base-100"
                 style={{ width: '100%', height: '100%' }}
             >
                 <MapUpdater center={center} zoom={zoom} />
+                <ZoomControl position="bottomright" />
                 <TileLayer
                     url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
@@ -233,21 +311,22 @@ const Map = ({ selectedProvince, onProvinceSelect, pois = [], onAddToTrip, onDis
                         <Marker
                             key={poi.id}
                             position={[poi.coordinates.lat, poi.coordinates.lng]}
-                            icon={icons[poi.category as keyof typeof icons] || icons.default}
+                            icon={getPoiIcon(poi.category)}
                         >
-                            <Popup className="custom-popup">
-                                <div className="p-2 min-w-[200px]">
-                                    <div className="relative h-32 w-full mb-3 rounded-lg overflow-hidden">
+                            <Popup className="custom-popup" maxWidth={260}>
+                                <div className="p-1 min-w-[220px]">
+                                    <div className="relative h-28 w-full mb-2 rounded-lg overflow-hidden">
                                         <img src={poi.image} alt={poi.title} className="w-full h-full object-cover" />
-                                        <div className="absolute top-2 right-2 px-2 py-1 bg-white/90 backdrop-blur rounded text-xs font-bold uppercase tracking-wider text-slate-800">
+                                        <div className="absolute top-1.5 right-1.5 px-2 py-0.5 bg-white/90 backdrop-blur rounded text-[10px] font-bold uppercase tracking-wider text-slate-800">
                                             {poi.category}
                                         </div>
                                     </div>
-                                    <h3 className="font-bold text-lg leading-tight mb-1 text-slate-800">{poi.title}</h3>
-                                    <p className="text-xs text-slate-500 mb-3 line-clamp-2">{poi.shortDescription}</p>
+                                    <h3 className="font-bold text-sm leading-tight mb-0.5 text-slate-800">{poi.title}</h3>
+                                    {poi.location && <p className="text-[10px] text-slate-500 mb-1">📍 {poi.location}</p>}
+                                    <p className="text-xs text-slate-500 mb-2 line-clamp-2">{poi.shortDescription}</p>
                                     <div className="flex gap-2">
                                         <Link
-                                            href={`/discover?${poi.category}=${poi.id}`}
+                                            href={`/explore/${poi.id}`}
                                             className="btn btn-sm btn-outline btn-primary flex-1 text-xs"
                                         >
                                             Details

@@ -4,9 +4,9 @@ import { useState, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
-import { SriLankaMap } from "../../components/explore/SriLankaMap";
 import { AddToTripModal } from "../../components/explore/AddToTripModal";
-import { DISCOVER_CONTENT, REGIONS, CATEGORIES } from "../../data";
+import { POIS } from "../../data/attractions";
+import { REGIONS, CATEGORIES } from "../../data";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 import { DiscoverItem } from "../../data/types";
@@ -34,18 +34,18 @@ function ExploreContent() {
     const [poiForTrip, setPoiForTrip] = useState<DiscoverItem | null>(null);
 
     const filteredContent = useMemo(() => {
-        return DISCOVER_CONTENT.filter(item => {
+        return POIS.filter(item => {
             // Region Filter
             let matchRegion = true;
             if (selectedRegion) {
                 const regionMetadata = REGIONS.find(r => r.id === selectedRegion);
-                // Fuzzy match location or use tags/region field if available
                 if (regionMetadata) {
                     const loc = (item.location || '').toLowerCase();
                     const regName = regionMetadata.name.toLowerCase();
                     const subRegs = regionMetadata.subRegions.map(s => s.toLowerCase());
+                    const itemRegion = (item.region || '').toLowerCase();
 
-                    matchRegion = loc.includes(regName) || subRegs.some(s => loc.includes(s)) || (item.region || '').toLowerCase().includes(regName);
+                    matchRegion = loc.includes(regName) || subRegs.some(s => loc.includes(s)) || itemRegion.includes(regName);
                 }
             }
 
@@ -53,12 +53,18 @@ function ExploreContent() {
             let matchCategory = true;
             if (selectedCategory) {
                 const catLower = selectedCategory.toLowerCase();
-                // Map old/display categories to data categories
-                if (catLower === 'food') matchCategory = item.category === 'cuisine';
-                else if (catLower === 'heritage') matchCategory = item.category === 'culture' || item.tags.includes('History');
-                else if (catLower === 'nature') matchCategory = item.category === 'experience' && (item.tags.includes('Wildlife') || item.tags.includes('Nature'));
-                else if (catLower === 'beaches') matchCategory = item.tags.includes('Beach') || item.tags.includes('Ocean');
-                else matchCategory = item.category === catLower;
+                if (catLower === 'beaches') {
+                    matchCategory = item.tags?.some(t => t.toLowerCase().includes('beach') || t.toLowerCase().includes('ocean') || t.toLowerCase().includes('swimming')) || false;
+                } else if (catLower === 'heritage') {
+                    matchCategory = item.category === 'heritage';
+                } else if (catLower === 'nature') {
+                    // Nature but exclude things that are primarily beaches
+                    matchCategory = item.category === 'nature' && !item.tags?.some(t => t.toLowerCase() === 'beach');
+                } else if (catLower === 'experience') {
+                    matchCategory = item.category === 'experience';
+                } else {
+                    matchCategory = item.category === catLower;
+                }
             }
 
             // Search Filter
@@ -91,6 +97,11 @@ function ExploreContent() {
     const toggleRegion = (id: string) => {
         const next = selectedRegion === id ? null : id;
         setSelectedRegion(next);
+        // Reset province/district when region changes via filter
+        if (next === null) {
+            setSelectedProvince(null);
+            setSelectedDistrict(null);
+        }
     };
 
     const toggleCategory = (id: string) => {
@@ -109,15 +120,15 @@ function ExploreContent() {
             <main className="min-h-screen bg-base-100 text-base-content pt-20">
 
                 {/* Hero Section */}
-                <section className="bg-gradient-to-br from-primary/5 via-base-100 to-secondary/5 pb-8">
-                    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-10">
+                <section className="bg-gradient-to-br from-primary/5 via-base-100 to-secondary/5 pb-6">
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8 sm:pt-10">
                         <PageHeader
                             title="Explore Sri Lanka"
                             subtitle="Discover ancient wonders, pristine beaches, and vibrant culture."
                         />
 
                         {/* Search */}
-                        <div className="relative max-w-xl mx-auto mt-2 mb-6">
+                        <div className="relative max-w-xl mx-auto mt-2 mb-5">
                             <input
                                 type="text"
                                 placeholder="Search destinations, attractions..."
@@ -133,15 +144,16 @@ function ExploreContent() {
                             )}
                         </div>
 
-                        {/* Compact Filters */}
-                        <div className="flex flex-wrap items-center gap-2 justify-center">
-                            <SlidersHorizontal className="w-4 h-4 text-base-content/40 mr-1" />
+                        {/* Compact Filters — horizontally scrollable on mobile */}
+                        <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
+                            <SlidersHorizontal className="w-4 h-4 text-base-content/40 mr-1 shrink-0" />
 
+                            {/* Region pills */}
                             {REGIONS.map(r => (
                                 <button
                                     key={r.id}
                                     onClick={() => toggleRegion(r.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${selectedRegion === r.id
+                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 ${selectedRegion === r.id
                                         ? "bg-primary text-white border-primary shadow-sm"
                                         : "bg-base-100 text-base-content/60 border-base-300 hover:border-primary hover:text-primary"
                                         }`}
@@ -150,13 +162,14 @@ function ExploreContent() {
                                 </button>
                             ))}
 
-                            <div className="w-px h-5 bg-base-300 mx-1 hidden sm:block" />
+                            <div className="w-px h-5 bg-base-300 mx-1 shrink-0" />
 
+                            {/* Category pills */}
                             {CATEGORIES.map(c => (
                                 <button
                                     key={c.id}
                                     onClick={() => toggleCategory(c.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${selectedCategory === c.id
+                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 ${selectedCategory === c.id
                                         ? "bg-secondary text-white border-secondary shadow-sm"
                                         : "bg-base-100 text-base-content/60 border-base-300 hover:border-secondary hover:text-secondary"
                                         }`}
@@ -166,20 +179,21 @@ function ExploreContent() {
                             ))}
 
                             {hasFilters && (
-                                <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2">
+                                <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2 shrink-0">
                                     <X className="w-3 h-3" /> Clear
                                 </button>
                             )}
-
-                            {selectedDistrict && (
-                                <div className="w-full flex justify-center mt-2">
-                                    <span className="badge badge-primary gap-1">
-                                        <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedDistrict(null)} />
-                                        {selectedDistrict}
-                                    </span>
-                                </div>
-                            )}
                         </div>
+
+                        {/* Active district badge */}
+                        {selectedDistrict && (
+                            <div className="flex justify-center mt-2">
+                                <span className="badge badge-primary gap-1">
+                                    <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedDistrict(null)} />
+                                    {selectedDistrict}
+                                </span>
+                            </div>
+                        )}
                     </div>
                 </section>
 
@@ -196,7 +210,7 @@ function ExploreContent() {
                             </div>
 
                             {filteredContent.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-5 pb-20">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-5 pb-20">
                                     {filteredContent.map(item => (
                                         <div
                                             key={item.id}
@@ -212,9 +226,9 @@ function ExploreContent() {
                                                 region={item.location || item.region || 'Sri Lanka'}
                                                 category={item.category}
                                                 image={item.image}
-                                                rating={4.8} // Default rating as data might be missing it
-                                                price={item.category === 'cuisine' ? '$' : '$$'}
-                                                duration={'2-3 hrs'}
+                                                rating={item.rating || 4.5}
+                                                price={item.price || 'Free'}
+                                                duration={item.duration || '2-3 hrs'}
                                                 tags={item.tags || []}
                                                 onClick={() => router.push(`/explore/${item.id}`)}
                                                 onAddToTrip={() => handleAddToTrip(item)}
@@ -232,13 +246,14 @@ function ExploreContent() {
                         </div>
 
                         {/* Map Sidebar (Right) */}
-                        <aside className="lg:w-[45%] xl:w-[40%] 2xl:w-[35%] shrink-0 order-1 lg:order-2 h-[50vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
+                        <aside className="lg:w-[45%] xl:w-[40%] 2xl:w-[35%] shrink-0 order-1 lg:order-2 h-[40vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
                             <div className="w-full h-full rounded-2xl overflow-hidden border border-base-300 shadow-lg relative bg-base-200">
                                 <InteractiveMap
                                     selectedProvince={selectedProvince}
+                                    selectedRegion={selectedRegion}
                                     onProvinceSelect={(p: string | null) => {
                                         setSelectedProvince(p);
-                                        setSelectedDistrict(null); // Reset district when province changes
+                                        setSelectedDistrict(null);
                                     }}
                                     onDistrictSelect={(d: string | null) => {
                                         setSelectedDistrict(d);
@@ -246,10 +261,6 @@ function ExploreContent() {
                                     pois={filteredContent}
                                     onAddToTrip={handleAddToTrip}
                                 />
-                                {/* Overlay Legend or Info could go here */}
-                                <div className="absolute bottom-4 left-4 right-4 z-[400] bg-base-100/90 backdrop-blur px-4 py-2 rounded-xl text-xs shadow-sm border border-base-200/50 text-center pointer-events-none">
-                                    Click a province to explore districts
-                                </div>
                             </div>
                         </aside>
 
