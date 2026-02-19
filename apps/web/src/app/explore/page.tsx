@@ -6,7 +6,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
 import { SriLankaMap } from "../../components/explore/SriLankaMap";
 import { AddToTripModal } from "../../components/explore/AddToTripModal";
-import { DISCOVER_CONTENT, REGIONS, CATEGORIES } from "../../data/MockData";
+import { DISCOVER_CONTENT, REGIONS, CATEGORIES } from "../../data";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 import { DiscoverItem } from "../../data/types";

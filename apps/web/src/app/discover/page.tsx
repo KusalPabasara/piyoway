@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { DISCOVER_CONTENT, DiscoverItem } from '../../data/MockData';
+import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { DetailOverlay } from '../../components/discover/DetailOverlay';

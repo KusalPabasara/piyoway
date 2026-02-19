@@ -8,17 +8,21 @@ export * from './experiences';
 export * from './culture';
 export * from './cuisine';
 export * from './events';
+export * from './types';
 
 import { CULTURE_ITEMS } from './culture';
 import { EXPERIENCE_ITEMS } from './experiences';
 import { CUISINE_ITEMS } from './cuisine';
 import { EVENT_ITEMS } from './events';
 
+/**
+ * Aggregated content for search and discovery across the site.
+ */
 export const DISCOVER_CONTENT = [
-  ...CULTURE_ITEMS,
-  ...EXPERIENCE_ITEMS,
-  ...CUISINE_ITEMS,
-  ...EVENT_ITEMS
+    ...CULTURE_ITEMS,
+    ...EXPERIENCE_ITEMS,
+    ...CUISINE_ITEMS,
+    ...EVENT_ITEMS
 ];
 
 export { EVENT_ITEMS as CULTURAL_EVENTS } from './events';

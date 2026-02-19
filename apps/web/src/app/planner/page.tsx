@@ -7,7 +7,7 @@ import {
     CheckCircle2, AlertCircle, Compass, ChevronRight, UtensilsCrossed
 } from "lucide-react";
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { CATEGORIES, REGIONS, QUICK_ROUTES, POIS } from '../../data/MockData';
+import { CATEGORIES, REGIONS, QUICK_ROUTES, POIS } from '../../data';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';

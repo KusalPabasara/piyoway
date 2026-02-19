@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Globe, Clock, Filter, MessageCircle } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { GUIDES } from '../../data/MockData';
+import { GUIDES } from '../../data';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 
 export default function GuidesPage() {
@@ -39,8 +39,8 @@ export default function GuidesPage() {
                                 key={spec}
                                 onClick={() => setFilter(spec)}
                                 className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${filter === spec
-                                        ? 'bg-primary text-white'
-                                        : 'bg-base-200/50 text-base-content/60 hover:bg-base-200'
+                                    ? 'bg-primary text-white'
+                                    : 'bg-base-200/50 text-base-content/60 hover:bg-base-200'
                                     }`}
                             >
                                 {spec}

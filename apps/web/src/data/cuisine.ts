@@ -1,5 +1,22 @@
 import { DiscoverItem } from './types';
 
+/**
+ * CUISINE DATA
+ * ------------------------------------------------
+ * This file contains data for the "Food" category in Explore.
+ * 
+ * USAGE:
+ * - Explore Page: Filter by 'Food' category.
+ * - 'spiceLevel': Used for UI badges (Mild, Medium, Spicy).
+ * 
+ * IMAGE LOCATION:
+ * - /public/images/cuisine/
+ * 
+ * HOW TO UPDATE:
+ * - Add new dishes with 'category: cuisine'.
+ * - 'region' should link to a valid region ID.
+ */
+
 export const CUISINE_ITEMS: DiscoverItem[] = [
     {
         id: 'cuisine-kottu',

@@ -7,7 +7,7 @@ import { apiPost } from "../../lib/api-client";
 import { Compass, Mail, Lock, Eye, EyeOff, ArrowRight, X } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { HERO_SLIDES } from "../../data/MockData";
+import { HERO_SLIDES } from "../../data";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string };

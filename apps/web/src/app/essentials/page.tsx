@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, FileText, Banknote, Sun, Train, ShieldCheck, Wifi } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { TRAVEL_ESSENTIALS } from '../../data/MockData';
+import { TRAVEL_ESSENTIALS } from '../../data';
 
 const iconMap: Record<string, React.ReactNode> = {
     FileText: <FileText className="w-6 h-6" />,

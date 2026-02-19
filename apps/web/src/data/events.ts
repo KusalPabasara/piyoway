@@ -1,5 +1,22 @@
 import { DiscoverItem } from './types';
 
+/**
+ * EVENTS DATA
+ * ------------------------------------------------
+ * This file contains data for festivals and cultural events.
+ * 
+ * USAGE:
+ * - Home Page: "Cultural Events" section.
+ * - Explore Page: Filter by 'Event' category.
+ * 
+ * IMAGE LOCATION:
+ * - /public/images/events/
+ * 
+ * FIELD NOTES:
+ * - 'month': Displayed on the event card.
+ * - 'date': Specific date or full moon day (Poya).
+ */
+
 export const EVENT_ITEMS: DiscoverItem[] = [
 
     {

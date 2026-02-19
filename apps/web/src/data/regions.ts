@@ -1,3 +1,21 @@
+/**
+ * REGIONS DATA
+ * ------------------------------------------------
+ * This file defines the 6 main travel regions of Sri Lanka.
+ * 
+ * USAGE:
+ * - Home Page: "Discover Sri Lanka" section (components/home/DiscoverRegions.tsx)
+ * - Explore Page: Filtering options and Map markers (components/explore/*)
+ * 
+ * IMAGE LOCATION:
+ * - /public/images/regions/
+ * - /public/images/home/ (some shared images)
+ * 
+ * HOW TO UPDATE:
+ * - 'id': Used for routing (e.g., /explore?region=south)
+ * - 'coords': Percentage X/Y for the interactive map placement.
+ */
+
 export const REGIONS = [
     {
         id: 'south',

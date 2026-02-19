@@ -1,3 +1,39 @@
+/**
+ * HOME PAGE DATA
+ * ------------------------------------------------
+ * This file contains all the static content for the Home Page.
+ * 
+ * SECTIONS:
+ * 1. HERO_SLIDES: Main slider at the top of the home page.
+ *    - Images: /public/images/home/{filename}.jpg
+ *    - Usage: components/home/Hero.tsx
+ * 
+ * 2. SEASONAL_HIGHLIGHTS: "Best Time to Visit" section.
+ *    - Images: /public/images/home/{filename}.jpg
+ *    - Usage: components/home/SeasonalHighlights.tsx
+ * 
+ * 3. TRAVEL_ESSENTIALS: "Good to Know" info cards.
+ *    - Icons: Lucide-react icons
+ *    - Usage: components/home/TravelEssentials.tsx
+ * 
+ * 4. TESTIMONIALS: User reviews.
+ *    - Images: Unsplash URLs (avatars)
+ *    - Usage: components/home/Testimonials.tsx
+ * 
+ * 5. STATS: "Why Visit Sri Lanka" numbers.
+ *    - Usage: components/home/StatsBanner.tsx
+ * 
+
+ * 
+ * 7. LOCALS: "Meet the Locals" section.
+ *    - Images: Unsplash URLs
+ *    - Usage: components/home/HumanConnection.tsx
+ * 
+ * UPDATE INSTRUCTIONS:
+ * - To add a new slide/item, duplicate an object structure and update the ID.
+ * - Ensure local images are placed in /public/images/home/
+ */
+
 export const HERO_SLIDES = [
     {
         id: 'hero-sigiriya',
@@ -171,37 +207,6 @@ export const STATS = [
     { id: 'coastline', value: 1340, suffix: 'km', label: 'Pristine Coastline', icon: 'Waves' },
     { id: 'waterfalls', value: 130, suffix: '+', label: 'Stunning Waterfalls', icon: 'Droplets' },
     { id: 'history', value: 2500, suffix: '+', label: 'Years of Rich History', icon: 'Clock' },
-];
-
-export const TRENDING_EXPERIENCES = [
-    {
-        id: 't1',
-        name: 'Hot Air Ballooning',
-        location: 'Dambulla',
-        category: 'Adventure',
-        rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1582234057635-f0932da1e84d?auto=format&fit=crop&q=80&w=600',
-        tag: 'Trending Now'
-    },
-    {
-        id: 't2',
-        name: 'Surfing Lessons',
-        location: 'Weligama',
-        category: 'Water Sports',
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1517482866657-3a17e0828552?auto=format&fit=crop&q=80&w=600',
-        tag: 'Popular'
-    },
-    {
-        id: 't3',
-        name: 'Street Food Tour',
-        location: 'Colombo',
-        category: 'Food',
-        rating: 4.7,
-
-        image: 'https://images.unsplash.com/photo-1601639017688-2cb2c9d64bef?auto=format&fit=crop&q=80&w=600',
-        tag: 'Must Try'
-    }
 ];
 
 export const LOCALS = [

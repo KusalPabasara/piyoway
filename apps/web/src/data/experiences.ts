@@ -1,5 +1,23 @@
 import { DiscoverItem } from './types';
 
+/**
+ * EXPERIENCES DATA
+ * ------------------------------------------------
+ * This file contains curated experiences and specific activities.
+ * 
+ * SECTIONS:
+ * 1. FEATURED_EXPERIENCES: Top-level highlights (Home Page).
+ * 2. UNIQUE_EXPERIENCES: Special activities (Home "Unique" section).
+ * 3. EXPERIENCE_ITEMS: General experiences navigable in Explore.
+ * 
+ * IMAGE LOCATION:
+ * - /public/images/experiences/
+ * 
+ * KEY FIELDS:
+ * - 'id': Unique identifier.
+ * - 'image': Path to image in public folder.
+ */
+
 export const FEATURED_EXPERIENCES = [
     {
         id: '1',

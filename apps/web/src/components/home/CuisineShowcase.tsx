@@ -2,7 +2,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Flame, ArrowRight } from 'lucide-react';
-import { SRI_LANKAN_CUISINE } from '../../data/MockData';
+import { SRI_LANKAN_CUISINE } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 const spiceColors: Record<string, string> = {

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
-import { TESTIMONIALS } from '../../data/MockData';
+import { TESTIMONIALS } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const Testimonials = () => {

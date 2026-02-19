@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Quote } from 'lucide-react';
-import { LOCALS } from '../../data/MockData';
+import { LOCALS } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const HumanConnection = () => {

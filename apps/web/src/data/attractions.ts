@@ -1,3 +1,22 @@
+/**
+ * ATTRACTIONS / POIS DATA
+ * ------------------------------------------------
+ * This file contains specific points of interest (Points of Interest).
+ * 
+ * USAGE:
+ * - Explore Page: Main content grid (components/explore/*)
+ * - Map: Markers on the interactive map.
+ * - Detail Overlay: "Quick View" modal when clicking an item.
+ * 
+ * IMAGE LOCATION:
+ * - /public/images/attractions/
+ * 
+ * HOW TO UPDATE:
+ * - 'category': Must match one of the categories in categories.ts
+ * - 'region': Must match a region name from regions.ts
+ * - 'coordinates' (if added): Lat/Lng for map placement.
+ */
+
 export const POIS = [
     {
         id: 'galle-fort',

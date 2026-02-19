@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { PageHeader } from "../../components/ui/PageHeader";
-import { CATEGORIES, HERO_SLIDES } from "../../data/MockData";
+import { CATEGORIES, HERO_SLIDES } from "../../data";
 import {
     Save, User as UserIcon, MapPin, Compass, Heart, Calendar,
     ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3

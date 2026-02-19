@@ -3,7 +3,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { CULTURAL_EVENTS } from '../../data/MockData';
+import { CULTURAL_EVENTS } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const CulturalEvents = () => {

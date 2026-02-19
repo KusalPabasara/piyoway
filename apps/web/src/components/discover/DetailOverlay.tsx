@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MapPin, Calendar, Info, Camera, Star } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
-import { DiscoverItem } from '../../data/MockData';
+import { DiscoverItem } from '../../data';
 
 interface DetailOverlayProps {
     item: DiscoverItem | null;

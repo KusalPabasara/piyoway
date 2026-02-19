@@ -3,7 +3,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { UNIQUE_EXPERIENCES } from '../../data/MockData';
+import { UNIQUE_EXPERIENCES } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const UniqueExperiences = () => {

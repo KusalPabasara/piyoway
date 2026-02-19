@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { POIS } from "../../../data/MockData";
+import { POIS } from "../../../data";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { useChat } from "../../../context/ChatContext";

@@ -4,7 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { HERO_SLIDES, SEASONAL_HIGHLIGHTS, FEATURED_EXPERIENCES, CATEGORIES } from '../../data/MockData';
+import { HERO_SLIDES, SEASONAL_HIGHLIGHTS } from '../../data/home';
+import { FEATURED_EXPERIENCES } from '../../data/experiences';
+import { CATEGORIES } from '../../data/categories';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { StatsBanner } from './StatsBanner';
 import { DiscoverRegions } from './DiscoverRegions';
@@ -15,7 +17,7 @@ import { Testimonials } from './Testimonials';
 import { MicroStory } from './MicroStory';
 import { SeasonalBanner } from './SeasonalBanner';
 import { HumanConnection } from './HumanConnection';
-import { TrendingExperiences } from './TrendingExperiences';
+
 
 const categoryIcons: Record<string, React.ReactNode> = {
     'Beaches': <Umbrella className="w-8 h-8" />,
@@ -200,8 +202,7 @@ export const LandingPage = () => {
             {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
             <DiscoverRegions />
 
-            {/* ═══════════════════ TRENDING EXPERIENCES (NEW) ═══════════════════ */}
-            <TrendingExperiences />
+
 
             {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
             <section className="py-24 px-4 bg-primary/[0.02]">

@@ -1,5 +1,22 @@
 import { DiscoverItem } from './types';
 
+/**
+ * CULTURE DATA
+ * ------------------------------------------------
+ * This file contains data for the "Culture" category.
+ * 
+ * USAGE:
+ * - Explore Page: Filter by 'Heritage' or 'Culture' tags.
+ * - Home Page: Cultural highlights.
+ * 
+ * IMAGE LOCATION:
+ * - /public/images/events/ (often shared with events)
+ * - /public/images/culture/ (if specific)
+ * 
+ * KEY FIELDS:
+ * - 'longDescription': Used for the detail modal.
+ */
+
 export const CULTURE_ITEMS: DiscoverItem[] = [
     {
         id: 'kandyan-dance',

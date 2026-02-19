@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import { Landmark, Waves, Droplets, Clock } from 'lucide-react';
-import { STATS } from '../../data/MockData';
+import { STATS } from '../../data';
 
 const iconMap: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-7 h-7" />,

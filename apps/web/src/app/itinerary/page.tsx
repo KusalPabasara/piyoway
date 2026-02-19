@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
 import { PageHeader } from "../../components/ui/PageHeader";
-import { REGIONS } from "../../data/MockData";
+import { REGIONS } from "../../data";
 import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft } from "lucide-react";
 import { ImageWithFallback } from "../../components/common/ImageWithFallback";
 
