@@ -48,5 +48,20 @@ export const EVENT_ITEMS: DiscoverItem[] = [
         coordinates: { lat: 9.6736, lng: 80.0298 },
         district: 'Jaffna District'
     },
+    {
+        id: 'vesak',
+        category: 'event',
+        title: 'Vesak Festival',
+        month: 'May',
+        date: 'May Full Moon',
+        location: 'Colombo & Island-wide',
+        image: 'https://images.unsplash.com/photo-1589405858862-2ac9cbb41360?auto=format&fit=crop&q=80&w=800',
+        shortDescription: 'The Festival of Lights celebrating the birth, enlightenment, and passing of Buddha.',
+        longDescription: 'Vesak is the most sacred day in the Buddhist calendar. The entire island lights up with colorful lanterns (koodu), massive illuminated pandals (thoranas) depicting jataka stories, and free food stalls (dansals) offering treats to passersby. Colombo becomes a glowing wonderland of light.',
+        highlights: ['Lantern Competitions', 'Pandals', 'Dansals (Free Food)'],
+        tags: ['Religious', 'Lights', 'Family'],
+        coordinates: { lat: 6.9271, lng: 79.8612 },
+        district: 'Colombo District'
+    },
 
 ];

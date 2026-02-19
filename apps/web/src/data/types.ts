@@ -20,4 +20,7 @@ export interface DiscoverItem {
     // Map specific
     coordinates?: { lat: number; lng: number };
     district?: string;
+    // General optional props
+    price?: string;
+    highlighted?: boolean;
 }

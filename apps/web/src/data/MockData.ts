@@ -72,7 +72,7 @@ export const REGIONS = [
     id: 'triangle',
     name: 'Cultural Triangle',
     subRegions: ['Sigiriya', 'Dambulla', 'Polonnaruwa', 'Anuradhapura'],
-    image: '/images/regions/cultural-triangle.jpg',
+    image: '/images/pois/polonaruwa.jpg',
     coords: { x: 55, y: 40 }
   },
   {
