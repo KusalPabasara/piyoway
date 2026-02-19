@@ -9,13 +9,15 @@ import { REGIONS, POIS } from "../../../data";
 import { Calendar, MapPin, Clock, Star, Share2, Printer, ArrowLeft } from "lucide-react";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 
+import { toast } from "react-hot-toast";
+
 type SavedItinerary = {
     id: string;
     userId: string;
     createdAt: string; // ISO date
     regionId: string;
     days: number;
-    pois: any[];
+    pois: (typeof POIS)[0][];
 };
 
 export default function ItineraryDetailPage({ params }: { params: { id: string } }) {
@@ -44,6 +46,36 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
             }
         }
     }, [user, loading, router, params.id]);
+
+    const handleShare = async () => {
+        if (!itinerary) return;
+
+        const shareData = {
+            title: `My Trip to ${region.name}`,
+            text: `Check out my ${itinerary.days}-day itinerary for ${region.name} on PiyoWay!`,
+            url: window.location.href,
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (err) {
+                console.log("Error sharing:", err);
+            }
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            toast.success("Link copied to clipboard!");
+        }
+    };
+
+    const handleModify = () => {
+        if (!itinerary) return;
+        // In a real app, we might pass the ID to load it
+        // For now, we'll just redirect to the planner
+        // Assuming the planner can load from a query param or we set it in local storage as "current_draft"
+        localStorage.setItem("current_draft_itinerary", JSON.stringify(itinerary));
+        router.push("/planner?loadDraft=true");
+    };
 
     if (loading || !user || !itinerary) {
         return (
@@ -78,7 +110,7 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
                             <Printer className="w-4 h-4" /> Print
                         </button>
                         <button
-                            onClick={() => alert("Link copied to clipboard!")}
+                            onClick={handleShare}
                             className="btn btn-primary btn-sm gap-2"
                         >
                             <Share2 className="w-4 h-4" /> Share
@@ -102,16 +134,16 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
 
                                 <Link href={`/explore/${poi.id}`} className="flex-1 card card-side bg-base-100 border border-base-200 hover:shadow-lg transition-all p-4 cursor-pointer">
                                     <figure className="w-24 h-24 sm:w-32 sm:h-32 shrink-0 rounded-xl overflow-hidden relative">
-                                        <ImageWithFallback src={poi.image} alt={poi.name} className="w-full h-full object-cover" />
+                                        <ImageWithFallback src={poi.image} alt={poi.title} className="w-full h-full object-cover" />
                                     </figure>
                                     <div className="card-body p-0 pl-4 py-1">
-                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{poi.name}</h3>
+                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{poi.title}</h3>
                                         <div className="flex flex-wrap gap-3 text-xs text-base-content/60 mt-1">
                                             <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {poi.duration}</span>
                                             <span className="flex items-center gap-1"><Star className="w-3 h-3 text-secondary fill-secondary" /> {poi.rating}</span>
                                             <span className="badge badge-sm badge-ghost">{poi.category}</span>
                                         </div>
-                                        <p className="text-sm mt-2 line-clamp-2">{poi.description}</p>
+                                        <p className="text-sm mt-2 line-clamp-2">{poi.shortDescription}</p>
                                     </div>
                                 </Link>
                             </div>
@@ -150,9 +182,9 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
                                 </div>
 
                                 <div className="mt-6">
-                                    <Link href="/planner" className="btn btn-outline btn-block btn-sm">
+                                    <button onClick={handleModify} className="btn btn-outline btn-block btn-sm">
                                         Modify Plan
-                                    </Link>
+                                    </button>
                                 </div>
                             </div>
                         </div>

@@ -234,7 +234,7 @@ export default function PlannerPage() {
                                                         <span className="font-bold text-primary text-sm">D{i + 1}</span>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
-                                                        <h3 className="font-bold text-base-content group-hover:text-primary transition-colors">{poi.name}</h3>
+                                                        <h3 className="font-bold text-base-content group-hover:text-primary transition-colors">{poi.title}</h3>
                                                         <div className="flex items-center gap-3 text-xs text-base-content/50 mt-1">
                                                             <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{poi.region}</span>
                                                             <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{poi.duration}</span>
@@ -254,7 +254,7 @@ export default function PlannerPage() {
                                                                 <span className="text-primary font-bold">{h.price}</span>
                                                             </div>
                                                         ))}
-                                                        {'restaurants' in poi && Array.isArray((poi as Record<string, unknown>).restaurants) && ((poi as Record<string, unknown>).restaurants as Array<{ name: string }>).slice(0, 1).map((r) => (
+                                                        {poi.restaurants && poi.restaurants.slice(0, 1).map((r) => (
                                                             <div key={r.name} className="flex items-center gap-2 text-xs bg-base-100 px-3 py-1.5 rounded-full border border-base-200">
                                                                 <UtensilsCrossed className="w-3 h-3 text-secondary" />
                                                                 <span className="font-bold">{r.name}</span>

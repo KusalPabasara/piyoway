@@ -14,6 +14,7 @@ import { CULTURE_ITEMS } from './culture';
 import { EXPERIENCE_ITEMS } from './experiences';
 import { CUISINE_ITEMS } from './cuisine';
 import { EVENT_ITEMS } from './events';
+import { POIS } from './attractions';
 
 /**
  * Aggregated content for search and discovery across the site.
@@ -22,7 +23,8 @@ export const DISCOVER_CONTENT = [
     ...CULTURE_ITEMS,
     ...EXPERIENCE_ITEMS,
     ...CUISINE_ITEMS,
-    ...EVENT_ITEMS
+    ...EVENT_ITEMS,
+    ...POIS
 ];
 
 export { EVENT_ITEMS as CULTURAL_EVENTS } from './events';

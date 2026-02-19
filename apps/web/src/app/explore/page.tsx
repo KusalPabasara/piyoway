@@ -63,9 +63,9 @@ function ExploreContent() {
 
             // Search Filter
             const matchSearch =
-                item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                item.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                item.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+                (item.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (item.shortDescription || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (item.tags || []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
             // District Filter
             let matchDistrict = true;

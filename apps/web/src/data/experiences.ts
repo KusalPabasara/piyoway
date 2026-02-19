@@ -23,14 +23,14 @@ export const FEATURED_EXPERIENCES = [
         id: '1',
         name: 'The Pekoe Trail',
         location: 'Central Highlands',
-        image: '/images/experiences/pekoe-trail.jpg',
+        image: '/images/experiences/proketail.jpg.avif',
         description: 'A 300km walking trail through tea plantations and hill country villages.'
     },
     {
         id: '2',
         name: 'Train to Ella',
         location: 'Kandy to Ella',
-        image: '/images/experiences/train-to-ella.jpg',
+        image: '/images/experiences/train.avif',
         description: 'One of the most scenic train journeys in the world crossing the Nine Arch Bridge.'
     },
     {
@@ -93,36 +93,10 @@ export const UNIQUE_EXPERIENCES = [
     },
 ];
 
-export const EXPERIENCE_ITEMS: DiscoverItem[] = [
-    {
-        id: 'sigiriya',
-        category: 'experience',
-        title: 'Sigiriya: The Lion Rock',
-        subtitle: 'The 8th Wonder of the World',
-        image: '/images/home/Sigiriya.jpg',
-        shortDescription: 'Climb the ancient rock fortress built by King Kasyapa, featuring frescoes, the Mirror Wall, and water gardens.',
-        longDescription: 'Rising 200 meters from the jungle, Sigiriya is an ancient rock fortress and palace built by King Kasyapa in the 5th century. It is an engineering marvel with functioning hydraulic systems. The climb takes you past the famous "Mirror Wall" (ancient graffiti) and the beautiful frescoes of the "Cloud Maidens" before reaching the lion paw entrance at the summit.',
-        tips: ['Best time: 7 AM or 3:30 PM to avoid heat', 'Wear gripping shoes', 'Watch out for cheeky monkeys'],
-        location: 'Dambulla / Sigiriya',
-        bestTime: 'Jan - April',
-        tags: ['Adventure', 'History', 'UNESCO'],
-        coordinates: { lat: 7.9570, lng: 80.7603 },
-        district: 'Matale District'
-    },
-    {
-        id: 'train-ella',
-        category: 'experience',
-        title: 'Kandy to Ella Train',
-        subtitle: 'The Most Beautiful Journey',
-        image: '/images/experiences/train-to-ella.jpg',
-        shortDescription: 'A 7-hour scenic ride through misty tea plantations, pine forests, and waterfalls.',
-        longDescription: 'Often cited as the most beautiful train ride in the world, this journey takes you through the heart of Sri Lanka\'s hill country. The blue train winds through emerald tea estates, crosses the Nine Arch Bridge, and passes through clouds. The open doors allow you to feel the cool mountain breeze and buy spicy "wade" snacks from hopping vendors.',
-        tips: ['Book reserved seats 30 days ahead', 'Sit on the RIGHT side for Kandy-Nuwara Eliya leg', 'Sit on the LEFT for Nuwara Eliya-Ella leg'],
-        location: 'Central Highlands',
-        tags: ['Scenic', 'Transport', 'Iconic'],
-        coordinates: { lat: 6.8781, lng: 81.0500 },
-        district: 'Badulla District'
-    },
+// Base manual items
+const BASE_EXPERIENCE_ITEMS: DiscoverItem[] = [
+    // Sigiriya removed (exists in attractions.ts)
+    // Train to Ella removed (exists in attractions.ts)
     {
         id: 'whale-watching',
         category: 'experience',
@@ -138,19 +112,42 @@ export const EXPERIENCE_ITEMS: DiscoverItem[] = [
         coordinates: { lat: 5.9482, lng: 80.4716 },
         district: 'Matara District'
     },
-    {
-        id: 'yala-safari',
-        category: 'experience',
-        title: 'Yala Leopard Safari',
-        subtitle: 'In Search of the Spotted Prince',
-        image: 'https://images.unsplash.com/photo-1625516599786-2c5545d61413?auto=format&fit=crop&q=80&w=800',
-        shortDescription: 'Explore the highest density of leopards in the world in a rugged scrubland adventure.',
-        longDescription: 'Yala National Park is famous for its Sri Lankan Leopards (Panthera pardus kotiya). Unlike in Africa, leopards here are the apex predators and are less shy. The park also hosts elephants, sloth bears, and crocodiles. Block 1 is popular, but Blocks 5 and 6 offer quieter sightings.',
-        tips: ['Best time: Feb - July (Dry season)', 'Book a full-day safari for best odds', 'Wear dust protection'],
-        location: 'Yala National Park',
-        bestTime: 'Feb - July',
-        tags: ['Wildlife', 'Adventure', 'Safari'],
-        coordinates: { lat: 6.3667, lng: 81.5333 },
-        district: 'Hambantota District'
-    }
+    // Yala Safari removed (exists in attractions.ts)
 ];
+
+/**
+ * AGGREGATE EXPORT
+ * ------------------------------------------------
+ * Merges all experience sources into a single list for the Discover page.
+ */
+export const EXPERIENCE_ITEMS: DiscoverItem[] = [
+    // Base manual items (Sigiriya, Train, etc.)
+    ...BASE_EXPERIENCE_ITEMS,
+    // Map Featured items (excluding duplicates)
+    ...FEATURED_EXPERIENCES
+        .filter(f => !['2', '3'].includes(f.id))
+        .map(f => ({
+            id: `featured-${f.id}`,
+            category: 'experience' as const,
+            title: f.name,
+            subtitle: f.location,
+            image: f.image,
+            shortDescription: f.description,
+            longDescription: f.description,
+            location: f.location,
+            tags: ['Featured', 'Must Do'],
+            highlighted: true
+        })),
+    // Map Unique items
+    ...UNIQUE_EXPERIENCES.map(u => ({
+        id: u.id,
+        category: 'experience' as const,
+        title: u.name,
+        subtitle: u.tagline,
+        image: u.image,
+        shortDescription: u.description,
+        longDescription: u.description,
+        location: u.location,
+        tags: ['Unique', 'Culture'],
+    }))
+].slice(0, 4); // Limit to top 4 experiences as requested

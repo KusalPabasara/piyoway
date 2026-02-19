@@ -1,6 +1,6 @@
 export interface DiscoverItem {
     id: string;
-    category: 'culture' | 'cuisine' | 'experience' | 'event';
+    category: 'culture' | 'cuisine' | 'experience' | 'event' | 'heritage' | 'nature';
     title: string;
     subtitle?: string;
     image: string;
@@ -22,5 +22,7 @@ export interface DiscoverItem {
     district?: string;
     // General optional props
     price?: string;
+    rating?: number;
+    duration?: string;
     highlighted?: boolean;
 }
