@@ -92,18 +92,7 @@ function MapUpdater({ center, zoom }: { center: [number, number], zoom: number }
     return null;
 }
 
-// Sync selectedRegion → province on map
-function RegionSyncer({ selectedRegion, onProvinceSelect }: { selectedRegion?: string | null, onProvinceSelect: (p: string | null) => void }) {
-    useEffect(() => {
-        if (selectedRegion) {
-            const provinceName = REGION_TO_PROVINCE[selectedRegion];
-            if (provinceName) {
-                onProvinceSelect(provinceName);
-            }
-        }
-    }, [selectedRegion, onProvinceSelect]);
-    return null;
-}
+
 
 const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], onAddToTrip, onDistrictSelect }: MapProps) => {
     const mapRef = useRef<L.Map | null>(null);
@@ -118,6 +107,20 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
             }
         };
     }, []);
+
+    // Sync region filter → province on map (zoom in on select, zoom out on deselect)
+    useEffect(() => {
+        if (selectedRegion) {
+            const provinceName = REGION_TO_PROVINCE[selectedRegion];
+            if (provinceName) {
+                onProvinceSelect(provinceName);
+            }
+        } else {
+            // Region deselected → reset province to show full Sri Lanka
+            onProvinceSelect(null);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedRegion]);
 
     // Handle fullscreen change (e.g. user presses Escape)
     useEffect(() => {
