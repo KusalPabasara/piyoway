@@ -33,7 +33,7 @@ export default function PoiDetailPage() {
     }
 
     const hotels = poi.hotels || [];
-    const restaurants = (poi as Record<string, unknown>).restaurants as Array<{ name: string; cuisine: string; rating: number }> | undefined || [];
+    const restaurants = poi.restaurants || [];
 
     return (
         <>
@@ -44,7 +44,7 @@ export default function PoiDetailPage() {
                 <section className="relative h-[45vh] min-h-[350px] overflow-hidden">
                     <ImageWithFallback
                         src={poi.image}
-                        alt={poi.name}
+                        alt={poi.title}
                         className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -58,7 +58,7 @@ export default function PoiDetailPage() {
                         <span className="bg-secondary text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                             {poi.category}
                         </span>
-                        <h1 className="text-3xl sm:text-4xl font-bold text-white mt-3">{poi.name}</h1>
+                        <h1 className="text-3xl sm:text-4xl font-bold text-white mt-3">{poi.title}</h1>
                         <div className="flex flex-wrap items-center gap-4 mt-3 text-white/80 text-sm">
                             <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {poi.region}</span>
                             <span className="flex items-center gap-1"><Star className="w-4 h-4 text-orange-400 fill-orange-400" /> {poi.rating}</span>
@@ -78,9 +78,9 @@ export default function PoiDetailPage() {
                             {/* Description */}
                             <section>
                                 <h2 className="text-xl font-bold mb-3">About this destination</h2>
-                                <p className="text-base-content/80 leading-relaxed">{poi.description}</p>
+                                <p className="text-base-content/80 leading-relaxed">{poi.longDescription || poi.shortDescription}</p>
                                 <button
-                                    onClick={() => openChat(`Tell me everything about ${poi.name}. Best things to do, tips, and hidden gems.`)}
+                                    onClick={() => openChat(`Tell me everything about ${poi.title}. Best things to do, tips, and hidden gems.`)}
                                     className="mt-4 flex items-center gap-2 text-sm font-bold text-primary hover:text-primary/80 transition-colors"
                                 >
                                     <Sparkles className="w-4 h-4" /> Ask AI for more details
@@ -145,7 +145,7 @@ export default function PoiDetailPage() {
                                                     {/* Ask AI hover on hotel card too */}
                                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                         <button
-                                                            onClick={(e) => { e.stopPropagation(); openChat(`Tell me about ${hotel.name} hotel near ${poi.name}. Is it good? What are the amenities?`); }}
+                                                            onClick={(e) => { e.stopPropagation(); openChat(`Tell me about ${hotel.name} hotel near ${poi.title}. Is it good? What are the amenities?`); }}
                                                             className="flex items-center gap-1.5 bg-white/95 text-primary font-bold text-xs px-3 py-1.5 rounded-full shadow-lg"
                                                         >
                                                             <Sparkles className="w-3 h-3" /> Ask AI
@@ -180,7 +180,7 @@ export default function PoiDetailPage() {
                                                         <Star className="w-3 h-3 fill-orange-400 text-orange-400" /> {rest.rating}
                                                     </span>
                                                     <button
-                                                        onClick={() => openChat(`Tell me about ${rest.name} restaurant near ${poi.name}. What should I order?`)}
+                                                        onClick={() => openChat(`Tell me about ${rest.name} restaurant near ${poi.title}. What should I order?`)}
                                                         className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-primary/10 text-primary font-bold text-[10px] px-2 py-1 rounded-full"
                                                     >
                                                         <Sparkles className="w-3 h-3" /> Ask AI
@@ -236,7 +236,7 @@ export default function PoiDetailPage() {
                                 {/* CTA Buttons */}
                                 <div className="mt-6 space-y-3">
                                     <button
-                                        onClick={() => openChat(`I want to plan a trip to ${poi.name}. Help me create a full day itinerary including nearby attractions.`)}
+                                        onClick={() => openChat(`I want to plan a trip to ${poi.title}. Help me create a full day itinerary including nearby attractions.`)}
                                         className="btn btn-primary w-full gap-2"
                                     >
                                         <Sparkles className="w-4 h-4" /> Plan Trip with AI

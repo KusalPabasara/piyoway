@@ -8,6 +8,7 @@ import { Compass, Mail, Lock, Eye, EyeOff, ArrowRight, X } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
+import { useAuth } from "../../context/AuthContext";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string };
@@ -17,6 +18,7 @@ type AuthResponse = {
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -40,10 +42,12 @@ export default function LoginPage() {
         password
       });
 
-      localStorage.setItem("accessToken", response.data.accessToken);
-      localStorage.setItem("refreshToken", response.data.refreshToken);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-      document.cookie = `role=${response.data.user.role}; Path=/; Max-Age=86400; SameSite=Lax`;
+      // Use context login to update state immediately
+      login(
+        response.data.accessToken,
+        response.data.refreshToken,
+        response.data.user
+      );
 
       setSuccess("Welcome back! Redirecting...");
 
