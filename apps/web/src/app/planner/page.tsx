@@ -6,50 +6,36 @@ import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { AIPlannerView } from '../../components/planner/AIPlannerView';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
 import { ActionBar } from '../../components/planner/ActionBar';
+import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
 import { POIS } from '../../data';
+import dynamic from 'next/dynamic';
+
+const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m => m.TripMap), {
+    ssr: false,
+    loading: () => <div className="h-full w-full bg-base-100 flex items-center justify-center animate-pulse"><span className="loading loading-spinner loading-lg text-primary"></span></div>
+});
 
 type PlannerMode = 'ai' | 'manual';
 
 export default function TripPlannerPage() {
     const [mode, setMode] = useState<PlannerMode>('ai');
-    const [cart, setCart] = useState<TripCartData>({
-        name: 'My Sri Lanka Trip',
-        items: [],
-    });
+    const [isMapOpen, setIsMapOpen] = useState(false);
+    const { trips, activeTripId, addItem, removeItem, updateItem, setCartName } = useTripCartStore();
 
-    // Cart name change
-    const handleCartNameChange = useCallback((name: string) => {
-        setCart(prev => ({ ...prev, name }));
-    }, []);
+    // The Currently Selected Trip
+    const activeTrip = useMemo(() => {
+        if (!activeTripId) return null;
+        return trips.find(t => t.id === activeTripId) || null;
+    }, [trips, activeTripId]);
 
-    // Add item to cart
-    const handleAddItem = useCallback((item: TripCartItem) => {
-        setCart(prev => ({
-            ...prev,
-            items: [...prev.items, item],
-        }));
-    }, []);
-
-    // Remove item from cart
-    const handleRemoveItem = useCallback((id: string) => {
-        setCart(prev => ({
-            ...prev,
-            items: prev.items.filter(i => i.id !== id),
-        }));
-    }, []);
-
-    // Update item in cart
-    const handleUpdateItem = useCallback((id: string, updates: Partial<TripCartItem>) => {
-        setCart(prev => ({
-            ...prev,
-            items: prev.items.map(i => i.id === id ? { ...i, ...updates } : i),
-        }));
-    }, []);
+    // Fallback if no trip is selected (or we just arrived newly)
+    const displayCart: TripCartData = activeTrip ? activeTrip : { name: 'My Sri Lanka Trip', items: [] };
 
     // Build map markers from cart items
     const mapMarkers = useMemo(() => {
-        return cart.items
+        if (!activeTrip) return [];
+        return activeTrip.items
             .map((item) => {
                 const poi = POIS.find(
                     (p) => p.title === item.title || p.region === item.location
@@ -65,7 +51,12 @@ export default function TripPlannerPage() {
                 return null;
             })
             .filter((m): m is NonNullable<typeof m> => m !== null);
-    }, [cart.items]);
+    }, [activeTrip]);
+
+    const handleCreateFirstTrip = () => {
+        const id = useTripCartStore.getState().createTrip('My First Trip', 3, 2);
+        useTripCartStore.getState().setActiveTrip(id);
+    };
 
     return (
         <div className="min-h-screen flex flex-col bg-base-100 font-sans">
@@ -118,53 +109,98 @@ export default function TripPlannerPage() {
             </section>
 
             {/* Main Content */}
-            <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8">
+            <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 relative">
                 <div className="max-w-7xl mx-auto">
-                    <AnimatePresence mode="wait">
-                        {mode === 'ai' ? (
+                    {/* Empty State Overlay */}
+                    {!activeTripId && (
+                        <div className="absolute inset-x-4 top-8 z-50 flex justify-center">
                             <motion.div
-                                key="ai"
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -15 }}
-                                transition={{ duration: 0.3 }}
+                                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                className="bg-white p-8 rounded-3xl shadow-2xl border border-primary/10 max-w-sm w-full text-center"
                             >
-                                <AIPlannerView
-                                    cart={cart}
-                                    onCartNameChange={handleCartNameChange}
-                                    onAddToCart={handleAddItem}
-                                    onRemoveItem={handleRemoveItem}
-                                    onUpdateItem={handleUpdateItem}
-                                    mapMarkers={mapMarkers}
-                                />
+                                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <Sparkles className="w-8 h-8 text-primary" />
+                                </div>
+                                <h3 className="text-xl font-bold mb-2 text-base-content">Ready to start planning?</h3>
+                                <p className="text-sm text-base-content/60 mb-6 leading-relaxed">
+                                    You haven't created any trips yet! Create a blank trip container to start manually building, or chat with our AI to generate a full itinerary for you.
+                                </p>
+                                <button
+                                    onClick={handleCreateFirstTrip}
+                                    className="btn btn-primary w-full rounded-xl"
+                                >
+                                    Create a New Trip
+                                </button>
                             </motion.div>
-                        ) : (
-                            <motion.div
-                                key="manual"
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -15 }}
-                                transition={{ duration: 0.3 }}
-                            >
-                                <ManualBuilderView
-                                    cart={cart}
-                                    onCartNameChange={handleCartNameChange}
-                                    onAddItem={handleAddItem}
-                                    onRemoveItem={handleRemoveItem}
-                                    onUpdateItem={handleUpdateItem}
-                                    mapMarkers={mapMarkers}
-                                />
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                        </div>
+                    )}
+
+                    {/* Blur content if no active trip */}
+                    <div className={!activeTripId ? 'opacity-30 blur-sm pointer-events-none transition-all duration-500' : ''}>
+                        <AnimatePresence mode="wait">
+                            {mode === 'ai' ? (
+                                <motion.div
+                                    key="ai"
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -15 }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <AIPlannerView
+                                        cart={displayCart}
+                                        onCartNameChange={setCartName}
+                                        onAddToCart={addItem}
+                                        onRemoveItem={removeItem}
+                                        onUpdateItem={updateItem}
+                                        mapMarkers={mapMarkers}
+                                    />
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="manual"
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -15 }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <ManualBuilderView
+                                        cart={displayCart}
+                                        onCartNameChange={setCartName}
+                                        onAddItem={addItem}
+                                        onRemoveItem={removeItem}
+                                        onUpdateItem={updateItem}
+                                        mapMarkers={mapMarkers}
+                                    />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
                 </div>
             </main>
 
+            {/* Map Overlay */}
+            <AnimatePresence>
+                {isMapOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 50 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 50 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed inset-0 z-20 bg-base-100 pt-[72px] pb-[72px] flex flex-col"
+                    >
+                        <TripMap markers={mapMarkers} fullHeight={true} />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             {/* Action Bar */}
             <ActionBar
-                hasItems={cart.items.length > 0}
+                hasItems={displayCart.items.length > 0}
+                isMapOpen={isMapOpen}
+                onViewMap={() => setIsMapOpen(!isMapOpen)}
                 onOptimize={() => { }}
-                onEditWithAI={() => setMode('ai')}
+                onEditWithAI={() => { setMode('ai'); setIsMapOpen(false); }}
                 onExport={() => window.print()}
                 onStart={() => { }}
             />

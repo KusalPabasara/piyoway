@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
+import { useTripCartStore } from '../../store/tripCartStore';
 
 export const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -67,6 +68,7 @@ export const Header = () => {
                                 )}
                             </Link>
                         ))}
+
                         <div className={`flex items-center gap-4 border-l-2 pl-6 ml-2 h-8 ${isTransparent ? 'border-white/20' : 'border-neutral/10'}`}>
                             {user ? (
                                 <div className="dropdown dropdown-end">

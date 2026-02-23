@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
 import { AddToTripModal } from "../../components/explore/AddToTripModal";
+import { useTripCartStore } from "../../store/tripCartStore";
 import { POIS } from "../../data/attractions";
 import { REGIONS, CATEGORIES } from "../../data";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";

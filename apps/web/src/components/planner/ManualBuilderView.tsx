@@ -8,8 +8,6 @@ import { TripCart } from './TripCart';
 import { TripCartItem, TripCartData, CART_ITEM_CONFIG } from './tripCartTypes';
 import Link from 'next/link';
 
-const TripMap = dynamic(() => import('./TripMap').then(m => m.TripMap), { ssr: false, loading: () => <div className="h-[280px] bg-base-100 rounded-2xl border border-base-200 animate-pulse" /> });
-
 interface ManualBuilderViewProps {
     cart: TripCartData;
     onCartNameChange: (name: string) => void;
@@ -31,7 +29,6 @@ export const ManualBuilderView = ({
     const [days, setDays] = useState(3);
     const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
     const [cartOpen, setCartOpen] = useState(true);
-    const [mapCollapsed, setMapCollapsed] = useState(false);
 
     const togglePreference = (pref: string) => {
         setSelectedPreferences(prev =>
@@ -105,60 +102,93 @@ export const ManualBuilderView = ({
                             </div>
                         </motion.div>
                     ) : (
-                        /* Destinations Added — Show items + Add More */
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between mb-2">
+                        /* Destinations Added — Show items Day by Day */
+                        <div className="space-y-6">
+                            <div className="flex items-center justify-between mb-4">
                                 <div>
-                                    <h3 className="text-sm font-bold text-base-content">Your Trip Items</h3>
-                                    <p className="text-xs text-base-content/40">{cart.items.length} items in your trip</p>
+                                    <h3 className="text-lg font-bold text-base-content">Your Itinerary</h3>
+                                    <p className="text-sm text-base-content/40">{cart.items.length} items to plan</p>
                                 </div>
                             </div>
 
-                            {/* Display items as cards */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {cart.items.map((item) => {
-                                    const config = CART_ITEM_CONFIG[item.type];
-                                    return (
-                                        <motion.div
-                                            key={item.id}
-                                            layout
-                                            initial={{ opacity: 0, scale: 0.95 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            className={`group relative bg-white rounded-2xl overflow-hidden border transition-all hover:shadow-card ${config.bgColor}`}
-                                        >
-                                            <div className="p-4">
-                                                <div className="flex items-start gap-3">
-                                                    <span className="text-xl shrink-0">{config.icon}</span>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2 mb-1">
-                                                            <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${config.color} bg-white/60`}>
-                                                                {config.label}
-                                                            </span>
-                                                        </div>
-                                                        <h4 className="font-bold text-sm text-base-content line-clamp-1">{item.title}</h4>
-                                                        <div className="flex items-center gap-2 mt-1 text-[10px] text-base-content/50">
-                                                            <span className="flex items-center gap-0.5">
-                                                                <MapPin className="w-2.5 h-2.5" />{item.location}
-                                                            </span>
-                                                            {item.duration && (
-                                                                <span className="text-base-content/30">• {item.duration}</span>
-                                                            )}
-                                                        </div>
-                                                        {item.notes && (
-                                                            <p className="text-[10px] text-base-content/40 mt-1.5 line-clamp-2">{item.notes}</p>
-                                                        )}
-                                                        {item.day && (
-                                                            <span className="inline-block mt-2 text-[9px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                                                                Day {item.day}
-                                                            </span>
-                                                        )}
+                            {/* Group items by day for easier planning visualization */}
+                            {Array.from({ length: days }).map((_, i) => {
+                                const dayNum = i + 1;
+                                const dayItems = cart.items.filter(item => item.day === dayNum);
+
+                                return (
+                                    <div key={dayNum} className="bg-base-100 rounded-3xl border border-base-200 overflow-hidden shadow-sm">
+                                        <div className="bg-gradient-to-r from-base-200/50 to-transparent px-5 py-3 border-b border-base-200 flex items-center justify-between">
+                                            <h4 className="font-bold text-base-content">Day {dayNum}</h4>
+                                            <span className="text-xs font-bold text-base-content/40 bg-white px-2 py-0.5 rounded-full shadow-sm">{dayItems.length} items</span>
+                                        </div>
+
+                                        <div className="p-4 min-h-[100px] bg-base-100/50">
+                                            {dayItems.length === 0 ? (
+                                                <div className="h-full flex flex-col items-center justify-center text-center py-6 border-2 border-dashed border-base-200 rounded-2xl">
+                                                    <p className="text-sm font-bold text-base-content/30">Empty Day</p>
+                                                    <p className="text-xs text-base-content/20 mt-1">Drag items here or click edit in the cart</p>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-3">
+                                                    {dayItems.map(item => {
+                                                        const config = CART_ITEM_CONFIG[item.type];
+                                                        return (
+                                                            <motion.div
+                                                                key={item.id}
+                                                                layout
+                                                                initial={{ opacity: 0, y: 5 }}
+                                                                animate={{ opacity: 1, y: 0 }}
+                                                                className={`group relative bg-white rounded-xl overflow-hidden border transition-all hover:shadow-md ${config.bgColor}`}
+                                                            >
+                                                                <div className="p-3 flex items-start gap-3">
+                                                                    <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm border border-base-100">
+                                                                        <span className="text-lg">{config.icon}</span>
+                                                                    </div>
+                                                                    <div className="flex-1 min-w-0 pt-0.5">
+                                                                        <div className="flex items-center justify-between gap-2 mb-1">
+                                                                            <h4 className="font-bold text-sm text-base-content leading-tight">{item.title}</h4>
+                                                                            <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md ${config.color} bg-white/60 shrink-0`}>
+                                                                                {config.label}
+                                                                            </span>
+                                                                        </div>
+                                                                        <div className="flex items-center gap-2 text-[10px] text-base-content/50">
+                                                                            <span className="flex items-center gap-0.5 truncate">
+                                                                                <MapPin className="w-3 h-3 shrink-0" />{item.location}
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </motion.div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+
+                            {/* Unassigned Items section */}
+                            {cart.items.filter(i => !i.day).length > 0 && (
+                                <div className="pt-4">
+                                    <h4 className="text-sm font-bold text-base-content/50 uppercase tracking-wider mb-3 px-1">Unassigned Items</h4>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 opacity-60 hover:opacity-100 transition-opacity">
+                                        {cart.items.filter(i => !i.day).map(item => {
+                                            const config = CART_ITEM_CONFIG[item.type];
+                                            return (
+                                                <div key={item.id} className="bg-white p-3 rounded-xl border flex items-center gap-3">
+                                                    <span className="text-lg opacity-50">{config.icon}</span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-xs font-bold truncate">{item.title}</p>
+                                                        <p className="text-[10px] text-base-content/50 truncate">{item.location}</p>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </motion.div>
-                                    );
-                                })}
-                            </div>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Add More CTA */}
                             <Link
@@ -188,15 +218,6 @@ export const ManualBuilderView = ({
                     </div>
                 )}
             </div>
-
-            {/* Map Section — only when there are markers */}
-            {mapMarkers.length > 0 && (
-                <TripMap
-                    markers={mapMarkers}
-                    collapsed={mapCollapsed}
-                    onToggleCollapse={() => setMapCollapsed(!mapCollapsed)}
-                />
-            )}
         </div>
     );
 };

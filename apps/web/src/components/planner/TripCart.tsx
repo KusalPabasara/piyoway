@@ -3,9 +3,10 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     ShoppingBag, Trash2, MapPin, ChevronDown, ChevronUp,
-    Pencil, Check, X, Star, Clock, Plus
+    Pencil, Check, X, Star, Clock, Plus, Folder
 } from 'lucide-react';
 import { TripCartItem, TripCartData, CartItemType, CART_ITEM_CONFIG } from './tripCartTypes';
+import { useTripCartStore } from '../../store/tripCartStore';
 
 interface TripCartProps {
     cart: TripCartData;
@@ -26,6 +27,7 @@ export const TripCart = ({
     onToggle,
     mode = 'manual',
 }: TripCartProps) => {
+    const { trips, activeTripId, setActiveTrip, deleteTrip, createTrip } = useTripCartStore();
     const [editingName, setEditingName] = useState(false);
     const [nameInput, setNameInput] = useState(cart.name);
     const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -77,15 +79,85 @@ export const TripCart = ({
         });
     };
 
+    const handleCreateTrip = () => {
+        const name = prompt("Enter a name for your new trip:", "My Custom Trip");
+        if (name) {
+            const newId = createTrip(name, 3, 2);
+            setActiveTrip(newId);
+        }
+    };
+
+    const handleDeleteSite = () => {
+        if (confirm("Are you sure you want to delete this trip? This cannot be undone.")) {
+            if (activeTripId) {
+                deleteTrip(activeTripId);
+            }
+        }
+    };
+
     return (
-        <div className="bg-white rounded-2xl border border-base-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-2xl border border-base-200 overflow-hidden shadow-sm flex flex-col h-full">
             {/* Cart Header with Editable Name */}
             <div className="px-5 py-4 border-b border-base-200 bg-gradient-to-r from-secondary/[0.06] to-primary/[0.04]">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                        <div className="w-8 h-8 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center shrink-0">
-                            <ShoppingBag className="w-4 h-4 text-white" />
-                        </div>
+                        {trips.length > 1 ? (
+                            <div className="dropdown">
+                                <div tabIndex={0} role="button" className="w-8 h-8 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center shrink-0 hover:opacity-80 transition-opacity cursor-pointer shadow-sm">
+                                    <Folder className="w-4 h-4 text-white" />
+                                </div>
+                                <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow-xl bg-base-100 rounded-box w-52 mt-2 border border-base-200">
+                                    <li className="menu-title px-4 py-2 text-xs font-bold text-base-content/50 uppercase tracking-wider">Switch Trip</li>
+                                    {trips.map(t => (
+                                        <li key={t.id}>
+                                            <button
+                                                onClick={() => setActiveTrip(t.id)}
+                                                className={`text-sm ${t.id === activeTripId ? 'font-bold text-primary bg-primary/5' : ''}`}
+                                            >
+                                                {t.name}
+                                            </button>
+                                        </li>
+                                    ))}
+                                    <div className="divider my-1 h-[1px]"></div>
+                                    <li>
+                                        <button onClick={handleCreateTrip} className="text-sm py-2 text-primary hover:bg-primary/5">
+                                            <Plus className="w-4 h-4 mr-1" /> Create New Trip
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button onClick={handleDeleteSite} className="text-sm py-2 text-error hover:bg-error/10">
+                                            <Trash2 className="w-4 h-4 mr-1" /> Delete Current Trip
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        ) : (
+                            <div className="w-8 h-8 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+                                <ShoppingBag className="w-4 h-4 text-white" />
+                            </div>
+                        )}
+
+                        {/* Always show dropdown logic even if 1 trip, so they can create/delete */}
+                        {trips.length === 1 && (
+                            <div className="dropdown">
+                                <div tabIndex={0} role="button" className="w-8 h-8 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center shrink-0 shadow-sm ml-2">
+                                    <ChevronDown className="w-4 h-4 text-white" />
+                                </div>
+                                <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow-xl bg-base-100 rounded-box w-52 mt-2 border border-base-200">
+                                    <li>
+                                        <button onClick={handleCreateTrip} className="text-sm py-2 text-primary hover:bg-primary/5">
+                                            <Plus className="w-4 h-4 mr-1" /> Create New Trip
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button onClick={handleDeleteSite} className="text-sm py-2 text-error hover:bg-error/10">
+                                            <Trash2 className="w-4 h-4 mr-1" /> Delete Current Trip
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        )}
+
                         {editingName ? (
                             <div className="flex items-center gap-1.5 flex-1 min-w-0">
                                 <input

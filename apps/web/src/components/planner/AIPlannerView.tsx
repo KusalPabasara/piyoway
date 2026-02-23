@@ -5,8 +5,6 @@ import { ChatPanel } from './ChatPanel';
 import { TripCart } from './TripCart';
 import { TripCartItem, TripCartData } from './tripCartTypes';
 
-const TripMap = dynamic(() => import('./TripMap').then(m => m.TripMap), { ssr: false, loading: () => <div className="h-[280px] bg-base-100 rounded-2xl border border-base-200 animate-pulse" /> });
-
 interface AIPlannerViewProps {
     cart: TripCartData;
     onCartNameChange: (name: string) => void;
@@ -24,8 +22,6 @@ export const AIPlannerView = ({
     onUpdateItem,
     mapMarkers,
 }: AIPlannerViewProps) => {
-    const [mapCollapsed, setMapCollapsed] = React.useState(false);
-
     const hasItems = cart.items.length > 0;
 
     return (
@@ -52,15 +48,6 @@ export const AIPlannerView = ({
                     </div>
                 )}
             </div>
-
-            {/* Map Section - only shown when there are markers */}
-            {mapMarkers.length > 0 && (
-                <TripMap
-                    markers={mapMarkers}
-                    collapsed={mapCollapsed}
-                    onToggleCollapse={() => setMapCollapsed(!mapCollapsed)}
-                />
-            )}
         </div>
     );
 };

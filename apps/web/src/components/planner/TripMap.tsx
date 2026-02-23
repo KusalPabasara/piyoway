@@ -10,6 +10,7 @@ interface TripMapProps {
     markers: { lat: number; lng: number; label: string; day?: number }[];
     collapsed?: boolean;
     onToggleCollapse?: () => void;
+    fullHeight?: boolean;
 }
 
 // Fix default marker icon
@@ -56,7 +57,7 @@ function estimateRoute(markers: { lat: number; lng: number }[]) {
     return { distance: distanceKm, time: timeHrs };
 }
 
-export const TripMap = ({ markers, collapsed = false, onToggleCollapse }: TripMapProps) => {
+export const TripMap = ({ markers, collapsed = false, onToggleCollapse, fullHeight = false }: TripMapProps) => {
     const center: [number, number] = useMemo(() => {
         if (markers.length === 0) return [6.9271, 79.8612]; // Colombo default
         const avgLat = markers.reduce((s, m) => s + m.lat, 0) / markers.length;
@@ -72,7 +73,7 @@ export const TripMap = ({ markers, collapsed = false, onToggleCollapse }: TripMa
     const { distance, time } = useMemo(() => estimateRoute(markers), [markers]);
 
     return (
-        <div className="bg-white rounded-2xl border border-base-200 overflow-hidden">
+        <div className={`bg-white rounded-2xl border border-base-200 overflow-hidden flex flex-col ${fullHeight ? 'h-full w-full border-none rounded-none' : ''}`}>
             {/* Map Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-base-200">
                 <div className="flex items-center gap-2">
@@ -101,7 +102,7 @@ export const TripMap = ({ markers, collapsed = false, onToggleCollapse }: TripMa
 
             {/* Map Container */}
             {!collapsed && (
-                <div className="h-[280px] lg:h-[320px]">
+                <div className={`relative ${fullHeight ? 'flex-1 w-full h-full min-h-0' : 'h-[280px] lg:h-[320px]'}`}>
                     <MapContainer
                         center={center}
                         zoom={markers.length === 0 ? 8 : 11}
@@ -148,7 +149,7 @@ export const TripMap = ({ markers, collapsed = false, onToggleCollapse }: TripMa
 
             {/* No markers state */}
             {markers.length === 0 && !collapsed && (
-                <div className="absolute inset-0 flex items-center justify-center bg-base-100/50 backdrop-blur-sm pointer-events-none" style={{ top: '48px' }}>
+                <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-base-100/50 backdrop-blur-sm pointer-events-none" style={{ top: '48px' }}>
                     <p className="text-xs text-base-content/40 font-bold">Add destinations to see your route</p>
                 </div>
             )}
