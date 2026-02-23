@@ -33,6 +33,9 @@ function ExploreContent() {
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
     const [isAddToTripOpen, setIsAddToTripOpen] = useState(false);
     const [poiForTrip, setPoiForTrip] = useState<DiscoverItem | null>(null);
+    const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+    const { activeTripId, addItem } = useTripCartStore();
 
     const filteredContent = useMemo(() => {
         return POIS.filter(item => {
@@ -111,13 +114,37 @@ function ExploreContent() {
     };
 
     const handleAddToTrip = (item: DiscoverItem) => {
-        setPoiForTrip(item);
-        setIsAddToTripOpen(true);
+        if (activeTripId) {
+            const result = addItem({
+                id: crypto.randomUUID(),
+                title: item.title,
+                location: item.location || '',
+                type: item.category === 'cuisine' ? 'restaurant' : item.category === 'experience' ? 'experience' : 'destination'
+            });
+            if (result?.success) {
+                setToastMessage(`Added ${item.title} to your trip!`);
+                setTimeout(() => setToastMessage(null), 3000);
+            } else if (result?.error === 'ALREADY_EXISTS') {
+                setToastMessage(`${item.title} is already in your trip.`);
+                setTimeout(() => setToastMessage(null), 3000);
+            }
+        } else {
+            setPoiForTrip(item);
+            setIsAddToTripOpen(true);
+        }
     };
 
     return (
         <>
             <Header />
+            {toastMessage && (
+                <div className="toast toast-top toast-center z-[100] mt-16">
+                    <div className="alert alert-success shadow-lg text-white font-bold flex items-center gap-2 pr-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span>{toastMessage}</span>
+                    </div>
+                </div>
+            )}
             <main className="min-h-screen bg-base-100 text-base-content pt-20">
 
                 {/* Hero Section */}
