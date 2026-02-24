@@ -4,9 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, MapPin, Search, CalendarDays, Check, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
-import { OrganizeStep } from '../../components/planner/OrganizeStep';
+import { OrganizeStep } from '../../components/planner/steps/OrganizeStep';
 import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
 import { AddPlacesStep } from '../../components/planner/steps/AddPlacesStep';
+import { PreferencesStep } from '../../components/planner/steps/PreferencesStep';
+import { GuideSelectionStep } from '../../components/planner/steps/GuideSelectionStep';
 import { ReviewStep } from '../../components/planner/steps/ReviewStep';
 import { ActionBar } from '../../components/planner/ActionBar';
 import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
@@ -110,7 +112,7 @@ export default function TripPlannerPage() {
 
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
-        } else if (currentStep < 4) {
+        } else if (currentStep < 6) {
             console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
             if (activeTripId) setTripStep(currentStep + 1, activeTripId);
         }
@@ -126,10 +128,12 @@ export default function TripPlannerPage() {
     };
 
     const steps = [
-        { num: 1, title: 'Trip Setup', icon: MapPin },
-        { num: 2, title: 'Add Places', icon: Search },
-        { num: 3, title: 'Organize', icon: CalendarDays },
-        { num: 4, title: 'Review', icon: Check },
+        { num: 1, title: 'Setup', icon: MapPin },
+        { num: 2, title: 'Places', icon: Search },
+        { num: 3, title: 'Preferences', icon: Sparkles },
+        { num: 4, title: 'Guide', icon: Wrench },
+        { num: 5, title: 'Organize', icon: CalendarDays },
+        { num: 6, title: 'Review', icon: Check },
     ];
 
     return (
@@ -186,16 +190,34 @@ export default function TripPlannerPage() {
                             </motion.div>
                         )}
                         {currentStep === 3 && (
-                            <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto px-4">
+                            <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                                 <div className="text-center mb-8">
-                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Organize your days</h2>
-                                    <p className="text-base-content/60">Set preferences, choose a guide, and schedule your places.</p>
+                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Your Preferences</h2>
+                                    <p className="text-base-content/60">Help us tailor your perfect trip.</p>
                                 </div>
-                                <OrganizeStep />
+                                <PreferencesStep />
                             </motion.div>
                         )}
                         {currentStep === 4 && (
                             <motion.div key="step4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Need a Local Guide?</h2>
+                                    <p className="text-base-content/60">Optional: Connect with an expert local guide.</p>
+                                </div>
+                                <GuideSelectionStep />
+                            </motion.div>
+                        )}
+                        {currentStep === 5 && (
+                            <motion.div key="step5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto px-4">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Organize Your Days</h2>
+                                    <p className="text-base-content/60">Schedule your places and let AI optimize your route.</p>
+                                </div>
+                                <OrganizeStep />
+                            </motion.div>
+                        )}
+                        {currentStep === 6 && (
+                            <motion.div key="step6" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                                 <ReviewStep />
                             </motion.div>
                         )}
@@ -220,7 +242,7 @@ export default function TripPlannerPage() {
                             className={`btn btn-primary rounded-full px-10 py-3 shadow-lg shadow-primary/20 ${currentStep === 1 && !dashboardSelectedTripId ? 'opacity-50 cursor-not-allowed' : ''}`}
                             title={currentStep === 1 && !dashboardSelectedTripId ? 'Please select a trip or create a new one' : ''}
                         >
-                            {currentStep === 4 ? (
+                            {currentStep === 6 ? (
                                 <span className="flex items-center text-base font-bold">Finish Trip <Check className="w-5 h-5 ml-1" /></span>
                             ) : (
                                 <span className="flex items-center text-base font-bold">Next Step <ArrowRight className="w-5 h-5 ml-1" /></span>
@@ -232,7 +254,7 @@ export default function TripPlannerPage() {
 
             {/* Map Overlay */}
             <AnimatePresence>
-                {isMapOpen && currentStep === 3 && (
+                {isMapOpen && currentStep === 5 && (
                     <motion.div
                         initial={{ opacity: 0, y: 50 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -246,7 +268,7 @@ export default function TripPlannerPage() {
             </AnimatePresence>
 
             {/* Action Bar */}
-            {currentStep === 3 && (
+            {currentStep === 5 && (
                 <ActionBar
                     hasItems={displayCart.items.length > 0}
                     isMapOpen={isMapOpen}
