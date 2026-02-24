@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { scorePoi, type ScoreInput } from "./engine/scoring";
-import { CreateItineraryDto } from "./dto/create-itinerary.dto";
+import { CreateItineraryDto, UpdateItineraryItemDto } from "./dto/create-itinerary.dto";
 
 @Injectable()
 export class ItineraryService {
@@ -62,6 +62,18 @@ export class ItineraryService {
       include: {
         region: { select: { name: true, slug: true } },
         items: true,
+        guide: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            languages: true,
+            specialization: true,
+            experience: true,
+            rating: true,
+            pricingRange: true,
+          }
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -135,16 +147,25 @@ export class ItineraryService {
       throw new ForbiddenException(`You do not have permission to modify this itinerary.`);
     }
 
+    // Build update data with all supported fields
+    const updateData: any = {};
+    
+    if (dto.title !== undefined) updateData.title = dto.title;
+    if (dto.daysCount !== undefined) updateData.daysCount = dto.daysCount;
+    if (dto.startDate !== undefined) updateData.startDate = new Date(dto.startDate);
+    if (dto.travelers !== undefined) updateData.travelers = dto.travelers;
+    if (dto.travelPace !== undefined) updateData.travelPace = dto.travelPace;
+    if (dto.startTime !== undefined) updateData.startTime = dto.startTime;
+    if (dto.budget !== undefined) updateData.budget = dto.budget;
+    if (dto.guideId !== undefined) updateData.guideId = dto.guideId; // can be null to remove guide
+    if (dto.preferencesSnapshot !== undefined) updateData.preferencesSnapshot = dto.preferencesSnapshot as any;
+
     return this.prisma.itinerary.update({
       where: { id: itineraryId },
-      data: {
-        ...(dto.title && { title: dto.title }),
-        ...(dto.daysCount && { daysCount: dto.daysCount }),
-        ...(dto.startDate && { startDate: new Date(dto.startDate) }),
-        ...(dto.preferencesSnapshot && { preferencesSnapshot: dto.preferencesSnapshot as any }),
-      },
+      data: updateData,
       include: {
         items: true,
+        guide: true, // Include guide info in response
       }
     });
   }
@@ -196,6 +217,43 @@ export class ItineraryService {
     // Then delete all itineraries
     return this.prisma.itinerary.deleteMany({
       where: { userId }
+    });
+  }
+
+  async updateItem(userId: string, itineraryId: string, itemId: string, dto: UpdateItineraryItemDto) {
+    // 1. Verify the itinerary exists and belongs to the user
+    const itinerary = await this.prisma.itinerary.findUnique({
+      where: { id: itineraryId }
+    });
+
+    if (!itinerary) {
+      throw new NotFoundException(`Itinerary '${itineraryId}' not found.`);
+    }
+
+    if (itinerary.userId !== userId) {
+      throw new ForbiddenException(`You do not have permission to modify this itinerary.`);
+    }
+
+    // 2. Verify the item exists and belongs to the itinerary
+    const item = await this.prisma.itineraryItem.findUnique({
+      where: { id: itemId }
+    });
+
+    if (!item || item.itineraryId !== itineraryId) {
+      throw new NotFoundException(`Item '${itemId}' not found in itinerary.`);
+    }
+
+    // 3. Build update data
+    const updateData: any = {};
+    if (dto.dayNumber !== undefined) updateData.dayNumber = dto.dayNumber;
+    if (dto.timeBlock !== undefined) updateData.timeBlock = dto.timeBlock;
+    if (dto.sortOrder !== undefined) updateData.sortOrder = dto.sortOrder;
+    if (dto.notes !== undefined) updateData.notes = dto.notes;
+
+    // 4. Update the item
+    return this.prisma.itineraryItem.update({
+      where: { id: itemId },
+      data: updateData
     });
   }
 }

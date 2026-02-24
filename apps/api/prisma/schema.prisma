@@ -48,6 +48,12 @@ enum TravelStyle {
   GROUP
 }
 
+enum TravelPace {
+  RELAXED   // 2-3 places per day
+  MODERATE  // 3-4 places per day
+  ACTIVE    // 5+ places per day
+}
+
 enum TipType {
   ARRIVAL
   SAFETY
@@ -227,12 +233,18 @@ model Listing {
   region       Region        @relation(fields: [regionId], references: [id], onDelete: Cascade)
   type         ListingType
   name         String
+  image        String?
+  languages    String[]      // For guides: ["English", "Sinhala"]
+  specialization String?     // For guides: "Heritage", "Safari", etc.
+  experience   String?       // For guides: "12 Years"
+  rating       Float?        // Average rating
   contact      String?
   pricingRange String?
   description  String
   status       PublishStatus @default(PUBLISHED)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  itineraries  Itinerary[]   // Guides can be assigned to itineraries
 }
 
 model Review {
@@ -272,10 +284,21 @@ model Itinerary {
   title               String
   startDate           DateTime?
   daysCount           Int
+  // Trip preferences (typed fields for production)
+  travelers           Int             @default(2)
+  travelPace          TravelPace      @default(MODERATE)
+  startTime           String?         // e.g., "08:00", "10:00"
+  budget              BudgetRange     @default(MEDIUM)
+  // Optional guide selection
+  guideId             String?
+  guide               Listing?        @relation(fields: [guideId], references: [id], onDelete: SetNull)
+  // Legacy JSON for any extra preferences
   preferencesSnapshot Json?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
   items               ItineraryItem[]
+
+  @@index([guideId])
 }
 
 model ItineraryItem {
@@ -284,6 +307,7 @@ model ItineraryItem {
   itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
   dayNumber   Int
   timeBlock   TimeBlock
+  sortOrder   Int       @default(0)  // For drag-drop reordering within a day
   poiId       String?
   poi         POI?      @relation(fields: [poiId], references: [id], onDelete: SetNull)
   notes       String?

@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ItineraryService } from './itinerary.service';
-import { CreateItineraryDto, UpdateItineraryDto } from './dto/create-itinerary.dto';
+import { CreateItineraryDto, UpdateItineraryDto, UpdateItineraryItemDto } from './dto/create-itinerary.dto';
 
 @ApiTags('Itineraries')
 @Controller('itineraries')
@@ -95,6 +95,23 @@ export class ItineraryController {
         }
         const itinerary = await this.itineraryService.updateItinerary(user.id, id, dto);
         return { id: itinerary.id, title: itinerary.title, daysCount: itinerary.daysCount };
+    }
+
+    @Patch(':id/items/:itemId')
+    @ApiOperation({ summary: 'Update an item in an itinerary (day, time, order)' })
+    async updateItem(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Param('itemId') itemId: string,
+        @Body() dto: UpdateItineraryItemDto,
+    ) {
+        const item = await this.itineraryService.updateItem(user.id, id, itemId, dto);
+        return { 
+            id: item.id, 
+            dayNumber: item.dayNumber, 
+            timeBlock: item.timeBlock,
+            sortOrder: item.sortOrder 
+        };
     }
 
     @Get('check-duplicate')

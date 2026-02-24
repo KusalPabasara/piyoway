@@ -128,9 +128,59 @@ export class UpdateItineraryDto {
     @IsOptional()
     startDate?: string;
 
+    @ApiPropertyOptional({ example: 2, minimum: 1, maximum: 20 })
+    @IsNumber()
+    @Min(1)
+    @Max(20)
+    @IsOptional()
+    travelers?: number;
+
+    @ApiPropertyOptional({ enum: ['RELAXED', 'MODERATE', 'ACTIVE'], example: 'MODERATE' })
+    @IsString()
+    @IsOptional()
+    travelPace?: 'RELAXED' | 'MODERATE' | 'ACTIVE';
+
+    @ApiPropertyOptional({ example: "08:00" })
+    @IsString()
+    @IsOptional()
+    startTime?: string;
+
+    @ApiPropertyOptional({ enum: ['LOW', 'MEDIUM', 'HIGH'], example: 'MEDIUM' })
+    @IsString()
+    @IsOptional()
+    budget?: 'LOW' | 'MEDIUM' | 'HIGH';
+
+    @ApiPropertyOptional({ description: 'Guide listing ID (optional)' })
+    @IsString()
+    @IsOptional()
+    guideId?: string | null;
+
     @ApiPropertyOptional({ type: PreferenceSnapshotDto })
     @ValidateNested()
     @Type(() => PreferenceSnapshotDto)
     @IsOptional()
     preferencesSnapshot?: PreferenceSnapshotDto;
+}
+
+export class UpdateItineraryItemDto {
+    @ApiPropertyOptional()
+    @IsNumber()
+    @Min(1)
+    @IsOptional()
+    dayNumber?: number;
+
+    @ApiPropertyOptional({ enum: ['MORNING', 'AFTERNOON', 'EVENING'] })
+    @IsString()
+    @IsOptional()
+    timeBlock?: 'MORNING' | 'AFTERNOON' | 'EVENING';
+
+    @ApiPropertyOptional()
+    @IsNumber()
+    @IsOptional()
+    sortOrder?: number;
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    notes?: string;
 }

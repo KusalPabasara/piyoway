@@ -180,13 +180,76 @@ const foodSeeds = [
   "Curd with treacle"
 ];
 
-const listingSeeds: Array<{ id: string; type: ListingType; name: string; contact: string; pricingRange: string; description: string }> = [
+const listingSeeds: Array<{ 
+  id: string; 
+  type: ListingType; 
+  name: string; 
+  contact: string; 
+  pricingRange: string; 
+  description: string;
+  // Guide-specific fields
+  image?: string;
+  languages?: string[];
+  specialization?: string;
+  experience?: string;
+  rating?: number;
+}> = [
   { id: "seed-listing-01", type: ListingType.HOTEL, name: "Fort Stay Galle", contact: "+94-91-000-1001", pricingRange: "MEDIUM", description: "Boutique stay close to Galle Fort." },
   { id: "seed-listing-02", type: ListingType.HOTEL, name: "Unawatuna Breeze", contact: "+94-91-000-1002", pricingRange: "LOW-MEDIUM", description: "Beachside hotel with family rooms." },
   { id: "seed-listing-03", type: ListingType.HOTEL, name: "Rumassala View Hotel", contact: "+94-91-000-1003", pricingRange: "MEDIUM", description: "Hillside hotel with sea-view rooms." },
-  { id: "seed-listing-04", type: ListingType.GUIDE, name: "Galle Heritage Walks", contact: "+94-77-100-1004", pricingRange: "MEDIUM", description: "Licensed local heritage guide service." },
-  { id: "seed-listing-05", type: ListingType.GUIDE, name: "South Coast Nature Guide", contact: "+94-77-100-1005", pricingRange: "MEDIUM", description: "Nature-oriented local tours around Galle." },
-  { id: "seed-listing-06", type: ListingType.GUIDE, name: "Family Travel Guide LK", contact: "+94-77-100-1006", pricingRange: "LOW-MEDIUM", description: "Family-friendly guided experiences." },
+  // Guide listings with full profile data
+  { 
+    id: "seed-listing-04", 
+    type: ListingType.GUIDE, 
+    name: "Anura Kumara", 
+    contact: "+94-77-100-1004", 
+    pricingRange: "$30 / day", 
+    description: "Experienced heritage guide specializing in Galle Fort history and colonial architecture.",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
+    languages: ["English", "Sinhala", "German"],
+    specialization: "Heritage",
+    experience: "12 Years",
+    rating: 4.9
+  },
+  { 
+    id: "seed-listing-05", 
+    type: ListingType.GUIDE, 
+    name: "Dilini Perera", 
+    contact: "+94-77-100-1005", 
+    pricingRange: "$25 / day", 
+    description: "Wildlife and safari specialist with extensive knowledge of Yala and Bundala parks.",
+    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
+    languages: ["English", "Sinhala", "French"],
+    specialization: "Safari",
+    experience: "5 Years",
+    rating: 4.7
+  },
+  { 
+    id: "seed-listing-06", 
+    type: ListingType.GUIDE, 
+    name: "Ruwan Silva", 
+    contact: "+94-77-100-1006", 
+    pricingRange: "$20 / day", 
+    description: "Family-friendly guide perfect for travelers with children, focusing on educational and fun experiences.",
+    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
+    languages: ["English", "Sinhala"],
+    specialization: "Family",
+    experience: "8 Years",
+    rating: 4.8
+  },
+  { 
+    id: "seed-listing-11", 
+    type: ListingType.GUIDE, 
+    name: "Chaminda Jayawardena", 
+    contact: "+94-77-100-1011", 
+    pricingRange: "$35 / day", 
+    description: "Nature and photography specialist, ideal for capturing Sri Lanka's stunning landscapes.",
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
+    languages: ["English", "Sinhala", "Japanese"],
+    specialization: "Nature",
+    experience: "10 Years",
+    rating: 4.6
+  },
   { id: "seed-listing-07", type: ListingType.RENTAL, name: "Galle Bike Rental Hub", contact: "+94-77-200-1007", pricingRange: "LOW", description: "Daily and hourly bike rentals." },
   { id: "seed-listing-08", type: ListingType.RENTAL, name: "South Wheels Car Rental", contact: "+94-77-200-1008", pricingRange: "MEDIUM", description: "Self-drive and chauffeur car rentals." },
   { id: "seed-listing-09", type: ListingType.RENTAL, name: "Coastline Scooter Rentals", contact: "+94-77-200-1009", pricingRange: "LOW", description: "Scooter rentals for short regional travel." },
@@ -310,6 +373,11 @@ async function main() {
         contact: listing.contact,
         pricingRange: listing.pricingRange,
         description: listing.description,
+        image: listing.image,
+        languages: listing.languages || [],
+        specialization: listing.specialization,
+        experience: listing.experience,
+        rating: listing.rating,
         status: PublishStatus.PUBLISHED
       },
       create: {
@@ -320,6 +388,11 @@ async function main() {
         contact: listing.contact,
         pricingRange: listing.pricingRange,
         description: listing.description,
+        image: listing.image,
+        languages: listing.languages || [],
+        specialization: listing.specialization,
+        experience: listing.experience,
+        rating: listing.rating,
         status: PublishStatus.PUBLISHED
       }
     });
