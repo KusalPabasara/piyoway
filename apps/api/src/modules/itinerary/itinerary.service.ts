@@ -122,6 +122,62 @@ export class ItineraryService {
     });
   }
 
+  async updateItinerary(userId: string, itineraryId: string, dto: import('./dto/create-itinerary.dto').UpdateItineraryDto) {
+    const itinerary = await this.prisma.itinerary.findUnique({
+      where: { id: itineraryId }
+    });
+
+    if (!itinerary) {
+      throw new NotFoundException(`Itinerary '${itineraryId}' not found.`);
+    }
+
+    if (itinerary.userId !== userId) {
+      throw new ForbiddenException(`You do not have permission to modify this itinerary.`);
+    }
+
+    return this.prisma.itinerary.update({
+      where: { id: itineraryId },
+      data: {
+        ...(dto.title && { title: dto.title }),
+        ...(dto.daysCount && { daysCount: dto.daysCount }),
+        ...(dto.startDate && { startDate: new Date(dto.startDate) }),
+        ...(dto.preferencesSnapshot && { preferencesSnapshot: dto.preferencesSnapshot as any }),
+      },
+      include: {
+        items: true,
+      }
+    });
+  }
+
+  async checkDuplicateTitle(userId: string, title: string, excludeId?: string) {
+    const existing = await this.prisma.itinerary.findFirst({
+      where: {
+        userId,
+        title: { equals: title, mode: 'insensitive' },
+        ...(excludeId && { id: { not: excludeId } })
+      }
+    });
+    return !!existing;
+  }
+
+  async deleteItem(userId: string, itineraryId: string, itemId: string) {
+    // 1. Verify the itinerary exists and belongs to the user
+    const itinerary = await this.prisma.itinerary.findUnique({
+      where: { id: itineraryId }
+    });
+    if (!itinerary) {
+      throw new Error('Itinerary not found');
+    }
+    if (itinerary.userId !== userId) {
+      throw new Error('Unauthorized');
+    }
+
+    // 2. Delete the item
+    return this.prisma.itineraryItem.delete({
+      where: { id: itemId }
+    });
+  }
+
   async deleteAllUserItineraries(userId: string) {
     // First delete all items from user's itineraries
     const userItineraries = await this.prisma.itinerary.findMany({

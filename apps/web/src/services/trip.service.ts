@@ -101,3 +101,78 @@ export async function deleteAllItineraries(): Promise<void> {
         throw new Error(errorData?.error?.message || "Failed to delete itineraries");
     }
 }
+
+interface UpdateItineraryPayload {
+    title?: string;
+    daysCount?: number;
+    startDate?: string;
+    preferencesSnapshot?: object;
+}
+
+export async function updateItinerary(itineraryId: string, payload: UpdateItineraryPayload): Promise<{ id: string; title: string; daysCount: number }> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error?.message || "Failed to update itinerary");
+    }
+
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.error?.message || "Failed to update itinerary");
+    }
+
+    return result.data;
+}
+
+export async function checkDuplicateTripName(title: string, excludeId?: string): Promise<boolean> {
+    const params = new URLSearchParams({ title });
+    if (excludeId) params.append('excludeId', excludeId);
+
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/check-duplicate?${params.toString()}`, {
+        method: "GET",
+    });
+
+    if (!response.ok) {
+        // If check fails, allow creation (better UX than blocking)
+        return false;
+    }
+
+    const result = await response.json();
+    return result.data?.isDuplicate || false;
+}
+
+export async function deleteItineraryItem(itineraryId: string, itemId: string): Promise<void> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/items/${itemId}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error?.message || "Failed to delete item");
+    }
+}
+
+export async function getItinerary(itineraryId: string): Promise<any> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries`, {
+        method: "GET",
+        cache: "no-store",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch itinerary");
+    }
+
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.error?.message || "Failed to fetch itinerary");
+    }
+
+    // Find the specific itinerary
+    const itineraries = result.data || [];
+    return itineraries.find((it: any) => it.id === itineraryId) || null;
+}

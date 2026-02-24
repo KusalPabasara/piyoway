@@ -109,3 +109,28 @@ export class CreateItineraryDto {
     @IsOptional()
     items?: CreateItineraryItemDto[];
 }
+
+export class UpdateItineraryDto {
+    @ApiPropertyOptional({ example: "Summer Vacation" })
+    @IsString()
+    @IsOptional()
+    title?: string;
+
+    @ApiPropertyOptional({ example: 3, minimum: 1, maximum: 30 })
+    @IsNumber()
+    @Min(1)
+    @Max(30)
+    @IsOptional()
+    daysCount?: number;
+
+    @ApiPropertyOptional({ example: "2026-02-20" })
+    @IsDateString()
+    @IsOptional()
+    startDate?: string;
+
+    @ApiPropertyOptional({ type: PreferenceSnapshotDto })
+    @ValidateNested()
+    @Type(() => PreferenceSnapshotDto)
+    @IsOptional()
+    preferencesSnapshot?: PreferenceSnapshotDto;
+}

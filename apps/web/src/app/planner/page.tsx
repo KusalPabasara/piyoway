@@ -58,8 +58,39 @@ export default function TripPlannerPage() {
     const currentStep = activeTrip?.currentStep || 1;
 
     // Temporary local state for Step 1 before it commits (if no active trip exists yet)
-    const [setupState, setSetupState] = useState({ name: 'My New Trip', days: 3, styles: [] as string[] });
+    const [setupState, setSetupState] = useState({ name: 'My New Trip', days: 3 });
     const [dashboardSelectedTripId, setDashboardSelectedTripId] = useState<string | null>(null);
+    const [isCreatingTrip, setIsCreatingTrip] = useState(false);
+
+    // Handler for creating a new trip from the TripSetupStep form
+    const handleCreateTripSubmit = async () => {
+        if (!isAuthenticated) {
+            alert("Please log in first to save your trip and continue.");
+            return;
+        }
+        if (!setupState.name.trim()) {
+            alert("Please enter a trip name.");
+            return;
+        }
+
+        setIsCreatingTrip(true);
+        try {
+            const response = await createItinerary({
+                regionSlug: 'galle',
+                title: setupState.name.trim(),
+                daysCount: setupState.days,
+                preferencesSnapshot: {}
+            });
+            const realId = response.id;
+            const id = createTrip(setupState.name.trim(), setupState.days, 2, [], realId);
+            useTripCartStore.getState().setActiveTrip(id);
+            setTimeout(() => useTripCartStore.getState().setTripStep(2, id), 0);
+        } catch (error: any) {
+            alert(error.message || "Failed to create trip.");
+        } finally {
+            setIsCreatingTrip(false);
+        }
+    };
 
     const handleNextStep = async () => {
         if (currentStep === 1) {
@@ -76,22 +107,8 @@ export default function TripPlannerPage() {
                 return;
             }
 
-            // If creating a brand new trip
-            try {
-                const response = await createItinerary({
-                    regionSlug: 'galle',
-                    title: setupState.name,
-                    daysCount: setupState.days,
-                    preferencesSnapshot: { travelStyle: setupState.styles[0] || 'SOLO' }
-                });
-                const realId = response.id;
-                const id = createTrip(setupState.name, setupState.days, 2, setupState.styles, realId);
-                useTripCartStore.getState().setActiveTrip(id);
-                // The newly created trip defaults to step 1, so immediately bump it to 2:
-                setTimeout(() => useTripCartStore.getState().setTripStep(2, id), 0);
-            } catch (error: any) {
-                alert(error.message || "Failed to start trip.");
-            }
+            // If creating a brand new trip - use handleCreateTripSubmit instead
+            await handleCreateTripSubmit();
         } else if (currentStep < 4) {
             if (activeTripId) setTripStep(currentStep + 1, activeTripId);
         }
@@ -151,13 +168,13 @@ export default function TripPlannerPage() {
                                 <TripSetupStep
                                     initialName={setupState.name}
                                     initialDays={setupState.days}
-                                    initialStyles={setupState.styles}
-                                    onUpdate={(name, days, styles) => {
-                                        setSetupState({ name, days, styles });
-                                        // Creating a new trip implies they can proceed (unless name is empty, but we can rely on handleNextStep validation)
+                                    onUpdate={(name, days) => {
+                                        setSetupState({ name, days });
                                         setDashboardSelectedTripId(null);
                                     }}
                                     onSelectExisting={(id) => setDashboardSelectedTripId(id ? id : null)}
+                                    onCreateSubmit={handleCreateTripSubmit}
+                                    isCreating={isCreatingTrip}
                                 />
                             </motion.div>
                         )}
@@ -204,8 +221,9 @@ export default function TripPlannerPage() {
 
                         <button
                             onClick={handleNextStep}
-                            disabled={currentStep === 1 && !dashboardSelectedTripId && setupState.name.trim() === ''}
-                            className="btn btn-primary rounded-full px-10 py-3 shadow-lg shadow-primary/20"
+                            disabled={currentStep === 1 && !dashboardSelectedTripId}
+                            className={`btn btn-primary rounded-full px-10 py-3 shadow-lg shadow-primary/20 ${currentStep === 1 && !dashboardSelectedTripId ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            title={currentStep === 1 && !dashboardSelectedTripId ? 'Please select a trip or create a new one' : ''}
                         >
                             {currentStep === 4 ? (
                                 <span className="flex items-center text-base font-bold">Finish Trip <Check className="w-5 h-5 ml-1" /></span>

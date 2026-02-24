@@ -1,9 +1,9 @@
-import { Controller, Post, Get, Delete, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Patch, Body, Param, UseGuards, Query, ConflictException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ItineraryService } from './itinerary.service';
-import { CreateItineraryDto } from './dto/create-itinerary.dto';
+import { CreateItineraryDto, UpdateItineraryDto } from './dto/create-itinerary.dto';
 
 @ApiTags('Itineraries')
 @Controller('itineraries')
@@ -66,5 +66,45 @@ export class ItineraryController {
             console.error("ITINERARY ADD ITEM ERROR: ", error);
             throw error;
         }
+    }
+
+    @Delete(':id/items/:itemId')
+    @ApiOperation({ summary: 'Delete an item from an itinerary' })
+    async deleteItem(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Param('itemId') itemId: string,
+    ) {
+        await this.itineraryService.deleteItem(user.id, id, itemId);
+        return { message: 'Item deleted' };
+    }
+
+    @Patch(':id')
+    @ApiOperation({ summary: 'Update an existing itinerary' })
+    async update(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Body() dto: UpdateItineraryDto,
+    ) {
+        // Check for duplicate title if title is being updated
+        if (dto.title) {
+            const isDuplicate = await this.itineraryService.checkDuplicateTitle(user.id, dto.title, id);
+            if (isDuplicate) {
+                throw new ConflictException(`A trip with the name "${dto.title}" already exists`);
+            }
+        }
+        const itinerary = await this.itineraryService.updateItinerary(user.id, id, dto);
+        return { id: itinerary.id, title: itinerary.title, daysCount: itinerary.daysCount };
+    }
+
+    @Get('check-duplicate')
+    @ApiOperation({ summary: 'Check if a trip name already exists for the user' })
+    async checkDuplicate(
+        @CurrentUser() user: { id: string },
+        @Query('title') title: string,
+        @Query('excludeId') excludeId?: string,
+    ) {
+        const isDuplicate = await this.itineraryService.checkDuplicateTitle(user.id, title, excludeId);
+        return { isDuplicate };
     }
 }
