@@ -10,9 +10,10 @@ interface TripSetupStepProps {
     initialDays?: number;
     initialSelectedTripId?: string | null;
     onUpdate: (name: string, days: number) => void;
-    onSelectExisting?: (tripId: string) => void;
+    onSelectExisting?: (tripId: string, tripData?: { id: string; name: string; days: number; items: any[] }) => void;
     onCreateSubmit?: () => void;
     isCreating?: boolean;
+    onViewModeChange?: (mode: 'list' | 'create') => void;
 }
 
 export const TripSetupStep = ({
@@ -22,7 +23,8 @@ export const TripSetupStep = ({
     onUpdate,
     onSelectExisting,
     onCreateSubmit,
-    isCreating = false
+    isCreating = false,
+    onViewModeChange
 }: TripSetupStepProps) => {
     const { isAuthenticated } = useAuth();
 
@@ -99,10 +101,16 @@ export const TripSetupStep = ({
         if (selectedTripId === tripId) {
             // Deselect
             setSelectedTripId(null);
-            if (onSelectExisting) onSelectExisting("");
+            if (onSelectExisting) onSelectExisting("", undefined);
         } else {
             setSelectedTripId(tripId);
-            if (onSelectExisting) onSelectExisting(tripId);
+            const tripObj = backendTrips.find(t => t.id === tripId);
+            if (onSelectExisting) onSelectExisting(tripId, tripObj ? {
+                id: tripObj.id,
+                name: tripObj.name,
+                days: tripObj.durationDays,
+                items: tripObj.items
+            } : undefined);
         }
     };
 
@@ -148,7 +156,7 @@ export const TripSetupStep = ({
                 // Clear selection if deleted trip was selected
                 if (selectedTripId === tripId) {
                     setSelectedTripId(null);
-                    if (onSelectExisting) onSelectExisting("");
+                    if (onSelectExisting) onSelectExisting("", undefined);
                 }
                 await refetchTrips();
             } catch (err) {
@@ -254,9 +262,9 @@ export const TripSetupStep = ({
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto pb-24">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold font-display text-primary mb-2">Let&apos;s craft your journey</h2>
+        <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 pb-24">
+            <div className="text-center mb-6 sm:mb-8">
+                <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Let&apos;s craft your journey</h2>
                 <p className="text-base-content/60">
                     {viewMode === 'list' ? 'Select an active trip to continue organizing.' : "Tell us what you're looking for, and we'll help you organize it perfectly."}
                 </p>
@@ -266,14 +274,24 @@ export const TripSetupStep = ({
             <div className="flex justify-center mb-8">
                 <div className="inline-flex bg-base-200/50 p-1 rounded-2xl">
                     <button
-                        onClick={() => { setViewMode('list'); onUpdate("", 3); if (onSelectExisting) onSelectExisting(selectedTripId || ""); }}
-                        className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary' : 'text-base-content/60 hover:text-base-content'}`}
+                        onClick={() => {
+                            setViewMode('list');
+                            onViewModeChange?.('list');
+                            onUpdate("", 3);
+                            if (onSelectExisting && selectedTripId) {
+                                const tripObj = backendTrips.find(t => t.id === selectedTripId);
+                                onSelectExisting(selectedTripId, tripObj ? { id: tripObj.id, name: tripObj.name, days: tripObj.durationDays, items: tripObj.items } : undefined);
+                            } else if (onSelectExisting) {
+                                onSelectExisting("", undefined);
+                            }
+                        }}
+                        className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary' : 'text-base-content/60 hover:text-base-content'}`}
                     >
                         My Trips ({backendTrips.length})
                     </button>
                     <button
-                        onClick={() => { setViewMode('create'); setSelectedTripId(null); setDuplicateError(null); if (onSelectExisting) onSelectExisting(""); onUpdate(name, days); }}
-                        className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${viewMode === 'create' ? 'bg-white shadow-sm text-primary' : 'text-base-content/60 hover:text-base-content'}`}
+                        onClick={() => { setViewMode('create'); onViewModeChange?.('create'); setSelectedTripId(null); setDuplicateError(null); if (onSelectExisting) onSelectExisting("", undefined); onUpdate(name, days); }}
+                        className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${viewMode === 'create' ? 'bg-white shadow-sm text-primary' : 'text-base-content/60 hover:text-base-content'}`}
                     >
                         Create New Trip
                     </button>
@@ -494,7 +512,7 @@ export const TripSetupStep = ({
                                     type="text"
                                     value={name}
                                     onChange={(e) => handleCreateNameChange(e.target.value)}
-                                    className={`w-full bg-base-100/50 border-0 rounded-xl px-4 py-3.5 text-base-content font-semibold focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-base-content/30 ${duplicateError ? 'ring-2 ring-error/30' : ''}`}
+                                    className={`w-full bg-base-200/50 border-0 rounded-xl px-4 py-3.5 text-base-content font-semibold focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-base-content/30 ${duplicateError ? 'ring-2 ring-error/30' : ''}`}
                                     placeholder="e.g. Summer Vacation, Honeymoon..."
                                     autoFocus
                                 />

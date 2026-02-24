@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Users, Gauge, Clock, DollarSign, UserCheck, ChevronDown, ChevronUp, X, Loader2 } from 'lucide-react';
+import { Users, Gauge, Clock, DollarSign, UserCheck, ChevronDown, ChevronUp, X, Loader2, MapPin, Star } from 'lucide-react';
 import { useTripCartStore } from '../../store/tripCartStore';
 import { TripCartItem, CART_ITEM_CONFIG } from './tripCartTypes';
 import { updateItinerary, getGuides, Guide, updateItineraryItem, getItinerary } from '../../services/trip.service';
@@ -356,7 +356,7 @@ export function OrganizeStep() {
                             <p className="font-bold">{selectedGuide.name}</p>
                             <p className="text-sm text-base-content/60">{selectedGuide.specialization} • {selectedGuide.experience}</p>
                             <div className="flex items-center gap-2 mt-1">
-                                <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">★ {selectedGuide.rating}</span>
+                                <span className="text-xs bg-warning/10 text-warning px-2 py-0.5 rounded-full flex items-center gap-0.5"><Star className="w-3 h-3 fill-current" /> {selectedGuide.rating}</span>
                                 <span className="text-xs text-base-content/50">{selectedGuide.pricingRange}</span>
                             </div>
                         </div>
@@ -396,7 +396,7 @@ export function OrganizeStep() {
                                         <p className="font-semibold text-sm">{guide.name}</p>
                                         <p className="text-xs text-base-content/60">{guide.specialization}</p>
                                         <div className="flex items-center gap-2 mt-1">
-                                            <span className="text-xs text-yellow-600">★ {guide.rating}</span>
+                                            <span className="text-xs text-warning flex items-center gap-0.5"><Star className="w-3 h-3 fill-current" /> {guide.rating}</span>
                                             <span className="text-xs text-base-content/40">{guide.languages?.join(', ')}</span>
                                         </div>
                                     </div>
@@ -432,7 +432,7 @@ export function OrganizeStep() {
                                 return (
                                     <div key={item.id} className="bg-white p-4 rounded-2xl border border-base-200 shadow-sm flex items-center justify-between gap-4">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <span className="text-xl">{config?.icon || '📍'}</span>
+                                            <span className="text-xl"><MapPin className="w-5 h-5 text-primary/60" /></span>
                                             <div className="min-w-0">
                                                 <p className="font-bold text-sm truncate">{item.title}</p>
                                                 <p className="text-xs text-base-content/50 truncate">{item.location}</p>
@@ -482,7 +482,7 @@ export function OrganizeStep() {
                                                 return (
                                                     <div key={item.id} className="bg-white px-3 py-2 rounded-xl flex items-center justify-between group shadow-sm border border-base-200">
                                                         <div className="flex items-center gap-2 min-w-0">
-                                                            <span className="text-base">{config?.icon || '📍'}</span>
+                                                            <span className="text-base"><MapPin className="w-4 h-4 text-primary/60" /></span>
                                                             <span className="text-xs font-bold truncate pr-2">{item.title}</span>
                                                         </div>
                                                         <button

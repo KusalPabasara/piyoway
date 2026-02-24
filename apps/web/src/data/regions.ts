@@ -35,7 +35,7 @@ export const REGIONS = [
         id: 'hills',
         name: 'Hill Country',
         subRegions: ['Kandy', 'Nuwara Eliya', 'Ella'],
-        image: '/images/experiences/pekoe-trail.jpg',
+        image: '/images/experiences/proketail.jpg.avif',
         coords: { x: 55, y: 60 }
     },
     {
@@ -56,7 +56,7 @@ export const REGIONS = [
         id: 'urban',
         name: 'Capital & Urban',
         subRegions: ['Colombo', 'Negombo'],
-        image: 'https://images.unsplash.com/photo-1582208037628-8686d11f71df?auto=format&fit=crop&q=80',
+        image: '/images/placeholder.svg',
         coords: { x: 30, y: 65 }
     },
 ];

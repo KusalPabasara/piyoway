@@ -46,7 +46,7 @@ const getMockSuggestions = (items: ItineraryItem[]): SuggestedPlace[] => {
         {
             id: 'sug-1',
             title: 'Jungle Beach',
-            image: '/images/attractions/jungle-beach.jpg',
+            image: '/images/placeholder.svg',
             category: 'Beach',
             rating: 4.8,
             duration: '2-3 hours',
@@ -55,7 +55,7 @@ const getMockSuggestions = (items: ItineraryItem[]): SuggestedPlace[] => {
         {
             id: 'sug-2',
             title: 'Japanese Peace Pagoda',
-            image: '/images/attractions/peace-pagoda.jpg',
+            image: '/images/placeholder.svg',
             category: 'Landmark',
             rating: 4.6,
             duration: '1 hour',
@@ -64,7 +64,7 @@ const getMockSuggestions = (items: ItineraryItem[]): SuggestedPlace[] => {
         {
             id: 'sug-3',
             title: 'Sea Turtle Hatchery',
-            image: '/images/attractions/turtle-hatchery.jpg',
+            image: '/images/placeholder.svg',
             category: 'Wildlife',
             rating: 4.5,
             duration: '1-2 hours',
@@ -391,7 +391,7 @@ export const AddPlacesStep = () => {
                                                 height={48}
                                                 className="w-full h-full object-cover"
                                                 onError={(e) => {
-                                                    (e.target as HTMLImageElement).src = '/images/placeholder.jpg';
+                                                    (e.target as HTMLImageElement).src = '/images/placeholder.svg';
                                                 }}
                                             />
                                         </div>
