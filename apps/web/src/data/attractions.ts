@@ -198,7 +198,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: '/images/placeholder.svg',
+        image: '/images/attractions/rumathsala.jpg.webp',
         bestTime: 'Morning / Sunset',
         duration: '2-3 Hours',
         price: 'Free',

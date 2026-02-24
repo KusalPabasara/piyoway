@@ -93,16 +93,7 @@ export function GuideSelectionStep() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto px-4 space-y-8">
-            {/* Header */}
-            <div className="text-center">
-                <h2 className="text-3xl font-bold font-display text-primary mb-2">
-                    Would you like a local guide?
-                </h2>
-                <p className="text-base-content/60">
-                    A local expert can enhance your experience (optional)
-                </p>
-            </div>
+        <div className="w-full space-y-8">
 
             {/* Info Card - Expandable */}
             <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 overflow-hidden">

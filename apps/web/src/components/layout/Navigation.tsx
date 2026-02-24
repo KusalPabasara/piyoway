@@ -254,19 +254,45 @@ export const Footer = () => (
 export const Chatbot = ({ currentPage }: { currentPage: string }) => {
     const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();
     const [inputValue, setInputValue] = useState("");
+    const [isMaximized, setIsMaximized] = useState(false);
+    const [messages, setMessages] = useState<{ role: 'bot' | 'user'; text: string }[]>([
+        { role: 'bot', text: "Ayubowan! 🙏 I'm your Sri Lanka travel expert. Ask me anything about itineraries, food, or hidden gems!" }
+    ]);
+    const [isTyping, setIsTyping] = useState(false);
+    const messagesEndRef = React.useRef<HTMLDivElement>(null);
+    const inputRef = React.useRef<HTMLInputElement>(null);
 
     const toggleChat = () => {
-        if (isOpen) closeChat();
+        if (isOpen) { closeChat(); setIsMaximized(false); }
         else openChat();
     };
 
-    // Set input value from prefill
     useEffect(() => {
         if (prefill) {
             setInputValue(prefill);
             clearPrefill();
+            inputRef.current?.focus();
         }
     }, [prefill, clearPrefill]);
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages, isTyping]);
+
+    const handleSend = () => {
+        const text = inputValue.trim();
+        if (!text) return;
+        setMessages(prev => [...prev, { role: 'user', text }]);
+        setInputValue("");
+        setIsTyping(true);
+        setTimeout(() => {
+            setMessages(prev => [...prev, {
+                role: 'bot',
+                text: "Thanks for your question! This is a demo response. The full AI integration will provide real answers about Sri Lanka travel."
+            }]);
+            setIsTyping(false);
+        }, 1500);
+    };
 
     const getSuggestions = () => {
         switch (currentPage) {
@@ -274,61 +300,187 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
             case 'essentials': return ['Visa for UK citizens?', 'ETA official link', 'Is it safe?'];
             case 'explore': return ['Top beaches in Galle?', 'Whale watching season?', 'Heritage sites'];
             case 'events': return ['Upcoming festivals?', 'Perahera dates?', 'Vesak celebrations?'];
-            default: return ['Best time to visit?', 'Upcoming festivals?', 'Whale season?', 'Is guide needed?', 'Budget travel tips?', 'What to pack?'];
+            default: return ['Best time to visit?', 'Upcoming festivals?', 'Whale season?', 'Budget travel tips?'];
         }
     };
 
-    return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4 pointer-events-none">
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        className="bg-white rounded-3xl shadow-2xl border border-gray-200 w-80 overflow-hidden pointer-events-auto"
+    const renderChatContent = (fullscreen: boolean) => (
+        <>
+            {/* Header */}
+            <div className={`bg-gradient-to-r from-primary via-primary to-primary/90 ${fullscreen ? 'px-6 py-4' : 'p-4'} text-white flex justify-between items-center flex-shrink-0`}>
+                <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                        <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <h3 className={`font-bold font-display ${fullscreen ? 'text-base' : 'text-sm'}`}>Piyoway AI</h3>
+                        <p className="text-[10px] opacity-80 flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+                            Online • Ready to help
+                        </p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-1">
+                    <button
+                        onClick={() => setIsMaximized(!isMaximized)}
+                        className="p-1.5 hover:bg-white/15 rounded-lg transition-colors"
+                        title={isMaximized ? 'Exit fullscreen' : 'Fullscreen'}
                     >
-                        <div className="bg-primary p-6 text-white">
-                            <h3 className="font-bold flex items-center gap-2 font-display">
-                                <MessageCircle className="w-5 h-5" />
-                                Piyoway AI Assistant
-                            </h3>
-                            <p className="text-xs opacity-90 mt-1">Ask me anything about Sri Lanka</p>
-                        </div>
-                        <div className="p-4 bg-gray-50 h-64 overflow-y-auto">
-                            <div className="bg-white p-3 rounded-2xl rounded-tl-none text-sm text-gray-800 shadow-sm mb-4 max-w-[85%] border border-gray-200">
-                                Ayubowan! 🙏 How can I help you plan your Sri Lanka adventure?
+                        {isMaximized
+                            ? <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-80"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+                            : <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-80"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+                        }
+                    </button>
+                    <button onClick={() => { closeChat(); setIsMaximized(false); }} className="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+                        <X className="w-4 h-4 opacity-80" />
+                    </button>
+                </div>
+            </div>
+
+            {/* Messages Area */}
+            <div className={`flex-1 overflow-y-auto space-y-4 bg-base-100/50 ${fullscreen ? 'p-6' : 'p-4'}`}>
+                <div className={fullscreen ? 'max-w-3xl mx-auto space-y-4' : 'space-y-4'}>
+                    {messages.map((msg, i) => (
+                        <div key={i} className={`flex items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                            {msg.role === 'bot' && (
+                                <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
+                                    <MessageCircle className={`${fullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-primary`} />
+                                </div>
+                            )}
+                            <div className={`max-w-[80%] px-3.5 py-2.5 ${fullscreen ? 'text-base' : 'text-sm'} leading-relaxed ${msg.role === 'user'
+                                    ? 'bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
+                                    : 'bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
+                                }`}>
+                                {msg.text}
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-4">
-                                {getSuggestions().map((s, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => setInputValue(s)}
-                                        className="text-[10px] font-bold bg-white border border-gray-200 px-3 py-1.5 rounded-full text-primary hover:bg-primary/5 transition-all text-left"
-                                    >
-                                        {s}
-                                    </button>
-                                ))}
+                        </div>
+                    ))}
+
+                    {/* Typing indicator */}
+                    {isTyping && (
+                        <div className="flex items-end gap-2">
+                            <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
+                                <MessageCircle className={`${fullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-primary`} />
+                            </div>
+                            <div className="bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
+                                <div className="flex gap-1.5">
+                                    <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                    <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                    <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                                </div>
                             </div>
                         </div>
-                        <div className="p-4 border-t border-gray-200 bg-white">
-                            <input
-                                type="text"
-                                placeholder="Type a message..."
-                                value={inputValue}
-                                onChange={(e) => setInputValue(e.target.value)}
-                                className="w-full px-4 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white text-gray-800"
-                            />
+                    )}
+
+                    {/* Suggestions (only show initially) */}
+                    {messages.length === 1 && (
+                        <div className={`${fullscreen ? 'pl-10' : 'pl-9'} flex flex-wrap gap-1.5`}>
+                            {getSuggestions().map((s, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => { setInputValue(s); inputRef.current?.focus(); }}
+                                    className={`${fullscreen ? 'text-xs px-4 py-2' : 'text-[10px] px-3 py-1.5'} font-semibold bg-white border border-base-200 rounded-xl text-primary hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm`}
+                                >
+                                    {s}
+                                </button>
+                            ))}
                         </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                </div>
+            </div>
+
+            {/* Input Area */}
+            <div className={`bg-white border-t border-base-200 flex-shrink-0 ${fullscreen ? 'px-6 py-4' : 'p-3'}`}>
+                <div className={`flex items-center gap-2 ${fullscreen ? 'max-w-3xl mx-auto' : ''}`}>
+                    <input
+                        ref={inputRef}
+                        type="text"
+                        placeholder="Ask anything about Sri Lanka..."
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                        className={`flex-1 px-4 ${fullscreen ? 'py-3 text-base' : 'py-2.5 text-sm'} bg-base-100 border border-base-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-base-content/30`}
+                    />
+                    <button
+                        onClick={handleSend}
+                        disabled={!inputValue.trim()}
+                        className={`${fullscreen ? 'w-12 h-12' : 'w-10 h-10'} bg-primary text-white rounded-xl shadow-md hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center flex-shrink-0`}
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width={fullscreen ? 18 : 16} height={fullscreen ? 18 : 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
+                    </button>
+                </div>
+                <p className={`${fullscreen ? 'text-[10px]' : 'text-[9px]'} text-center text-base-content/30 mt-2`}>AI can make mistakes. Verify important info.</p>
+            </div>
+        </>
+    );
+
+    return (
+        <>
+            {/* Fullscreen Mode */}
+            <AnimatePresence>
+                {isOpen && isMaximized && (
+                    <motion.div
+                        key="fullscreen"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                            className="w-full h-full max-w-5xl bg-white flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-white/20"
+                        >
+                            {renderChatContent(true)}
+                        </motion.div>
                     </motion.div>
                 )}
             </AnimatePresence>
-            <button
-                onClick={toggleChat}
-                className="w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform cursor-pointer pointer-events-auto"
-            >
-                {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
-            </button>
-        </div>
+
+            {/* Compact Floating Panel + FAB */}
+            <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4 pointer-events-none">
+                <AnimatePresence>
+                    {isOpen && !isMaximized && (
+                        <motion.div
+                            key="compact"
+                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                            transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                            className="bg-white rounded-2xl shadow-2xl shadow-black/15 border border-base-200/80 w-80 md:w-96 overflow-hidden pointer-events-auto flex flex-col max-h-[600px]"
+                        >
+                            {renderChatContent(false)}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* FAB Toggle Button — hidden when fullscreen */}
+                {!isMaximized && (
+                    <button
+                        onClick={toggleChat}
+                        className="group w-14 h-14 bg-primary text-white rounded-full shadow-xl shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer pointer-events-auto relative"
+                    >
+                        <AnimatePresence mode="wait">
+                            {isOpen ? (
+                                <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                                    <X className="w-6 h-6" />
+                                </motion.div>
+                            ) : (
+                                <motion.div key="open" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.15 }}>
+                                    <MessageCircle className="w-6 h-6" />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                        {!isOpen && (
+                            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-error rounded-full border-2 border-white animate-pulse" />
+                        )}
+                    </button>
+                )}
+            </div>
+        </>
     );
 };

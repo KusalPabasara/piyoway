@@ -176,13 +176,13 @@ export const AddPlacesStep = () => {
     }
 
     return (
-        <div className="w-full max-w-6xl mx-auto pb-24">
+        <div className="w-full">
             {/* Header */}
             <div className="text-center mb-6">
-                <h2 className="text-3xl font-bold font-display text-primary mb-2">
+                <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">
                     Build Your Itinerary
                 </h2>
-                <p className="text-base-content/60">
+                <p className="text-sm sm:text-base text-base-content/60">
                     {tripData?.title || localTrip?.name || 'Your Trip'}
                 </p>
             </div>
@@ -207,9 +207,9 @@ export const AddPlacesStep = () => {
             </div>
 
             {/* Main Content - Two Column Layout */}
-            <div className="grid lg:grid-cols-5 gap-6">
+            <div className="grid lg:grid-cols-5 gap-6 items-stretch">
                 {/* Left Column - Places List */}
-                <div className="lg:col-span-3 space-y-4">
+                <div className="lg:col-span-3 flex flex-col gap-4">
                     {/* Empty State */}
                     {items.length === 0 && (
                         <div className="text-center py-12 bg-base-100 rounded-2xl border-2 border-dashed border-base-300">
@@ -238,7 +238,7 @@ export const AddPlacesStep = () => {
 
                     {/* Items List */}
                     {items.length > 0 && (
-                        <div className="bg-white rounded-2xl p-4 border border-base-200 shadow-sm">
+                        <div className="bg-base-100 rounded-2xl p-4 border border-base-200 shadow-sm flex-1">
                             <div className="flex items-center justify-between mb-3">
                                 <h3 className="font-bold text-sm text-base-content/70">Your Places</h3>
                                 <span className="text-xs text-base-content/50">
@@ -315,7 +315,7 @@ export const AddPlacesStep = () => {
                 </div>
 
                 {/* Right Column - AI Quick Actions & Suggestions */}
-                <div className="lg:col-span-2 space-y-4">
+                <div className="lg:col-span-2 flex flex-col gap-4">
                     {/* Ask AI Card */}
                     <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl border border-primary/20 p-4">
                         <div className="flex items-center gap-2 mb-3">
@@ -362,7 +362,7 @@ export const AddPlacesStep = () => {
 
                     {/* AI Suggestions */}
                     {showSuggestions && usedCapacity < maxCapacity && (
-                        <div className="bg-white rounded-2xl border border-base-200 p-4">
+                        <div className="bg-base-100 rounded-2xl border border-base-200 p-4 flex-1">
                             <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2">
                                     <Lightbulb className="w-4 h-4 text-warning" />

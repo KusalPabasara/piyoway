@@ -107,7 +107,7 @@ export function PreferencesStep() {
 
     if (isLoading) {
         return (
-            <div className="max-w-5xl mx-auto flex items-center justify-center py-20">
+            <div className="flex items-center justify-center py-20">
                 <div className="flex flex-col items-center gap-4">
                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
                     <p className="text-base-content/60">Loading your preferences...</p>
@@ -117,9 +117,9 @@ export function PreferencesStep() {
     }
 
     return (
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 space-y-5 sm:space-y-6">
+        <div className="space-y-5 sm:space-y-6">
             {/* Section 1: Travelers */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
+            <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -160,7 +160,7 @@ export function PreferencesStep() {
             </div>
 
             {/* Section 2: Travel Pace */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
+            <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 bg-accent/10 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -201,7 +201,7 @@ export function PreferencesStep() {
             </div>
 
             {/* Section 3: Start Time */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
+            <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 bg-warning/10 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -242,7 +242,7 @@ export function PreferencesStep() {
             </div>
 
             {/* Section 4: Budget */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
+            <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 bg-success/10 rounded-xl flex items-center justify-center flex-shrink-0">

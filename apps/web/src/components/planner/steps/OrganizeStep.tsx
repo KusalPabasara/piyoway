@@ -4,6 +4,7 @@ import { Calendar, X, Loader2, Sparkles, Clock, MapPin, AlertTriangle, Check, Za
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
 import { updateItineraryItem, getItinerary } from '../../../services/trip.service';
+import { useChat } from '../../../context/ChatContext';
 
 // Place metadata for context - later from backend
 const PLACE_META: Record<string, { duration: string; cost: string; bestTime?: string; warning?: string }> = {
@@ -26,6 +27,7 @@ interface BackendItem {
 }
 
 export function OrganizeStep() {
+    const { openChat } = useChat();
     const { activeTripId, trips } = useTripCartStore();
     const activeTrip = trips.find(t => t.id === activeTripId);
     const duration = activeTrip?.durationDays || 3;
@@ -212,7 +214,7 @@ export function OrganizeStep() {
     }
 
     return (
-        <div className="max-w-6xl mx-auto px-4 space-y-8">
+        <div className="w-full space-y-8">
             {/* AI Suggestions Panel */}
             {showSuggestions && suggestions && unscheduledItems.length > 0 && (
                 <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 p-6">
@@ -272,18 +274,27 @@ export function OrganizeStep() {
                         </div>
                     </div>
 
-                    <button
-                        onClick={applySuggestions}
-                        disabled={isSaving}
-                        className="w-full btn btn-primary rounded-xl"
-                    >
-                        {isSaving ? (
-                            <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        ) : (
-                            <Zap className="w-4 h-4 mr-2" />
-                        )}
-                        Apply This Plan
-                    </button>
+                    <div className="flex gap-3">
+                        <button
+                            onClick={applySuggestions}
+                            disabled={isSaving}
+                            className="flex-1 btn btn-primary rounded-xl"
+                        >
+                            {isSaving ? (
+                                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                            ) : (
+                                <Zap className="w-4 h-4 mr-2" />
+                            )}
+                            Apply This Plan
+                        </button>
+                        <button
+                            onClick={() => openChat()}
+                            className="flex-1 btn btn-outline btn-primary rounded-xl border-primary bg-primary/5 hover:bg-primary hover:text-white"
+                        >
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            Ask with AI
+                        </button>
+                    </div>
 
                     {/* Warnings */}
                     {items.some(i => PLACE_META[i.title]?.warning) && (

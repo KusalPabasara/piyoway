@@ -204,7 +204,7 @@ export function ReviewStep() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto px-4 space-y-8">
+        <div className="w-full space-y-8">
             {/* Success Header */}
             <div className="bg-gradient-to-br from-accent/5 to-success/5 rounded-3xl border border-accent/20 p-8 text-center">
                 <div className="w-16 h-16 bg-base-200 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">

@@ -262,10 +262,10 @@ export const TripSetupStep = ({
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 pb-24">
+        <div className="w-full">
             <div className="text-center mb-6 sm:mb-8">
                 <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Let&apos;s craft your journey</h2>
-                <p className="text-base-content/60">
+                <p className="text-sm sm:text-base text-base-content/60">
                     {viewMode === 'list' ? 'Select an active trip to continue organizing.' : "Tell us what you're looking for, and we'll help you organize it perfectly."}
                 </p>
             </div>
@@ -315,7 +315,7 @@ export const TripSetupStep = ({
                         return (
                             <div
                                 key={trip.id}
-                                className={`group relative bg-white rounded-3xl border-2 transition-all duration-300 overflow-hidden ${isSelected ? 'border-primary shadow-md shadow-primary/10 bg-primary/5' : 'border-base-200 hover:border-primary/30 hover:shadow-sm'}`}
+                                className={`group relative bg-base-100 rounded-3xl border-2 transition-all duration-300 overflow-hidden ${isSelected ? 'border-primary shadow-md shadow-primary/10 bg-primary/5' : 'border-base-200 hover:border-primary/30 hover:shadow-sm'}`}
                             >
                                 {/* Main Card Content - Clickable */}
                                 <div
@@ -501,7 +501,7 @@ export const TripSetupStep = ({
 
             {/* OLD FORM: CREATE VIEW */}
             {viewMode === 'create' && (
-                <div className="bg-white rounded-3xl p-8 shadow-sm border border-base-200 animate-in fade-in zoom-in-95 duration-300">
+                <div className="bg-base-100 rounded-3xl p-8 shadow-sm border border-base-200 animate-in fade-in zoom-in-95 duration-300">
                     <div className="space-y-8">
                         <div>
                             <label className="text-xs font-bold text-base-content/50 tracking-wider uppercase mb-3 block">
