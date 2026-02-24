@@ -94,20 +94,23 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
         }
 
         try {
-            // 1. Create the new trip via API
+            // 1. Create the new trip via API (MVP: always use 'galle' region)
             const newItin = await createItinerary({
-                regionSlug: poi.region?.toLowerCase() || 'galle',
+                regionSlug: 'galle',
                 title: newTripName,
                 daysCount: newDuration,
                 preferencesSnapshot: { travelStyle: 'SOLO' }
             });
 
-            // 2. Add the item to this specific new backend trip
+            // 2. Add the item with snapshot data (poiId not in DB)
             await addItineraryItem(newItin.id, {
                 dayNumber: 1,
                 timeBlock: 'MORNING',
-                poiId: poi.id,
-                notes: poi.title
+                notes: poi.title,
+                snapshotTitle: poi.title,
+                snapshotImageUrl: poi.image,
+                snapshotLocation: poi.location || poi.region || 'Sri Lanka',
+                snapshotCategory: poi.category,
             });
 
             // 3. Sync local state
@@ -140,11 +143,15 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
         }
 
         try {
+            // Use snapshot data since poiId is not in DB
             await addItineraryItem(tripId, {
                 dayNumber: 1, // Simple default, user organizes in Step 3
                 timeBlock: 'MORNING',
-                poiId: poi.id,
-                notes: poi.title
+                notes: poi.title,
+                snapshotTitle: poi.title,
+                snapshotImageUrl: poi.image,
+                snapshotLocation: poi.location || poi.region || 'Sri Lanka',
+                snapshotCategory: poi.category,
             });
 
             const result = addItem({

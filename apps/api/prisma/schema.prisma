@@ -267,8 +267,8 @@ model Itinerary {
   id                  String          @id @default(cuid())
   userId              String
   user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  regionId            String
-  region              Region          @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  regionId            String?
+  region              Region?         @relation(fields: [regionId], references: [id], onDelete: Restrict)
   title               String
   startDate           DateTime?
   daysCount           Int
@@ -287,6 +287,11 @@ model ItineraryItem {
   poiId       String?
   poi         POI?      @relation(fields: [poiId], references: [id], onDelete: SetNull)
   notes       String?
+  // Snapshot fields for POI data (used when POI is from frontend mock data)
+  snapshotTitle    String?
+  snapshotImageUrl String?
+  snapshotLocation String?
+  snapshotCategory String?
 
   @@index([itineraryId, dayNumber])
 }

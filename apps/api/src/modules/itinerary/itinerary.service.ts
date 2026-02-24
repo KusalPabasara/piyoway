@@ -12,12 +12,18 @@ export class ItineraryService {
   }
 
   async create(userId: string, dto: CreateItineraryDto) {
-    const region = await this.prisma.region.findUnique({
-      where: { slug: dto.regionSlug },
-    });
+    let regionId: string | undefined = undefined;
 
-    if (!region) {
-      throw new NotFoundException(`Region '${dto.regionSlug}' not found.`);
+    // Only look up region if regionSlug is provided
+    if (dto.regionSlug) {
+      const region = await this.prisma.region.findUnique({
+        where: { slug: dto.regionSlug },
+      });
+
+      if (!region) {
+        throw new NotFoundException(`Region '${dto.regionSlug}' not found.`);
+      }
+      regionId = region.id;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -26,7 +32,7 @@ export class ItineraryService {
     return this.prisma.itinerary.create({
       data: {
         userId,
-        regionId: region.id,
+        regionId,
         title: dto.title,
         daysCount: dto.daysCount,
         startDate: startDate ? new Date(startDate) : null,
@@ -35,8 +41,12 @@ export class ItineraryService {
           create: dto.items?.map(item => ({
             dayNumber: item.dayNumber,
             timeBlock: item.timeBlock,
-            poiId: item.poiId,
-            notes: item.notes
+            // poiId intentionally omitted - FK would fail for mock frontend POIs
+            notes: item.notes,
+            snapshotTitle: item.snapshotTitle,
+            snapshotImageUrl: item.snapshotImageUrl,
+            snapshotLocation: item.snapshotLocation,
+            snapshotCategory: item.snapshotCategory,
           })) || []
         }
       },
@@ -71,15 +81,65 @@ export class ItineraryService {
       throw new ForbiddenException(`You do not have permission to modify this itinerary.`);
     }
 
-    // 2. Add the item
+    // 2. Add the item with snapshot data
+    // NOTE: poiId is NOT stored - frontend POIs are mock data, not in DB.
+    // We only store snapshot fields for frontend POIs.
     return this.prisma.itineraryItem.create({
       data: {
         itineraryId: itinerary.id,
         dayNumber: dto.dayNumber,
         timeBlock: dto.timeBlock,
-        poiId: dto.poiId,
-        notes: dto.notes
+        // poiId intentionally omitted - FK would fail for mock frontend POIs
+        notes: dto.notes,
+        snapshotTitle: dto.snapshotTitle,
+        snapshotImageUrl: dto.snapshotImageUrl,
+        snapshotLocation: dto.snapshotLocation,
+        snapshotCategory: dto.snapshotCategory,
       }
+    });
+  }
+
+  async deleteItinerary(userId: string, itineraryId: string) {
+    const itinerary = await this.prisma.itinerary.findUnique({
+      where: { id: itineraryId }
+    });
+
+    if (!itinerary) {
+      throw new NotFoundException(`Itinerary '${itineraryId}' not found.`);
+    }
+
+    if (itinerary.userId !== userId) {
+      throw new ForbiddenException(`You do not have permission to delete this itinerary.`);
+    }
+
+    // Delete items first (cascade), then itinerary
+    await this.prisma.itineraryItem.deleteMany({
+      where: { itineraryId }
+    });
+
+    return this.prisma.itinerary.delete({
+      where: { id: itineraryId }
+    });
+  }
+
+  async deleteAllUserItineraries(userId: string) {
+    // First delete all items from user's itineraries
+    const userItineraries = await this.prisma.itinerary.findMany({
+      where: { userId },
+      select: { id: true }
+    });
+
+    const itineraryIds = userItineraries.map(i => i.id);
+
+    if (itineraryIds.length > 0) {
+      await this.prisma.itineraryItem.deleteMany({
+        where: { itineraryId: { in: itineraryIds } }
+      });
+    }
+
+    // Then delete all itineraries
+    return this.prisma.itinerary.deleteMany({
+      where: { userId }
     });
   }
 }

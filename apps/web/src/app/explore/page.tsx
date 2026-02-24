@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
-import { AddToTripModal } from "../../components/explore/AddToTripModal";
+import { TripCartDropdown, TripCartDropdownRef } from "../../components/explore/TripCartDropdown";
 import { useTripCartStore } from "../../store/tripCartStore";
 import { POIS } from "../../data/attractions";
 import { REGIONS, CATEGORIES } from "../../data";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
-import { Search, X, SlidersHorizontal } from "lucide-react";
+import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
 import { DiscoverItem } from "../../data/types";
+import { useAuth } from "../../context/AuthContext";
+import { addItineraryItem, createItinerary, getUserItineraries } from "../../services/trip.service";
 
 import { Suspense } from "react";
 import dynamic from 'next/dynamic';
@@ -31,11 +33,46 @@ function ExploreContent() {
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
-    const [isAddToTripOpen, setIsAddToTripOpen] = useState(false);
-    const [poiForTrip, setPoiForTrip] = useState<DiscoverItem | null>(null);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
+    const [toastType, setToastType] = useState<'success' | 'warning' | 'info'>('success');
+    const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
+    const [pendingItem, setPendingItem] = useState<DiscoverItem | null>(null);
+    const [dontAskAgain, setDontAskAgain] = useState(false);
+    const [isAutoCreating, setIsAutoCreating] = useState(false);
+    const tripCartRef = useRef<TripCartDropdownRef>(null);
 
-    const { activeTripId, addItem } = useTripCartStore();
+    const { isAuthenticated } = useAuth();
+    const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
+
+    // Load "don't ask again" preference from localStorage
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const pref = localStorage.getItem('autoCreateTrip');
+            setDontAskAgain(pref === 'true');
+        }
+    }, []);
+
+    // Validate activeTripId on mount - clear stale data
+    useEffect(() => {
+        if (isAuthenticated && activeTripId) {
+            // Validate the trip still exists
+            getUserItineraries()
+                .then((response: unknown) => {
+                    const backendTrips = Array.isArray(response) ? response : [];
+                    const tripExists = backendTrips.some((t: { id: string }) => t.id === activeTripId);
+                    if (!tripExists) {
+                        // Trip was deleted - clear stale data
+                        setActiveTrip(null);
+                        setTrips([]);
+                    }
+                })
+                .catch(() => {
+                    // If fetch fails, clear to be safe
+                    setActiveTrip(null);
+                    setTrips([]);
+                });
+        }
+    }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
 
     const filteredContent = useMemo(() => {
         return POIS.filter(item => {
@@ -113,22 +150,242 @@ function ExploreContent() {
         setSelectedCategory(next);
     };
 
-    const handleAddToTrip = (item: DiscoverItem) => {
-        setPoiForTrip(item);
-        setIsAddToTripOpen(true);
+    const mapCategoryToType = (category: string) => {
+        if (category === 'restaurant' || category === 'food') return 'restaurant';
+        if (category === 'accommodation') return 'accommodation';
+        if (category === 'experience' || category === 'activity') return 'experience';
+        return 'destination';
+    };
+
+    const showToast = (message: string, type: 'success' | 'warning' | 'info' = 'success') => {
+        setToastMessage(message);
+        setToastType(type);
+        setTimeout(() => setToastMessage(null), 4000);
+    };
+
+    const autoCreateTripAndAdd = async (item: DiscoverItem) => {
+        setIsAutoCreating(true);
+        try {
+            const newItin = await createItinerary({
+                regionSlug: 'galle',
+                title: 'My Trip',
+                daysCount: 3,
+                preferencesSnapshot: { travelStyle: 'SOLO' }
+            });
+
+            createTrip('My Trip', 3, 2, [], newItin.id);
+            setActiveTrip(newItin.id);
+
+            // Now add the item with snapshot data
+            await addItineraryItem(newItin.id, {
+                dayNumber: 1,
+                timeBlock: 'MORNING',
+                poiId: item.id, // Store the POI reference
+                notes: item.title,
+                snapshotTitle: item.title,
+                snapshotImageUrl: item.image,
+                snapshotLocation: item.location || item.region || 'Sri Lanka',
+                snapshotCategory: item.category,
+            });
+
+            addItem({
+                id: crypto.randomUUID(), // Local item ID
+                poiId: item.id, // Original POI ID for duplicate detection
+                type: mapCategoryToType(item.category),
+                title: item.title,
+                location: item.location || item.region || 'Sri Lanka',
+                image: item.image,
+                rating: item.rating,
+                price: item.price
+            }, newItin.id);
+
+            showToast(`Created "My Trip" and added "${item.title}"`, 'success');
+        } catch (err: any) {
+            showToast(err.message || 'Failed to create trip', 'warning');
+        } finally {
+            setIsAutoCreating(false);
+            setShowSelectTripPrompt(false);
+            setPendingItem(null);
+        }
+    };
+
+    const handleSelectTripAndAdd = () => {
+        setShowSelectTripPrompt(false);
+        // Save preference if checked
+        if (dontAskAgain && typeof window !== 'undefined') {
+            localStorage.setItem('autoCreateTrip', 'true');
+        }
+        // Open the trip cart dropdown
+        tripCartRef.current?.open();
+    };
+
+    const handleCreateAndAdd = async () => {
+        // Save preference
+        if (dontAskAgain && typeof window !== 'undefined') {
+            localStorage.setItem('autoCreateTrip', 'true');
+        }
+        if (pendingItem) {
+            await autoCreateTripAndAdd(pendingItem);
+        }
+    };
+
+    const handleAddToTrip = async (item: DiscoverItem) => {
+        // Not authenticated → redirect to login
+        if (!isAuthenticated) {
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('redirectAfterLogin', window.location.pathname);
+            }
+            showToast('Please login to add destinations to your trip', 'info');
+            setTimeout(() => router.push('/login'), 1500);
+            return;
+        }
+
+        // Authenticated with active trip → quick add
+        if (activeTripId) {
+            const activeTrip = trips.find(t => t.id === activeTripId);
+
+            // Check if already added (use poiId for duplicate detection)
+            if (activeTrip?.items.some(i => i.poiId === item.id || i.id === item.id)) {
+                showToast(`"${item.title}" is already in ${activeTrip.name}`, 'warning');
+                return;
+            }
+
+            // Check capacity
+            if (activeTrip && activeTrip.items.length >= activeTrip.maxItemsCapacity) {
+                showToast(`Trip "${activeTrip.name}" is at full capacity`, 'warning');
+                return;
+            }
+
+            try {
+                // Use snapshot data with poiId reference
+                await addItineraryItem(activeTripId, {
+                    dayNumber: 1,
+                    timeBlock: 'MORNING',
+                    poiId: item.id, // Store the POI reference
+                    notes: item.title,
+                    snapshotTitle: item.title,
+                    snapshotImageUrl: item.image,
+                    snapshotLocation: item.location || item.region || 'Sri Lanka',
+                    snapshotCategory: item.category,
+                });
+
+                addItem({
+                    id: crypto.randomUUID(), // Local item ID
+                    poiId: item.id, // Original POI ID for duplicate detection
+                    type: mapCategoryToType(item.category),
+                    title: item.title,
+                    location: item.location || item.region || 'Sri Lanka',
+                    image: item.image,
+                    rating: item.rating,
+                    price: item.price
+                }, activeTripId);
+
+                showToast(`Added "${item.title}" to ${activeTrip?.name || 'your trip'}`, 'success');
+            } catch (err: any) {
+                const errorMsg = err.message || 'Failed to add item';
+                // If trip not found, clear the stale activeTripId
+                if (errorMsg.toLowerCase().includes('not found')) {
+                    setActiveTrip(null);
+                    showToast('Trip no longer exists. Please select or create a new trip.', 'warning');
+                    setPendingItem(item);
+                    setShowSelectTripPrompt(true);
+                } else {
+                    showToast(errorMsg, 'warning');
+                }
+            }
+            return;
+        }
+
+        // Authenticated but no active trip
+        // If "don't ask again" is set, auto-create trip
+        if (dontAskAgain) {
+            await autoCreateTripAndAdd(item);
+            return;
+        }
+
+        // Show prompt to select/create trip
+        setPendingItem(item);
+        setShowSelectTripPrompt(true);
     };
 
     return (
         <>
             <Header />
+            {/* Toast Notification */}
             {toastMessage && (
                 <div className="toast toast-top toast-center z-[100] mt-16">
-                    <div className="alert alert-success shadow-lg text-white font-bold flex items-center gap-2 pr-6">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <div className={`alert shadow-lg font-bold flex items-center gap-2 pr-6 ${toastType === 'success' ? 'alert-success text-white' :
+                            toastType === 'warning' ? 'alert-warning text-warning-content' :
+                                'alert-info text-info-content'
+                        }`}>
+                        {toastType === 'success' && (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        )}
+                        {toastType === 'warning' && (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                        )}
+                        {toastType === 'info' && (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        )}
                         <span>{toastMessage}</span>
                     </div>
                 </div>
             )}
+
+            {/* Select Trip Prompt */}
+            {showSelectTripPrompt && pendingItem && (
+                <div className="fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4" onClick={() => setShowSelectTripPrompt(false)}>
+                    <div
+                        className="bg-base-100 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                                <ShoppingBag className="w-6 h-6 text-primary" />
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-lg">Select a Trip First</h3>
+                                <p className="text-sm text-base-content/60">Choose which trip to add &quot;{pendingItem.title}&quot; to</p>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-3 mb-4">
+                            <button
+                                onClick={handleSelectTripAndAdd}
+                                className="btn btn-primary flex-1 rounded-xl"
+                            >
+                                Select Trip
+                            </button>
+                            <button
+                                onClick={handleCreateAndAdd}
+                                disabled={isAutoCreating}
+                                className="btn btn-outline btn-primary flex-1 rounded-xl"
+                            >
+                                {isAutoCreating ? (
+                                    <span className="loading loading-spinner loading-sm"></span>
+                                ) : (
+                                    'Quick Create'
+                                )}
+                            </button>
+                        </div>
+
+                        <label className="flex items-center gap-2 cursor-pointer justify-center text-sm text-base-content/70">
+                            <input
+                                type="checkbox"
+                                className="checkbox checkbox-primary checkbox-sm"
+                                checked={dontAskAgain}
+                                onChange={(e) => setDontAskAgain(e.target.checked)}
+                            />
+                            <span>Don&apos;t ask again (auto-create trip)</span>
+                        </label>
+
+                        <p className="text-xs text-base-content/40 text-center mt-3">
+                            &quot;Quick Create&quot; will create &quot;My Trip&quot; and add this destination
+                        </p>
+                    </div>
+                </div>
+            )}
+
             <main className="min-h-screen bg-base-100 text-base-content pt-20">
 
                 {/* Hero Section */}
@@ -139,21 +396,24 @@ function ExploreContent() {
                             subtitle="Discover ancient wonders, pristine beaches, and vibrant culture."
                         />
 
-                        {/* Search */}
-                        <div className="relative max-w-xl mx-auto mt-2 mb-5">
-                            <input
-                                type="text"
-                                placeholder="Search destinations, attractions..."
-                                className="input w-full pl-11 pr-4 py-3 rounded-full border-base-200 shadow-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/40 w-5 h-5" />
-                            {searchQuery && (
-                                <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-error">
-                                    <X className="w-4 h-4" />
-                                </button>
-                            )}
+                        {/* Search + Trip Cart */}
+                        <div className="flex items-center gap-3 max-w-2xl mx-auto mt-2 mb-5">
+                            <div className="relative flex-1">
+                                <input
+                                    type="text"
+                                    placeholder="Search destinations, attractions..."
+                                    className="input w-full pl-11 pr-4 py-3 rounded-full border-base-200 shadow-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/40 w-5 h-5" />
+                                {searchQuery && (
+                                    <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-error">
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+                            <TripCartDropdown ref={tripCartRef} />
                         </div>
 
                         {/* Compact Filters — horizontally scrollable on mobile */}
@@ -281,11 +541,6 @@ function ExploreContent() {
             </main>
             <Footer />
             <Chatbot currentPage="explore" />
-            <AddToTripModal
-                isOpen={isAddToTripOpen}
-                onClose={() => setIsAddToTripOpen(false)}
-                poi={poiForTrip}
-            />
         </>
     );
 }

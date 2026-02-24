@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -20,10 +20,8 @@ export class ItineraryController {
     ) {
         try {
             const itinerary = await this.itineraryService.create(user.id, dto);
-            return {
-                success: true,
-                data: { id: itinerary.id },
-            };
+            // Return just the data - interceptor wraps with { success, data }
+            return { id: itinerary.id };
         } catch (error) {
             console.error("ITINERARY CREATE ERROR: ", error);
             throw error;
@@ -33,12 +31,25 @@ export class ItineraryController {
     @Get()
     @ApiOperation({ summary: 'Get all saved itineraries for the current user' })
     async findAll(@CurrentUser() user: { id: string }) {
-        // Basic implementation (no pagination for now to keep it simple, though spec allows ?page & limit)
-        const itineraries = await this.itineraryService.findAllUserItineraries(user.id);
-        return {
-            success: true,
-            data: itineraries,
-        };
+        // Return raw data - interceptor wraps it
+        return await this.itineraryService.findAllUserItineraries(user.id);
+    }
+
+    @Delete('all')
+    @ApiOperation({ summary: 'Delete all itineraries for the current user' })
+    async deleteAll(@CurrentUser() user: { id: string }) {
+        await this.itineraryService.deleteAllUserItineraries(user.id);
+        return { message: 'All itineraries deleted' };
+    }
+
+    @Delete(':id')
+    @ApiOperation({ summary: 'Delete a specific itinerary' })
+    async delete(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+    ) {
+        await this.itineraryService.deleteItinerary(user.id, id);
+        return { message: 'Itinerary deleted' };
     }
 
     @Post(':id/items')
@@ -50,10 +61,7 @@ export class ItineraryController {
     ) {
         try {
             const item = await this.itineraryService.addItem(user.id, id, dto);
-            return {
-                success: true,
-                data: { id: item.id },
-            };
+            return { id: item.id };
         } catch (error) {
             console.error("ITINERARY ADD ITEM ERROR: ", error);
             throw error;

@@ -51,13 +51,34 @@ export class CreateItineraryItemDto {
     @IsNumber()
     @IsOptional()
     sortOrder?: number;
+
+    // Snapshot fields for POI data (used when POI is from frontend mock data)
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    snapshotTitle?: string;
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    snapshotImageUrl?: string;
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    snapshotLocation?: string;
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    snapshotCategory?: string;
 }
 
 export class CreateItineraryDto {
-    @ApiProperty({ example: "galle" })
+    @ApiPropertyOptional({ example: "galle" })
     @IsString()
-    @IsNotEmpty()
-    regionSlug!: string;
+    @IsOptional()
+    regionSlug?: string;
 
     @ApiProperty({ example: "Summer Vacation" })
     @IsString()

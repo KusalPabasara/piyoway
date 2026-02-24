@@ -130,8 +130,8 @@ export const useTripCartStore = create<TripState>()(
 
                 const trip = state.trips[tripIndex];
 
-                // Block if item already exists in this specific trip
-                if (trip.items.some(i => i.id === item.id)) {
+                // Block if item already exists in this specific trip (check both id and poiId)
+                if (trip.items.some(i => i.id === item.id || (item.poiId && i.poiId === item.poiId))) {
                     return { success: false, error: 'ALREADY_EXISTS' };
                 }
 

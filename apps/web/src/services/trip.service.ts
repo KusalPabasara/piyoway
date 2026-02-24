@@ -1,8 +1,8 @@
-import { getApiBaseUrl } from "../lib/api-client";
+import { getApiBaseUrl, authenticatedFetch } from "../lib/api-client";
 import { TripCartItem } from "../components/planner/tripCartTypes";
 
 interface CreateItineraryPayload {
-    regionSlug: string;
+    regionSlug?: string;
     title: string;
     daysCount: number;
     startDate?: string;
@@ -11,18 +11,9 @@ interface CreateItineraryPayload {
 }
 
 export async function createItinerary(payload: CreateItineraryPayload): Promise<{ id: string }> {
-    const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
-
-    if (!token) {
-        throw new Error("User must be logged in to create an itinerary");
-    }
-
-    const response = await fetch(`${getApiBaseUrl()}/itineraries`, {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
     });
 
@@ -40,17 +31,8 @@ export async function createItinerary(payload: CreateItineraryPayload): Promise<
 }
 
 export async function getUserItineraries() {
-    const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
-
-    if (!token) {
-        throw new Error("User must be logged in to fetch itineraries");
-    }
-
-    const response = await fetch(`${getApiBaseUrl()}/itineraries`, {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries`, {
         method: "GET",
-        headers: {
-            Authorization: `Bearer ${token}`
-        },
         cache: "no-store",
     });
 
@@ -71,21 +53,17 @@ interface AddItineraryItemPayload {
     timeBlock: "MORNING" | "AFTERNOON" | "EVENING";
     poiId?: string;
     notes?: string;
+    // Snapshot fields for POI data
+    snapshotTitle?: string;
+    snapshotImageUrl?: string;
+    snapshotLocation?: string;
+    snapshotCategory?: string;
 }
 
 export async function addItineraryItem(itineraryId: string, payload: AddItineraryItemPayload): Promise<{ id: string }> {
-    const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
-
-    if (!token) {
-        throw new Error("User must be logged in to modify an itinerary");
-    }
-
-    const response = await fetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/items`, {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/items`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
     });
 
@@ -100,4 +78,26 @@ export async function addItineraryItem(itineraryId: string, payload: AddItinerar
     }
 
     return result.data;
+}
+
+export async function deleteItinerary(itineraryId: string): Promise<void> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error?.message || "Failed to delete itinerary");
+    }
+}
+
+export async function deleteAllItineraries(): Promise<void> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/all`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error?.message || "Failed to delete itineraries");
+    }
 }

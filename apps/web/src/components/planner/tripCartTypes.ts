@@ -2,6 +2,7 @@ export type CartItemType = 'destination' | 'restaurant' | 'experience' | 'food' 
 
 export interface TripCartItem {
     id: string;
+    poiId?: string; // Reference to original POI for duplicate detection
     type: CartItemType;
     title: string;
     location: string;
@@ -12,6 +13,7 @@ export interface TripCartItem {
     rating?: number;
     price?: string;
     category?: string;
+    time?: string; // timeBlock from backend
 }
 
 export interface TripCartData {
