@@ -1,8 +1,10 @@
 import { ItineraryService } from "./itinerary.service";
+import { PrismaService } from "../../prisma/prisma.service";
 
 describe("ItineraryService", () => {
   it("should calculate itinerary score", () => {
-    const service = new ItineraryService();
+    const mockPrisma = {} as PrismaService;
+    const service = new ItineraryService(mockPrisma);
     const score = service.calculateScore({
       interestMatch: 8,
       budgetFit: 8,

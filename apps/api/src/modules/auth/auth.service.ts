@@ -18,7 +18,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService
-  ) {}
+  ) { }
 
   async register(dto: RegisterDto) {
     const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
@@ -33,7 +33,9 @@ export class AuthService {
         email: dto.email,
         passwordHash,
         profile: {
-          create: {}
+          create: {
+            fullName: dto.name
+          }
         }
       }
     });

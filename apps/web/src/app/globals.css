@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Montserrat:wght@600;700&family=Playball&display=swap');
 @import "../styles/daisyui-themes.css";
 
 @tailwind base;
@@ -7,4 +8,60 @@
 html,
 body {
   min-height: 100%;
+}
+
+/* Custom Leaflet marker styling */
+.custom-category-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Province tooltip */
+.province-tooltip {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(4px);
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 4px 10px !important;
+  font-weight: 600;
+  font-size: 11px;
+  color: #334155;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.province-tooltip::before {
+  border-bottom-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Custom popup styling */
+.custom-popup .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.custom-popup .leaflet-popup-content {
+  margin: 8px;
+  width: auto !important;
+}
+
+/* Hide scrollbar utility */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Leaflet fullscreen fix */
+.leaflet-container:-webkit-full-screen {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.leaflet-container:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
 }

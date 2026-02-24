@@ -1,22 +1,18 @@
-import Link from "next/link";
+'use client';
+import { Header, Footer, Chatbot } from '../components/layout/Navigation';
+import { LandingPage } from '../components/home/LandingPage';
 
-export default function HomePage() {
+export default function Home() {
   return (
-    <main className="min-h-screen bg-base-100 text-base-content">
-      <section className="mx-auto max-w-5xl px-6 py-12">
-        <h1 className="text-4xl font-bold">Piyoway Tourist Guide</h1>
-        <p className="mt-3 text-lg text-base-content/80">
-          Galle MVP scaffold is ready. Next steps: auth, content browsing, itinerary generation.
-        </p>
-        <div className="mt-8 flex gap-3">
-          <Link className="btn btn-primary" href="/register">
-            Start MVP
-          </Link>
-          <Link className="btn btn-secondary" href="/login">
-            Login
-          </Link>
-        </div>
-      </section>
-    </main>
+    <div className="min-h-screen flex flex-col bg-base-100 selection:bg-secondary/30 selection:text-primary font-sans">
+      <Header />
+
+      <main className="flex-1 relative">
+        <LandingPage />
+      </main>
+
+      <Footer />
+      <Chatbot currentPage="landing" />
+    </div>
   );
 }

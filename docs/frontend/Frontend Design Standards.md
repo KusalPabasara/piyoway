@@ -10,6 +10,7 @@
 - Approved default packs:
   - Google Material Symbols
   - Material Icons
+  - Lucide React (Preferred for React projects)
 - No emoji usage in UI labels, buttons, alerts, badges, or navigation.
 - If a new icon pack is proposed, it must be added to this document first.
 

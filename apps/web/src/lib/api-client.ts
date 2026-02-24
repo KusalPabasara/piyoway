@@ -16,13 +16,94 @@ type ApiError = {
 
 type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
+// Token refresh function
+async function refreshAccessToken(): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+
+  const refreshToken = localStorage.getItem("refreshToken");
+  if (!refreshToken) return null;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    if (!response.ok) {
+      // Refresh token is invalid, clear auth
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
+      return null;
+    }
+
+    const result = await response.json();
+    if (result.success && result.data.accessToken) {
+      localStorage.setItem("accessToken", result.data.accessToken);
+      if (result.data.refreshToken) {
+        localStorage.setItem("refreshToken", result.data.refreshToken);
+      }
+      return result.data.accessToken;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Authenticated fetch with automatic token refresh
+export async function authenticatedFetch(
+  url: string,
+  options: RequestInit = {}
+): Promise<Response> {
+  const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+
+  if (!token) {
+    throw new Error("User must be logged in");
+  }
+
+  const headers = {
+    ...options.headers,
+    Authorization: `Bearer ${token}`,
+  };
+
+  let response = await fetch(url, { ...options, headers });
+
+  // If unauthorized, try to refresh token
+  if (response.status === 401) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      // Retry with new token
+      const retryHeaders = {
+        ...options.headers,
+        Authorization: `Bearer ${newToken}`,
+      };
+      response = await fetch(url, { ...options, headers: retryHeaders });
+    } else {
+      // Refresh failed, redirect to login
+      if (typeof window !== "undefined") {
+        window.location.href = "/login";
+      }
+      throw new Error("Session expired. Please login again.");
+    }
+  }
+
+  return response;
+}
+
 export async function apiGet<TResponse>(path: string): Promise<ApiSuccess<TResponse>> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: "GET",
     cache: "no-store"
   });
 
-  const payload = (await response.json()) as ApiResponse<TResponse>;
+  let payload: ApiResponse<TResponse>;
+  try {
+    payload = (await response.json()) as ApiResponse<TResponse>;
+  } catch (error) {
+    throw new Error(`Failed to parse JSON response: ${response.status} ${response.statusText}`);
+  }
 
   if (!response.ok || !payload.success) {
     const message = !payload.success ? payload.error.message : "Request failed";
@@ -45,7 +126,12 @@ export async function apiPost<TResponse, TBody extends Record<string, unknown>>(
     cache: "no-store"
   });
 
-  const payload = (await response.json()) as ApiResponse<TResponse>;
+  let payload: ApiResponse<TResponse>;
+  try {
+    payload = (await response.json()) as ApiResponse<TResponse>;
+  } catch (error) {
+    throw new Error(`Failed to parse JSON response: ${response.status} ${response.statusText}`);
+  }
 
   if (!response.ok || !payload.success) {
     const message = !payload.success ? payload.error.message : "Request failed";

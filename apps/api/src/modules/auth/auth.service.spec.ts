@@ -36,9 +36,9 @@ describe("AuthService", () => {
   it("should reject duplicate registration", async () => {
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "u1" });
 
-    await expect(service.register({ email: "test@example.com", password: "Password123" })).rejects.toBeInstanceOf(
-      ConflictException
-    );
+    await expect(
+      service.register({ name: "Test User", email: "test@example.com", password: "Password123" })
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("should reject login when user does not exist", async () => {

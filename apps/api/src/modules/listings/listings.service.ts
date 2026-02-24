@@ -4,7 +4,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 
 @Injectable()
 export class ListingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async listByRegion(regionSlug: string, query: { type?: ListingType; page: number; limit: number }) {
     const region = await this.prisma.region.findFirst({
@@ -33,6 +33,11 @@ export class ListingsService {
           id: true,
           type: true,
           name: true,
+          image: true,
+          languages: true,
+          specialization: true,
+          experience: true,
+          rating: true,
           contact: true,
           pricingRange: true,
           description: true
@@ -57,6 +62,11 @@ export class ListingsService {
         id: true,
         type: true,
         name: true,
+        image: true,
+        languages: true,
+        specialization: true,
+        experience: true,
+        rating: true,
         contact: true,
         pricingRange: true,
         description: true,

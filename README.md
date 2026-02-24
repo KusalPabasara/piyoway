@@ -11,17 +11,45 @@ Monorepo scaffold for:
 - `infra`
 - `docs`
 
-## Local Setup (Recommended)
+## Local Setup (Fastest Way via Docker)
+
+You can run the entire frontend, backend, and database with a single Docker command.
+You do not need Node.js or PostgreSQL installed on your machine for this method.
+
+### 1. Run the entire stack
+```bash
+git clone <repository>
+cd Piyoway/infra
+docker-compose -f docker-compose.dev.yml up -d --build
+```
+- Web: `http://localhost` (Port 80 via Nginx)
+- API: `http://localhost/api/v1` (Routed via Nginx)
+- Database: `localhost:55434`
+
+### 2. View the Database
+Once the Docker containers are running, you can use Prisma Studio to view and edit your database records:
+```bash
+cd Piyoway/apps/api
+npx prisma studio
+```
+This will open an interface at `http://localhost:5555`. 
+Alternatively, connect your preferred SQL client to `localhost:55434` (`piyoway_db` / user `postgres` / pass `postgres`).
+
+---
+
+## Local Setup (Manual via Node.js)
+
+If you prefer to run the development servers directly on your machine without Docker for the apps:
 
 ### 1. Install dependencies
 ```bash
-cd /Users/k.e.oshada/Documents/Piyoway
+cd Piyoway
 npm install
 ```
 
 ### 2. Start only the development database (Docker)
 ```bash
-cd /Users/k.e.oshada/Documents/Piyoway
+cd Piyoway
 docker compose -f infra/docker-compose.dev.yml up -d db
 ```
 
@@ -40,14 +68,14 @@ Set these values:
 
 ### 4. Run migrations and seed
 ```bash
-cd /Users/k.e.oshada/Documents/Piyoway/apps/api
+cd Piyoway/apps/api
 npx prisma migrate dev
 npx prisma db seed
 ```
 
 ### 5. Run backend
 ```bash
-cd /Users/k.e.oshada/Documents/Piyoway/apps/api
+cd Piyoway/apps/api
 npm run start:dev
 ```
 - API: `http://localhost:4000/api/v1`
@@ -55,7 +83,7 @@ npm run start:dev
 
 ### 6. Run frontend
 ```bash
-cd /Users/k.e.oshada/Documents/Piyoway/apps/web
+cd Piyoway/apps/web
 npm run dev
 ```
 - Web: `http://localhost:3000`
