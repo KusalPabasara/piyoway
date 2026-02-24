@@ -8,6 +8,8 @@ export interface StoreTripData extends TripCartData {
     durationDays: number;
     travelers: number;
     maxItemsCapacity: number;
+    currentStep: number; // 1: Setup, 2: Add Places, 3: Organize, 4: Review
+    tripStyle: string[];
 }
 
 interface TripState {
@@ -19,9 +21,11 @@ interface TripState {
     hasActiveTrip: boolean;
 
     // Actions
-    createTrip: (name: string, days: number, travelers: number) => string; // Returns new trip ID
+    createTrip: (name: string, days: number, travelers: number, tripStyle?: string[], overrideId?: string) => string; // Returns new trip ID
     setActiveTrip: (id: string | null) => void;
     deleteTrip: (id: string) => void;
+    setTrips: (trips: StoreTripData[]) => void;
+    setTripStep: (step: number, targetTripId?: string) => void;
 
     // Item Actions (operates on activeTripId, or specific trip if passed)
     addItem: (item: TripCartItem, targetTripId?: string) => { success: boolean; error?: string };
@@ -39,8 +43,8 @@ export const useTripCartStore = create<TripState>()(
             activeTripId: null,
             hasActiveTrip: false,
 
-            createTrip: (name, days, travelers) => {
-                const newId = crypto.randomUUID();
+            createTrip: (name, days, travelers, tripStyle = [], overrideId?) => {
+                const newId = overrideId || crypto.randomUUID();
                 const newTrip: StoreTripData = {
                     id: newId,
                     name: name,
@@ -48,6 +52,8 @@ export const useTripCartStore = create<TripState>()(
                     durationDays: days,
                     travelers: travelers,
                     maxItemsCapacity: days * ITEMS_PER_DAY,
+                    currentStep: 1,
+                    tripStyle
                 };
 
                 set((state) => ({
@@ -83,6 +89,32 @@ export const useTripCartStore = create<TripState>()(
                         hasActiveTrip: newActiveId !== null
                     };
                 });
+            },
+
+            setTrips: (newTrips) => {
+                set({
+                    trips: newTrips,
+                    activeTripId: newTrips.length > 0 ? newTrips[0].id : null,
+                    hasActiveTrip: newTrips.length > 0
+                });
+            },
+
+            setTripStep: (step, targetTripId) => {
+                const state = get();
+                const tripIdToUse = targetTripId || state.activeTripId;
+                if (!tripIdToUse) return;
+
+                const tripIndex = state.trips.findIndex(t => t.id === tripIdToUse);
+                if (tripIndex === -1) return;
+
+                const trip = state.trips[tripIndex];
+                const updatedTrips = [...state.trips];
+                updatedTrips[tripIndex] = {
+                    ...trip,
+                    currentStep: step
+                };
+
+                set({ trips: updatedTrips });
             },
 
             addItem: (item, targetTripId) => {

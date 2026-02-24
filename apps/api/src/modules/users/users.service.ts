@@ -21,7 +21,8 @@ export class UsersService {
             return null;
         }
 
-        const { passwordHash, ...result } = user;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { passwordHash: _passwordHash, ...result } = user;
         return result;
     }
 

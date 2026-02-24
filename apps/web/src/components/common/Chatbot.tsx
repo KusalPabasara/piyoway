@@ -68,7 +68,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                     <MessageCircle className="w-4 h-4 text-primary" />
                                 </div>
                                 <div className="bg-white border border-white/60 p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-neutral/80 leading-relaxed">
-                                    Ayubowan! 🙏 I'm your Sri Lanka travel expert. Ask me anything about itineraries, food, or hidden gems!
+                                    Ayubowan! 🙏 I&apos;m your Sri Lanka travel expert. Ask me anything about itineraries, food, or hidden gems!
                                 </div>
                             </div>
 

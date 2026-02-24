@@ -1,8 +1,11 @@
-import { useState } from "react";
-import { X, Plus, MapPin, Calendar, Clock, Check, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Plus, MapPin, Calendar, Check, AlertCircle, LogIn } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { DiscoverItem } from "../../data/types";
-import { useTripCartStore } from "../../store/tripCartStore";
+import { useTripCartStore, StoreTripData } from "../../store/tripCartStore";
 import { CartItemType } from "../planner/tripCartTypes";
+import { useAuth } from "../../context/AuthContext";
+import { getUserItineraries, createItinerary, addItineraryItem } from "../../services/trip.service";
 
 interface AddToTripModalProps {
     isOpen: boolean;
@@ -11,7 +14,9 @@ interface AddToTripModalProps {
 }
 
 export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) => {
-    const { trips, activeTripId, createTrip, addItem } = useTripCartStore();
+    const { trips, activeTripId, createTrip, addItem, setTrips } = useTripCartStore();
+    const { isAuthenticated, loading: authLoading } = useAuth();
+    const router = useRouter();
 
     // UI State
     const [isCreatingNew, setIsCreatingNew] = useState(false);
@@ -20,8 +25,7 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
     const [newTravelers, setNewTravelers] = useState(2);
     const [errorMsg, setErrorMsg] = useState("");
     const [successTripId, setSuccessTripId] = useState<string | null>(null);
-
-    if (!isOpen || !poi) return null;
+    const [isLoadingTrips, setIsLoadingTrips] = useState(false);
 
     const mapCategoryToType = (category: string): CartItemType => {
         if (category === 'restaurant' || category === 'food') return 'restaurant';
@@ -30,8 +34,56 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
         return 'destination';
     };
 
-    const handleCreateAndAdd = () => {
+    // Fetch user itineraries when modal opens
+    useEffect(() => {
+        if (isOpen && isAuthenticated) {
+            setIsLoadingTrips(true);
+            getUserItineraries().then((backendTrips: any[]) => {
+                // Map backend model to StoreTripData format
+                const mappedTrips: StoreTripData[] = backendTrips.map(t => ({
+                    id: t.id,
+                    name: t.title,
+                    durationDays: t.daysCount,
+                    travelers: 2, // Default fallback
+                    maxItemsCapacity: t.daysCount * 3,
+                    currentStep: 2,
+                    tripStyle: t.preferencesSnapshot?.travelStyle ? [t.preferencesSnapshot.travelStyle] : [],
+                    items: t.items?.map((item: any) => ({
+                        id: item.poiId || item.id,
+                        type: 'destination',
+                        title: item.notes || "Item",
+                        location: 'Sri Lanka',
+                        day: item.dayNumber,
+                        time: item.timeBlock
+                    })) || []
+                }));
+                // Only overwrite if we actually fetched something to prevent flashing
+                if (mappedTrips.length > 0 || trips.length > 0) {
+                    setTrips(mappedTrips);
+                }
+            }).catch(console.error).finally(() => setIsLoadingTrips(false));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, isAuthenticated]);
+
+    // Handle login redirect
+    const handleLoginRedirect = () => {
+        onClose();
+        // Store the current URL to redirect back after login
+        if (typeof window !== 'undefined') {
+            sessionStorage.setItem('redirectAfterLogin', window.location.pathname);
+        }
+        router.push('/login');
+    };
+
+    if (!isOpen || !poi) return null;
+
+    const handleCreateAndAdd = async () => {
         setErrorMsg("");
+        if (!isAuthenticated) {
+            setErrorMsg("Please log in to create and save trips.");
+            return;
+        }
         if (!newTripName.trim()) {
             setErrorMsg("Please enter a trip name");
             return;
@@ -41,59 +93,88 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
             return;
         }
 
-        // 1. Create the new trip container
-        const newTripId = createTrip(newTripName, newDuration, newTravelers);
+        try {
+            // 1. Create the new trip via API
+            const newItin = await createItinerary({
+                regionSlug: poi.region?.toLowerCase() || 'galle',
+                title: newTripName,
+                daysCount: newDuration,
+                preferencesSnapshot: { travelStyle: 'SOLO' }
+            });
 
-        // 2. Immediately add the item to this specific new trip
-        const result = addItem({
-            id: poi.id,
-            type: mapCategoryToType(poi.category),
-            title: poi.title,
-            location: poi.location || poi.region || 'Sri Lanka',
-            image: poi.image,
-            rating: poi.rating,
-            price: poi.price
-        }, newTripId);
+            // 2. Add the item to this specific new backend trip
+            await addItineraryItem(newItin.id, {
+                dayNumber: 1,
+                timeBlock: 'MORNING',
+                poiId: poi.id,
+                notes: poi.title
+            });
 
-        if (result.success) {
-            setSuccessTripId(newTripId);
+            // 3. Sync local state
+            createTrip(newTripName, newDuration, newTravelers, [], newItin.id);
+            addItem({
+                id: poi.id,
+                type: mapCategoryToType(poi.category),
+                title: poi.title,
+                location: poi.location || poi.region || 'Sri Lanka',
+                image: poi.image,
+                rating: poi.rating,
+                price: poi.price
+            }, newItin.id);
+            setSuccessTripId(newItin.id);
             setTimeout(() => {
                 onClose();
                 setSuccessTripId(null);
                 setIsCreatingNew(false);
             }, 1000);
-        } else {
-            setErrorMsg(result.error || "Failed to add item");
+        } catch (err: any) {
+            setErrorMsg(err.message || "Failed to create trip and add item");
         }
     };
 
-    const handleAddToExisting = (tripId: string) => {
+    const handleAddToExisting = async (tripId: string) => {
         setErrorMsg("");
-        const result = addItem({
-            id: poi.id,
-            type: mapCategoryToType(poi.category),
-            title: poi.title,
-            location: poi.location || poi.region || 'Sri Lanka',
-            image: poi.image,
-            rating: poi.rating,
-            price: poi.price
-        }, tripId);
+        if (!isAuthenticated) {
+            setErrorMsg("Please log in to add items.");
+            return;
+        }
 
-        if (result.success) {
-            setSuccessTripId(tripId);
-            setTimeout(() => {
-                onClose();
-                setSuccessTripId(null);
-            }, 1000);
-        } else {
-            if (result.error === 'CAPACITY_REACHED') {
-                const trip = trips.find(t => t.id === tripId);
-                setErrorMsg(`Capacity Reached! A ${trip?.durationDays}-day trip can only hold ${trip?.maxItemsCapacity} core items.`);
-            } else if (result.error === 'ALREADY_EXISTS') {
-                setErrorMsg("This item is already in this trip.");
+        try {
+            await addItineraryItem(tripId, {
+                dayNumber: 1, // Simple default, user organizes in Step 3
+                timeBlock: 'MORNING',
+                poiId: poi.id,
+                notes: poi.title
+            });
+
+            const result = addItem({
+                id: poi.id,
+                type: mapCategoryToType(poi.category),
+                title: poi.title,
+                location: poi.location || poi.region || 'Sri Lanka',
+                image: poi.image,
+                rating: poi.rating,
+                price: poi.price
+            }, tripId);
+
+            if (result.success) {
+                setSuccessTripId(tripId);
+                setTimeout(() => {
+                    onClose();
+                    setSuccessTripId(null);
+                }, 1000);
             } else {
-                setErrorMsg(result.error || "Failed to add item");
+                if (result.error === 'CAPACITY_REACHED') {
+                    const trip = trips.find(t => t.id === tripId);
+                    setErrorMsg(`Capacity Reached! A ${trip?.durationDays}-day trip can only hold ${trip?.maxItemsCapacity} core items.`);
+                } else if (result.error === 'ALREADY_EXISTS') {
+                    setErrorMsg("This item is already in this trip.");
+                } else {
+                    setErrorMsg(result.error || "Failed to add item to local state");
+                }
             }
+        } catch (err: any) {
+            setErrorMsg(err.message || "Failed to add item to remote trip");
         }
     };
 
@@ -133,8 +214,51 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                         </div>
                     )}
 
-                    {/* VIEW 1: SELECT EXISTING TRIP */}
-                    {!showCreationForm && (
+                    {/* VIEW 0: LOGIN REQUIRED */}
+                    {!authLoading && !isAuthenticated && (
+                        <div className="text-center py-6 space-y-4">
+                            <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                                <LogIn className="w-8 h-8 text-primary" />
+                            </div>
+                            <div>
+                                <h4 className="text-lg font-bold text-base-content mb-2">Login Required</h4>
+                                <p className="text-sm text-base-content/60 leading-relaxed">
+                                    Please log in to save places to your trip cart. Your personalized itineraries will be saved to your account.
+                                </p>
+                            </div>
+                            <div className="flex flex-col gap-3 pt-2">
+                                <button
+                                    onClick={handleLoginRedirect}
+                                    className="btn btn-primary w-full rounded-xl"
+                                >
+                                    <LogIn className="w-4 h-4" /> Sign In to Continue
+                                </button>
+                                <p className="text-xs text-base-content/50">
+                                    Don&apos;t have an account?{" "}
+                                    <button
+                                        onClick={() => {
+                                            onClose();
+                                            router.push('/register');
+                                        }}
+                                        className="text-primary font-bold hover:underline"
+                                    >
+                                        Create one for free
+                                    </button>
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* VIEW 1: LOADING TRIPS */}
+                    {isAuthenticated && isLoadingTrips && (
+                        <div className="text-center py-8">
+                            <div className="loading loading-spinner loading-lg text-primary"></div>
+                            <p className="text-sm text-base-content/60 mt-3">Loading your trips...</p>
+                        </div>
+                    )}
+
+                    {/* VIEW 2: SELECT EXISTING TRIP */}
+                    {isAuthenticated && !isLoadingTrips && !showCreationForm && (
                         <div className="space-y-3">
                             <h4 className="text-sm font-bold text-base-content/50 uppercase tracking-widest mb-2">Select a Trip</h4>
 
@@ -150,12 +274,12 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                                             onClick={() => !isFull && !isAlreadyAdded && handleAddToExisting(trip.id)}
                                             disabled={isFull || isAlreadyAdded || isSuccess}
                                             className={`w-full flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${isSuccess
-                                                    ? "bg-success/10 border-success text-success"
-                                                    : isAlreadyAdded
-                                                        ? "bg-base-200 border-base-200 opacity-60"
-                                                        : isFull
-                                                            ? "bg-base-200 border-base-200 opacity-50 cursor-not-allowed"
-                                                            : "bg-base-100 border-base-300 hover:border-primary hover:shadow-md"
+                                                ? "bg-success/10 border-success text-success"
+                                                : isAlreadyAdded
+                                                    ? "bg-base-200 border-base-200 opacity-60"
+                                                    : isFull
+                                                        ? "bg-base-200 border-base-200 opacity-50 cursor-not-allowed"
+                                                        : "bg-base-100 border-base-300 hover:border-primary hover:shadow-md"
                                                 }`}
                                         >
                                             <div className="min-w-0 pr-4">
@@ -189,8 +313,8 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                         </div>
                     )}
 
-                    {/* VIEW 2: CREATE NEW TRIP INLINE */}
-                    {showCreationForm && (
+                    {/* VIEW 3: CREATE NEW TRIP INLINE */}
+                    {isAuthenticated && !isLoadingTrips && showCreationForm && (
                         <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
                             {hasTrips && (
                                 <button
@@ -203,7 +327,7 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
 
                             <h4 className="text-lg font-bold">Name your new trip</h4>
                             <p className="text-sm text-base-content/60 leading-relaxed mb-4">
-                                Let's create a new trip container. You can add places to it now and organize the exact itinerary later.
+                                Let&apos;s create a new trip container. You can add places to it now and organize the exact itinerary later.
                             </p>
 
                             <div className="space-y-4">

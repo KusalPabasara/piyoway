@@ -114,24 +114,8 @@ function ExploreContent() {
     };
 
     const handleAddToTrip = (item: DiscoverItem) => {
-        if (activeTripId) {
-            const result = addItem({
-                id: crypto.randomUUID(),
-                title: item.title,
-                location: item.location || '',
-                type: item.category === 'cuisine' ? 'restaurant' : item.category === 'experience' ? 'experience' : 'destination'
-            });
-            if (result?.success) {
-                setToastMessage(`Added ${item.title} to your trip!`);
-                setTimeout(() => setToastMessage(null), 3000);
-            } else if (result?.error === 'ALREADY_EXISTS') {
-                setToastMessage(`${item.title} is already in your trip.`);
-                setTimeout(() => setToastMessage(null), 3000);
-            }
-        } else {
-            setPoiForTrip(item);
-            setIsAddToTripOpen(true);
-        }
+        setPoiForTrip(item);
+        setIsAddToTripOpen(true);
     };
 
     return (

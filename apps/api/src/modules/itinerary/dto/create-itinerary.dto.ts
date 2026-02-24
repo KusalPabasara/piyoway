@@ -1,0 +1,90 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsString, IsNotEmpty, IsNumber, IsOptional, Min, Max, IsDateString, IsArray, ValidateNested } from "class-validator";
+import { Type } from "class-transformer";
+
+export class PreferenceSnapshotDto {
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    travelStyle?: string;
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    budgetRange?: string;
+
+    @ApiPropertyOptional({ type: [String] })
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
+    interests?: string[];
+
+    @ApiPropertyOptional({ type: [String] })
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
+    constraints?: string[];
+}
+
+export class CreateItineraryItemDto {
+    @ApiProperty()
+    @IsNumber()
+    @Min(1)
+    dayNumber!: number;
+
+    @ApiProperty({ enum: ['MORNING', 'AFTERNOON', 'EVENING'] })
+    @IsString()
+    @IsNotEmpty()
+    timeBlock!: "MORNING" | "AFTERNOON" | "EVENING";
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    poiId?: string;
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    notes?: string;
+
+    @ApiPropertyOptional()
+    @IsNumber()
+    @IsOptional()
+    sortOrder?: number;
+}
+
+export class CreateItineraryDto {
+    @ApiProperty({ example: "galle" })
+    @IsString()
+    @IsNotEmpty()
+    regionSlug!: string;
+
+    @ApiProperty({ example: "Summer Vacation" })
+    @IsString()
+    @IsNotEmpty()
+    title!: string;
+
+    @ApiProperty({ example: 3, minimum: 1, maximum: 30 })
+    @IsNumber()
+    @Min(1)
+    @Max(30)
+    daysCount!: number;
+
+    @ApiPropertyOptional({ example: "2026-02-20" })
+    @IsDateString()
+    @IsOptional()
+    startDate?: string;
+
+    @ApiPropertyOptional({ type: PreferenceSnapshotDto })
+    @ValidateNested()
+    @Type(() => PreferenceSnapshotDto)
+    @IsOptional()
+    preferencesSnapshot?: PreferenceSnapshotDto;
+
+    @ApiPropertyOptional({ type: [CreateItineraryItemDto] })
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CreateItineraryItemDto)
+    @IsOptional()
+    items?: CreateItineraryItemDto[];
+}

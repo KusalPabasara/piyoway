@@ -14,7 +14,7 @@ export const HumanConnection = () => {
                         Faces of Sri Lanka
                     </h2>
                     <p className="text-base-content/60 mt-3 max-w-2xl mx-auto">
-                        It's the warm smiles and heartfelt stories of the locals that turn a journey into a memory.
+                        It&apos;s the warm smiles and heartfelt stories of the locals that turn a journey into a memory.
                     </p>
                 </div>
 
@@ -39,7 +39,7 @@ export const HumanConnection = () => {
                             <div className="mt-12 text-center">
                                 <Quote className="w-8 h-8 text-secondary/20 mx-auto mb-4" />
                                 <p className="text-base-content/80 italic font-medium mb-6 leading-relaxed">
-                                    "{local.quote}"
+                                    &quot;{local.quote}&quot;
                                 </p>
                                 <div className="border-t border-secondary/10 pt-4">
                                     <h4 className="font-display font-bold text-lg text-primary">{local.name}</h4>

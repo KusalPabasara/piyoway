@@ -51,9 +51,19 @@ export default function LoginPage() {
 
       setSuccess("Welcome back! Redirecting...");
 
+      // Check for redirect URL from sessionStorage (set when trying to add to trip without auth)
+      const redirectUrl = typeof window !== 'undefined' ? sessionStorage.getItem('redirectAfterLogin') : null;
+      if (redirectUrl) {
+        sessionStorage.removeItem('redirectAfterLogin');
+      }
+
       // Small delay for better UX
       setTimeout(() => {
-        router.push(response.data.user.role === "ADMIN" ? "/admin" : "/profile");
+        if (redirectUrl) {
+          router.push(redirectUrl);
+        } else {
+          router.push(response.data.user.role === "ADMIN" ? "/admin" : "/profile");
+        }
       }, 800);
 
     } catch (submitError) {
@@ -199,7 +209,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-8 text-center text-sm">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/register" className="text-primary font-bold hover:underline">
               Create free account
             </Link>
@@ -239,7 +249,7 @@ export default function LoginPage() {
             <span className="text-sm font-medium text-white/80 pl-2">Join 10,000+ travelers</span>
           </div>
           <blockquote className="font-display text-4xl font-bold leading-tight mb-4">
-            "Your ultimate guide to exploring the Wonder of Asia."
+            &quot;Your ultimate guide to exploring the Wonder of Asia.&quot;
           </blockquote>
           <p className="text-lg text-white/70">
             Discover hidden gems, plan perfect itineraries, and connect with expert local guides.

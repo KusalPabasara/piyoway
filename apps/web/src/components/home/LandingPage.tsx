@@ -267,7 +267,7 @@ export const LandingPage = () => {
                             <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">When to Go</p>
                             <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Seasonal Highlights</h2>
                             <p className="text-base-content/60 mt-2 max-w-lg">
-                                Plan your visit around Sri Lanka's unique weather patterns and unmissable natural events.
+                                Plan your visit around Sri Lanka&apos;s unique weather patterns and unmissable natural events.
                             </p>
                         </div>
                     </div>

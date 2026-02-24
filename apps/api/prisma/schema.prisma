@@ -269,6 +269,7 @@ model Itinerary {
   user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   regionId            String
   region              Region          @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  title               String
   startDate           DateTime?
   daysCount           Int
   preferencesSnapshot Json?

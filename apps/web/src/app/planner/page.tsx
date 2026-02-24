@@ -1,14 +1,18 @@
 'use client';
 import React, { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Wrench } from 'lucide-react';
+import { Sparkles, MapPin, Search, CalendarDays, Check, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { AIPlannerView } from '../../components/planner/AIPlannerView';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
+import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
+import { AddPlacesStep } from '../../components/planner/steps/AddPlacesStep';
+import { ReviewStep } from '../../components/planner/steps/ReviewStep';
 import { ActionBar } from '../../components/planner/ActionBar';
 import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
 import { POIS } from '../../data';
+import { useAuth } from '../../context/AuthContext';
+import { createItinerary } from '../../services/trip.service';
 import dynamic from 'next/dynamic';
 
 const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m => m.TripMap), {
@@ -16,12 +20,10 @@ const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m 
     loading: () => <div className="h-full w-full bg-base-100 flex items-center justify-center animate-pulse"><span className="loading loading-spinner loading-lg text-primary"></span></div>
 });
 
-type PlannerMode = 'ai' | 'manual';
-
 export default function TripPlannerPage() {
-    const [mode, setMode] = useState<PlannerMode>('ai');
     const [isMapOpen, setIsMapOpen] = useState(false);
-    const { trips, activeTripId, addItem, removeItem, updateItem, setCartName } = useTripCartStore();
+    const { isAuthenticated } = useAuth();
+    const { trips, activeTripId, addItem, removeItem, updateItem, setCartName, createTrip, setTripStep } = useTripCartStore();
 
     // The Currently Selected Trip
     const activeTrip = useMemo(() => {
@@ -53,135 +55,171 @@ export default function TripPlannerPage() {
             .filter((m): m is NonNullable<typeof m> => m !== null);
     }, [activeTrip]);
 
-    const handleCreateFirstTrip = () => {
-        const id = useTripCartStore.getState().createTrip('My First Trip', 3, 2);
-        useTripCartStore.getState().setActiveTrip(id);
+    const currentStep = activeTrip?.currentStep || 1;
+
+    // Temporary local state for Step 1 before it commits (if no active trip exists yet)
+    const [setupState, setSetupState] = useState({ name: 'My New Trip', days: 3, styles: [] as string[] });
+    const [dashboardSelectedTripId, setDashboardSelectedTripId] = useState<string | null>(null);
+
+    const handleNextStep = async () => {
+        if (currentStep === 1) {
+            // Check auth before Committing Trip Setup
+            if (!isAuthenticated) {
+                alert("Please log in first to save your trip and continue.");
+                return;
+            }
+
+            // If user selected an existing trip from the dashboard
+            if (dashboardSelectedTripId) {
+                useTripCartStore.getState().setActiveTrip(dashboardSelectedTripId);
+                setTripStep(2, dashboardSelectedTripId);
+                return;
+            }
+
+            // If creating a brand new trip
+            try {
+                const response = await createItinerary({
+                    regionSlug: 'galle',
+                    title: setupState.name,
+                    daysCount: setupState.days,
+                    preferencesSnapshot: { travelStyle: setupState.styles[0] || 'SOLO' }
+                });
+                const realId = response.id;
+                const id = createTrip(setupState.name, setupState.days, 2, setupState.styles, realId);
+                useTripCartStore.getState().setActiveTrip(id);
+                // The newly created trip defaults to step 1, so immediately bump it to 2:
+                setTimeout(() => useTripCartStore.getState().setTripStep(2, id), 0);
+            } catch (error: any) {
+                alert(error.message || "Failed to start trip.");
+            }
+        } else if (currentStep < 4) {
+            if (activeTripId) setTripStep(currentStep + 1, activeTripId);
+        }
     };
 
+    const handleBackStep = () => {
+        if (currentStep > 1 && activeTripId) {
+            setTripStep(currentStep - 1, activeTripId);
+        }
+        if (currentStep === 2) {
+            setDashboardSelectedTripId(null);
+        }
+    };
+
+    const steps = [
+        { num: 1, title: 'Trip Setup', icon: MapPin },
+        { num: 2, title: 'Add Places', icon: Search },
+        { num: 3, title: 'Organize', icon: CalendarDays },
+        { num: 4, title: 'Review', icon: Check },
+    ];
+
     return (
-        <div className="min-h-screen flex flex-col bg-base-100 font-sans">
+        <div className="min-h-screen flex flex-col bg-[#F8F9FA] font-sans">
             <Header />
 
-            {/* Hero Section */}
-            <section className="relative pt-32 pb-12 bg-primary overflow-hidden">
-                {/* Pattern overlay */}
-                <div
-                    className="absolute inset-0 opacity-[0.04]"
-                    style={{
-                        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='m36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm-30 30v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                    }}
-                />
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-3">
-                        Trip Planner
-                    </p>
-                    <h1 className="text-3xl md:text-5xl font-bold text-white font-display mb-3">
-                        Plan Your Perfect Trip
-                    </h1>
-                    <p className="text-white/60 max-w-xl text-base mb-8">
-                        Use AI to generate your dream itinerary or manually build it from our curated destinations.
-                    </p>
+            <main className="flex-1 pt-24 pb-16">
+                {/* Stepper Header */}
+                <div className="max-w-4xl mx-auto px-4 mb-12">
+                    <div className="flex items-center justify-between relative">
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-[2px] bg-base-200 -z-10" />
+                        {steps.map((step) => {
+                            const Icon = step.icon;
+                            const isActive = currentStep === step.num;
+                            const isCompleted = currentStep > step.num;
 
-                    {/* Mode Toggle */}
-                    <div className="inline-flex bg-white/10 backdrop-blur-md rounded-2xl p-1.5 border border-white/10">
-                        <button
-                            onClick={() => setMode('ai')}
-                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 ${mode === 'ai'
-                                ? 'bg-white text-primary shadow-lg'
-                                : 'text-white/70 hover:text-white hover:bg-white/10'
-                                }`}
-                        >
-                            <Sparkles className="w-4 h-4" />
-                            AI Planner
-                        </button>
-                        <button
-                            onClick={() => setMode('manual')}
-                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 ${mode === 'manual'
-                                ? 'bg-white text-primary shadow-lg'
-                                : 'text-white/70 hover:text-white hover:bg-white/10'
-                                }`}
-                        >
-                            <Wrench className="w-4 h-4" />
-                            Manual Builder
-                        </button>
+                            return (
+                                <div key={step.num} className="flex flex-col items-center gap-3 bg-[#F8F9FA] px-4">
+                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/20 scale-110'
+                                        : isCompleted ? 'border-primary bg-primary text-white'
+                                            : 'border-base-200 bg-white text-base-content/30'
+                                        }`}>
+                                        <Icon className="w-5 h-5" />
+                                    </div>
+                                    <span className={`text-xs font-bold uppercase tracking-wider ${isActive ? 'text-primary' : isCompleted ? 'text-base-content/80' : 'text-base-content/30'
+                                        }`}>{step.title}</span>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
-            </section>
 
-            {/* Main Content */}
-            <main className="flex-1 py-8 px-4 sm:px-6 lg:px-8 relative">
-                <div className="max-w-7xl mx-auto">
-                    {/* Empty State Overlay */}
-                    {!activeTripId && (
-                        <div className="absolute inset-x-4 top-8 z-50 flex justify-center">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                className="bg-white p-8 rounded-3xl shadow-2xl border border-primary/10 max-w-sm w-full text-center"
-                            >
-                                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <Sparkles className="w-8 h-8 text-primary" />
-                                </div>
-                                <h3 className="text-xl font-bold mb-2 text-base-content">Ready to start planning?</h3>
-                                <p className="text-sm text-base-content/60 mb-6 leading-relaxed">
-                                    You haven't created any trips yet! Create a blank trip container to start manually building, or chat with our AI to generate a full itinerary for you.
-                                </p>
-                                <button
-                                    onClick={handleCreateFirstTrip}
-                                    className="btn btn-primary w-full rounded-xl"
-                                >
-                                    Create a New Trip
-                                </button>
+                {/* Step Content */}
+                <div className="relative">
+                    <AnimatePresence mode="wait">
+                        {currentStep === 1 && (
+                            <motion.div key="step1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                <TripSetupStep
+                                    initialName={setupState.name}
+                                    initialDays={setupState.days}
+                                    initialStyles={setupState.styles}
+                                    onUpdate={(name, days, styles) => {
+                                        setSetupState({ name, days, styles });
+                                        // Creating a new trip implies they can proceed (unless name is empty, but we can rely on handleNextStep validation)
+                                        setDashboardSelectedTripId(null);
+                                    }}
+                                    onSelectExisting={(id) => setDashboardSelectedTripId(id ? id : null)}
+                                />
                             </motion.div>
-                        </div>
-                    )}
+                        )}
+                        {currentStep === 2 && (
+                            <motion.div key="step2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                <AddPlacesStep />
+                            </motion.div>
+                        )}
+                        {currentStep === 3 && (
+                            <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto px-4">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Organize your days</h2>
+                                    <p className="text-base-content/60">Drag and drop your saved places into a timeline.</p>
+                                </div>
+                                <ManualBuilderView
+                                    cart={displayCart}
+                                    onCartNameChange={setCartName}
+                                    onAddItem={addItem}
+                                    onRemoveItem={removeItem}
+                                    onUpdateItem={updateItem}
+                                    mapMarkers={mapMarkers}
+                                />
+                            </motion.div>
+                        )}
+                        {currentStep === 4 && (
+                            <motion.div key="step4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                <ReviewStep />
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+                {/* Global Wizard Footer Navigation */}
+                <div className="max-w-7xl mx-auto px-4 mt-12 flex justify-center">
+                    <div className="flex items-center gap-4 bg-white/50 backdrop-blur-sm p-2 rounded-full border border-base-200">
+                        {currentStep > 1 && (
+                            <button
+                                onClick={handleBackStep}
+                                className="btn btn-ghost rounded-full px-6 font-bold"
+                            >
+                                <ArrowLeft className="w-5 h-5 mr-1" />
+                                Back
+                            </button>
+                        )}
 
-                    {/* Blur content if no active trip */}
-                    <div className={!activeTripId ? 'opacity-30 blur-sm pointer-events-none transition-all duration-500' : ''}>
-                        <AnimatePresence mode="wait">
-                            {mode === 'ai' ? (
-                                <motion.div
-                                    key="ai"
-                                    initial={{ opacity: 0, y: 15 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -15 }}
-                                    transition={{ duration: 0.3 }}
-                                >
-                                    <AIPlannerView
-                                        cart={displayCart}
-                                        onCartNameChange={setCartName}
-                                        onAddToCart={addItem}
-                                        onRemoveItem={removeItem}
-                                        onUpdateItem={updateItem}
-                                        mapMarkers={mapMarkers}
-                                    />
-                                </motion.div>
+                        <button
+                            onClick={handleNextStep}
+                            disabled={currentStep === 1 && !dashboardSelectedTripId && setupState.name.trim() === ''}
+                            className="btn btn-primary rounded-full px-10 py-3 shadow-lg shadow-primary/20"
+                        >
+                            {currentStep === 4 ? (
+                                <span className="flex items-center text-base font-bold">Finish Trip <Check className="w-5 h-5 ml-1" /></span>
                             ) : (
-                                <motion.div
-                                    key="manual"
-                                    initial={{ opacity: 0, y: 15 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -15 }}
-                                    transition={{ duration: 0.3 }}
-                                >
-                                    <ManualBuilderView
-                                        cart={displayCart}
-                                        onCartNameChange={setCartName}
-                                        onAddItem={addItem}
-                                        onRemoveItem={removeItem}
-                                        onUpdateItem={updateItem}
-                                        mapMarkers={mapMarkers}
-                                    />
-                                </motion.div>
+                                <span className="flex items-center text-base font-bold">Next Step <ArrowRight className="w-5 h-5 ml-1" /></span>
                             )}
-                        </AnimatePresence>
+                        </button>
                     </div>
                 </div>
             </main>
 
             {/* Map Overlay */}
             <AnimatePresence>
-                {isMapOpen && (
+                {isMapOpen && currentStep === 3 && (
                     <motion.div
                         initial={{ opacity: 0, y: 50 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -195,15 +233,17 @@ export default function TripPlannerPage() {
             </AnimatePresence>
 
             {/* Action Bar */}
-            <ActionBar
-                hasItems={displayCart.items.length > 0}
-                isMapOpen={isMapOpen}
-                onViewMap={() => setIsMapOpen(!isMapOpen)}
-                onOptimize={() => { }}
-                onEditWithAI={() => { setMode('ai'); setIsMapOpen(false); }}
-                onExport={() => window.print()}
-                onStart={() => { }}
-            />
+            {currentStep === 3 && (
+                <ActionBar
+                    hasItems={displayCart.items.length > 0}
+                    isMapOpen={isMapOpen}
+                    onViewMap={() => setIsMapOpen(!isMapOpen)}
+                    onOptimize={() => { }}
+                    onEditWithAI={() => { setIsMapOpen(false); }}
+                    onExport={() => window.print()}
+                    onStart={() => { }}
+                />
+            )}
 
             <Footer />
             <Chatbot currentPage="planner" />

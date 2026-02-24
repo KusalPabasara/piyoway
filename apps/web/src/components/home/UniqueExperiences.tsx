@@ -16,7 +16,7 @@ export const UniqueExperiences = () => {
                         Only in Sri Lanka
                     </h2>
                     <p className="text-base-content/60 mt-3 max-w-2xl mx-auto">
-                        Experiences you won't find anywhere else on Earth — ancient traditions, natural wonders, and cultural treasures unique to this island.
+                        Experiences you won&apos;t find anywhere else on Earth — ancient traditions, natural wonders, and cultural treasures unique to this island.
                     </p>
                 </div>
 

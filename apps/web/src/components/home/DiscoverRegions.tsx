@@ -17,7 +17,7 @@ export const DiscoverRegions = () => {
                             Discover Sri Lanka
                         </h2>
                         <p className="text-base-content/60 mt-2 max-w-lg">
-                            From sun-drenched southern beaches to misty highland tea country — explore the island's diverse regions.
+                            From sun-drenched southern beaches to misty highland tea country — explore the island&apos;s diverse regions.
                         </p>
                     </div>
                     <Link

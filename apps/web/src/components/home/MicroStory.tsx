@@ -14,12 +14,12 @@ export const MicroStory = () => {
                 >
                     <Quote className="w-12 h-12 text-secondary/20 mx-auto mb-6" />
                     <h2 className="text-3xl md:text-5xl font-display font-bold text-primary mb-8 leading-tight">
-                        "Ayubowan — May you live long."
+                        &quot;Ayubowan — May you live long.&quot;
                     </h2>
                     <p className="text-lg md:text-xl text-neutral/70 leading-relaxed font-light">
-                        This isn't just a greeting; it's a wish for your life. In Sri Lanka, time isn't measured in minutes, but in moments.
+                        This isn&apos;t just a greeting; it&apos;s a wish for your life. In Sri Lanka, time isn&apos;t measured in minutes, but in moments.
                         The steam rising from a cup of Ceylon tea in the misty hills, the rhythmic chanting of temple drums at dusk,
-                        the gentle lap of the Indian Ocean against golden sands. Here, you don't just visit — you belong.
+                        the gentle lap of the Indian Ocean against golden sands. Here, you don&apos;t just visit — you belong.
                     </p>
                     <div className="w-24 h-1 bg-secondary/30 mx-auto mt-12 rounded-full" />
                 </motion.div>

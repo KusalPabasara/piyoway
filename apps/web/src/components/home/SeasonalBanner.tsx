@@ -16,7 +16,7 @@ export const SeasonalBanner = () => {
                             Best Time to Visit
                         </span>
                         <span className="text-sm font-medium">
-                            It's peak season on the <span className="font-bold text-secondary">South Coast</span> right now! Perfect for surfing & whale watching.
+                            It&apos;s peak season on the <span className="font-bold text-secondary">South Coast</span> right now! Perfect for surfing & whale watching.
                         </span>
                     </div>
                 </div>

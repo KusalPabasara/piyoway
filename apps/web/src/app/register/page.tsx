@@ -285,7 +285,7 @@ export default function RegisterPage() {
             <span className="text-sm font-medium text-white/80 pl-2">Rated 4.9/5 by travelers</span>
           </div>
           <blockquote className="font-display text-4xl font-bold leading-tight mb-4">
-            "The most engaging way to plan your Sri Lankan adventure."
+            &quot;The most engaging way to plan your Sri Lankan adventure.&quot;
           </blockquote>
           <p className="text-lg text-white/70">
             Join our community to access exclusive guides, offline maps, and personalized recommendations.
