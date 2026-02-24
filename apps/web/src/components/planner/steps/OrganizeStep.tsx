@@ -221,7 +221,7 @@ export function OrganizeStep() {
                             </div>
                             <div>
                                 <h3 className="font-bold text-lg text-teal-800">AI Recommendation</h3>
-                                <p className="text-sm text-teal-600">Based on your {items.length} places, here's an optimized route</p>
+                                <p className="text-sm text-teal-600">Based on your {items.length} places, here&apos;s an optimized route</p>
                             </div>
                         </div>
                         <button
