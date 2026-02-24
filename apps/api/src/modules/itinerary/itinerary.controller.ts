@@ -106,11 +106,11 @@ export class ItineraryController {
         @Body() dto: UpdateItineraryItemDto,
     ) {
         const item = await this.itineraryService.updateItem(user.id, id, itemId, dto);
-        return { 
-            id: item.id, 
-            dayNumber: item.dayNumber, 
+        return {
+            id: item.id,
+            dayNumber: item.dayNumber,
             timeBlock: item.timeBlock,
-            sortOrder: item.sortOrder 
+            sortOrder: item.sortOrder
         };
     }
 

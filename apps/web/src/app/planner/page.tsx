@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, MapPin, Search, CalendarDays, Check, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
+import { OrganizeStep } from '../../components/planner/OrganizeStep';
 import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
 import { AddPlacesStep } from '../../components/planner/steps/AddPlacesStep';
 import { ReviewStep } from '../../components/planner/steps/ReviewStep';
@@ -59,7 +60,7 @@ export default function TripPlannerPage() {
 
     // Temporary local state for Step 1 before it commits (if no active trip exists yet)
     const [setupState, setSetupState] = useState({ name: 'My New Trip', days: 3 });
-    const [dashboardSelectedTripId, setDashboardSelectedTripId] = useState<string | null>(null);
+    const [dashboardSelectedTripId, setDashboardSelectedTripId] = useState<string | null>(activeTripId);
     const [isCreatingTrip, setIsCreatingTrip] = useState(false);
 
     // Handler for creating a new trip from the TripSetupStep form
@@ -110,6 +111,7 @@ export default function TripPlannerPage() {
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
         } else if (currentStep < 4) {
+            console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
             if (activeTripId) setTripStep(currentStep + 1, activeTripId);
         }
     };
@@ -168,9 +170,9 @@ export default function TripPlannerPage() {
                                 <TripSetupStep
                                     initialName={setupState.name}
                                     initialDays={setupState.days}
+                                    initialSelectedTripId={dashboardSelectedTripId}
                                     onUpdate={(name, days) => {
                                         setSetupState({ name, days });
-                                        setDashboardSelectedTripId(null);
                                     }}
                                     onSelectExisting={(id) => setDashboardSelectedTripId(id ? id : null)}
                                     onCreateSubmit={handleCreateTripSubmit}
@@ -187,16 +189,9 @@ export default function TripPlannerPage() {
                             <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto px-4">
                                 <div className="text-center mb-8">
                                     <h2 className="text-3xl font-bold font-display text-primary mb-2">Organize your days</h2>
-                                    <p className="text-base-content/60">Drag and drop your saved places into a timeline.</p>
+                                    <p className="text-base-content/60">Set preferences, choose a guide, and schedule your places.</p>
                                 </div>
-                                <ManualBuilderView
-                                    cart={displayCart}
-                                    onCartNameChange={setCartName}
-                                    onAddItem={addItem}
-                                    onRemoveItem={removeItem}
-                                    onUpdateItem={updateItem}
-                                    mapMarkers={mapMarkers}
-                                />
+                                <OrganizeStep />
                             </motion.div>
                         )}
                         {currentStep === 4 && (

@@ -149,7 +149,7 @@ export class ItineraryService {
 
     // Build update data with all supported fields
     const updateData: any = {};
-    
+
     if (dto.title !== undefined) updateData.title = dto.title;
     if (dto.daysCount !== undefined) updateData.daysCount = dto.daysCount;
     if (dto.startDate !== undefined) updateData.startDate = new Date(dto.startDate);

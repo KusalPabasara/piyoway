@@ -8,6 +8,7 @@ import { StoreTripData } from '../../../store/tripCartStore';
 interface TripSetupStepProps {
     initialName?: string;
     initialDays?: number;
+    initialSelectedTripId?: string | null;
     onUpdate: (name: string, days: number) => void;
     onSelectExisting?: (tripId: string) => void;
     onCreateSubmit?: () => void;
@@ -17,6 +18,7 @@ interface TripSetupStepProps {
 export const TripSetupStep = ({
     initialName = '',
     initialDays = 3,
+    initialSelectedTripId = null,
     onUpdate,
     onSelectExisting,
     onCreateSubmit,
@@ -32,7 +34,7 @@ export const TripSetupStep = ({
     const [backendTrips, setBackendTrips] = useState<StoreTripData[]>([]);
     const [isLoadingTrips, setIsLoadingTrips] = useState(true);
     const [viewMode, setViewMode] = useState<'list' | 'create'>('list');
-    const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
+    const [selectedTripId, setSelectedTripId] = useState<string | null>(initialSelectedTripId);
 
     // Edit State
     const [editingTripId, setEditingTripId] = useState<string | null>(null);

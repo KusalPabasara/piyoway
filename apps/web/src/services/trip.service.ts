@@ -106,6 +106,11 @@ interface UpdateItineraryPayload {
     title?: string;
     daysCount?: number;
     startDate?: string;
+    travelers?: number;
+    travelPace?: 'RELAXED' | 'MODERATE' | 'ACTIVE';
+    startTime?: string;
+    budget?: 'LOW' | 'MEDIUM' | 'HIGH';
+    guideId?: string | null;
     preferencesSnapshot?: object;
 }
 
@@ -158,9 +163,15 @@ export async function deleteItineraryItem(itineraryId: string, itemId: string): 
 }
 
 export async function getItinerary(itineraryId: string): Promise<any> {
-    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries`, {
+    // Add timestamp to bust browser cache
+    const cacheBuster = `?_t=${Date.now()}`;
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries${cacheBuster}`, {
         method: "GET",
         cache: "no-store",
+        headers: {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache"
+        }
     });
 
     if (!response.ok) {
@@ -175,4 +186,65 @@ export async function getItinerary(itineraryId: string): Promise<any> {
     // Find the specific itinerary
     const itineraries = result.data || [];
     return itineraries.find((it: any) => it.id === itineraryId) || null;
+}
+
+interface UpdateItineraryItemPayload {
+    dayNumber?: number;
+    timeBlock?: 'MORNING' | 'AFTERNOON' | 'EVENING';
+    sortOrder?: number;
+    notes?: string;
+}
+
+export async function updateItineraryItem(
+    itineraryId: string,
+    itemId: string,
+    payload: UpdateItineraryItemPayload
+): Promise<{ id: string; dayNumber: number; timeBlock: string; sortOrder: number }> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error?.message || "Failed to update item");
+    }
+
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.error?.message || "Failed to update item");
+    }
+
+    return result.data;
+}
+
+export interface Guide {
+    id: string;
+    name: string;
+    image: string;
+    languages: string[];
+    specialization: string;
+    experience: string;
+    rating: number;
+    pricingRange: string;
+    description: string;
+}
+
+export async function getGuides(regionSlug: string = 'galle'): Promise<Guide[]> {
+    const response = await fetch(`${getApiBaseUrl()}/regions/${regionSlug}/listings?type=GUIDE`, {
+        method: "GET",
+        cache: "no-store",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch guides");
+    }
+
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.error?.message || "Failed to fetch guides");
+    }
+
+    return result.data?.items || [];
 }

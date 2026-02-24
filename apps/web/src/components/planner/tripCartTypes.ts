@@ -3,6 +3,7 @@ export type CartItemType = 'destination' | 'restaurant' | 'experience' | 'food' 
 export interface TripCartItem {
     id: string;
     poiId?: string; // Reference to original POI for duplicate detection
+    backendItemId?: string; // Backend itinerary item ID
     type: CartItemType;
     title: string;
     location: string;

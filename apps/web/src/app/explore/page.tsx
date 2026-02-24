@@ -177,8 +177,9 @@ function ExploreContent() {
             setActiveTrip(newItin.id);
 
             // Now add the item with snapshot data
+            // dayNumber: 0 means unscheduled - user will assign in Organize step
             await addItineraryItem(newItin.id, {
-                dayNumber: 1,
+                dayNumber: 0,
                 timeBlock: 'MORNING',
                 poiId: item.id, // Store the POI reference
                 notes: item.title,
@@ -258,8 +259,9 @@ function ExploreContent() {
 
             try {
                 // Use snapshot data with poiId reference
+                // dayNumber: 0 means unscheduled - user will assign in Organize step
                 await addItineraryItem(activeTripId, {
-                    dayNumber: 1,
+                    dayNumber: 0,
                     timeBlock: 'MORNING',
                     poiId: item.id, // Store the POI reference
                     notes: item.title,
@@ -315,8 +317,8 @@ function ExploreContent() {
             {toastMessage && (
                 <div className="toast toast-top toast-center z-[100] mt-16">
                     <div className={`alert shadow-lg font-bold flex items-center gap-2 pr-6 ${toastType === 'success' ? 'alert-success text-white' :
-                            toastType === 'warning' ? 'alert-warning text-warning-content' :
-                                'alert-info text-info-content'
+                        toastType === 'warning' ? 'alert-warning text-warning-content' :
+                            'alert-info text-info-content'
                         }`}>
                         {toastType === 'success' && (
                             <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>

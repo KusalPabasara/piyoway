@@ -103,8 +103,9 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
             });
 
             // 2. Add the item with snapshot data (poiId not in DB)
+            // dayNumber: 0 means unscheduled - user will assign in Organize step
             await addItineraryItem(newItin.id, {
-                dayNumber: 1,
+                dayNumber: 0,
                 timeBlock: 'MORNING',
                 notes: poi.title,
                 snapshotTitle: poi.title,
@@ -144,8 +145,9 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
 
         try {
             // Use snapshot data since poiId is not in DB
+            // dayNumber: 0 means unscheduled - user will assign in Organize step
             await addItineraryItem(tripId, {
-                dayNumber: 1, // Simple default, user organizes in Step 3
+                dayNumber: 0,
                 timeBlock: 'MORNING',
                 notes: poi.title,
                 snapshotTitle: poi.title,

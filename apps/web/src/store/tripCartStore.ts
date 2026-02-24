@@ -5,6 +5,7 @@ import { TripCartData, TripCartItem } from '../components/planner/tripCartTypes'
 // Extended TripCartData specifically for the store to hold metadata
 export interface StoreTripData extends TripCartData {
     id: string; // Unique ID for the trip instance
+    backendItineraryId?: string; // Backend itinerary ID after creation
     durationDays: number;
     travelers: number;
     maxItemsCapacity: number;
@@ -53,7 +54,8 @@ export const useTripCartStore = create<TripState>()(
                     travelers: travelers,
                     maxItemsCapacity: days * ITEMS_PER_DAY,
                     currentStep: 1,
-                    tripStyle
+                    tripStyle,
+                    backendItineraryId: overrideId // Store backend ID when provided
                 };
 
                 set((state) => ({
