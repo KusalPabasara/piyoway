@@ -47,8 +47,8 @@ export const POIS: PoiItem[] = [
         safety: 'Watch out for unofficial guides offering "free" tours.',
         scams: 'Overpriced tuk-tuks outside the main gate.',
         hotels: [
-            { name: 'Amangalla', price: '$$$$', rating: 5.0, image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' },
-            { name: 'Galle Fort Hotel', price: '$$$', rating: 4.8, image: 'https://images.unsplash.com/photo-1582719478250-c89cae4df85b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' }
+            { name: 'Amangalla', price: '$$$$', rating: 5.0, image: '/images/placeholder.svg' },
+            { name: 'Galle Fort Hotel', price: '$$$', rating: 4.8, image: '/images/placeholder.svg' }
         ],
         restaurants: [
             { name: 'Fort Bazaar', cuisine: 'International', rating: 4.7 },
@@ -70,8 +70,8 @@ export const POIS: PoiItem[] = [
         longDescription: 'Climb the massive rock fortress built by King Kasyapa in the 5th century, featuring the famous Lion Gate and ancient frescoes. The site also includes the Water Gardens, the Mirror Wall, and the Museum.',
         coordinates: { lat: 7.9570, lng: 80.7603 },
         hotels: [
-            { name: 'Jetwing Vil Uyana', price: '$$$$', rating: 4.9, image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' },
-            { name: 'Aliya Resort', price: '$$$', rating: 4.6, image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' }
+            { name: 'Jetwing Vil Uyana', price: '$$$$', rating: 4.9, image: '/images/placeholder.svg' },
+            { name: 'Aliya Resort', price: '$$$', rating: 4.6, image: '/images/placeholder.svg' }
         ]
     },
     {
@@ -79,7 +79,7 @@ export const POIS: PoiItem[] = [
         title: 'Yala National Park',
         region: 'Wildlife Parks',
         category: 'nature',
-        image: '/images/experiences/leopard-safari.jpg',
+        image: '/images/experiences/leopard_safari.jpg',
         bestTime: 'Feb - June',
         duration: 'Full Day',
         price: '$$',
@@ -89,8 +89,8 @@ export const POIS: PoiItem[] = [
         longDescription: 'The premier destination for wildlife in Sri Lanka, boasting the highest density of leopards in the world. Yala is also home to elephants, sloth bears, sambar deer, and a variety of bird species.',
         coordinates: { lat: 6.3798, lng: 81.5167 },
         hotels: [
-            { name: 'Wild Coast Tented Lodge', price: '$$$$', rating: 5.0, image: 'https://images.unsplash.com/photo-1469796466635-455ede028924?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' },
-            { name: 'Cinnamon Wild', price: '$$$', rating: 4.7, image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' }
+            { name: 'Wild Coast Tented Lodge', price: '$$$$', rating: 5.0, image: '/images/placeholder.svg' },
+            { name: 'Cinnamon Wild', price: '$$$', rating: 4.7, image: '/images/placeholder.svg' }
         ]
     },
     {
@@ -98,7 +98,7 @@ export const POIS: PoiItem[] = [
         title: 'Tea Hill Train Journey',
         region: 'Hill Country',
         category: 'nature',
-        image: '/images/experiences/train-to-ella.jpg',
+        image: '/images/experiences/train.avif',
         bestTime: 'Jan - May',
         duration: '7 Hours',
         price: '$',
@@ -108,8 +108,8 @@ export const POIS: PoiItem[] = [
         longDescription: 'The train journey from Kandy to Ella is often cited as the most beautiful in the world, passing through emerald-green tea plantations. The route takes you over the Nine Arch Bridge and through misty mountains.',
         coordinates: { lat: 6.8667, lng: 81.0500 },
         hotels: [
-            { name: '98 Acres Resort', price: '$$$$', rating: 4.9, image: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' },
-            { name: 'Hide Ella Hotel', price: '$$', rating: 4.5, image: 'https://images.unsplash.com/photo-1563911146282-7051dde71ce0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' }
+            { name: '98 Acres Resort', price: '$$$$', rating: 4.9, image: '/images/placeholder.svg' },
+            { name: 'Hide Ella Hotel', price: '$$', rating: 4.5, image: '/images/placeholder.svg' }
         ]
     },
     {
@@ -118,7 +118,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'heritage',
-        image: 'https://images.unsplash.com/photo-1550953613-2d17c7d42cfd?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Early Morning',
         duration: '1 Hour',
         price: 'Free',
@@ -134,7 +134,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'heritage',
-        image: 'https://images.unsplash.com/photo-1588506070656-78c2e64ca658?auto=format&fit=crop&q=80&w=800', // Generic museum/fort image
+        image: '/images/placeholder.svg', // Generic museum/fort image
         bestTime: '9 AM - 4 PM',
         duration: '1-2 Hours',
         price: '$5',
@@ -150,7 +150,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1582208037628-8686d11f71df?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Dec - April',
         duration: 'Half Day',
         price: 'Free',
@@ -166,7 +166,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1586036735349-43c39174112e?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Morning',
         duration: '2 Hours',
         price: 'Free',
@@ -182,7 +182,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'heritage',
-        image: 'https://images.unsplash.com/photo-1620025754581-2244192b02a2?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Sunset',
         duration: '1 Hour',
         price: 'Free',
@@ -198,7 +198,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&q=80&w=800',
+        image: '/images/attractions/rumathsala.jpg.webp',
         bestTime: 'Morning / Sunset',
         duration: '2-3 Hours',
         price: 'Free',
@@ -216,7 +216,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Nov - April',
         duration: '2-3 Hours',
         price: '$10-20',
@@ -238,7 +238,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Nov - April',
         duration: 'Half Day',
         price: 'Free',
@@ -253,7 +253,7 @@ export const POIS: PoiItem[] = [
             { name: 'No. 1 Dewmini', cuisine: 'Local/Curry', rating: 4.6 }
         ],
         hotels: [
-            { name: 'Lantern Boutique Hotel', price: '$$$', rating: 4.7, image: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' }
+            { name: 'Lantern Boutique Hotel', price: '$$$', rating: 4.7, image: '/images/placeholder.svg' }
         ]
     },
     {
@@ -262,7 +262,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'heritage',
-        image: 'https://images.unsplash.com/photo-1555217851-6141535bd771?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: '10 AM - 9 PM',
         duration: '1-2 Hours',
         price: 'Free Entry',
@@ -282,7 +282,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Dec - April',
         duration: 'Half Day',
         price: 'Free',
@@ -303,7 +303,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'experience',
-        image: 'https://images.unsplash.com/photo-1591025207163-942350e47db2?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Year Round',
         duration: '1-2 Hours',
         price: '$5',
@@ -321,7 +321,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'nature',
-        image: 'https://images.unsplash.com/photo-1502933691298-84fc14542831?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Nov - April',
         duration: 'Half Day',
         price: 'Free',
@@ -336,7 +336,7 @@ export const POIS: PoiItem[] = [
             { name: 'The Fish Market', cuisine: 'Seafood', rating: 4.4 }
         ],
         hotels: [
-            { name: 'W15 Weligama', price: '$$$$', rating: 4.8, image: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400' }
+            { name: 'W15 Weligama', price: '$$$$', rating: 4.8, image: '/images/placeholder.svg' }
         ]
     },
     {
@@ -345,7 +345,7 @@ export const POIS: PoiItem[] = [
         region: 'Southern Coast',
         district: 'Galle District',
         category: 'experience',
-        image: 'https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&q=80&w=800',
+        image: '/images/placeholder.svg',
         bestTime: 'Year Round',
         duration: '2-3 Hours',
         price: '$10',

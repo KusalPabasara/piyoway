@@ -10,7 +10,7 @@ import { AddPlacesStep } from '../../components/planner/steps/AddPlacesStep';
 import { PreferencesStep } from '../../components/planner/steps/PreferencesStep';
 import { GuideSelectionStep } from '../../components/planner/steps/GuideSelectionStep';
 import { ReviewStep } from '../../components/planner/steps/ReviewStep';
-import { ActionBar } from '../../components/planner/ActionBar';
+
 import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
 import { POIS } from '../../data';
@@ -63,7 +63,9 @@ export default function TripPlannerPage() {
     // Temporary local state for Step 1 before it commits (if no active trip exists yet)
     const [setupState, setSetupState] = useState({ name: 'My New Trip', days: 3 });
     const [dashboardSelectedTripId, setDashboardSelectedTripId] = useState<string | null>(activeTripId);
+    const [dashboardSelectedTrip, setDashboardSelectedTrip] = useState<{ id: string; name: string; days: number; items: any[] } | null>(null);
     const [isCreatingTrip, setIsCreatingTrip] = useState(false);
+    const [setupViewMode, setSetupViewMode] = useState<'list' | 'create'>('list');
 
     // Handler for creating a new trip from the TripSetupStep form
     const handleCreateTripSubmit = async () => {
@@ -105,8 +107,23 @@ export default function TripPlannerPage() {
 
             // If user selected an existing trip from the dashboard
             if (dashboardSelectedTripId) {
+                // Check if trip already exists in the Zustand store
+                const storeTrips = useTripCartStore.getState().trips;
+                const existsInStore = storeTrips.some(t => t.id === dashboardSelectedTripId);
+
+                if (!existsInStore && dashboardSelectedTrip) {
+                    // Create the trip in the store from backend data
+                    createTrip(
+                        dashboardSelectedTrip.name,
+                        dashboardSelectedTrip.days,
+                        2,
+                        [],
+                        dashboardSelectedTrip.id
+                    );
+                }
+
                 useTripCartStore.getState().setActiveTrip(dashboardSelectedTripId);
-                setTripStep(2, dashboardSelectedTripId);
+                useTripCartStore.getState().setTripStep(2, dashboardSelectedTripId);
                 return;
             }
 
@@ -137,115 +154,171 @@ export default function TripPlannerPage() {
     ];
 
     return (
-        <div className="min-h-screen flex flex-col bg-[#F8F9FA] font-sans">
+        <div className="min-h-screen flex flex-col bg-base-200/40 font-sans">
             <Header />
 
             <main className="flex-1 pt-24 pb-16">
-                {/* Stepper Header */}
-                <div className="max-w-4xl mx-auto px-4 mb-12">
+                {/* Animated Stepper Header */}
+                <div className="max-w-4xl mx-auto px-2 sm:px-4 mb-6 sm:mb-10">
                     <div className="flex items-center justify-between relative">
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-[2px] bg-base-200 -z-10" />
+                        {/* Background track line */}
+                        <div className="absolute left-[8%] right-[8%] top-[18px] sm:top-[24px] h-[3px] bg-base-300 rounded-full -z-10" />
+                        {/* Animated progress fill line */}
+                        <motion.div
+                            className="absolute left-[8%] top-[18px] sm:top-[24px] h-[3px] bg-primary rounded-full -z-[5]"
+                            initial={false}
+                            animate={{ width: `${Math.max(0, ((currentStep - 1) / (steps.length - 1)) * 84)}%` }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 30, mass: 0.8 }}
+                        />
                         {steps.map((step) => {
                             const Icon = step.icon;
                             const isActive = currentStep === step.num;
                             const isCompleted = currentStep > step.num;
 
                             return (
-                                <div key={step.num} className="flex flex-col items-center gap-3 bg-[#F8F9FA] px-4">
-                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/20 scale-110'
-                                        : isCompleted ? 'border-primary bg-primary text-white'
-                                            : 'border-base-200 bg-white text-base-content/30'
-                                        }`}>
-                                        <Icon className="w-5 h-5" />
-                                    </div>
-                                    <span className={`text-xs font-bold uppercase tracking-wider ${isActive ? 'text-primary' : isCompleted ? 'text-base-content/80' : 'text-base-content/30'
-                                        }`}>{step.title}</span>
+                                <div key={step.num} className="flex flex-col items-center gap-1.5 sm:gap-3 px-1 sm:px-4 relative">
+                                    <motion.div
+                                        className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/20'
+                                            : isCompleted ? 'border-primary bg-primary text-white'
+                                                : 'border-base-300 bg-base-200 text-base-content/30'
+                                            }`}
+                                        initial={false}
+                                        animate={{
+                                            scale: isActive ? 1.15 : 1,
+                                            borderColor: isActive || isCompleted ? 'var(--p)' : undefined,
+                                        }}
+                                        transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                                    >
+                                        {isCompleted ? (
+                                            <motion.div
+                                                initial={{ scale: 0, rotate: -90 }}
+                                                animate={{ scale: 1, rotate: 0 }}
+                                                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                                            >
+                                                <Check className="w-4 h-4 sm:w-5 sm:h-5" />
+                                            </motion.div>
+                                        ) : (
+                                            <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                                        )}
+                                    </motion.div>
+                                    <motion.span
+                                        className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider hidden sm:block ${isActive ? 'text-primary' : isCompleted ? 'text-base-content/80' : 'text-base-content/30'
+                                            }`}
+                                        initial={false}
+                                        animate={{ opacity: isActive ? 1 : isCompleted ? 0.8 : 0.35, y: isActive ? -1 : 0 }}
+                                        transition={{ duration: 0.3 }}
+                                    >{step.title}</motion.span>
+                                    {/* Active step dot indicator */}
+                                    {isActive && (
+                                        <motion.div
+                                            className="absolute -bottom-2 sm:-bottom-3 w-1.5 h-1.5 rounded-full bg-primary"
+                                            layoutId="activeStepDot"
+                                            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                                        />
+                                    )}
                                 </div>
                             );
                         })}
                     </div>
                 </div>
 
-                {/* Step Content */}
-                <div className="relative">
-                    <AnimatePresence mode="wait">
-                        {currentStep === 1 && (
-                            <motion.div key="step1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                <TripSetupStep
-                                    initialName={setupState.name}
-                                    initialDays={setupState.days}
-                                    initialSelectedTripId={dashboardSelectedTripId}
-                                    onUpdate={(name, days) => {
-                                        setSetupState({ name, days });
-                                    }}
-                                    onSelectExisting={(id) => setDashboardSelectedTripId(id ? id : null)}
-                                    onCreateSubmit={handleCreateTripSubmit}
-                                    isCreating={isCreatingTrip}
-                                />
-                            </motion.div>
-                        )}
-                        {currentStep === 2 && (
-                            <motion.div key="step2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                <AddPlacesStep />
-                            </motion.div>
-                        )}
-                        {currentStep === 3 && (
-                            <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                <div className="text-center mb-8">
-                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Your Preferences</h2>
-                                    <p className="text-base-content/60">Help us tailor your perfect trip.</p>
-                                </div>
-                                <PreferencesStep />
-                            </motion.div>
-                        )}
-                        {currentStep === 4 && (
-                            <motion.div key="step4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                <div className="text-center mb-8">
-                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Need a Local Guide?</h2>
-                                    <p className="text-base-content/60">Optional: Connect with an expert local guide.</p>
-                                </div>
-                                <GuideSelectionStep />
-                            </motion.div>
-                        )}
-                        {currentStep === 5 && (
-                            <motion.div key="step5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto px-4">
-                                <div className="text-center mb-8">
-                                    <h2 className="text-3xl font-bold font-display text-primary mb-2">Organize Your Days</h2>
-                                    <p className="text-base-content/60">Schedule your places and let AI optimize your route.</p>
-                                </div>
-                                <OrganizeStep />
-                            </motion.div>
-                        )}
-                        {currentStep === 6 && (
-                            <motion.div key="step6" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                <ReviewStep />
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                {/* Elevated Content Container */}
+                <div className="max-w-5xl mx-auto px-3 sm:px-4">
+                    <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm shadow-base-300/50 border border-base-200/60 p-5 sm:p-8">
+                        <AnimatePresence mode="wait">
+                            {currentStep === 1 && (
+                                <motion.div key="step1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                    <TripSetupStep
+                                        initialName={setupState.name}
+                                        initialDays={setupState.days}
+                                        initialSelectedTripId={dashboardSelectedTripId}
+                                        onUpdate={(name, days) => {
+                                            setSetupState({ name, days });
+                                        }}
+                                        onSelectExisting={(id, tripData) => {
+                                            setDashboardSelectedTripId(id ? id : null);
+                                            setDashboardSelectedTrip(tripData || null);
+                                        }}
+                                        onCreateSubmit={handleCreateTripSubmit}
+                                        isCreating={isCreatingTrip}
+                                        onViewModeChange={(mode) => setSetupViewMode(mode)}
+                                    />
+                                </motion.div>
+                            )}
+                            {currentStep === 2 && (
+                                <motion.div key="step2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                    <AddPlacesStep />
+                                </motion.div>
+                            )}
+                            {currentStep === 3 && (
+                                <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                    <div className="text-center mb-6 sm:mb-8">
+                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Your Preferences</h2>
+                                        <p className="text-sm sm:text-base text-base-content/60">Help us tailor your perfect trip.</p>
+                                    </div>
+                                    <PreferencesStep />
+                                </motion.div>
+                            )}
+                            {currentStep === 4 && (
+                                <motion.div key="step4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                    <div className="text-center mb-6 sm:mb-8">
+                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Need a Local Guide?</h2>
+                                        <p className="text-sm sm:text-base text-base-content/60">Optional: Connect with an expert local guide.</p>
+                                    </div>
+                                    <GuideSelectionStep />
+                                </motion.div>
+                            )}
+                            {currentStep === 5 && (
+                                <motion.div key="step5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                    <div className="text-center mb-6 sm:mb-8">
+                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Organize Your Days</h2>
+                                        <p className="text-sm sm:text-base text-base-content/60">Schedule your places and let AI optimize your route.</p>
+                                    </div>
+                                    <OrganizeStep />
+                                </motion.div>
+                            )}
+                            {currentStep === 6 && (
+                                <motion.div key="step6" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                                    <ReviewStep />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
                 </div>
                 {/* Global Wizard Footer Navigation */}
-                <div className="max-w-7xl mx-auto px-4 mt-12 flex justify-center">
-                    <div className="flex items-center gap-4 bg-white/50 backdrop-blur-sm p-2 rounded-full border border-base-200">
+                <div className="max-w-7xl mx-auto px-4 mt-8 sm:mt-12 flex justify-center">
+                    <div className="flex items-center gap-2 sm:gap-4 bg-base-200/60 backdrop-blur-sm p-1.5 sm:p-2 rounded-full border border-base-300">
                         {currentStep > 1 && (
                             <button
                                 onClick={handleBackStep}
-                                className="btn btn-ghost rounded-full px-6 font-bold"
+                                className="btn btn-ghost btn-sm sm:btn-md rounded-full px-3 sm:px-6 font-bold"
                             >
-                                <ArrowLeft className="w-5 h-5 mr-1" />
-                                Back
+                                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-1" />
+                                <span className="hidden sm:inline">Back</span>
                             </button>
                         )}
 
                         <button
                             onClick={handleNextStep}
-                            disabled={currentStep === 1 && !dashboardSelectedTripId}
-                            className={`btn btn-primary rounded-full px-10 py-3 shadow-lg shadow-primary/20 ${currentStep === 1 && !dashboardSelectedTripId ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            title={currentStep === 1 && !dashboardSelectedTripId ? 'Please select a trip or create a new one' : ''}
+                            disabled={
+                                currentStep === 1 && (
+                                    setupViewMode === 'list'
+                                        ? !dashboardSelectedTripId
+                                        : !setupState.name.trim()
+                                )
+                            }
+                            className={`btn btn-primary btn-sm sm:btn-md rounded-full px-6 sm:px-10 py-2 sm:py-3 shadow-lg shadow-primary/20 transition-all ${currentStep === 1 && (
+                                setupViewMode === 'list'
+                                    ? !dashboardSelectedTripId
+                                    : !setupState.name.trim()
+                            ) ? 'opacity-50 cursor-not-allowed' : ''
+                                }`}
+                            title={currentStep === 1 && !dashboardSelectedTripId && setupViewMode === 'list' ? 'Please select a trip or create a new one' : ''}
                         >
                             {currentStep === 6 ? (
-                                <span className="flex items-center text-base font-bold">Finish Trip <Check className="w-5 h-5 ml-1" /></span>
+                                <span className="flex items-center text-sm sm:text-base font-bold">Finish Trip <Check className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
                             ) : (
-                                <span className="flex items-center text-base font-bold">Next Step <ArrowRight className="w-5 h-5 ml-1" /></span>
+                                <span className="flex items-center text-sm sm:text-base font-bold">Next Step <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
                             )}
                         </button>
                     </div>
@@ -267,18 +340,6 @@ export default function TripPlannerPage() {
                 )}
             </AnimatePresence>
 
-            {/* Action Bar */}
-            {currentStep === 5 && (
-                <ActionBar
-                    hasItems={displayCart.items.length > 0}
-                    isMapOpen={isMapOpen}
-                    onViewMap={() => setIsMapOpen(!isMapOpen)}
-                    onOptimize={() => { }}
-                    onEditWithAI={() => { setIsMapOpen(false); }}
-                    onExport={() => window.print()}
-                    onStart={() => { }}
-                />
-            )}
 
             <Footer />
             <Chatbot currentPage="planner" />

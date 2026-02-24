@@ -26,7 +26,7 @@ export const EVENT_ITEMS: DiscoverItem[] = [
         month: 'July/August',
         date: 'Jul — Aug (10 nights)',
         location: 'Kandy',
-        image: 'https://images.unsplash.com/photo-1625128223410-ed5ca8e10210?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800',
+        image: '/images/placeholder.svg',
         shortDescription: 'Asia\'s grandest Buddhist pageant with elephants, dancers, and drummers.',
         longDescription: 'The Esala Perahera in Kandy is one of the oldest and grandest Buddhist festivals in Sri Lanka. It features a procession of beautifully caparisoned elephants, thousands of Kandyan dancers, drummers, and fire-spinners winding through the streets at night. The highlight is the Maligawa Tusker carrying the sacred Tooth Relic casket.',
         highlights: ['Sacred Tooth Relic', 'Temple Elephants', 'Kandyan Dance'],

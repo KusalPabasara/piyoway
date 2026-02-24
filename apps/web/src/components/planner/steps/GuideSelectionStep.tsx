@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { UserCheck, Star, MapPin, Languages, Clock, DollarSign, Loader2, Check, X, Info, ChevronDown, ChevronUp } from 'lucide-react';
+import { UserCheck, Star, MapPin, Languages, Clock, DollarSign, Loader2, Check, X, Info, ChevronDown, ChevronUp, Map, MessageCircle, BookOpen, Car, User } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getGuides, Guide, updateItinerary, getItinerary } from '../../../services/trip.service';
 import Image from 'next/image';
@@ -93,54 +93,45 @@ export function GuideSelectionStep() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto px-4 space-y-8">
-            {/* Header */}
-            <div className="text-center">
-                <h2 className="text-3xl font-bold font-display text-primary mb-2">
-                    Would you like a local guide?
-                </h2>
-                <p className="text-base-content/60">
-                    A local expert can enhance your experience (optional)
-                </p>
-            </div>
+        <div className="w-full space-y-8">
 
             {/* Info Card - Expandable */}
-            <div className="bg-gradient-to-br from-teal-50 to-blue-50 rounded-2xl border border-teal-200 overflow-hidden">
+            <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 overflow-hidden">
                 <button
                     onClick={() => setShowInfo(!showInfo)}
                     className="w-full p-4 flex items-center justify-between text-left"
                 >
                     <div className="flex items-center gap-3">
-                        <Info className="w-5 h-5 text-teal-600" />
-                        <span className="font-semibold text-teal-800">Why hire a local guide?</span>
+                        <Info className="w-5 h-5 text-accent" />
+                        <span className="font-semibold text-accent">Why hire a local guide?</span>
                     </div>
-                    {showInfo ? <ChevronUp className="w-5 h-5 text-teal-600" /> : <ChevronDown className="w-5 h-5 text-teal-600" />}
+                    {showInfo ? <ChevronUp className="w-5 h-5 text-accent" /> : <ChevronDown className="w-5 h-5 text-accent" />}
                 </button>
                 {showInfo && (
                     <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
-                            <span className="text-xl">🗺️</span>
+                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><Map className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Hidden Gems</p>
                                 <p className="text-xs text-base-content/60">Discover places tourists don't know about</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
-                            <span className="text-xl">🗣️</span>
+                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><MessageCircle className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">No Language Barriers</p>
                                 <p className="text-xs text-base-content/60">Navigate and communicate easily</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
-                            <span className="text-xl">📖</span>
+                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><BookOpen className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Cultural Insights</p>
                                 <p className="text-xs text-base-content/60">Learn authentic stories and history</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
-                            <span className="text-xl">🚗</span>
+                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><Car className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Transportation Included</p>
                                 <p className="text-xs text-base-content/60">Most guides handle all transport</p>
@@ -174,14 +165,14 @@ export function GuideSelectionStep() {
                                     className="w-full h-full object-cover"
                                 />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-3xl">👤</div>
+                                <div className="w-full h-full flex items-center justify-center"><User className="w-8 h-8 text-base-content/30" /></div>
                             )}
                         </div>
                         <div className="flex-1">
                             <h3 className="font-bold text-xl">{selectedGuide.name}</h3>
                             <p className="text-sm text-base-content/60">{selectedGuide.specialization}</p>
                             <div className="flex items-center gap-4 mt-2 text-sm">
-                                <span className="flex items-center gap-1 text-yellow-600">
+                                <span className="flex items-center gap-1 text-warning">
                                     <Star className="w-4 h-4 fill-current" />
                                     {selectedGuide.rating}
                                 </span>
@@ -219,8 +210,8 @@ export function GuideSelectionStep() {
                                 <div
                                     key={guide.id}
                                     className={`bg-white rounded-2xl border-2 transition-all overflow-hidden ${isSelected
-                                            ? 'border-primary shadow-lg shadow-primary/10'
-                                            : 'border-base-200 hover:border-primary/30 hover:shadow-md'
+                                        ? 'border-primary shadow-lg shadow-primary/10'
+                                        : 'border-base-200 hover:border-primary/30 hover:shadow-md'
                                         }`}
                                 >
                                     {/* Guide Card Header */}
@@ -235,7 +226,7 @@ export function GuideSelectionStep() {
                                                         className="w-full h-full object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="w-full h-full flex items-center justify-center text-2xl">👤</div>
+                                                    <div className="w-full h-full flex items-center justify-center"><User className="w-7 h-7 text-base-content/30" /></div>
                                                 )}
                                             </div>
 
@@ -244,7 +235,7 @@ export function GuideSelectionStep() {
                                                 <h4 className="font-bold text-lg truncate">{guide.name}</h4>
                                                 <p className="text-sm text-base-content/60 truncate">{guide.specialization}</p>
                                                 <div className="flex items-center gap-3 mt-1.5">
-                                                    <span className="flex items-center gap-1 text-sm text-yellow-600 font-medium">
+                                                    <span className="flex items-center gap-1 text-sm text-warning font-medium">
                                                         <Star className="w-4 h-4 fill-current" />
                                                         {guide.rating}
                                                     </span>
@@ -293,8 +284,8 @@ export function GuideSelectionStep() {
                                         <button
                                             onClick={() => handleSelectGuide(guide)}
                                             className={`w-full py-3 rounded-xl font-semibold transition-all ${isSelected
-                                                    ? 'bg-primary text-white'
-                                                    : 'bg-base-100 text-primary hover:bg-primary/10'
+                                                ? 'bg-primary text-white'
+                                                : 'bg-base-100 text-primary hover:bg-primary/10'
                                                 }`}
                                         >
                                             {isSelected ? (

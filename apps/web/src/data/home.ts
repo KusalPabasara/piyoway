@@ -164,7 +164,7 @@ export const TESTIMONIALS = [
         id: 't1',
         name: 'Emma Richardson',
         country: 'United Kingdom',
-        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=crop&w=120&h=120&q=80',
+        avatar: '/images/placeholder.svg',
         quote: 'Sri Lanka exceeded every expectation. The people are incredibly warm, the food is extraordinary, and Sigiriya at sunrise was the highlight of my life.',
         rating: 5,
     },
@@ -172,7 +172,7 @@ export const TESTIMONIALS = [
         id: 't2',
         name: 'Marco Bianchi',
         country: 'Italy',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&w=120&h=120&q=80',
+        avatar: '/images/placeholder.svg',
         quote: 'The train from Kandy to Ella is pure magic. Green hills, waterfalls, tea pickers waving — it felt like a movie. I\'m already planning my return.',
         rating: 5,
     },
@@ -180,7 +180,7 @@ export const TESTIMONIALS = [
         id: 't3',
         name: 'Yuki Tanaka',
         country: 'Japan',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=crop&w=120&h=120&q=80',
+        avatar: '/images/placeholder.svg',
         quote: 'I came for the temples and stayed for the curries. Every meal was an adventure. The Ayurveda spa in Bentota was deeply restorative.',
         rating: 5,
     },
@@ -188,7 +188,7 @@ export const TESTIMONIALS = [
         id: 't4',
         name: 'Sarah Mitchell',
         country: 'Australia',
-        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=crop&w=120&h=120&q=80',
+        avatar: '/images/placeholder.svg',
         quote: 'From whale watching in Mirissa to leopard spotting in Yala — the wildlife here is world-class. Piyoway made planning so easy!',
         rating: 5,
     },
@@ -196,7 +196,7 @@ export const TESTIMONIALS = [
         id: 't5',
         name: 'David Chen',
         country: 'Canada',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=crop&w=120&h=120&q=80',
+        avatar: '/images/placeholder.svg',
         quote: 'The Galle Fort sunset walk, fresh king coconut on the beach, and the friendliest locals — this tiny island packs an incredible punch.',
         rating: 4,
     },
@@ -216,7 +216,7 @@ export const LOCALS = [
         role: 'Stilt Fisherman',
         location: 'Koggala',
         quote: 'The ocean gives what it wants. Patience is the only net you need.',
-        image: 'https://images.unsplash.com/photo-1560060141-72901682a833?auto=format&fit=crop&q=80&w=600',
+        image: '/images/placeholder.svg',
     },
     {
         id: 'l2',
@@ -224,7 +224,7 @@ export const LOCALS = [
         role: 'Tea Plucker',
         location: 'Nuwara Eliya',
         quote: 'Every two leaves and a bud has a story. This is the heart of our hills.',
-        image: 'https://images.unsplash.com/photo-1544451822-38e32b887c08?auto=format&fit=crop&q=80&w=600', // Reusing tea image for now
+        image: '/images/placeholder.svg', // Reusing tea image for now
     },
     {
         id: 'l3',
@@ -232,6 +232,6 @@ export const LOCALS = [
         role: 'Temple Guardian',
         location: 'Kandy',
         quote: 'To guard the tooth relic is to guard the soul of our nation.',
-        image: 'https://images.unsplash.com/photo-1590123793-0fdb8b9f4a07?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', // Generic temple/monk vibe
+        image: '/images/placeholder.svg', // Generic temple/monk vibe
     },
 ];

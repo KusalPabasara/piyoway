@@ -39,7 +39,7 @@ export const CUISINE_ITEMS: DiscoverItem[] = [
         category: 'cuisine',
         title: 'Fish Ambul Thiyal',
         subtitle: 'Sour Fish Curry',
-        image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&q=80',
+        image: '/images/placeholder.svg',
         shortDescription: 'A unique dry fish curry with a distinctive sour flavor from goraka fruit.',
         longDescription: 'Originating from the Southern coast, this dry fish curry uses "goraka" (dried garcinia cambogia) to give it a tart, sour flavor and to preserve the fish. Cubes of tuna or sailfish are simmered with black pepper, cinnamon, turmeric, and garlic until the liquid is absorbed, resulting in a rich, intense coating that pairs perfectly with rice.',
         region: 'Southern Coast', // Mapped to 'south' ID logic

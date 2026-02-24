@@ -44,7 +44,7 @@ export default function DiscoverPage() {
             {/* HERO SECTION */}
             <section className="relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden">
                 <ImageWithFallback
-                    src="https://images.unsplash.com/photo-1586718090333-6cb2c2226252?q=80&w=2070&auto=format&fit=crop"
+                    src="/images/placeholder.svg"
                     alt="Sri Lanka Discovery"
                     className="absolute inset-0 w-full h-full object-cover"
                 />

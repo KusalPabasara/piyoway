@@ -1,9 +1,10 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Calendar, X, Loader2, Sparkles, Clock, MapPin, AlertTriangle, Check, Zap } from 'lucide-react';
+import { Calendar, X, Loader2, Sparkles, Clock, MapPin, AlertTriangle, Check, Zap, DollarSign, Sun, CloudSun, Moon } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
 import { updateItineraryItem, getItinerary } from '../../../services/trip.service';
+import { useChat } from '../../../context/ChatContext';
 
 // Place metadata for context - later from backend
 const PLACE_META: Record<string, { duration: string; cost: string; bestTime?: string; warning?: string }> = {
@@ -26,6 +27,7 @@ interface BackendItem {
 }
 
 export function OrganizeStep() {
+    const { openChat } = useChat();
     const { activeTripId, trips } = useTripCartStore();
     const activeTrip = trips.find(t => t.id === activeTripId);
     const duration = activeTrip?.durationDays || 3;
@@ -200,7 +202,9 @@ export function OrganizeStep() {
     if (items.length === 0) {
         return (
             <div className="max-w-4xl mx-auto text-center py-20 px-4">
-                <div className="text-6xl mb-4">📍</div>
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <MapPin className="w-8 h-8 text-primary/60" />
+                </div>
                 <h3 className="text-2xl font-bold mb-2">No places added yet</h3>
                 <p className="text-base-content/60 mb-6">
                     Go back to Step 2 to add some places to your trip.
@@ -210,18 +214,18 @@ export function OrganizeStep() {
     }
 
     return (
-        <div className="max-w-6xl mx-auto px-4 space-y-8">
+        <div className="w-full space-y-8">
             {/* AI Suggestions Panel */}
             {showSuggestions && suggestions && unscheduledItems.length > 0 && (
-                <div className="bg-gradient-to-br from-teal-50 to-blue-50 rounded-2xl border border-teal-200 p-6">
+                <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 p-6">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                                <Sparkles className="w-5 h-5 text-teal-600" />
+                                <Sparkles className="w-5 h-5 text-accent" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-lg text-teal-800">AI Recommendation</h3>
-                                <p className="text-sm text-teal-600">Based on your {items.length} places, here&apos;s an optimized route</p>
+                                <h3 className="font-bold text-lg text-accent">AI Recommendation</h3>
+                                <p className="text-sm text-accent/80">Based on your {items.length} places, here&apos;s an optimized route</p>
                             </div>
                         </div>
                         <button
@@ -235,7 +239,7 @@ export function OrganizeStep() {
                     <div className="bg-white rounded-xl p-4 mb-4 space-y-3">
                         {suggestions.plan.map(day => (
                             <div key={day.day}>
-                                <p className="font-semibold text-teal-700 text-sm mb-1">
+                                <p className="font-semibold text-accent text-sm mb-1">
                                     Day {day.day}: {day.label}
                                 </p>
                                 <ul className="ml-4 space-y-1">
@@ -244,16 +248,16 @@ export function OrganizeStep() {
                                         return (
                                             <li key={item.id} className="text-sm text-base-content/70 flex items-center gap-2">
                                                 <span className="text-xs">
-                                                    {timeBlock === 'MORNING' && '☀️'}
-                                                    {timeBlock === 'AFTERNOON' && '🌤️'}
-                                                    {timeBlock === 'EVENING' && '🌙'}
+                                                    {timeBlock === 'MORNING' && <Sun className="w-3.5 h-3.5 text-warning" />}
+                                                    {timeBlock === 'AFTERNOON' && <CloudSun className="w-3.5 h-3.5 text-secondary" />}
+                                                    {timeBlock === 'EVENING' && <Moon className="w-3.5 h-3.5 text-primary" />}
                                                 </span>
                                                 <span>{item.title}</span>
                                                 {meta?.bestTime === 'Sunset' && timeBlock === 'EVENING' && (
-                                                    <span className="text-xs text-amber-600">🌅 perfect timing!</span>
+                                                    <span className="text-xs text-warning flex items-center gap-0.5"><Sparkles className="w-3 h-3" /> perfect timing!</span>
                                                 )}
                                                 {meta?.warning && (
-                                                    <span className="text-xs text-amber-600">⚠️</span>
+                                                    <span className="text-xs text-warning"><AlertTriangle className="w-3 h-3" /></span>
                                                 )}
                                             </li>
                                         );
@@ -263,30 +267,39 @@ export function OrganizeStep() {
                         ))}
 
                         <div className="pt-3 border-t border-base-100 flex justify-between text-sm">
-                            <span className="text-base-content/50">💰 Est. Budget:</span>
+                            <span className="text-base-content/50 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> Est. Budget:</span>
                             <span className="font-semibold text-base-content/70">
                                 ${suggestions.budget.low} - ${suggestions.budget.high}
                             </span>
                         </div>
                     </div>
 
-                    <button
-                        onClick={applySuggestions}
-                        disabled={isSaving}
-                        className="w-full btn btn-primary rounded-xl"
-                    >
-                        {isSaving ? (
-                            <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        ) : (
-                            <Zap className="w-4 h-4 mr-2" />
-                        )}
-                        Apply This Plan
-                    </button>
+                    <div className="flex gap-3">
+                        <button
+                            onClick={applySuggestions}
+                            disabled={isSaving}
+                            className="flex-1 btn btn-primary rounded-xl"
+                        >
+                            {isSaving ? (
+                                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                            ) : (
+                                <Zap className="w-4 h-4 mr-2" />
+                            )}
+                            Apply This Plan
+                        </button>
+                        <button
+                            onClick={() => openChat()}
+                            className="flex-1 btn btn-outline btn-primary rounded-xl border-primary bg-primary/5 hover:bg-primary hover:text-white"
+                        >
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            Ask with AI
+                        </button>
+                    </div>
 
                     {/* Warnings */}
                     {items.some(i => PLACE_META[i.title]?.warning) && (
-                        <div className="mt-4 p-3 bg-amber-50 rounded-lg border border-amber-200">
-                            <p className="text-xs text-amber-800 flex items-start gap-2">
+                        <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
+                            <p className="text-xs text-warning flex items-start gap-2">
                                 <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                                 <span>
                                     Some places are far from others. Consider separate day trips.
@@ -339,7 +352,7 @@ export function OrganizeStep() {
                                 return (
                                     <div
                                         key={item.id}
-                                        className={`bg-white p-4 rounded-2xl border-2 transition-all ${meta.warning ? 'border-amber-200' : 'border-base-200'
+                                        className={`bg-white p-4 rounded-2xl border-2 transition-all ${meta.warning ? 'border-warning/20' : 'border-base-200'
                                             }`}
                                     >
                                         <div className="flex items-start gap-3">
@@ -348,8 +361,8 @@ export function OrganizeStep() {
                                                 {item.image ? (
                                                     <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <div className="w-full h-full flex items-center justify-center text-xl">
-                                                        {CART_ITEM_CONFIG[item.type]?.icon || '📍'}
+                                                    <div className="w-full h-full flex items-center justify-center">
+                                                        <MapPin className="w-5 h-5 text-base-content/30" />
                                                     </div>
                                                 )}
                                             </div>
@@ -363,16 +376,16 @@ export function OrganizeStep() {
                                                         <Clock className="w-3 h-3 mr-1" /> {meta.duration}
                                                     </span>
                                                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-base-100 text-base-content/60">
-                                                        💰 {meta.cost}
+                                                        <DollarSign className="w-3 h-3 mr-1" /> {meta.cost}
                                                     </span>
                                                     {meta.bestTime && (
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-teal-50 text-teal-700">
-                                                            ✨ Best: {meta.bestTime}
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-accent/10 text-accent">
+                                                            <Sparkles className="w-3 h-3 mr-1" /> Best: {meta.bestTime}
                                                         </span>
                                                     )}
                                                 </div>
                                                 {meta.warning && (
-                                                    <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
+                                                    <p className="text-xs text-warning mt-2 flex items-center gap-1">
                                                         <AlertTriangle className="w-3 h-3" /> {meta.warning}
                                                     </p>
                                                 )}
@@ -436,7 +449,7 @@ export function OrganizeStep() {
                                                         >
                                                             <div className="flex items-center gap-2 min-w-0">
                                                                 <span className="text-sm">
-                                                                    {CART_ITEM_CONFIG[item.type]?.icon || '📍'}
+                                                                    <MapPin className="w-3.5 h-3.5 text-primary/60" />
                                                                 </span>
                                                                 <div className="min-w-0">
                                                                     <span className="text-sm font-medium truncate block">{item.title}</span>

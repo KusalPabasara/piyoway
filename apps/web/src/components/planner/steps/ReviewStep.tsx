@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
     Download, Share2, Calendar, MapPin, Users, Clock, DollarSign,
     CheckCircle2, Loader2, ExternalLink, ChevronDown, ChevronUp,
-    Sparkles, Map, AlertTriangle, Copy, Check
+    Sparkles, Map, AlertTriangle, Copy, Check, Sun, CloudSun, Moon, ClipboardList
 } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary } from '../../../services/trip.service';
@@ -192,7 +192,9 @@ export function ReviewStep() {
     if (items.length === 0) {
         return (
             <div className="max-w-4xl mx-auto text-center py-20 px-4">
-                <div className="text-6xl mb-4">📋</div>
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <ClipboardList className="w-8 h-8 text-primary/60" />
+                </div>
                 <h3 className="text-2xl font-bold mb-2">Nothing to review yet</h3>
                 <p className="text-base-content/60 mb-6">
                     Add some places and organize your days first.
@@ -202,16 +204,16 @@ export function ReviewStep() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto px-4 space-y-8">
+        <div className="w-full space-y-8">
             {/* Success Header */}
-            <div className="bg-gradient-to-br from-teal-50 to-green-50 rounded-3xl border border-teal-200 p-8 text-center">
-                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <CheckCircle2 className="w-8 h-8 text-teal-600" />
+            <div className="bg-gradient-to-br from-accent/5 to-success/5 rounded-3xl border border-accent/20 p-8 text-center">
+                <div className="w-16 h-16 bg-base-200 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <CheckCircle2 className="w-8 h-8 text-accent" />
                 </div>
-                <h2 className="text-2xl font-bold text-teal-800 mb-2">
+                <h2 className="text-2xl font-bold text-accent mb-2">
                     {itinerary?.title || 'Your Trip'} is Ready!
                 </h2>
-                <p className="text-teal-600">
+                <p className="text-accent/80">
                     {totalDays} days • {items.length} places • {itinerary?.travelers || 1} travelers
                 </p>
             </div>
@@ -314,17 +316,17 @@ export function ReviewStep() {
                                     <div className="px-6 pb-4 space-y-3 border-t border-base-100 pt-4">
                                         {dayItems.map(item => {
                                             const meta = PLACE_META[item.title] || { duration: '1-2 hours', cost: '$' };
-                                            const timeEmoji = item.time === 'MORNING' ? '☀️' : item.time === 'AFTERNOON' ? '🌤️' : item.time === 'EVENING' ? '🌙' : '📍';
+                                            const timeEmoji = item.time === 'MORNING' ? <Sun className="w-4 h-4 text-warning" /> : item.time === 'AFTERNOON' ? <CloudSun className="w-4 h-4 text-secondary" /> : item.time === 'EVENING' ? <Moon className="w-4 h-4 text-primary" /> : <MapPin className="w-4 h-4 text-primary/60" />;
 
                                             return (
                                                 <div key={item.id} className="flex items-start gap-4 p-3 bg-base-50 rounded-xl">
-                                                    <div className="text-xl">{timeEmoji}</div>
+                                                    <div className="flex-shrink-0">{timeEmoji}</div>
                                                     <div className="w-12 h-12 rounded-lg overflow-hidden bg-base-200 flex-shrink-0">
                                                         {item.image ? (
                                                             <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                                         ) : (
-                                                            <div className="w-full h-full flex items-center justify-center text-lg">
-                                                                {CART_ITEM_CONFIG[item.type]?.icon || '📍'}
+                                                            <div className="w-full h-full flex items-center justify-center">
+                                                                <MapPin className="w-5 h-5 text-base-content/30" />
                                                             </div>
                                                         )}
                                                     </div>
@@ -332,9 +334,9 @@ export function ReviewStep() {
                                                         <p className="font-semibold text-sm">{item.title}</p>
                                                         <p className="text-xs text-base-content/50">{item.location}</p>
                                                         <div className="flex gap-3 mt-1 text-xs text-base-content/60">
-                                                            <span>🕐 {meta.duration}</span>
-                                                            <span>💰 {meta.cost}</span>
-                                                            {meta.bestTime && <span>✨ {meta.bestTime}</span>}
+                                                            <span className="flex items-center gap-0.5"><Clock className="w-3 h-3" /> {meta.duration}</span>
+                                                            <span className="flex items-center gap-0.5"><DollarSign className="w-3 h-3" /> {meta.cost}</span>
+                                                            {meta.bestTime && <span className="flex items-center gap-0.5"><Sparkles className="w-3 h-3" /> {meta.bestTime}</span>}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -349,11 +351,11 @@ export function ReviewStep() {
 
             {/* Unscheduled Warning */}
             {unscheduledItems.length > 0 && (
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div className="bg-warning/10 border border-warning/20 rounded-2xl p-4 flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
                     <div>
-                        <p className="font-semibold text-amber-800">{unscheduledItems.length} places not scheduled</p>
-                        <p className="text-sm text-amber-700 mt-1">
+                        <p className="font-semibold text-warning">{unscheduledItems.length} places not scheduled</p>
+                        <p className="text-sm text-warning/80 mt-1">
                             {unscheduledItems.map(i => i.title).join(', ')}
                         </p>
                     </div>
@@ -361,17 +363,17 @@ export function ReviewStep() {
             )}
 
             {/* Budget Summary */}
-            <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-2xl border border-purple-200 p-6">
+            <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl border border-primary/20 p-6">
                 <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                    <DollarSign className="w-5 h-5 text-purple-600" />
+                    <DollarSign className="w-5 h-5 text-primary" />
                     Estimated Budget
                 </h3>
                 <div className="flex items-end justify-between">
                     <div>
-                        <p className="text-3xl font-bold text-purple-800">
+                        <p className="text-3xl font-bold text-primary">
                             ${budgetEstimate.low} - ${budgetEstimate.high}
                         </p>
-                        <p className="text-sm text-purple-600 mt-1">
+                        <p className="text-sm text-primary/70 mt-1">
                             {itinerary?.travelers && itinerary.travelers > 1
                                 ? `$${budgetEstimate.low * itinerary.travelers} - $${budgetEstimate.high * itinerary.travelers} total for ${itinerary.travelers} people`
                                 : 'Per person, excluding accommodation & transport'

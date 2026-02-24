@@ -298,7 +298,7 @@ export default function ProfilePage() {
                                             <div className="card bg-base-100 border border-base-200 shadow-sm hover:shadow-md transition-all overflow-hidden">
                                                 <div className="grid grid-cols-1 md:grid-cols-3">
                                                     <div className="h-48 md:h-auto bg-neutral/10 relative">
-                                                        <Image src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?q=80&w=2603&auto=format&fit=crop" alt="Sri Lanka" fill className="object-cover" />
+                                                        <Image src="/images/placeholder.svg" alt="Sri Lanka" fill className="object-cover" />
                                                     </div>
                                                     <div className="col-span-2 p-6 flex flex-col justify-between">
                                                         <div>
