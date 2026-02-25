@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { useTripCartStore } from "../store/tripCartStore";
 
 type User = {
     id: string;
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem("user");
         document.cookie = "role=; Path=/; Max-Age=0";
         setUser(null);
+        useTripCartStore.getState().resetCart();
         router.push("/");
     };
 

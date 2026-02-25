@@ -123,9 +123,8 @@ const BASE_EXPERIENCE_ITEMS: DiscoverItem[] = [
 export const EXPERIENCE_ITEMS: DiscoverItem[] = [
     // Base manual items (Sigiriya, Train, etc.)
     ...BASE_EXPERIENCE_ITEMS,
-    // Map Featured items (excluding duplicates)
+    // Map Featured items
     ...FEATURED_EXPERIENCES
-        .filter(f => !['2', '3'].includes(f.id))
         .map(f => ({
             id: `featured-${f.id}`,
             category: 'experience' as const,

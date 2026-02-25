@@ -38,9 +38,9 @@ export const DiscoverLayout = ({ activeTab, onTabChange, children }: DiscoverLay
     return (
         <div className="relative min-h-screen">
             {/* Sticky Sub-nav Wrapper */}
-            <div className={`sticky top-20 z-40 transition-all duration-300 ${isSticky ? 'py-4' : 'py-8'}`}>
-                <div className="max-w-7xl mx-auto px-4 flex justify-center">
-                    <div className="bg-white/80 backdrop-blur-xl border border-white/40 shadow-lg rounded-full p-1.5 flex flex-wrap gap-1 md:gap-2 overflow-x-auto max-w-full no-scrollbar">
+            <div className={`sticky top-20 z-40 transition-all duration-300 ${isSticky ? 'py-2 md:py-4' : 'py-4 md:py-8'}`}>
+                <div className="max-w-7xl mx-auto px-3 md:px-4 flex justify-center">
+                    <div className="bg-white/80 backdrop-blur-xl border border-white/40 shadow-lg rounded-full p-1 md:p-1.5 flex gap-1 md:gap-2 overflow-x-auto max-w-full no-scrollbar">
                         {TABS.map((tab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
@@ -48,13 +48,13 @@ export const DiscoverLayout = ({ activeTab, onTabChange, children }: DiscoverLay
                                 <button
                                     key={tab.id}
                                     onClick={() => onTabChange(tab.id)}
-                                    className={`relative flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-200 whitespace-nowrap ${isActive
+                                    className={`relative flex items-center gap-1.5 md:gap-2 px-3.5 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all duration-200 whitespace-nowrap shrink-0 ${isActive
                                         ? 'bg-primary text-white shadow-md'
                                         : 'bg-base-100/50 text-base-content/70 hover:bg-base-100 hover:text-primary'
                                         }`}
                                 >
-                                    <span className="relative z-10 flex items-center gap-2">
-                                        <Icon className={`w-4 h-4 ${isActive ? 'text-white' : ''}`} />
+                                    <span className="relative z-10 flex items-center gap-1.5 md:gap-2">
+                                        <Icon className={`w-3.5 h-3.5 md:w-4 md:h-4 ${isActive ? 'text-white' : ''}`} />
                                         {tab.label}
                                     </span>
                                 </button>

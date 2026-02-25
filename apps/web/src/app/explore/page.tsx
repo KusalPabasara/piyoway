@@ -484,13 +484,11 @@ function ExploreContent() {
                             </div>
 
                             {filteredContent.length > 0 ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-5 pb-20">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-20">
                                     {filteredContent.map(item => (
                                         <div
                                             key={item.id}
                                             ref={el => { cardRefs.current[item.id] = el; }}
-                                            className={`transition-all duration-300 rounded-2xl ${hoveredPoi === item.id ? "ring-2 ring-primary ring-offset-2" : ""
-                                                }`}
                                             onMouseEnter={() => setHoveredPoi(item.id)}
                                             onMouseLeave={() => setHoveredPoi(null)}
                                         >
@@ -504,6 +502,7 @@ function ExploreContent() {
                                                 price={item.price || 'Free'}
                                                 duration={item.duration || '2-3 hrs'}
                                                 tags={item.tags || []}
+                                                isHighlighted={hoveredPoi === item.id}
                                                 onClick={() => router.push(`/explore/${item.id}`)}
                                                 onAddToTrip={() => handleAddToTrip(item)}
                                             />
@@ -520,7 +519,7 @@ function ExploreContent() {
                         </div>
 
                         {/* Map Sidebar (Right) */}
-                        <aside className="lg:w-[45%] xl:w-[40%] 2xl:w-[35%] shrink-0 order-1 lg:order-2 h-[40vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
+                        <aside className="lg:w-[35%] xl:w-[33%] shrink-0 order-1 lg:order-2 h-[40vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
                             <div className="w-full h-full rounded-2xl overflow-hidden border border-base-300 shadow-lg relative bg-base-200">
                                 <InteractiveMap
                                     selectedProvince={selectedProvince}

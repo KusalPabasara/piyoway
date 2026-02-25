@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Footer } from '../layout/Navigation';
 import { HERO_SLIDES, SEASONAL_HIGHLIGHTS } from '../../data/home';
 import { FEATURED_EXPERIENCES } from '../../data/experiences';
 import { CATEGORIES } from '../../data/categories';
@@ -231,204 +232,207 @@ export const LandingPage = () => {
 
             {/* ═══════════════════ ALL CONTENT (scrolls over the fixed blurred bg) ═══════════════════ */}
             <div className="relative z-10">
-            {/* Stats + Seasonal use their own strong colors — keep as-is */}
-            <StatsBanner />
-            <SeasonalBanner />
+                {/* Stats + Seasonal use their own strong colors — keep as-is */}
+                <StatsBanner />
+                <SeasonalBanner />
 
-            {/* Glass sections — transparent bg, blurred image shows through */}
-            <div className="section-glass-bg">
-            <MicroStory />
+                {/* Glass sections — transparent bg, blurred image shows through */}
+                <div className="section-glass-bg">
+                    <MicroStory />
 
-            {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
-            <DiscoverRegions />
+                    {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
+                    <DiscoverRegions />
 
-            {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
-            <section className="py-24 px-4">
-                <div className="max-w-7xl mx-auto">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-                        <div>
-                            <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Must-Do</p>
-                            <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Featured Experiences</h2>
-                            <p className="text-white/60 mt-2 max-w-lg">
-                                Iconic adventures that define Sri Lanka — from ancient rock fortresses to world-famous train journeys.
-                            </p>
-                        </div>
-                        <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
-                            Browse all experiences
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {FEATURED_EXPERIENCES.map((exp, index) => (
-                            <motion.div
-                                key={exp.id}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.1, duration: 0.5 }}
-                            >
-                                <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-float transition-all duration-300">
-                                    <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
-                                    <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
-                                        <div className="flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
-                                            <MapPin className="w-3.5 h-3.5" />
-                                            {exp.location}
-                                        </div>
-                                        <h3 className="text-2xl font-bold mb-2 font-display">{exp.name}</h3>
-                                        <p className="text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
-                                    </div>
+                    {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
+                    <section className="py-24 px-4">
+                        <div className="max-w-7xl mx-auto">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                                <div>
+                                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Must-Do</p>
+                                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Featured Experiences</h2>
+                                    <p className="text-white/60 mt-2 max-w-lg">
+                                        Iconic adventures that define Sri Lanka — from ancient rock fortresses to world-famous train journeys.
+                                    </p>
+                                </div>
+                                <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
+                                    Browse all experiences
+                                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                 </Link>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ═══════════════════ CULTURAL EVENTS ═══════════════════ */}
-            <CulturalEvents />
-
-            {/* ═══════════════════ UNIQUE EXPERIENCES ═══════════════════ */}
-            <UniqueExperiences />
-
-            {/* ═══════════════════ CUISINE ═══════════════════ */}
-            <CuisineShowcase />
-
-            {/* ═══════════════════ HUMAN CONNECTION (NEW) ═══════════════════ */}
-            <HumanConnection />
-
-            {/* ═══════════════════ SEASONAL HIGHLIGHTS ═══════════════════ */}
-            <section className="py-24 px-4">
-                <div className="max-w-7xl mx-auto">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-                        <div>
-                            <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">When to Go</p>
-                            <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Seasonal Highlights</h2>
-                            <p className="text-white/60 mt-2 max-w-lg">
-                                Plan your visit around Sri Lanka&apos;s unique weather patterns and unmissable natural events.
-                            </p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {FEATURED_EXPERIENCES.map((exp, index) => (
+                                    <motion.div
+                                        key={exp.id}
+                                        initial={{ opacity: 0, y: 30 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: index * 0.1, duration: 0.5 }}
+                                    >
+                                        <Link href={`/discover/featured-${exp.id}`} className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-float transition-all duration-300">
+                                            <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
+                                            <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
+                                                <div className="flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
+                                                    <MapPin className="w-3.5 h-3.5" />
+                                                    {exp.location}
+                                                </div>
+                                                <h3 className="text-2xl font-bold mb-2 font-display">{exp.name}</h3>
+                                                <p className="text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
+                                            </div>
+                                        </Link>
+                                    </motion.div>
+                                ))}
+                            </div>
                         </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {SEASONAL_HIGHLIGHTS.map((item, index) => (
-                            <motion.div
-                                key={item.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.08, duration: 0.4 }}
-                                className="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 border border-base-200/50 card-hover-lift"
-                            >
-                                <div className="relative h-48 overflow-hidden">
-                                    <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    <div className="absolute top-3 left-3">
-                                        <span className="bg-secondary text-white px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-md">
-                                            {item.months}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className="p-5">
-                                    <h3 className="font-bold text-base text-base-content mb-2 group-hover:text-primary transition-colors font-display line-clamp-1">{item.name}</h3>
-                                    <p className="text-xs text-base-content/60 leading-relaxed line-clamp-2">{item.description}</p>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+                    </section>
 
-            {/* ═══════════════════ TESTIMONIALS ═══════════════════ */}
-            <Testimonials />
+                    {/* ═══════════════════ CULTURAL EVENTS ═══════════════════ */}
+                    <CulturalEvents />
 
-            {/* ═══════════════════ CATEGORIES QUICK LINKS ═══════════════════ */}
-            <section className="py-24 px-4">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center mb-12">
-                        <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Browse by</p>
-                        <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Explore Categories</h2>
-                    </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                        {CATEGORIES.map((cat, index) => (
-                            <motion.div
-                                key={cat.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.1, duration: 0.4 }}
-                                whileHover={{ y: -5 }}
-                            >
-                                <Link
-                                    href={`/explore?category=${cat.id}`}
-                                    className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-all duration-200 group card-hover-lift"
-                                >
-                                    <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
-                                        <div className="text-primary group-hover:text-white transition-colors duration-300">
-                                            {categoryIcons[cat.name] || <Umbrella className="w-8 h-8" />}
+                    {/* ═══════════════════ UNIQUE EXPERIENCES ═══════════════════ */}
+                    <UniqueExperiences />
+
+                    {/* ═══════════════════ CUISINE ═══════════════════ */}
+                    <CuisineShowcase />
+
+                    {/* ═══════════════════ HUMAN CONNECTION (NEW) ═══════════════════ */}
+                    <HumanConnection />
+
+                    {/* ═══════════════════ SEASONAL HIGHLIGHTS ═══════════════════ */}
+                    <section className="py-24 px-4">
+                        <div className="max-w-7xl mx-auto">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                                <div>
+                                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">When to Go</p>
+                                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Seasonal Highlights</h2>
+                                    <p className="text-white/60 mt-2 max-w-lg">
+                                        Plan your visit around Sri Lanka&apos;s unique weather patterns and unmissable natural events.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {SEASONAL_HIGHLIGHTS.map((item, index) => (
+                                    <motion.div
+                                        key={item.id}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: index * 0.08, duration: 0.4 }}
+                                        className="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 border border-base-200/50 card-hover-lift"
+                                    >
+                                        <div className="relative h-48 overflow-hidden">
+                                            <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                            <div className="absolute top-3 left-3">
+                                                <span className="bg-secondary text-white px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-md">
+                                                    {item.months}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div className="p-5">
+                                            <h3 className="font-bold text-base text-base-content mb-2 group-hover:text-primary transition-colors font-display line-clamp-1">{item.name}</h3>
+                                            <p className="text-xs text-base-content/60 leading-relaxed line-clamp-2">{item.description}</p>
+                                        </div>
+                                    </motion.div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* ═══════════════════ TESTIMONIALS ═══════════════════ */}
+                    <Testimonials />
+
+                    {/* ═══════════════════ CATEGORIES QUICK LINKS ═══════════════════ */}
+                    <section className="py-24 px-4">
+                        <div className="max-w-7xl mx-auto">
+                            <div className="text-center mb-12">
+                                <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Browse by</p>
+                                <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Explore Categories</h2>
+                            </div>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                {CATEGORIES.map((cat, index) => (
+                                    <motion.div
+                                        key={cat.id}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: index * 0.1, duration: 0.4 }}
+                                        whileHover={{ y: -5 }}
+                                    >
+                                        <Link
+                                            href={`/explore?category=${cat.id}`}
+                                            className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-all duration-200 group card-hover-lift"
+                                        >
+                                            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
+                                                <div className="text-primary group-hover:text-white transition-colors duration-300">
+                                                    {categoryIcons[cat.name] || <Umbrella className="w-8 h-8" />}
+                                                </div>
+                                            </div>
+                                            <h3 className="font-bold mb-2 text-lg text-base-content font-display">{cat.name}</h3>
+                                            <p className="text-xs text-base-content/60 uppercase tracking-wider font-semibold">Explore {cat.name.toLowerCase()}</p>
+                                        </Link>
+                                    </motion.div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* ═══════════════════ WEATHER & SAFETY ═══════════════════ */}
+                    <section className="py-24 px-4">
+                        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                            <div className="space-y-8">
+                                <div>
+                                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Stay Informed</p>
+                                    <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white font-display">Real-time Weather & Safety</h2>
+                                    <p className="text-white/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-white p-6 rounded-2xl shadow-soft border border-base-200/50 hover:shadow-card transition-all duration-200">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <Sun className="text-secondary w-8 h-8" />
+                                                <span className="text-2xl font-bold text-base-content">29°C</span>
+                                            </div>
+                                            <p className="font-bold text-base-content">Galle, SL</p>
+                                            <p className="text-xs text-base-content/60 mt-1">Sunny with ocean breeze</p>
+                                        </div>
+                                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-200">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <CloudRain className="text-primary w-8 h-8" />
+                                                <span className="text-2xl font-bold text-base-content">24°C</span>
+                                            </div>
+                                            <p className="font-bold text-base-content">Kandy, SL</p>
+                                            <p className="text-xs text-base-content/60 mt-1">Light rain expected</p>
                                         </div>
                                     </div>
-                                    <h3 className="font-bold mb-2 text-lg text-base-content font-display">{cat.name}</h3>
-                                    <p className="text-xs text-base-content/60 uppercase tracking-wider font-semibold">Explore {cat.name.toLowerCase()}</p>
-                                </Link>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+                                </div>
+                                <div className="bg-primary text-white p-8 rounded-3xl shadow-xl flex items-start gap-5">
+                                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
+                                        <ShieldCheck className="w-6 h-6 text-secondary" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-xl mb-2 font-display">Stay Safe with Piyoway</h3>
+                                        <p className="text-sm text-white/80 leading-relaxed">Get instant alerts about monsoon warnings, local transport price checks, and safe-travel routes.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="relative isolate px-6 pt-10 sm:px-10 sm:pt-14 md:pl-0 md:pt-0 lg:px-0 lg:pt-0">
+                                <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl relative z-10">
+                                    <ImageWithFallback
+                                        src="/images/placeholder.svg"
+                                        alt="Safety in Galle"
+                                        className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
+                                    />
+                                </div>
+                                <div className="absolute -bottom-6 -right-4 md:-right-8 bg-secondary p-6 md:p-8 rounded-3xl shadow-xl text-white max-w-[260px] z-20">
+                                    <p className="text-5xl font-bold mb-2 tracking-tight font-display">98%</p>
+                                    <p className="text-sm font-bold leading-snug opacity-90">Safety satisfaction among active travelers.</p>
+                                </div>
+                                <div className="absolute -top-12 -left-12 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
+                            </div>
+                        </div>
+                    </section>
+                </div>{/* end glass wrapper */}
 
-            {/* ═══════════════════ WEATHER & SAFETY ═══════════════════ */}
-            <section className="py-24 px-4">
-                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-                    <div className="space-y-8">
-                        <div>
-                            <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Stay Informed</p>
-                            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white font-display">Real-time Weather & Safety</h2>
-                            <p className="text-white/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-white p-6 rounded-2xl shadow-soft border border-base-200/50 hover:shadow-card transition-all duration-200">
-                                    <div className="flex justify-between items-center mb-4">
-                                        <Sun className="text-secondary w-8 h-8" />
-                                        <span className="text-2xl font-bold text-base-content">29°C</span>
-                                    </div>
-                                    <p className="font-bold text-base-content">Galle, SL</p>
-                                    <p className="text-xs text-base-content/60 mt-1">Sunny with ocean breeze</p>
-                                </div>
-                                <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-200">
-                                    <div className="flex justify-between items-center mb-4">
-                                        <CloudRain className="text-primary w-8 h-8" />
-                                        <span className="text-2xl font-bold text-base-content">24°C</span>
-                                    </div>
-                                    <p className="font-bold text-base-content">Kandy, SL</p>
-                                    <p className="text-xs text-base-content/60 mt-1">Light rain expected</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="bg-primary text-white p-8 rounded-3xl shadow-xl flex items-start gap-5">
-                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
-                                <ShieldCheck className="w-6 h-6 text-secondary" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-xl mb-2 font-display">Stay Safe with Piyoway</h3>
-                                <p className="text-sm text-white/80 leading-relaxed">Get instant alerts about monsoon warnings, local transport price checks, and safe-travel routes.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="relative isolate px-6 pt-10 sm:px-10 sm:pt-14 md:pl-0 md:pt-0 lg:px-0 lg:pt-0">
-                        <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl relative z-10">
-                            <ImageWithFallback
-                                src="/images/placeholder.svg"
-                                alt="Safety in Galle"
-                                className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
-                            />
-                        </div>
-                        <div className="absolute -bottom-6 -right-4 md:-right-8 bg-secondary p-6 md:p-8 rounded-3xl shadow-xl text-white max-w-[260px] z-20">
-                            <p className="text-5xl font-bold mb-2 tracking-tight font-display">98%</p>
-                            <p className="text-sm font-bold leading-snug opacity-90">Safety satisfaction among active travelers.</p>
-                        </div>
-                        <div className="absolute -top-12 -left-12 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
-                    </div>
-                </div>
-            </section>
-            </div>{/* end glass wrapper */}
+                {/* Footer inside z-10 layer so it renders above the fixed background */}
+                <Footer />
             </div>{/* end scrollable content */}
         </div>
     );

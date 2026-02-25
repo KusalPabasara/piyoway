@@ -1,5 +1,5 @@
 'use client';
-import { Header, Footer, Chatbot } from '../components/layout/Navigation';
+import { Header, Chatbot } from '../components/layout/Navigation';
 import { LandingPage } from '../components/home/LandingPage';
 
 export default function Home() {
@@ -11,7 +11,6 @@ export default function Home() {
         <LandingPage />
       </main>
 
-      <Footer />
       <Chatbot currentPage="landing" />
     </div>
   );

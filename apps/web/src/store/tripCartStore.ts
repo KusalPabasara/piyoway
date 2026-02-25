@@ -33,6 +33,7 @@ interface TripState {
     removeItem: (itemId: string, targetTripId?: string) => void;
     updateItem: (itemId: string, updates: Partial<TripCartItem>, targetTripId?: string) => void;
     setCartName: (name: string, targetTripId?: string) => void;
+    resetCart: () => void;
 }
 
 const ITEMS_PER_DAY = 3; // Basic heuristic
@@ -207,6 +208,14 @@ export const useTripCartStore = create<TripState>()(
                 };
 
                 set({ trips: updatedTrips });
+            },
+
+            resetCart: () => {
+                set({
+                    trips: [],
+                    activeTripId: null,
+                    hasActiveTrip: false
+                });
             },
         }),
         {
