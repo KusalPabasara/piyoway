@@ -34,7 +34,8 @@ export class AuthService {
         passwordHash,
         profile: {
           create: {
-            fullName: dto.name
+            fullName: dto.name,
+            country: dto.country || null,
           }
         }
       }

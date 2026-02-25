@@ -261,7 +261,18 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                                 </div>
                             )}
 
-                            <div className="p-3 border-t border-base-200 bg-base-50">
+                            <div className="p-3 border-t border-base-200 bg-base-50 space-y-2">
+                                {activeTripId && (
+                                    <button
+                                        onClick={() => {
+                                            setIsOpen(false);
+                                            router.push(`/planner?trip=${activeTripId}`);
+                                        }}
+                                        className="btn btn-primary btn-sm w-full rounded-xl"
+                                    >
+                                        <MapPin className="w-4 h-4" /> Open in Trip Planner
+                                    </button>
+                                )}
                                 <button
                                     onClick={() => setIsCreatingNew(true)}
                                     className="btn btn-outline btn-primary btn-sm w-full rounded-xl"

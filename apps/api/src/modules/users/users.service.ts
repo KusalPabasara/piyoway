@@ -12,7 +12,13 @@ export class UsersService {
                 profile: true,
                 itineraries: {
                     orderBy: { createdAt: "desc" },
-                    take: 5
+                    take: 10,
+                    include: {
+                        region: { select: { name: true, slug: true } },
+                        _count: {
+                            select: { items: true }
+                        }
+                    }
                 }
             }
         });

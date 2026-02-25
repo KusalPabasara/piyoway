@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Users, User, UserCheck, UsersRound, Gauge, Clock, Loader2, Check, Zap, Rocket, TreePalm, Sun, Sunrise, CloudSun, Coins, Wallet, Crown, Gem } from 'lucide-react';
+import { Users, User, UserCheck, UsersRound, Gauge, Clock, Loader2, Check, Zap, Rocket, TreePalm, Sun, Sunrise, CloudSun, Coins, Wallet, Crown, Gem, Baby } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { updateItinerary, getItinerary } from '../../../services/trip.service';
 
@@ -17,6 +17,7 @@ interface TripPreferences {
 const TRAVELER_OPTIONS = [
     { value: 1, label: 'Solo', description: 'Just me' },
     { value: 2, label: 'Couple', description: '2 people' },
+    { value: 3, label: 'Family', description: 'With kids' },
     { value: 4, label: 'Small Group', description: '3-5 people' },
     { value: 7, label: 'Large Group', description: '6+ people' },
 ];
@@ -134,7 +135,7 @@ export function PreferencesStep() {
                             </span>
                         )}
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
                         {TRAVELER_OPTIONS.map(opt => (
                             <button
                                 key={opt.value}
@@ -147,8 +148,9 @@ export function PreferencesStep() {
                                 <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full mx-auto mb-2.5 flex items-center justify-center ${preferences.travelers === opt.value ? 'bg-primary/15' : 'bg-base-200/60'}`}>
                                     {opt.value === 1 ? <User className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                                         : opt.value === 2 ? <UserCheck className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-                                            : opt.value === 4 ? <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-                                                : <UsersRound className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />}
+                                            : opt.value === 3 ? <Baby className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                                                : opt.value === 4 ? <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                                                    : <UsersRound className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />}
                                 </div>
                                 <span className="font-bold block text-sm sm:text-base">{opt.label}</span>
                                 <span className="text-[10px] sm:text-xs text-base-content/50 mt-0.5 block">{opt.description}</span>

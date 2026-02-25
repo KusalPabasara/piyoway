@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { apiPost } from "../../lib/api-client";
-import { Compass, Mail, Lock, Eye, EyeOff, User, ArrowRight, X, CheckSquare, Square } from "lucide-react";
+import { Compass, Mail, Lock, Eye, EyeOff, User, ArrowRight, X, Globe } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
@@ -21,6 +21,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [country, setCountry] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [error, setError] = useState("");
@@ -48,11 +49,11 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      // Note: Update API to accept 'name' if supported, or just email/password
-      const response = await apiPost<AuthResponse, { email: string; password: string; name?: string }>("/auth/register", {
+      const response = await apiPost<AuthResponse, { email: string; password: string; name?: string; country?: string }>("/auth/register", {
         email,
         password,
-        name
+        name,
+        ...(country && { country }),
       });
 
       localStorage.setItem("accessToken", response.data.accessToken);
@@ -125,6 +126,47 @@ export default function RegisterPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
+              </div>
+            </div>
+
+            {/* Country Field */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-neutral">Country <span className="text-base-content/40 font-normal">(optional)</span></span>
+              </label>
+              <div className="relative">
+                <Globe className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
+                <select
+                  className="select select-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 appearance-none"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  <option value="">Select your country</option>
+                  <option value="Sri Lanka">Sri Lanka</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="United States">United States</option>
+                  <option value="Australia">Australia</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Germany">Germany</option>
+                  <option value="France">France</option>
+                  <option value="India">India</option>
+                  <option value="Japan">Japan</option>
+                  <option value="China">China</option>
+                  <option value="South Korea">South Korea</option>
+                  <option value="Netherlands">Netherlands</option>
+                  <option value="Russia">Russia</option>
+                  <option value="Italy">Italy</option>
+                  <option value="Spain">Spain</option>
+                  <option value="Brazil">Brazil</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Thailand">Thailand</option>
+                  <option value="New Zealand">New Zealand</option>
+                  <option value="South Africa">South Africa</option>
+                  <option value="UAE">UAE</option>
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="Maldives">Maldives</option>
+                </select>
               </div>
             </div>
 

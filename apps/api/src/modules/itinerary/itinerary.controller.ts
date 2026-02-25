@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ItineraryService } from './itinerary.service';
 import { CreateItineraryDto, UpdateItineraryDto, UpdateItineraryItemDto } from './dto/create-itinerary.dto';
+import { GenerateTripDto, RecalculateTripDto } from './dto/generate-trip.dto';
 
 @ApiTags('Itineraries')
 @Controller('itineraries')
@@ -26,6 +27,33 @@ export class ItineraryController {
             console.error("ITINERARY CREATE ERROR: ", error);
             throw error;
         }
+    }
+
+    @Post('generate')
+    @ApiOperation({ summary: 'AI-generate an optimized trip itinerary based on preferences' })
+    async generate(
+        @CurrentUser() user: { id: string },
+        @Body() dto: GenerateTripDto,
+    ) {
+        // Check for duplicate title
+        const isDuplicate = await this.itineraryService.checkDuplicateTitle(user.id, dto.title);
+        if (isDuplicate) {
+            throw new ConflictException(`A trip with the name "${dto.title}" already exists`);
+        }
+
+        const result = await this.itineraryService.generateTrip(user.id, dto);
+        return result;
+    }
+
+    @Post(':id/recalculate')
+    @ApiOperation({ summary: 'Recalculate trip keeping locked items, filling new recommendations' })
+    async recalculate(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Body() dto: RecalculateTripDto,
+    ) {
+        const result = await this.itineraryService.recalculateTrip(user.id, id, dto);
+        return result;
     }
 
     @Get()
@@ -123,5 +151,50 @@ export class ItineraryController {
     ) {
         const isDuplicate = await this.itineraryService.checkDuplicateTitle(user.id, title, excludeId);
         return { isDuplicate };
+    }
+
+    // ────────── Optimize Route ──────────
+
+    @Post(':id/optimize')
+    @ApiOperation({ summary: 'Optimize the route using 2-opt + OSRM real road distances' })
+    async optimize(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Body() body: { lockedItemIds?: string[] },
+    ) {
+        const result = await this.itineraryService.optimizeItineraryRoute(
+            user.id,
+            id,
+            body.lockedItemIds ?? [],
+        );
+        return result;
+    }
+
+    // ────────── AI Place Suggestions ──────────
+
+    @Get(':id/suggestions')
+    @ApiOperation({ summary: 'Get AI-powered place suggestions for an itinerary' })
+    async suggestions(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Query('limit') limit?: string,
+    ) {
+        const suggestions = await this.itineraryService.suggestPlacesForItinerary(
+            user.id,
+            id,
+            limit ? parseInt(limit, 10) : 5,
+        );
+        return suggestions;
+    }
+
+    // ────────── Get single itinerary by ID ──────────
+
+    @Get(':id')
+    @ApiOperation({ summary: 'Get a single itinerary by ID with items and POI data' })
+    async findOne(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+    ) {
+        return await this.itineraryService.findItineraryById(user.id, id);
     }
 }

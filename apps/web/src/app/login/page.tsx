@@ -51,18 +51,19 @@ export default function LoginPage() {
 
       setSuccess("Welcome back! Redirecting...");
 
-      // Check for redirect URL from sessionStorage (set when trying to add to trip without auth)
-      const redirectUrl = typeof window !== 'undefined' ? sessionStorage.getItem('redirectAfterLogin') : null;
-      if (redirectUrl) {
-        sessionStorage.removeItem('redirectAfterLogin');
-      }
+      // Check for redirect URL: query param (from middleware) or sessionStorage (from add-to-trip)
+      const searchParams = new URLSearchParams(window.location.search);
+      const queryRedirect = searchParams.get('redirect');
+      const sessionRedirect = sessionStorage.getItem('redirectAfterLogin');
+      const redirectUrl = queryRedirect || sessionRedirect || null;
+      if (sessionRedirect) sessionStorage.removeItem('redirectAfterLogin');
 
       // Small delay for better UX
       setTimeout(() => {
         if (redirectUrl) {
           router.push(redirectUrl);
         } else {
-          router.push(response.data.user.role === "ADMIN" ? "/admin" : "/profile");
+          router.push(response.data.user.role === "ADMIN" ? "/admin" : "/");
         }
       }, 800);
 

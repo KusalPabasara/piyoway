@@ -5,6 +5,7 @@ import {
     CheckCircle2, Loader2, ExternalLink, ChevronDown, ChevronUp,
     Sparkles, Map, AlertTriangle, Copy, Check, Sun, CloudSun, Moon, ClipboardList, Navigation
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary } from '../../../services/trip.service';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
@@ -61,6 +62,7 @@ interface ReviewStepProps {
 
 export function ReviewStep({ onViewMap }: ReviewStepProps) {
     const { activeTripId, trips } = useTripCartStore();
+    const router = useRouter();
     const activeTrip = trips.find(t => t.id === activeTripId);
     const backendItineraryId = activeTrip?.backendItineraryId || activeTrip?.id;
 
@@ -459,8 +461,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 <button
                     className="btn btn-primary flex-1 rounded-xl"
                     onClick={() => {
-                        // Future: launch trip / start navigation
-                        alert('🎉 Your trip is saved! Ready to explore Galle.');
+                        router.push('/profile');
                     }}
                 >
                     <ExternalLink className="w-4 h-4" />

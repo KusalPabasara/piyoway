@@ -1,7 +1,8 @@
 'use client';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, MapPin, Search, CalendarDays, Check, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
 import { OrganizeStep } from '../../components/planner/steps/OrganizeStep';
@@ -15,7 +16,7 @@ import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
 import { POIS } from '../../data';
 import { useAuth } from '../../context/AuthContext';
-import { createItinerary } from '../../services/trip.service';
+import { createItinerary, getUserItineraries } from '../../services/trip.service';
 import dynamic from 'next/dynamic';
 
 const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m => m.TripMap), {
@@ -26,7 +27,58 @@ const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m 
 export default function TripPlannerPage() {
     const [isMapOpen, setIsMapOpen] = useState(false);
     const { isAuthenticated } = useAuth();
-    const { trips, activeTripId, addItem, removeItem, updateItem, setCartName, createTrip, setTripStep } = useTripCartStore();
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const { trips, activeTripId, addItem, removeItem, updateItem, setCartName, createTrip, setTripStep, setActiveTrip, setTrips } = useTripCartStore();
+
+    // Handle ?trip=<id> query param — load specific trip from backend
+    useEffect(() => {
+        const tripIdParam = searchParams.get('trip');
+        if (!tripIdParam || !isAuthenticated) return;
+
+        // Check if this trip is already in the store
+        const existsInStore = trips.some(t => t.id === tripIdParam);
+        if (existsInStore) {
+            setActiveTrip(tripIdParam);
+            // Navigate to step 2 (Places) if currently on step 1
+            const trip = trips.find(t => t.id === tripIdParam);
+            if (trip && (trip.currentStep || 1) <= 1) {
+                setTripStep(3, tripIdParam);
+            }
+            return;
+        }
+
+        // Fetch from backend and hydrate store
+        getUserItineraries().then((response: any) => {
+            const backendTrips = Array.isArray(response) ? response : [];
+            const target = backendTrips.find((t: any) => t.id === tripIdParam);
+            if (target) {
+                const mappedTrips: StoreTripData[] = backendTrips.map((t: any) => ({
+                    id: t.id,
+                    name: t.title,
+                    durationDays: t.daysCount,
+                    travelers: t.travelers || 2,
+                    maxItemsCapacity: t.daysCount * 3,
+                    currentStep: 3,
+                    tripStyle: t.preferencesSnapshot?.travelStyle ? [t.preferencesSnapshot.travelStyle] : [],
+                    items: t.items?.map((item: any) => ({
+                        id: item.id,
+                        poiId: item.poiId,
+                        type: 'destination',
+                        title: item.snapshotTitle || item.notes || 'Item',
+                        location: item.snapshotLocation || 'Sri Lanka',
+                        image: item.snapshotImageUrl,
+                        category: item.snapshotCategory,
+                        day: item.dayNumber,
+                        time: item.timeBlock
+                    })) || []
+                }));
+                setTrips(mappedTrips);
+                setActiveTrip(tripIdParam);
+                setTripStep(3, tripIdParam);
+            }
+        }).catch(console.error);
+    }, [searchParams, isAuthenticated]);
 
     // The Currently Selected Trip
     const activeTrip = useMemo(() => {
@@ -129,6 +181,9 @@ export default function TripPlannerPage() {
 
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
+        } else if (currentStep === 6) {
+            // Finish Trip — navigate to profile
+            router.push('/profile');
         } else if (currentStep < 6) {
             console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
             if (activeTripId) setTripStep(currentStep + 1, activeTripId);
@@ -139,17 +194,17 @@ export default function TripPlannerPage() {
         if (currentStep > 1 && activeTripId) {
             setTripStep(currentStep - 1, activeTripId);
         }
-        if (currentStep === 2) {
+        if (currentStep === 3) {
             setDashboardSelectedTripId(null);
         }
     };
 
     const steps = [
         { num: 1, title: 'Setup', icon: MapPin },
-        { num: 2, title: 'Places', icon: Search },
-        { num: 3, title: 'Preferences', icon: Sparkles },
-        { num: 4, title: 'Guide', icon: Wrench },
-        { num: 5, title: 'Organize', icon: CalendarDays },
+        { num: 2, title: 'Preferences', icon: Sparkles },
+        { num: 3, title: 'Places', icon: Search },
+        { num: 4, title: 'Organize', icon: CalendarDays },
+        { num: 5, title: 'Guide', icon: Wrench },
         { num: 6, title: 'Review', icon: Check },
     ];
 
@@ -247,34 +302,34 @@ export default function TripPlannerPage() {
                             )}
                             {currentStep === 2 && (
                                 <motion.div key="step2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                    <AddPlacesStep />
+                                    <div className="text-center mb-6 sm:mb-8">
+                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Your Preferences</h2>
+                                        <p className="text-sm sm:text-base text-base-content/60">Help us tailor your perfect trip — we&apos;ll use this to suggest places.</p>
+                                    </div>
+                                    <PreferencesStep />
                                 </motion.div>
                             )}
                             {currentStep === 3 && (
                                 <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                                    <div className="text-center mb-6 sm:mb-8">
-                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Your Preferences</h2>
-                                        <p className="text-sm sm:text-base text-base-content/60">Help us tailor your perfect trip.</p>
-                                    </div>
-                                    <PreferencesStep />
+                                    <AddPlacesStep />
                                 </motion.div>
                             )}
                             {currentStep === 4 && (
                                 <motion.div key="step4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                                     <div className="text-center mb-6 sm:mb-8">
-                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Need a Local Guide?</h2>
-                                        <p className="text-sm sm:text-base text-base-content/60">Optional: Connect with an expert local guide.</p>
+                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Organize Your Days</h2>
+                                        <p className="text-sm sm:text-base text-base-content/60">Schedule your places and let AI optimize your route.</p>
                                     </div>
-                                    <GuideSelectionStep />
+                                    <OrganizeStep />
                                 </motion.div>
                             )}
                             {currentStep === 5 && (
                                 <motion.div key="step5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                                     <div className="text-center mb-6 sm:mb-8">
-                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Organize Your Days</h2>
-                                        <p className="text-sm sm:text-base text-base-content/60">Schedule your places and let AI optimize your route.</p>
+                                        <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Need a Local Guide?</h2>
+                                        <p className="text-sm sm:text-base text-base-content/60">Optional: Connect with an expert local guide.</p>
                                     </div>
-                                    <OrganizeStep />
+                                    <GuideSelectionStep />
                                 </motion.div>
                             )}
                             {currentStep === 6 && (
@@ -327,7 +382,7 @@ export default function TripPlannerPage() {
 
             {/* Map Overlay */}
             <AnimatePresence>
-                {isMapOpen && currentStep === 5 && (
+                {isMapOpen && currentStep === 4 && (
                     <motion.div
                         initial={{ opacity: 0, y: 50 }}
                         animate={{ opacity: 1, y: 0 }}

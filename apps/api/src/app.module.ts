@@ -8,6 +8,7 @@ import { ContentModule } from "./modules/content/content.module";
 import { ListingsModule } from "./modules/listings/listings.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
 import { UsersModule } from "./modules/users/users.module";
+import { ChatModule } from "./modules/chat/chat.module";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
@@ -22,6 +23,7 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
     ListingsModule,
     ReviewsModule,
     UsersModule,
+    ChatModule,
     ThrottlerModule.forRoot({
       throttlers: [
         {

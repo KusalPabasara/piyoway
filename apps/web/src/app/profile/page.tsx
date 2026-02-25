@@ -9,7 +9,7 @@ import {
     Save, User as UserIcon, MapPin, Compass, Heart, Calendar,
     ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3
 } from "lucide-react";
-import { apiGet, apiPost } from "../../lib/api-client";
+import { authenticatedFetch, getApiBaseUrl } from "../../lib/api-client";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,10 +23,14 @@ type UserProfile = {
 
 type Itinerary = {
     id: string;
+    title: string;
     regionId: string;
+    region?: { name: string; slug: string };
     startDate: string;
     daysCount: number;
     createdAt: string;
+    itemsCount?: number;
+    _count?: { items: number };
 };
 
 type UserData = {
@@ -62,14 +66,20 @@ export default function ProfilePage() {
 
     const fetchUserData = async () => {
         try {
-            const response = await apiGet<UserData>("/users/me");
-            setUserData(response.data);
-            if (response.data.profile) {
+            const response = await authenticatedFetch(`${getApiBaseUrl()}/users/me`, {
+                method: "GET",
+                cache: "no-store",
+            });
+            const result = await response.json();
+            if (!result.success) throw new Error(result.error?.message || 'Failed to fetch user data');
+            const data = result.data as UserData;
+            setUserData(data);
+            if (data.profile) {
                 setProfile({
-                    fullName: response.data.profile.fullName || "",
-                    country: response.data.profile.country || "",
-                    travelStyle: response.data.profile.travelStyle || "Solo",
-                    interests: response.data.profile.interests || [],
+                    fullName: data.profile.fullName || "",
+                    country: data.profile.country || "",
+                    travelStyle: data.profile.travelStyle || "Solo",
+                    interests: data.profile.interests || [],
                 });
             }
         } catch (error) {
@@ -294,7 +304,7 @@ export default function ProfilePage() {
                                             Current Trip
                                         </h2>
                                         {/* Hero Trip Card */}
-                                        <Link href={`/itinerary/${currentTrip.id}`} className="group block">
+                                        <Link href={`/planner?trip=${currentTrip.id}`} className="group block">
                                             <div className="card bg-base-100 border border-base-200 shadow-sm hover:shadow-md transition-all overflow-hidden">
                                                 <div className="grid grid-cols-1 md:grid-cols-3">
                                                     <div className="h-48 md:h-auto bg-neutral/10 relative">
@@ -303,13 +313,14 @@ export default function ProfilePage() {
                                                     <div className="col-span-2 p-6 flex flex-col justify-between">
                                                         <div>
                                                             <div className="badge badge-primary badge-sm mb-2">UPCOMING</div>
-                                                            <h3 className="text-2xl font-bold mb-1 group-hover:text-primary transition-colors">Trip to {currentTrip.regionId}</h3>
+                                                            <h3 className="text-2xl font-bold mb-1 group-hover:text-primary transition-colors">{currentTrip.title || `Trip to ${currentTrip.region?.name || 'Sri Lanka'}`}</h3>
                                                             <p className="text-base-content/60 text-sm">
                                                                 {new Date(currentTrip.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} • {currentTrip.daysCount} Days
+                                                                {(currentTrip._count?.items || currentTrip.itemsCount) ? ` • ${currentTrip._count?.items || currentTrip.itemsCount} places` : ''}
                                                             </p>
                                                         </div>
                                                         <div className="mt-4 flex items-center text-sm font-semibold text-primary">
-                                                            View Itinerary <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                                                            Continue Planning <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -322,14 +333,14 @@ export default function ProfilePage() {
                                             {userData.itineraries.length > 1 ? (
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     {userData.itineraries.slice(1).map(trip => (
-                                                        <Link href={`/itinerary/${trip.id}`} key={trip.id} className="card bg-base-100 border border-base-200 hover:border-primary/50 transition-colors p-4">
+                                                        <Link href={`/planner?trip=${trip.id}`} key={trip.id} className="card bg-base-100 border border-base-200 hover:border-primary/50 transition-colors p-4">
                                                             <div className="flex items-start gap-3">
                                                                 <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary shrink-0">
                                                                     <MapPin className="w-6 h-6" />
                                                                 </div>
                                                                 <div>
-                                                                    <div className="font-bold text-sm">Trip to {trip.regionId}</div>
-                                                                    <div className="text-xs text-base-content/60 mt-1">{new Date(trip.createdAt).toLocaleDateString()}</div>
+                                                                    <div className="font-bold text-sm">{trip.title || `Trip to ${trip.region?.name || 'Sri Lanka'}`}</div>
+                                                                    <div className="text-xs text-base-content/60 mt-1">{new Date(trip.createdAt).toLocaleDateString()} • {trip.daysCount} days{(trip._count?.items || trip.itemsCount) ? ` • ${trip._count?.items || trip.itemsCount} places` : ''}</div>
                                                                 </div>
                                                             </div>
                                                         </Link>

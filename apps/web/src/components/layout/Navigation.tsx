@@ -1,12 +1,13 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Compass, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube } from 'lucide-react';
+import { Menu, X, Compass, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { useTripCartStore } from '../../store/tripCartStore';
+import { sendChatMessage, ChatMessage, addItineraryItem } from '../../services/trip.service';
 
 export const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -255,12 +256,16 @@ export const Footer = () => (
 
 export const Chatbot = ({ currentPage }: { currentPage: string }) => {
     const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();
+    const { user } = useAuth();
+    const { activeTripId } = useTripCartStore();
     const [inputValue, setInputValue] = useState("");
     const [isMaximized, setIsMaximized] = useState(false);
-    const [messages, setMessages] = useState<{ role: 'bot' | 'user'; text: string }[]>([
+    const [messages, setMessages] = useState<{ role: 'bot' | 'user'; text: string; places?: string[] }[]>([
         { role: 'bot', text: "Ayubowan! 🙏 I'm your Sri Lanka travel expert. Ask me anything about itineraries, food, or hidden gems!" }
     ]);
+    const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
     const [isTyping, setIsTyping] = useState(false);
+    const [addingPlace, setAddingPlace] = useState<string | null>(null);
     const messagesEndRef = React.useRef<HTMLDivElement>(null);
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -281,19 +286,71 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isTyping]);
 
-    const handleSend = () => {
+    const handleSend = async () => {
         const text = inputValue.trim();
         if (!text) return;
         setMessages(prev => [...prev, { role: 'user', text }]);
         setInputValue("");
         setIsTyping(true);
-        setTimeout(() => {
+
+        if (!user) {
             setMessages(prev => [...prev, {
                 role: 'bot',
-                text: "Thanks for your question! This is a demo response. The full AI integration will provide real answers about Sri Lanka travel."
+                text: "🔐 Please log in to chat with me! I need to verify your account to provide personalized travel recommendations."
             }]);
             setIsTyping(false);
-        }, 1500);
+            return;
+        }
+
+        try {
+            const history: ChatMessage[] = [...chatHistory, { role: 'user', content: text }];
+            const response = await sendChatMessage(text, history);
+            const reply = response.reply;
+
+            setChatHistory(prev => [
+                ...prev,
+                { role: 'user', content: text },
+                { role: 'assistant', content: reply },
+            ]);
+
+            // Try to extract place names from the reply for interactive buttons
+            const placePatterns = reply.match(/\*\*([^*]+)\*\*/g);
+            const places = placePatterns
+                ? placePatterns.map(p => p.replace(/\*\*/g, '')).filter(p => p.length > 3 && p.length < 50).slice(0, 4)
+                : [];
+
+            setMessages(prev => [...prev, { role: 'bot', text: reply, places: places.length > 0 ? places : undefined }]);
+        } catch (err) {
+            console.error('Chat error:', err);
+            setMessages(prev => [...prev, {
+                role: 'bot',
+                text: "Sorry, I'm having trouble connecting right now. Please try again in a moment! 🙏"
+            }]);
+        } finally {
+            setIsTyping(false);
+        }
+    };
+
+    const handleAddPlaceFromChat = async (placeName: string) => {
+        if (!activeTripId) {
+            setMessages(prev => [...prev, { role: 'bot', text: `To add "${placeName}" to your trip, please create or select a trip first in the Trip Planner.` }]);
+            return;
+        }
+        setAddingPlace(placeName);
+        try {
+            await addItineraryItem(activeTripId, {
+                dayNumber: 0,
+                timeBlock: 'MORNING',
+                snapshotTitle: placeName,
+                snapshotCategory: 'Place',
+                notes: 'Added from chat',
+            });
+            setMessages(prev => [...prev, { role: 'bot', text: `✅ "${placeName}" has been added to your trip! You can see it in the Places step.` }]);
+        } catch {
+            setMessages(prev => [...prev, { role: 'bot', text: `Couldn't add "${placeName}" right now. Try adding it manually from the Explore page.` }]);
+        } finally {
+            setAddingPlace(null);
+        }
     };
 
     const getSuggestions = () => {
@@ -343,18 +400,38 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
             <div className={`flex-1 overflow-y-auto space-y-4 bg-base-100/50 ${fullscreen ? 'p-6' : 'p-4'}`}>
                 <div className={fullscreen ? 'max-w-3xl mx-auto space-y-4' : 'space-y-4'}>
                     {messages.map((msg, i) => (
-                        <div key={i} className={`flex items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                            {msg.role === 'bot' && (
-                                <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
-                                    <MessageCircle className={`${fullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-primary`} />
+                        <div key={i}>
+                            <div className={`flex items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                                {msg.role === 'bot' && (
+                                    <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
+                                        <MessageCircle className={`${fullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-primary`} />
+                                    </div>
+                                )}
+                                <div className={`max-w-[80%] px-3.5 py-2.5 ${fullscreen ? 'text-base' : 'text-sm'} leading-relaxed ${msg.role === 'user'
+                                    ? 'bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
+                                    : 'bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
+                                    }`}>
+                                    {msg.text}
+                                    {/* Login button for unauthenticated users */}
+                                    {msg.role === 'bot' && msg.text.includes('🔐') && !user && (
+                                        <Link href="/login" className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-bold w-fit hover:bg-primary/90 transition-colors">
+                                            <LogIn className="w-3 h-3" /> Sign In to Chat
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+                            {/* Interactive place buttons from AI response */}
+                            {msg.places && msg.places.length > 0 && activeTripId && (
+                                <div className={`${fullscreen ? 'pl-10' : 'pl-9'} flex flex-wrap gap-1.5 mt-2`}>
+                                    {msg.places.map((place, pi) => (
+                                        <button key={pi} onClick={() => handleAddPlaceFromChat(place)}
+                                            disabled={addingPlace === place}
+                                            className="flex items-center gap-1 px-2.5 py-1.5 bg-primary/10 text-primary rounded-lg text-[10px] font-semibold hover:bg-primary hover:text-white transition-all border border-primary/20">
+                                            <Plus className="w-3 h-3" /> {place}
+                                        </button>
+                                    ))}
                                 </div>
                             )}
-                            <div className={`max-w-[80%] px-3.5 py-2.5 ${fullscreen ? 'text-base' : 'text-sm'} leading-relaxed ${msg.role === 'user'
-                                ? 'bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
-                                : 'bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
-                                }`}>
-                                {msg.text}
-                            </div>
                         </div>
                     ))}
 

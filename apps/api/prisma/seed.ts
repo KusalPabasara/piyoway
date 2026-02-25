@@ -19,128 +19,314 @@ type SeedPoi = {
   equipment: string[];
   warnings: string[];
   priceLevel: PriceLevel;
+  lat: number;
+  lng: number;
+  tags: string[];    // maps to tag slugs
+  images: string[];
 };
 
 const poiSeeds: SeedPoi[] = [
+  // ═══════ GALLE REGION ═══════
   {
     id: "seed-poi-galle-fort",
     title: "Galle Fort",
     shortDesc: "UNESCO heritage fort area",
-    description: "Historic fort walls, museums, and colonial streets.",
+    description: "Historic fort walls dating back to the 16th century built by the Portuguese and later fortified by the Dutch. Walk the ramparts, explore museums, boutique shops, and colonial streets inside the fort.",
     categorySlug: "heritage",
     bestTime: "Late afternoon",
     durationMin: 120,
     equipment: ["water", "hat"],
     warnings: ["Watch traffic in narrow streets"],
-    priceLevel: PriceLevel.FREE
+    priceLevel: PriceLevel.FREE,
+    lat: 6.0267, lng: 80.2170,
+    tags: ["culture", "sunset", "family"],
+    images: ["/images/pois/galle-fort.jpg"]
   },
   {
     id: "seed-poi-unawatuna-beach",
     title: "Unawatuna Beach",
     shortDesc: "Popular beach close to Galle",
-    description: "Swimming and relaxed beach cafes with sunset views.",
+    description: "A crescent-shaped bay with calm turquoise water perfect for swimming. Famous for beachside cafes, sunset views, and a lively atmosphere. One of the best beaches in southern Sri Lanka.",
     categorySlug: "beach",
     bestTime: "Morning and sunset",
     durationMin: 150,
     equipment: ["sunscreen", "sandals"],
     warnings: ["Check sea condition flags before swimming"],
-    priceLevel: PriceLevel.LOW
+    priceLevel: PriceLevel.LOW,
+    lat: 6.0174, lng: 80.2497,
+    tags: ["outdoor", "sunset", "family", "budget"],
+    images: ["/images/pois/unawatuna.jpg"]
   },
   {
     id: "seed-poi-jungle-beach",
     title: "Jungle Beach",
     shortDesc: "Small scenic cove",
-    description: "A quieter beach option with short walking access.",
+    description: "A quieter, more hidden beach accessible via a short jungle trail from Unawatuna. Crystal-clear water, snorkeling opportunities, and a peaceful atmosphere away from crowds.",
     categorySlug: "beach",
     bestTime: "Morning",
     durationMin: 120,
     equipment: ["water", "sunscreen"],
     warnings: ["Limited shade during midday"],
-    priceLevel: PriceLevel.LOW
+    priceLevel: PriceLevel.LOW,
+    lat: 6.0119, lng: 80.2458,
+    tags: ["outdoor", "budget"],
+    images: ["/images/pois/jungle-beach.jpg"]
   },
   {
     id: "seed-poi-japanese-peace-pagoda",
     title: "Japanese Peace Pagoda",
     shortDesc: "Hilltop viewpoint and temple",
-    description: "Panoramic coastal views and peaceful atmosphere.",
+    description: "A gleaming white stupa built by Japanese monks overlooking the Indian Ocean. Offers panoramic coastal views of Unawatuna bay and a serene atmosphere for meditation.",
     categorySlug: "heritage",
     bestTime: "Morning",
     durationMin: 90,
     equipment: ["water", "light footwear"],
     warnings: ["Follow respectful temple dress guidance"],
-    priceLevel: PriceLevel.FREE
+    priceLevel: PriceLevel.FREE,
+    lat: 6.0125, lng: 80.2407,
+    tags: ["culture", "outdoor"],
+    images: ["/images/pois/peace-pagoda.jpg"]
   },
   {
     id: "seed-poi-maritime-museum",
     title: "Maritime Museum",
     shortDesc: "Maritime heritage exhibits",
-    description: "Museum inside Galle Fort with naval history and trade artifacts.",
+    description: "Museum inside Galle Fort showcasing naval history, shipwreck artifacts, and the maritime trade heritage of Sri Lanka's southern coast.",
     categorySlug: "heritage",
     bestTime: "Late morning",
     durationMin: 75,
     equipment: ["camera"],
     warnings: ["Check opening hours in advance"],
-    priceLevel: PriceLevel.LOW
+    priceLevel: PriceLevel.LOW,
+    lat: 6.0280, lng: 80.2170,
+    tags: ["culture", "family"],
+    images: ["/images/pois/maritime-museum.jpg"]
   },
   {
     id: "seed-poi-rumassala",
     title: "Rumassala Sanctuary",
     shortDesc: "Nature and coastal trail spot",
-    description: "Green hill area with ocean viewpoints and biodiversity.",
+    description: "A green hill with ocean viewpoints, biodiversity trails, and connections to the Ramayana legend. Great for bird watching and light hiking with coastal breeze.",
     categorySlug: "nature",
     bestTime: "Early morning",
     durationMin: 100,
     equipment: ["shoes", "water"],
     warnings: ["Use marked paths"],
-    priceLevel: PriceLevel.FREE
+    priceLevel: PriceLevel.FREE,
+    lat: 6.0092, lng: 80.2393,
+    tags: ["outdoor", "budget"],
+    images: ["/images/pois/rumassala.jpg"]
   },
   {
     id: "seed-poi-sea-turtle-hatchery",
     title: "Sea Turtle Hatchery",
     shortDesc: "Conservation learning visit",
-    description: "Educational stop focused on marine turtle conservation.",
+    description: "Educational stop focused on marine turtle conservation in Habaraduwa. Learn about five species of sea turtles and see hatchlings being cared for before release.",
     categorySlug: "activities",
     bestTime: "Morning",
     durationMin: 60,
     equipment: ["water"],
     warnings: ["Use ethical and verified operators only"],
-    priceLevel: PriceLevel.MEDIUM
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 5.9896, lng: 80.2755,
+    tags: ["family", "outdoor"],
+    images: ["/images/pois/turtle-hatchery.jpg"]
   },
   {
     id: "seed-poi-galle-lighthouse",
     title: "Galle Lighthouse",
     shortDesc: "Iconic fort landmark",
-    description: "Classic photo spot near the fort ramparts and seaside walk.",
+    description: "The iconic white lighthouse at the southeast corner of Galle Fort. Classic photo spot near the fort ramparts with ocean views. Beautiful at sunset.",
     categorySlug: "heritage",
     bestTime: "Sunset",
     durationMin: 45,
     equipment: ["camera"],
     warnings: ["Busy at peak sunset times"],
-    priceLevel: PriceLevel.FREE
+    priceLevel: PriceLevel.FREE,
+    lat: 6.0241, lng: 80.2195,
+    tags: ["sunset", "culture"],
+    images: ["/images/pois/galle-lighthouse.jpg"]
   },
   {
     id: "seed-poi-moon-bastion",
     title: "Moon Bastion",
     shortDesc: "Historic bastion viewpoint",
-    description: "Part of fort defenses with broad sea and city views.",
+    description: "Part of the Galle Fort defensive walls with broad views of the sea and the cricket stadium. A great spot for sunset watching and photography.",
     categorySlug: "heritage",
     bestTime: "Late afternoon",
     durationMin: 45,
     equipment: ["water"],
     warnings: ["Windy conditions possible"],
-    priceLevel: PriceLevel.FREE
+    priceLevel: PriceLevel.FREE,
+    lat: 6.0307, lng: 80.2151,
+    tags: ["sunset", "culture", "budget"],
+    images: ["/images/pois/moon-bastion.jpg"]
   },
   {
     id: "seed-poi-hikkaduwa-coral",
     title: "Hikkaduwa Coral Area",
     shortDesc: "Coral and marine activity zone",
-    description: "Day-trip suitable marine area with glass-bottom and snorkeling options.",
+    description: "Day-trip suitable marine area with glass-bottom boat rides and snorkeling. See colorful coral reefs and tropical fish in shallow turquoise waters.",
     categorySlug: "activities",
     bestTime: "Morning",
     durationMin: 180,
     equipment: ["sunscreen", "waterproof bag"],
     warnings: ["Use licensed providers"],
-    priceLevel: PriceLevel.MEDIUM
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 6.1333, lng: 80.1000,
+    tags: ["outdoor", "family"],
+    images: ["/images/pois/hikkaduwa-coral.jpg"]
+  },
+  // ═══════ ADDITIONAL GALLE-AREA POIS ═══════
+  {
+    id: "seed-poi-mirissa-whale-watching",
+    title: "Mirissa Whale Watching",
+    shortDesc: "Blue whale spotting tours",
+    description: "Mirissa is one of the best whale watching destinations in the world. November to April is peak season for blue whales and dolphins. Early morning boat trips last 3-5 hours.",
+    categorySlug: "activities",
+    bestTime: "Early morning (6 AM)",
+    durationMin: 240,
+    equipment: ["sunscreen", "seasickness meds", "camera"],
+    warnings: ["Book with licensed operators", "Can be rough seas"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 5.9480, lng: 80.4590,
+    tags: ["outdoor", "family"],
+    images: ["/images/pois/mirissa-whales.jpg"]
+  },
+  {
+    id: "seed-poi-mirissa-beach",
+    title: "Mirissa Beach",
+    shortDesc: "Palm-fringed surfing beach",
+    description: "A stunning golden sand beach popular for surfing, sunbathing, and nightlife. The iconic coconut tree hill provides Instagram-worthy views. Great for sunset cocktails.",
+    categorySlug: "beach",
+    bestTime: "Afternoon to sunset",
+    durationMin: 180,
+    equipment: ["sunscreen", "swimwear"],
+    warnings: ["Strong currents during monsoon"],
+    priceLevel: PriceLevel.LOW,
+    lat: 5.9483, lng: 80.4528,
+    tags: ["outdoor", "sunset", "budget"],
+    images: ["/images/pois/mirissa-beach.jpg"]
+  },
+  {
+    id: "seed-poi-weligama-surfing",
+    title: "Weligama Bay Surfing",
+    shortDesc: "Beginner-friendly surf spot",
+    description: "A wide, sandy bay with gentle waves perfect for beginner surfers. Numerous surf schools, board rentals, and beachside cafes line the shore.",
+    categorySlug: "activities",
+    bestTime: "Morning",
+    durationMin: 150,
+    equipment: ["swimwear", "sunscreen"],
+    warnings: ["Hire certified instructors"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 5.9720, lng: 80.4277,
+    tags: ["outdoor", "budget"],
+    images: ["/images/pois/weligama-surf.jpg"]
+  },
+  {
+    id: "seed-poi-koggala-stilt-fishermen",
+    title: "Koggala Stilt Fishermen",
+    shortDesc: "Iconic Sri Lankan tradition",
+    description: "Watch the famous stilt fishermen balanced on poles in the shallow waters. A unique cultural practice found only in southern Sri Lanka, dating back generations.",
+    categorySlug: "heritage",
+    bestTime: "Early morning or late afternoon",
+    durationMin: 45,
+    equipment: ["camera"],
+    warnings: ["Ask permission before photographing, tip expected"],
+    priceLevel: PriceLevel.FREE,
+    lat: 5.9833, lng: 80.3167,
+    tags: ["culture", "budget"],
+    images: ["/images/pois/stilt-fishermen.jpg"]
+  },
+  {
+    id: "seed-poi-handunugoda-tea-estate",
+    title: "Handunugoda Tea Estate",
+    shortDesc: "Virgin White Tea plantation",
+    description: "Home of the famous Virgin White Tea. Tour the tea fields, learn about tea production from bush to cup, and taste rare varieties. A unique Galle-district experience.",
+    categorySlug: "nature",
+    bestTime: "Morning",
+    durationMin: 120,
+    equipment: ["hat", "water"],
+    warnings: ["Book in advance for guided tours"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 6.0494, lng: 80.3314,
+    tags: ["culture", "food", "family"],
+    images: ["/images/pois/tea-estate.jpg"]
+  },
+  {
+    id: "seed-poi-sinharaja-rainforest",
+    title: "Sinharaja Rain Forest (day trip)",
+    shortDesc: "UNESCO World Heritage rainforest",
+    description: "Sri Lanka's last viable area of primary tropical rainforest. Home to rare endemic species. Guided treks through dense canopy, waterfalls, and incredible biodiversity.",
+    categorySlug: "nature",
+    bestTime: "Morning",
+    durationMin: 300,
+    equipment: ["hiking boots", "rain jacket", "water", "leech socks"],
+    warnings: ["Hire mandatory guide at entrance", "Leeches common"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 6.3989, lng: 80.4750,
+    tags: ["outdoor", "culture"],
+    images: ["/images/pois/sinharaja.jpg"]
+  },
+  {
+    id: "seed-poi-ahangama-surf",
+    title: "Ahangama & Kabalana Surf Breaks",
+    shortDesc: "Advanced surf reef breaks",
+    description: "Intermediate to advanced surf breaks with reef point. The Lazy Left and other reef breaks attract experienced surfers. Good vibes, surf camps, and yoga retreats.",
+    categorySlug: "activities",
+    bestTime: "Morning",
+    durationMin: 180,
+    equipment: ["surfboard", "reef booties", "sunscreen"],
+    warnings: ["Reef breaks - not for beginners", "Strong currents"],
+    priceLevel: PriceLevel.LOW,
+    lat: 5.9681, lng: 80.3617,
+    tags: ["outdoor"],
+    images: ["/images/pois/ahangama-surf.jpg"]
+  },
+  {
+    id: "seed-poi-galle-food-walk",
+    title: "Galle Fort Food Walk",
+    shortDesc: "Culinary walking tour",
+    description: "Sample local and fusion cuisine inside Galle Fort. Visit authentic rice and curry spots, fresh seafood restaurants, and colonial-era cafes serving Dutch cake and Ceylon tea.",
+    categorySlug: "activities",
+    bestTime: "Lunchtime",
+    durationMin: 120,
+    equipment: ["appetite"],
+    warnings: ["Many places close on Sundays"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 6.0275, lng: 80.2180,
+    tags: ["food", "culture", "family"],
+    images: ["/images/pois/galle-food.jpg"]
+  },
+  {
+    id: "seed-poi-dalawella-beach-swing",
+    title: "Dalawella Beach & Palm Swing",
+    shortDesc: "Famous Instagram swing",
+    description: "Home to the world-famous palm tree rope swing over the ocean. A beautiful beach with a relaxed atmosphere, great for photos and swimming.",
+    categorySlug: "beach",
+    bestTime: "Morning",
+    durationMin: 90,
+    equipment: ["swimwear", "camera"],
+    warnings: ["Queue for swing can be long", "Small fee for swing"],
+    priceLevel: PriceLevel.LOW,
+    lat: 5.9650, lng: 80.4389,
+    tags: ["outdoor", "budget"],
+    images: ["/images/pois/dalawella-swing.jpg"]
+  },
+  {
+    id: "seed-poi-yala-safari",
+    title: "Yala National Park Safari (day trip)",
+    shortDesc: "Leopard spotting safari",
+    description: "Sri Lanka's most famous wildlife park with the highest leopard density in the world. Also home to elephants, sloth bears, crocodiles, and over 200 bird species.",
+    categorySlug: "activities",
+    bestTime: "Early morning (5:30 AM)",
+    durationMin: 360,
+    equipment: ["binoculars", "camera", "hat", "water"],
+    warnings: ["Park closed September-October", "Book jeep in advance"],
+    priceLevel: PriceLevel.HIGH,
+    lat: 6.3696, lng: 81.5140,
+    tags: ["outdoor", "family"],
+    images: ["/images/pois/yala-safari.jpg"]
   }
 ];
 
@@ -295,7 +481,7 @@ async function main() {
   for (const poi of poiSeeds) {
     const category = await prisma.category.findUniqueOrThrow({ where: { slug: poi.categorySlug } });
 
-    await prisma.pOI.upsert({
+    const created = await prisma.pOI.upsert({
       where: { id: poi.id },
       update: {
         title: poi.title,
@@ -306,6 +492,9 @@ async function main() {
         equipment: poi.equipment,
         warnings: poi.warnings,
         priceLevel: poi.priceLevel,
+        lat: poi.lat,
+        lng: poi.lng,
+        images: poi.images,
         status: PublishStatus.PUBLISHED
       },
       create: {
@@ -320,9 +509,24 @@ async function main() {
         equipment: poi.equipment,
         warnings: poi.warnings,
         priceLevel: poi.priceLevel,
+        lat: poi.lat,
+        lng: poi.lng,
+        images: poi.images,
         status: PublishStatus.PUBLISHED
       }
     });
+
+    // Link tags
+    for (const tagSlug of poi.tags) {
+      const tag = await prisma.tag.findUnique({ where: { slug: tagSlug } });
+      if (tag) {
+        await prisma.pOITag.upsert({
+          where: { poiId_tagId: { poiId: created.id, tagId: tag.id } },
+          update: {},
+          create: { poiId: created.id, tagId: tag.id }
+        });
+      }
+    }
   }
 
   for (const tip of tipSeeds) {
