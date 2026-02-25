@@ -14,6 +14,7 @@ interface PoiCardProps {
     price: string;
     duration?: string;
     tags?: string[];
+    isHighlighted?: boolean;
     onClick?: () => void;
     onAddToTrip?: (e: React.MouseEvent) => void;
 }
@@ -28,6 +29,7 @@ export const PoiCard = ({
     price,
     duration,
     tags = [],
+    isHighlighted = false,
     onClick,
     onAddToTrip
 }: PoiCardProps) => {
@@ -46,7 +48,8 @@ export const PoiCard = ({
             exit={{ opacity: 0, scale: 0.9 }}
             whileHover={{ y: -5 }}
             onClick={onClick}
-            className="group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border border-base-200/50"
+            className={`group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border-2 ${isHighlighted ? 'border-primary shadow-lg shadow-primary/10' : 'border-base-200/50'
+                }`}
         >
             <div className="relative h-48 overflow-hidden">
                 <ImageWithFallback

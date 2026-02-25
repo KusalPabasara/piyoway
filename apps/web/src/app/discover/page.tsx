@@ -1,24 +1,18 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
-import { DetailOverlay } from '../../components/discover/DetailOverlay';
+import { ArrowRight } from 'lucide-react';
 
 export default function DiscoverPage() {
     const [activeTab, setActiveTab] = useState('all');
-    const [selectedItem, setSelectedItem] = useState<DiscoverItem | null>(null);
 
     // Initial tab from URL hash or query (basic implementation)
     useEffect(() => {
-        // Handle deep linking if we add hash parsing logic later
-        // For now, default to 'all'
-
-        // If user clicked a link from home like /discover#experiences
-        // In Next.js, hash isn't directly in searchParams. 
-        // We can use window.location.hash in a client component
         const handleHashChange = () => {
             const hash = window.location.hash.replace('#', '');
             if (hash === 'experiences') setActiveTab('experience');
@@ -42,7 +36,7 @@ export default function DiscoverPage() {
             <Header />
 
             {/* HERO SECTION */}
-            <section className="relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden">
+            <section className="relative h-[35vh] md:h-[50vh] min-h-[260px] md:min-h-[400px] flex items-center justify-center overflow-hidden">
                 <ImageWithFallback
                     src="/images/placeholder.svg"
                     alt="Sri Lanka Discovery"
@@ -51,10 +45,10 @@ export default function DiscoverPage() {
                 <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
                 <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto mt-10">
-                    <h1 className="text-4xl md:text-6xl font-bold font-display mb-4 animate-fade-in-up">
+                    <h1 className="text-3xl md:text-6xl font-bold font-display mb-3 md:mb-4 animate-fade-in-up">
                         Explore Deeper
                     </h1>
-                    <p className="text-lg text-white/80 max-w-2xl mx-auto">
+                    <p className="text-sm md:text-lg text-white/80 max-w-2xl mx-auto">
                         Uncover the stories, flavors, and secrets of our island paradise.
                     </p>
                 </div>
@@ -75,44 +69,46 @@ export default function DiscoverPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredContent.map((item) => (
-                        <div
+                        <Link
                             key={item.id}
-                            className="bg-base-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200"
+                            href={`/discover/${item.id}`}
+                            className="bg-base-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200 group h-full flex flex-col"
                         >
-                            <div
-                                onClick={() => setSelectedItem(item)}
-                                className="cursor-pointer group h-full flex flex-col"
-                            >
-                                <div className="aspect-[4/3] overflow-hidden relative">
-                                    <ImageWithFallback
-                                        src={item.image}
-                                        alt={item.title}
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                    />
-                                    <div className="absolute top-3 left-3">
-                                        <span className="bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-white/10">
-                                            {item.category}
-                                        </span>
-                                    </div>
+                            <div className="aspect-[4/3] overflow-hidden relative">
+                                <ImageWithFallback
+                                    src={item.image}
+                                    alt={item.title}
+                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                />
+                                <div className="absolute top-3 left-3">
+                                    <span className="bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-white/10">
+                                        {item.category}
+                                    </span>
                                 </div>
-                                <div className="p-6 flex flex-col grow">
-                                    <h3 className="text-xl font-bold font-display mb-2 group-hover:text-primary transition-colors">
-                                        {item.title}
-                                    </h3>
-                                    <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3 mb-4">
-                                        {item.shortDescription}
-                                    </p>
+                            </div>
+                            <div className="p-6 flex flex-col grow">
+                                <h3 className="text-xl font-bold font-display mb-2 group-hover:text-primary transition-colors">
+                                    {item.title}
+                                </h3>
+                                <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3 mb-4">
+                                    {item.shortDescription}
+                                </p>
 
-                                    <div className="mt-auto flex flex-wrap gap-2">
+                                <div className="mt-auto flex items-center justify-between">
+                                    <div className="flex flex-wrap gap-2">
                                         {item.tags.slice(0, 2).map((tag, i) => (
                                             <span key={i} className="text-[10px] font-bold text-base-content/40 bg-base-200 px-2 py-1 rounded-md">
                                                 #{tag}
                                             </span>
                                         ))}
                                     </div>
+                                    <span className="flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                        View
+                                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                    </span>
                                 </div>
                             </div>
-                        </div>
+                        </Link>
                     ))}
                 </div>
 
@@ -124,12 +120,7 @@ export default function DiscoverPage() {
 
             </DiscoverLayout>
 
-            {/* DETAIL OVERLAY */}
-            <DetailOverlay
-                item={selectedItem}
-                onClose={() => setSelectedItem(null)}
-            />
-
+            <Footer />
             <Chatbot currentPage="discover" />
         </div>
     );
