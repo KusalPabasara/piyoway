@@ -472,7 +472,7 @@ function ExploreContent() {
                 </section>
 
                 {/* Main Content: Split Screen */}
-                <section className="mx-auto max-w-[1920px] px-4 sm:px-6 py-6 h-full">
+                <section className="mx-auto max-w-7xl px-4 sm:px-6 py-6 h-full">
                     <div className="flex flex-col lg:flex-row gap-6 h-full">
 
                         {/* Cards Grid (Left) */}

@@ -159,7 +159,7 @@ export default function TripPlannerPage() {
 
             <main className="flex-1 pt-24 pb-16">
                 {/* Animated Stepper Header */}
-                <div className="max-w-4xl mx-auto px-2 sm:px-4 mb-6 sm:mb-10">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-6 sm:mb-10">
                     <div className="flex items-center justify-between relative">
                         {/* Background track line */}
                         <div className="absolute left-[8%] right-[8%] top-[18px] sm:top-[24px] h-[3px] bg-base-300 rounded-full -z-10" />
@@ -223,7 +223,7 @@ export default function TripPlannerPage() {
                 </div>
 
                 {/* Elevated Content Container */}
-                <div className="max-w-5xl mx-auto px-3 sm:px-4">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6">
                     <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm shadow-base-300/50 border border-base-200/60 p-5 sm:p-8">
                         <AnimatePresence mode="wait">
                             {currentStep === 1 && (
@@ -286,7 +286,7 @@ export default function TripPlannerPage() {
                     </div>
                 </div>
                 {/* Global Wizard Footer Navigation */}
-                <div className="max-w-7xl mx-auto px-4 mt-8 sm:mt-12 flex justify-center">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 flex justify-center">
                     <div className="flex items-center gap-2 sm:gap-4 bg-base-200/60 backdrop-blur-sm p-1.5 sm:p-2 rounded-full border border-base-300">
                         {currentStep > 1 && (
                             <button
