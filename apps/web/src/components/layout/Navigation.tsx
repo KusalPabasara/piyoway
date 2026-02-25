@@ -54,17 +54,19 @@ export const Header = () => {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className={`text-sm font-bold transition-colors relative py-1 ${pathname === item.href
+                                className={`text-sm font-bold transition-colors relative py-1 group ${pathname === item.href
                                     ? isTransparent ? 'text-white' : 'text-primary'
                                     : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
                                     }`}
                             >
                                 {item.name}
-                                {pathname === item.href && (
+                                {pathname === item.href ? (
                                     <motion.div
                                         layoutId="nav-underline"
                                         className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
                                     />
+                                ) : (
+                                    <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
                                 )}
                             </Link>
                         ))}

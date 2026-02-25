@@ -16,14 +16,14 @@ const spiceColors: Record<string, string> = {
 
 export const CuisineShowcase = () => {
     return (
-        <section className="py-20 px-4 bg-gradient-to-b from-trip-beige/50 to-base-100">
+        <section className="py-20 px-4">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-14">
                     <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Flavours of the Island</p>
-                    <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">
+                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">
                         Sri Lankan Cuisine
                     </h2>
-                    <p className="text-base-content/60 mt-3 max-w-2xl mx-auto">
+                    <p className="text-white/60 mt-3 max-w-2xl mx-auto">
                         A fiery, fragrant, and unforgettable culinary journey — from street-side kottu to royal Lamprais wrapped in banana leaf.
                     </p>
                 </div>

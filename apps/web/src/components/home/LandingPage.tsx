@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -30,18 +30,41 @@ export const LandingPage = () => {
     const router = useRouter();
     const [currentSlide, setCurrentSlide] = useState(0);
     const [time, setTime] = useState<Date | null>(null);
+    const [scrolledPastHero, setScrolledPastHero] = useState(false);
+    const sliderRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+    const startCarousel = useCallback(() => {
+        if (sliderRef.current) return;
+        sliderRef.current = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+        }, 6000);
+    }, []);
+
+    const stopCarousel = useCallback(() => {
+        if (sliderRef.current) {
+            clearInterval(sliderRef.current);
+            sliderRef.current = null;
+        }
+    }, []);
 
     useEffect(() => {
         setTime(new Date());
         const timer = setInterval(() => setTime(new Date()), 1000);
-        const slider = setInterval(() => {
-            setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-        }, 6000);
+        startCarousel();
+
+        const onScroll = () => {
+            const past = window.scrollY > window.innerHeight * 0.6;
+            setScrolledPastHero(past);
+            if (past) stopCarousel(); else startCarousel();
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+
         return () => {
             clearInterval(timer);
-            clearInterval(slider);
+            stopCarousel();
+            window.removeEventListener('scroll', onScroll);
         };
-    }, []);
+    }, [startCarousel, stopCarousel]);
 
     const formatTime = (date: Date | null) => {
         if (!date) return 'Loading...';
@@ -55,11 +78,16 @@ export const LandingPage = () => {
     const slide = HERO_SLIDES[currentSlide];
 
     return (
-        <div className="bg-base-100 min-h-screen">
-            {/* ═══════════════════ HERO SECTION ═══════════════════ */}
-            <section className="relative h-screen flex items-center overflow-hidden">
-                {/* Background Image Carousel with Ken Burns */}
-                <div className="absolute inset-0 z-0">
+        <div className="min-h-screen">
+            {/* ═══════════════════ FIXED BACKGROUND (carousel images — blurs when scrolled) ═══════════════════ */}
+            <div className="fixed inset-0 z-0 w-full h-screen overflow-hidden">
+                <div
+                    className="absolute inset-0 transition-all duration-700 ease-out"
+                    style={{
+                        filter: scrolledPastHero ? 'blur(18px) brightness(0.85)' : 'none',
+                        transform: scrolledPastHero ? 'scale(1.08)' : 'scale(1)',
+                    }}
+                >
                     <AnimatePresence>
                         <motion.div
                             key={slide.id}
@@ -76,10 +104,19 @@ export const LandingPage = () => {
                             />
                         </motion.div>
                     </AnimatePresence>
-                    <div className="absolute inset-0 bg-gradient-to-r from-neutral/75 via-neutral/40 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-neutral/30 via-transparent to-transparent" />
                 </div>
+                {/* Gradient overlays */}
+                <div className="absolute inset-0 bg-gradient-to-r from-neutral/75 via-neutral/40 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-neutral/30 via-transparent to-transparent" />
+                {/* Extra darken when blurred so glass content is readable */}
+                <div
+                    className="absolute inset-0 bg-black/20 transition-opacity duration-700"
+                    style={{ opacity: scrolledPastHero ? 1 : 0 }}
+                />
+            </div>
 
+            {/* ═══════════════════ HERO CONTENT (scrolls away, original design) ═══════════════════ */}
+            <section className="relative z-10 h-screen flex items-center">
                 <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-20">
                     <motion.div
                         initial={{ opacity: 0, x: -30 }}
@@ -192,30 +229,31 @@ export const LandingPage = () => {
                 </div>
             </section>
 
-            {/* ═══════════════════ STATS BANNER ═══════════════════ */}
+            {/* ═══════════════════ ALL CONTENT (scrolls over the fixed blurred bg) ═══════════════════ */}
+            <div className="relative z-10">
+            {/* Stats + Seasonal use their own strong colors — keep as-is */}
             <StatsBanner />
-
-            {/* ═══════════════════ SEASONAL BANNER & MICRO STORY ═══════════════════ */}
             <SeasonalBanner />
+
+            {/* Glass sections — transparent bg, blurred image shows through */}
+            <div className="section-glass-bg">
             <MicroStory />
 
             {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
             <DiscoverRegions />
 
-
-
             {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
-            <section className="py-24 px-4 bg-primary/[0.02]">
+            <section className="py-24 px-4">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                         <div>
                             <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Must-Do</p>
-                            <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Featured Experiences</h2>
-                            <p className="text-base-content/60 mt-2 max-w-lg">
+                            <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Featured Experiences</h2>
+                            <p className="text-white/60 mt-2 max-w-lg">
                                 Iconic adventures that define Sri Lanka — from ancient rock fortresses to world-famous train journeys.
                             </p>
                         </div>
-                        <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
+                        <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
                             Browse all experiences
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </Link>
@@ -260,13 +298,13 @@ export const LandingPage = () => {
             <HumanConnection />
 
             {/* ═══════════════════ SEASONAL HIGHLIGHTS ═══════════════════ */}
-            <section className="py-24 px-4 bg-base-100">
+            <section className="py-24 px-4">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                         <div>
                             <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">When to Go</p>
-                            <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Seasonal Highlights</h2>
-                            <p className="text-base-content/60 mt-2 max-w-lg">
+                            <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Seasonal Highlights</h2>
+                            <p className="text-white/60 mt-2 max-w-lg">
                                 Plan your visit around Sri Lanka&apos;s unique weather patterns and unmissable natural events.
                             </p>
                         </div>
@@ -303,11 +341,11 @@ export const LandingPage = () => {
             <Testimonials />
 
             {/* ═══════════════════ CATEGORIES QUICK LINKS ═══════════════════ */}
-            <section className="py-24 px-4 bg-base-100">
+            <section className="py-24 px-4">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-12">
                         <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Browse by</p>
-                        <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">Explore Categories</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Explore Categories</h2>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                         {CATEGORIES.map((cat, index) => (
@@ -338,13 +376,13 @@ export const LandingPage = () => {
             </section>
 
             {/* ═══════════════════ WEATHER & SAFETY ═══════════════════ */}
-            <section className="py-24 bg-gradient-to-b from-trip-beige/30 to-base-100 px-4">
+            <section className="py-24 px-4">
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                     <div className="space-y-8">
                         <div>
                             <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Stay Informed</p>
-                            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-base-content font-display">Real-time Weather & Safety</h2>
-                            <p className="text-base-content/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
+                            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white font-display">Real-time Weather & Safety</h2>
+                            <p className="text-white/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-white p-6 rounded-2xl shadow-soft border border-base-200/50 hover:shadow-card transition-all duration-200">
                                     <div className="flex justify-between items-center mb-4">
@@ -390,6 +428,8 @@ export const LandingPage = () => {
                     </div>
                 </div>
             </section>
+            </div>{/* end glass wrapper */}
+            </div>{/* end scrollable content */}
         </div>
     );
 };

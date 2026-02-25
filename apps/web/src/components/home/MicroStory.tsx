@@ -4,7 +4,7 @@ import { Quote } from 'lucide-react';
 
 export const MicroStory = () => {
     return (
-        <section className="py-24 px-4 bg-trip-cream relative overflow-hidden">
+        <section className="py-24 px-4 relative overflow-hidden">
             <div className="max-w-4xl mx-auto text-center relative z-10">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -14,12 +14,12 @@ export const MicroStory = () => {
                 >
                     <div className="relative inline-block">
                         <div className="absolute inset-0 bg-secondary/10 rounded-full blur-xl animate-glow-pulse" />
-                        <Quote className="w-12 h-12 text-secondary/20 mx-auto mb-6 relative" />
+                        <Quote className="w-12 h-12 text-secondary mx-auto mb-6 relative" />
                     </div>
-                    <h2 className="text-3xl md:text-5xl font-display font-bold text-primary mb-8 leading-tight">
+                    <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-8 leading-tight">
                         &quot;Ayubowan — May you live long.&quot;
                     </h2>
-                    <p className="text-lg md:text-xl text-neutral/70 leading-relaxed font-light">
+                    <p className="text-lg md:text-xl text-white/70 leading-relaxed font-light">
                         This isn&apos;t just a greeting; it&apos;s a wish for your life. In Sri Lanka, time isn&apos;t measured in minutes, but in moments.
                         The steam rising from a cup of Ceylon tea in the misty hills, the rhythmic chanting of temple drums at dusk,
                         the gentle lap of the Indian Ocean against golden sands. Here, you don&apos;t just visit — you belong.

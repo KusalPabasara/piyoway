@@ -8,14 +8,14 @@ import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const UniqueExperiences = () => {
     return (
-        <section className="py-20 px-4 bg-base-100">
+        <section className="py-20 px-4">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-14">
                     <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Bucket List</p>
-                    <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">
+                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">
                         Only in Sri Lanka
                     </h2>
-                    <p className="text-base-content/60 mt-3 max-w-2xl mx-auto">
+                    <p className="text-white/60 mt-3 max-w-2xl mx-auto">
                         Experiences you won&apos;t find anywhere else on Earth — ancient traditions, natural wonders, and cultural treasures unique to this island.
                     </p>
                 </div>

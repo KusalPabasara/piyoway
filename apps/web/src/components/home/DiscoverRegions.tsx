@@ -8,21 +8,21 @@ import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const DiscoverRegions = () => {
     return (
-        <section className="py-20 px-4 bg-base-100">
+        <section className="py-20 px-4">
             <div className="max-w-7xl mx-auto">
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                     <div>
                         <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Destinations</p>
-                        <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">
+                        <h2 className="text-3xl md:text-4xl font-bold text-white font-display">
                             Discover Sri Lanka
                         </h2>
-                        <p className="text-base-content/60 mt-2 max-w-lg">
+                        <p className="text-white/60 mt-2 max-w-lg">
                             From sun-drenched southern beaches to misty highland tea country — explore the island&apos;s diverse regions.
                         </p>
                     </div>
                     <Link
                         href="/explore"
-                        className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group"
+                        className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group"
                     >
                         View all destinations
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

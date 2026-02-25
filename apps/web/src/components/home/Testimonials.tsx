@@ -21,7 +21,8 @@ export const Testimonials = () => {
     const testimonial = TESTIMONIALS[current];
 
     return (
-        <section className="py-24 px-4 bg-primary relative overflow-hidden">
+        <section className="py-6 px-4 sm:px-6 lg:px-8">
+            <div className="relative py-24 bg-primary overflow-hidden rounded-3xl max-w-7xl mx-auto">
             {/* Decorative */}
             <div className="absolute top-10 left-10 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
             <div className="absolute bottom-10 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
@@ -99,6 +100,7 @@ export const Testimonials = () => {
                         />
                     ))}
                 </div>
+            </div>
             </div>
         </section>
     );

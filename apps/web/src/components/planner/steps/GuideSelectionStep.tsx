@@ -113,7 +113,7 @@ export function GuideSelectionStep() {
                             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><Map className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Hidden Gems</p>
-                                <p className="text-xs text-base-content/60">Discover places tourists don't know about</p>
+                                <p className="text-xs text-base-content/60">Discover places tourists don&apos;t know about</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
@@ -310,7 +310,7 @@ export function GuideSelectionStep() {
                     onClick={handleSkip}
                     className="text-base-content/50 hover:text-base-content/70 transition-colors text-sm"
                 >
-                    Skip - I'll explore on my own →
+                    Skip - I&apos;ll explore on my own →
                 </button>
             </div>
 

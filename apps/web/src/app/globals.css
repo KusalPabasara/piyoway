@@ -51,6 +51,13 @@ body {
   box-shadow: 0 0 30px rgba(42, 157, 143, 0.08), 0 0 60px rgba(42, 157, 143, 0.04);
 }
 
+/* ═══════════════════ GLASS CONTENT OVERLAY ═══════════════════ */
+.section-glass-bg {
+  background: rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+
 /* Scroll-reveal animation */
 @keyframes fadeInUp {
   from {

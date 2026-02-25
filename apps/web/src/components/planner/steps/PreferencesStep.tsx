@@ -118,7 +118,6 @@ export function PreferencesStep() {
 
     return (
         <div className="space-y-5 sm:space-y-6">
-            {/* Section 1: Travelers */}
             <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
@@ -159,7 +158,6 @@ export function PreferencesStep() {
                 </div>
             </div>
 
-            {/* Section 2: Travel Pace */}
             <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
@@ -200,7 +198,6 @@ export function PreferencesStep() {
                 </div>
             </div>
 
-            {/* Section 3: Start Time */}
             <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
@@ -241,7 +238,6 @@ export function PreferencesStep() {
                 </div>
             </div>
 
-            {/* Section 4: Budget */}
             <div className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-200 shadow-sm overflow-hidden">
                 <div className="p-5 sm:p-7">
                     <div className="flex items-center gap-3 mb-5 sm:mb-6">
@@ -282,7 +278,6 @@ export function PreferencesStep() {
                 </div>
             </div>
 
-            {/* Auto-save indicator */}
             {isSaving && (
                 <div className="fixed bottom-24 right-4 bg-primary text-primary-content px-4 py-2 rounded-full shadow-lg flex items-center gap-2 text-sm z-50">
                     <Loader2 className="w-4 h-4 animate-spin" />

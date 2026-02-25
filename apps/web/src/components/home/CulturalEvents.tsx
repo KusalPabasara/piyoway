@@ -8,19 +8,19 @@ import { ImageWithFallback } from '../common/ImageWithFallback';
 
 export const CulturalEvents = () => {
     return (
-        <section className="py-24 px-4 bg-primary/[0.03]">
+        <section className="py-24 px-4">
             <div className="max-w-7xl mx-auto">
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                     <div>
                         <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Culture & Festivals</p>
-                        <h2 className="text-3xl md:text-4xl font-bold text-base-content font-display">
+                        <h2 className="text-3xl md:text-4xl font-bold text-white font-display">
                             Celebrate with Sri Lanka
                         </h2>
-                        <p className="text-base-content/60 mt-2 max-w-lg">
+                        <p className="text-white/60 mt-2 max-w-lg">
                             Experience vibrant festivals, ancient rituals, and living traditions that have shaped the island for millennia.
                         </p>
                     </div>
-                    <Link href="/discover#events" className="inline-flex items-center gap-2 text-primary font-bold hover:text-accent transition-colors group">
+                    <Link href="/discover#events" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
                         View all events & festivals
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Link>
