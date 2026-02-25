@@ -305,8 +305,8 @@ model ItineraryItem {
   id          String    @id @default(cuid())
   itineraryId String
   itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
-  dayNumber   Int
-  timeBlock   TimeBlock
+  dayNumber   Int       @default(0)
+  timeBlock   TimeBlock @default(MORNING)
   sortOrder   Int       @default(0)  // For drag-drop reordering within a day
   poiId       String?
   poi         POI?      @relation(fields: [poiId], references: [id], onDelete: SetNull)

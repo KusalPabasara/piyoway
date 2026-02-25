@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
     Download, Share2, Calendar, MapPin, Users, Clock, DollarSign,
     CheckCircle2, Loader2, ExternalLink, ChevronDown, ChevronUp,
-    Sparkles, Map, AlertTriangle, Copy, Check, Sun, CloudSun, Moon, ClipboardList
+    Sparkles, Map, AlertTriangle, Copy, Check, Sun, CloudSun, Moon, ClipboardList, Navigation
 } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary } from '../../../services/trip.service';
@@ -37,6 +37,8 @@ interface BackendItem {
     snapshotImageUrl?: string;
     snapshotLocation?: string;
     snapshotCategory?: string;
+    snapshotLat?: number;
+    snapshotLng?: number;
     dayNumber: number;
     timeBlock?: string;
 }
@@ -53,7 +55,11 @@ interface Itinerary {
     guide?: { name: string; phone?: string };
 }
 
-export function ReviewStep() {
+interface ReviewStepProps {
+    onViewMap?: (markers: { lat: number; lng: number; label: string; day?: number }[]) => void;
+}
+
+export function ReviewStep({ onViewMap }: ReviewStepProps) {
     const { activeTripId, trips } = useTripCartStore();
     const activeTrip = trips.find(t => t.id === activeTripId);
     const backendItineraryId = activeTrip?.backendItineraryId || activeTrip?.id;
@@ -144,6 +150,19 @@ export function ReviewStep() {
 
         return text;
     };
+
+    // Prepare map markers based on item coordinates
+    const mapMarkers = useMemo(() => {
+        if (!itinerary?.items) return [];
+        return itinerary.items
+            .filter(item => item.snapshotLat != null && item.snapshotLng != null)
+            .map(item => ({
+                lat: item.snapshotLat!,
+                lng: item.snapshotLng!,
+                label: item.snapshotTitle || 'Untitled',
+                day: item.dayNumber > 0 ? item.dayNumber : undefined
+            }));
+    }, [itinerary]);
 
     // Copy to clipboard
     const handleCopy = async () => {
@@ -313,35 +332,43 @@ export function ReviewStep() {
                                 </button>
 
                                 {isExpanded && (
-                                    <div className="px-6 pb-4 space-y-3 border-t border-base-100 pt-4">
-                                        {dayItems.map(item => {
-                                            const meta = PLACE_META[item.title] || { duration: '1-2 hours', cost: '$' };
-                                            const timeEmoji = item.time === 'MORNING' ? <Sun className="w-4 h-4 text-warning" /> : item.time === 'AFTERNOON' ? <CloudSun className="w-4 h-4 text-secondary" /> : item.time === 'EVENING' ? <Moon className="w-4 h-4 text-primary" /> : <MapPin className="w-4 h-4 text-primary/60" />;
+                                    <div className="px-5 pb-5 border-t border-base-100 pt-4">
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                            {dayItems.map(item => {
+                                                const meta = PLACE_META[item.title] || { duration: '1-2 hours', cost: '$' };
+                                                const timeLabel = item.time === 'MORNING' ? 'Morning' : item.time === 'AFTERNOON' ? 'Afternoon' : item.time === 'EVENING' ? 'Evening' : null;
 
-                                            return (
-                                                <div key={item.id} className="flex items-start gap-4 p-3 bg-base-50 rounded-xl">
-                                                    <div className="flex-shrink-0">{timeEmoji}</div>
-                                                    <div className="w-12 h-12 rounded-lg overflow-hidden bg-base-200 flex-shrink-0">
-                                                        {item.image ? (
-                                                            <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                                                        ) : (
-                                                            <div className="w-full h-full flex items-center justify-center">
-                                                                <MapPin className="w-5 h-5 text-base-content/30" />
+                                                return (
+                                                    <div key={item.id} className="bg-base-50 rounded-xl border border-base-200/60 overflow-hidden hover:shadow-sm transition-shadow">
+                                                        {/* Image */}
+                                                        <div className="w-full h-24 bg-base-200 relative">
+                                                            {item.image ? (
+                                                                <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                                                            ) : (
+                                                                <div className="w-full h-full flex items-center justify-center">
+                                                                    <MapPin className="w-6 h-6 text-base-content/20" />
+                                                                </div>
+                                                            )}
+                                                            {/* Time badge */}
+                                                            {timeLabel && (
+                                                                <span className="absolute top-1.5 left-1.5 text-[9px] font-bold bg-white/90 backdrop-blur-sm px-1.5 py-0.5 rounded-md text-base-content/70">
+                                                                    {timeLabel}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {/* Info */}
+                                                        <div className="p-2.5">
+                                                            <p className="font-semibold text-xs leading-tight truncate">{item.title}</p>
+                                                            <p className="text-[10px] text-base-content/45 mt-0.5 truncate">{item.location}</p>
+                                                            <div className="flex items-center gap-2 mt-1.5 text-[10px] text-base-content/50">
+                                                                <span className="flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" />{meta.duration}</span>
+                                                                <span className="flex items-center gap-0.5"><DollarSign className="w-2.5 h-2.5" />{meta.cost}</span>
                                                             </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="font-semibold text-sm">{item.title}</p>
-                                                        <p className="text-xs text-base-content/50">{item.location}</p>
-                                                        <div className="flex gap-3 mt-1 text-xs text-base-content/60">
-                                                            <span className="flex items-center gap-0.5"><Clock className="w-3 h-3" /> {meta.duration}</span>
-                                                            <span className="flex items-center gap-0.5"><DollarSign className="w-3 h-3" /> {meta.cost}</span>
-                                                            {meta.bestTime && <span className="flex items-center gap-0.5"><Sparkles className="w-3 h-3" /> {meta.bestTime}</span>}
                                                         </div>
                                                     </div>
-                                                </div>
-                                            );
-                                        })}
+                                                );
+                                            })}
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -360,6 +387,27 @@ export function ReviewStep() {
                         </p>
                     </div>
                 </div>
+            )}
+
+            {/* View Route Map CTA */}
+            {onViewMap && mapMarkers.length > 0 && (
+                <button
+                    onClick={() => onViewMap(mapMarkers)}
+                    className="w-full group bg-gradient-to-r from-primary/5 via-primary/8 to-accent/5 hover:from-primary/10 hover:to-accent/10 border border-primary/20 hover:border-primary/30 rounded-2xl px-6 py-5 flex items-center gap-4 transition-all duration-200"
+                >
+                    <div className="w-12 h-12 bg-primary/10 group-hover:bg-primary/20 rounded-xl flex items-center justify-center transition-colors flex-shrink-0">
+                        <Navigation className="w-6 h-6 text-primary" />
+                    </div>
+                    <div className="flex-1 text-left">
+                        <p className="font-bold text-base text-base-content">View Route Map</p>
+                        <p className="text-sm text-base-content/50 mt-0.5">
+                            See all {mapMarkers.length} destinations on an interactive map
+                        </p>
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition-colors">
+                        <ChevronDown className="w-4 h-4 text-primary rotate-[-90deg]" />
+                    </div>
+                </button>
             )}
 
             {/* Budget Summary */}

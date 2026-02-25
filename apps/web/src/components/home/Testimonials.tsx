@@ -42,7 +42,7 @@ export const Testimonials = () => {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -20 }}
                             transition={{ duration: 0.5 }}
-                            className="text-center"
+                            className="text-center bg-white/5 backdrop-blur-sm rounded-3xl p-8 md:p-12"
                         >
                             <div className="inline-flex items-center justify-center w-16 h-16 bg-secondary/20 rounded-full mb-8">
                                 <Quote className="w-8 h-8 text-secondary" />
@@ -74,14 +74,14 @@ export const Testimonials = () => {
                     {/* Nav arrows */}
                     <button
                         onClick={prev}
-                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 transition-colors hidden md:flex"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 transition-all duration-200 hidden md:flex"
                         aria-label="Previous testimonial"
                     >
                         <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                         onClick={next}
-                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 transition-colors hidden md:flex"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 transition-all duration-200 hidden md:flex"
                         aria-label="Next testimonial"
                     >
                         <ChevronRight className="w-5 h-5" />

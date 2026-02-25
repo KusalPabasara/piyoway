@@ -29,7 +29,7 @@ export class PreferenceSnapshotDto {
 export class CreateItineraryItemDto {
     @ApiProperty()
     @IsNumber()
-    @Min(1)
+    @Min(0)
     dayNumber!: number;
 
     @ApiProperty({ enum: ['MORNING', 'AFTERNOON', 'EVENING'] })
@@ -165,7 +165,7 @@ export class UpdateItineraryDto {
 export class UpdateItineraryItemDto {
     @ApiPropertyOptional()
     @IsNumber()
-    @Min(1)
+    @Min(0)
     @IsOptional()
     dayNumber?: number;
 

@@ -35,7 +35,7 @@ export const CulturalEvents = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1, duration: 0.5 }}
-                            className="group relative bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 h-full border border-base-200 flex flex-col"
+                            className="group relative bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 h-full border border-base-200/50 flex flex-col card-hover-lift"
                         >
                             <div className="relative h-48 shrink-0 overflow-hidden">
                                 <ImageWithFallback

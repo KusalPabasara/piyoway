@@ -119,14 +119,14 @@ export const LandingPage = () => {
                         <div className="flex flex-wrap gap-4">
                             <button
                                 onClick={() => router.push(slide.ctaLink)}
-                                className="bg-secondary text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                                className="bg-secondary text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-glow-secondary"
                             >
                                 {slide.cta}
                                 <ArrowRight className="w-5 h-5" />
                             </button>
                             <button
                                 onClick={() => router.push('/explore')}
-                                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-white hover:text-primary transition-all shadow-lg"
+                                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-white hover:text-primary transition-all duration-200 shadow-lg hover:shadow-xl"
                             >
                                 Explore Sri Lanka
                             </button>
@@ -148,7 +148,7 @@ export const LandingPage = () => {
 
                 {/* Floating Info Bar */}
                 <div className="absolute bottom-6 left-0 right-0 px-4 z-20">
-                    <div className="max-w-5xl mx-auto bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-neutral/10 border border-white/20">
+                    <div className="max-w-5xl mx-auto glass-panel rounded-2xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-neutral/10 glow-accent">
                         <div className="flex items-center gap-3 px-2">
                             <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
                                 <MapPin className="text-primary w-4 h-4" />
@@ -229,7 +229,7 @@ export const LandingPage = () => {
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.1, duration: 0.5 }}
                             >
-                                <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
+                                <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-float transition-all duration-300">
                                     <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
                                     <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
@@ -279,7 +279,7 @@ export const LandingPage = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.08, duration: 0.4 }}
-                                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-card transition-all duration-300 border border-base-200"
+                                className="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 border border-base-200/50 card-hover-lift"
                             >
                                 <div className="relative h-48 overflow-hidden">
                                     <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -321,7 +321,7 @@ export const LandingPage = () => {
                             >
                                 <Link
                                     href={`/explore?category=${cat.id}`}
-                                    className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft hover:shadow-card border border-base-200 hover:border-primary/30 transition-all group"
+                                    className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-all duration-200 group card-hover-lift"
                                 >
                                     <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
                                         <div className="text-primary group-hover:text-white transition-colors duration-300">
@@ -346,7 +346,7 @@ export const LandingPage = () => {
                             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-base-content font-display">Real-time Weather & Safety</h2>
                             <p className="text-base-content/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
                             <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-200">
+                                <div className="bg-white p-6 rounded-2xl shadow-soft border border-base-200/50 hover:shadow-card transition-all duration-200">
                                     <div className="flex justify-between items-center mb-4">
                                         <Sun className="text-secondary w-8 h-8" />
                                         <span className="text-2xl font-bold text-base-content">29°C</span>

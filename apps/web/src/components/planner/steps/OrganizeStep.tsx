@@ -152,20 +152,36 @@ export function OrganizeStep() {
 
     // Assign item to day
     const handleAssignDay = async (item: TripCartItem, dayNum: number) => {
+        console.log('[OrganizeStep] Assigning item:', item.backendItemId, 'to day:', dayNum);
+
+        // Calculate a timeBlock based on how many items are already in that day
+        const existingInDay = backendItems.filter(i => i.dayNumber === dayNum && i.id !== item.backendItemId);
+        const timeBlocks: Array<'MORNING' | 'AFTERNOON' | 'EVENING'> = ['MORNING', 'AFTERNOON', 'EVENING'];
+        const assignedTimeBlock = timeBlocks[Math.min(existingInDay.length, 2)];
+
+        // Optimistic update
         setBackendItems(prev => prev.map(i =>
-            i.id === item.backendItemId ? { ...i, dayNumber: dayNum } : i
+            i.id === item.backendItemId ? { ...i, dayNumber: dayNum, timeBlock: assignedTimeBlock } : i
         ));
 
         if (backendItineraryId && item.backendItemId) {
             try {
-                await updateItineraryItem(backendItineraryId, item.backendItemId, {
+                const result = await updateItineraryItem(backendItineraryId, item.backendItemId, {
                     dayNumber: dayNum,
+                    timeBlock: assignedTimeBlock,
                 });
+                console.log('[OrganizeStep] Assign API success:', result);
+
+                // Re-fetch to guarantee sync with DB
+                const itinerary = await getItinerary(backendItineraryId);
+                if (itinerary?.items) {
+                    setBackendItems(itinerary.items);
+                }
             } catch (err) {
-                console.error('Failed to update item:', err);
+                console.error('[OrganizeStep] Failed to update item:', err);
                 // Revert
                 setBackendItems(prev => prev.map(i =>
-                    i.id === item.backendItemId ? { ...i, dayNumber: item.day || 0 } : i
+                    i.id === item.backendItemId ? { ...i, dayNumber: item.day || 0, timeBlock: item.time || 'MORNING' } : i
                 ));
             }
         }
@@ -173,17 +189,32 @@ export function OrganizeStep() {
 
     // Unassign item from day
     const handleUnassignDay = async (item: TripCartItem) => {
+        console.log('[OrganizeStep] Unassigning item:', item.backendItemId, 'from day:', item.day);
+
+        // Optimistic update
         setBackendItems(prev => prev.map(i =>
-            i.id === item.backendItemId ? { ...i, dayNumber: 0 } : i
+            i.id === item.backendItemId ? { ...i, dayNumber: 0, timeBlock: 'MORNING' } : i
         ));
 
         if (backendItineraryId && item.backendItemId) {
             try {
-                await updateItineraryItem(backendItineraryId, item.backendItemId, {
+                const result = await updateItineraryItem(backendItineraryId, item.backendItemId, {
                     dayNumber: 0,
+                    timeBlock: 'MORNING',
                 });
+                console.log('[OrganizeStep] Unassign API success:', result);
+
+                // Re-fetch to guarantee sync with DB
+                const itinerary = await getItinerary(backendItineraryId);
+                if (itinerary?.items) {
+                    setBackendItems(itinerary.items);
+                }
             } catch (err) {
-                console.error('Failed to unassign item:', err);
+                console.error('[OrganizeStep] Failed to unassign item:', err);
+                // Revert on error
+                setBackendItems(prev => prev.map(i =>
+                    i.id === item.backendItemId ? { ...i, dayNumber: item.day || 1, timeBlock: item.time || 'MORNING' } : i
+                ));
             }
         }
     };
@@ -427,44 +458,53 @@ export function OrganizeStep() {
 
                             return (
                                 <div key={dayNum} className="bg-white rounded-2xl border border-base-200 overflow-hidden">
-                                    <div className="flex items-center justify-between p-4 border-b border-base-100 bg-base-50">
-                                        <h4 className="font-bold text-primary">Day {dayNum}</h4>
-                                        <span className="text-xs text-base-content/50 bg-white px-2 py-1 rounded-full">
+                                    <div className="flex items-center justify-between px-4 py-3 border-b border-base-100 bg-base-50/60">
+                                        <div className="flex items-center gap-2.5">
+                                            <span className="w-7 h-7 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                                                {dayNum}
+                                            </span>
+                                            <h4 className="font-bold text-sm text-base-content">Day {dayNum}</h4>
+                                        </div>
+                                        <span className="text-[11px] text-base-content/40 font-medium">
                                             {dayItems.length} {dayItems.length === 1 ? 'place' : 'places'}
                                         </span>
                                     </div>
                                     <div className="p-3">
                                         {dayItems.length === 0 ? (
-                                            <div className="text-center py-6 text-xs text-base-content/40 border-2 border-dashed border-base-200 rounded-xl">
-                                                Drop places here
+                                            <div className="text-center py-5 text-xs text-base-content/30 border-2 border-dashed border-base-200 rounded-xl">
+                                                Use the dropdown on the left to add places
                                             </div>
                                         ) : (
-                                            <div className="space-y-2">
-                                                {dayItems.map(item => {
+                                            <div className="space-y-1.5">
+                                                {dayItems.map((item, idx) => {
                                                     const meta = PLACE_META[item.title];
                                                     return (
                                                         <div
                                                             key={item.id}
-                                                            className="bg-base-50 px-3 py-2.5 rounded-xl flex items-center justify-between group"
+                                                            className="bg-base-50 pl-3 pr-1.5 py-2 rounded-lg flex items-center justify-between hover:bg-base-100/80 transition-colors"
                                                         >
-                                                            <div className="flex items-center gap-2 min-w-0">
-                                                                <span className="text-sm">
-                                                                    <MapPin className="w-3.5 h-3.5 text-primary/60" />
+                                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                                <span className="w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                                                                    {idx + 1}
                                                                 </span>
                                                                 <div className="min-w-0">
-                                                                    <span className="text-sm font-medium truncate block">{item.title}</span>
+                                                                    <span className="text-sm font-semibold truncate block text-base-content">{item.title}</span>
                                                                     {meta && (
-                                                                        <span className="text-xs text-base-content/50">
-                                                                            {meta.duration} • {meta.cost}
+                                                                        <span className="text-[11px] text-base-content/40">
+                                                                            {meta.duration} · {meta.cost}
                                                                         </span>
                                                                     )}
                                                                 </div>
                                                             </div>
                                                             <button
-                                                                onClick={() => handleUnassignDay(item)}
-                                                                className="opacity-0 group-hover:opacity-100 transition-opacity btn btn-ghost btn-xs text-error"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleUnassignDay(item);
+                                                                }}
+                                                                className="w-7 h-7 rounded-lg flex items-center justify-center text-base-content/30 hover:text-error hover:bg-error/10 transition-colors flex-shrink-0 ml-2"
+                                                                title="Remove from this day"
                                                             >
-                                                                <X className="w-3 h-3" />
+                                                                <X className="w-3.5 h-3.5" />
                                                             </button>
                                                         </div>
                                                     );
