@@ -46,7 +46,7 @@ export const PoiCard = ({
             exit={{ opacity: 0, scale: 0.9 }}
             whileHover={{ y: -5 }}
             onClick={onClick}
-            className="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-card transition-all duration-300 cursor-pointer border border-base-200"
+            className="group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border border-base-200/50"
         >
             <div className="relative h-48 overflow-hidden">
                 <ImageWithFallback
@@ -56,7 +56,7 @@ export const PoiCard = ({
                 />
                 <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm flex items-center gap-1">
                     <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
-                    <span className="text-xs font-bold text-gray-800">{rating}</span>
+                    <span className="text-xs font-bold text-base-content">{rating}</span>
                 </div>
                 <div className="absolute top-3 left-3">
                     <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
@@ -91,16 +91,16 @@ export const PoiCard = ({
             <div className="p-4">
                 <div className="flex items-start justify-between mb-2">
                     <div>
-                        <h3 className="font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">{name}</h3>
-                        <div className="flex items-center gap-1 text-gray-500 text-xs mt-1">
+                        <h3 className="font-bold text-base-content group-hover:text-primary transition-colors line-clamp-1">{name}</h3>
+                        <div className="flex items-center gap-1 text-base-content/50 text-xs mt-1">
                             <MapPin className="w-3 h-3" />
                             <span>{region}</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3 mt-4 pt-3 border-t border-gray-100">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
+                <div className="flex items-center gap-3 mt-4 pt-3 border-t border-base-200/50">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-base-content/60 bg-base-200/50 px-2 py-1 rounded-md">
                         <Clock className="w-3.5 h-3.5 text-primary/70" />
                         {duration || '2-3 hrs'}
                     </div>
@@ -112,12 +112,12 @@ export const PoiCard = ({
                 {tags.length > 0 && (
                     <div className="flex gap-2 mt-3 flex-wrap">
                         {tags.slice(0, 2).map((tag) => (
-                            <span key={tag} className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full border border-gray-200">
+                            <span key={tag} className="text-[10px] bg-base-200/50 text-base-content/60 px-2 py-0.5 rounded-full border border-base-200/50">
                                 {tag}
                             </span>
                         ))}
                         {tags.length > 2 && (
-                            <span className="text-[10px] text-gray-500 px-1 py-0.5">+{tags.length - 2} more</span>
+                            <span className="text-[10px] text-base-content/50 px-1 py-0.5">+{tags.length - 2} more</span>
                         )}
                     </div>
                 )}

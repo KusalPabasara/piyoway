@@ -58,7 +58,7 @@ export const StatsBanner = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
                     {STATS.map((stat) => (
                         <div key={stat.id} className="text-center text-white group">
-                            <div className="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4 group-hover:bg-white/20 transition-colors">
+                            <div className="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4 group-hover:bg-white/20 transition-all duration-200 group-hover:shadow-lg group-hover:shadow-white/10 group-hover:scale-110">
                                 <div className="text-secondary">
                                     {iconMap[stat.icon] || <Landmark className="w-7 h-7" />}
                                 </div>

@@ -29,6 +29,23 @@ const config: Config = {
         "2xl": "16px",
         "3xl": "24px",
       },
+      keyframes: {
+        'glow-pulse': {
+          '0%, 100%': { opacity: '0.6' },
+          '50%': { opacity: '1' },
+        },
+        'fade-in-up': {
+          from: { opacity: '0', transform: 'translateY(16px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'glow-pulse': 'glow-pulse 3s ease-in-out infinite',
+        'fade-in-up': 'fade-in-up 0.5s ease-out both',
+      },
+      transitionDuration: {
+        DEFAULT: '200ms',
+      },
     },
   },
   plugins: [daisyui],

@@ -12,7 +12,10 @@ export const MicroStory = () => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.8 }}
                 >
-                    <Quote className="w-12 h-12 text-secondary/20 mx-auto mb-6" />
+                    <div className="relative inline-block">
+                        <div className="absolute inset-0 bg-secondary/10 rounded-full blur-xl animate-glow-pulse" />
+                        <Quote className="w-12 h-12 text-secondary/20 mx-auto mb-6 relative" />
+                    </div>
                     <h2 className="text-3xl md:text-5xl font-display font-bold text-primary mb-8 leading-tight">
                         &quot;Ayubowan — May you live long.&quot;
                     </h2>
@@ -21,7 +24,7 @@ export const MicroStory = () => {
                         The steam rising from a cup of Ceylon tea in the misty hills, the rhythmic chanting of temple drums at dusk,
                         the gentle lap of the Indian Ocean against golden sands. Here, you don&apos;t just visit — you belong.
                     </p>
-                    <div className="w-24 h-1 bg-secondary/30 mx-auto mt-12 rounded-full" />
+                    <div className="w-24 h-1 bg-gradient-to-r from-transparent via-secondary/40 to-transparent mx-auto mt-12 rounded-full" />
                 </motion.div>
             </div>
 

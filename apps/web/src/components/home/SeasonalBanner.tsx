@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export const SeasonalBanner = () => {
     return (
-        <div className="w-full bg-primary text-white overflow-hidden relative">
+        <div className="w-full bg-gradient-to-r from-primary via-primary to-primary/90 text-white overflow-hidden relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-3 flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <div className="bg-white/10 p-2 rounded-full hidden md:block">

@@ -26,7 +26,7 @@ export const HumanConnection = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1, duration: 0.5 }}
-                            className="bg-trip-cream rounded-3xl p-6 relative group hover:shadow-card transition-shadow duration-300"
+                            className="bg-trip-cream rounded-3xl p-6 relative group shadow-soft hover:shadow-card transition-all duration-200 border border-base-200/30"
                         >
                             <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-white overflow-hidden shadow-md">
                                 <ImageWithFallback

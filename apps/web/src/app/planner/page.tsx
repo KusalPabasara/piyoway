@@ -178,7 +178,7 @@ export default function TripPlannerPage() {
                             return (
                                 <div key={step.num} className="flex flex-col items-center gap-1.5 sm:gap-3 px-1 sm:px-4 relative">
                                     <motion.div
-                                        className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/20'
+                                        className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/30'
                                             : isCompleted ? 'border-primary bg-primary text-white'
                                                 : 'border-base-300 bg-base-200 text-base-content/30'
                                             }`}
@@ -224,7 +224,7 @@ export default function TripPlannerPage() {
 
                 {/* Elevated Content Container */}
                 <div className="max-w-5xl mx-auto px-4 sm:px-6">
-                    <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm shadow-base-300/50 border border-base-200/60 p-5 sm:p-8">
+                    <div className="bg-white rounded-2xl sm:rounded-3xl shadow-card border border-base-200/40 p-5 sm:p-8 glow-accent">
                         <AnimatePresence mode="wait">
                             {currentStep === 1 && (
                                 <motion.div key="step1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -287,7 +287,7 @@ export default function TripPlannerPage() {
                 </div>
                 {/* Global Wizard Footer Navigation */}
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 flex justify-center">
-                    <div className="flex items-center gap-2 sm:gap-4 bg-base-200/60 backdrop-blur-sm p-1.5 sm:p-2 rounded-full border border-base-300">
+                    <div className="flex items-center gap-2 sm:gap-4 glass-panel bg-base-200/60 p-1.5 sm:p-2 rounded-full border border-base-300/50 shadow-soft">
                         {currentStep > 1 && (
                             <button
                                 onClick={handleBackStep}

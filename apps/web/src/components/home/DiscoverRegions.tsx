@@ -40,7 +40,7 @@ export const DiscoverRegions = () => {
                         >
                             <Link
                                 href={`/explore?region=${region.id}`}
-                                className="group relative block h-[280px] rounded-3xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-500"
+                                className="group relative block h-[280px] rounded-3xl overflow-hidden shadow-card hover:shadow-float transition-all duration-300 hover:scale-[1.02]"
                             >
                                 <ImageWithFallback
                                     src={region.image}

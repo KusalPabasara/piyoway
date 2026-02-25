@@ -36,7 +36,7 @@ export const CuisineShowcase = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.4 }}
-                            className="group bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-xl transition-all duration-300 border border-base-200"
+                            className="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 border border-base-200/50 card-hover-lift"
                         >
                             <div className="relative h-[200px] overflow-hidden">
                                 <ImageWithFallback

@@ -404,7 +404,7 @@ function ExploreContent() {
                                 <input
                                     type="text"
                                     placeholder="Search destinations, attractions..."
-                                    className="input w-full pl-11 pr-4 py-3 rounded-full border-base-200 shadow-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-base-100"
+                                    className="input w-full pl-11 pr-4 py-3 rounded-full border-base-200/50 shadow-soft focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 focus:shadow-card bg-base-100 transition-all duration-200"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                 />
@@ -427,9 +427,9 @@ function ExploreContent() {
                                 <button
                                     key={r.id}
                                     onClick={() => toggleRegion(r.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 ${selectedRegion === r.id
-                                        ? "bg-primary text-white border-primary shadow-sm"
-                                        : "bg-base-100 text-base-content/60 border-base-300 hover:border-primary hover:text-primary"
+                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedRegion === r.id
+                                        ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                                        : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-primary hover:text-primary"
                                         }`}
                                 >
                                     {r.name}
@@ -443,9 +443,9 @@ function ExploreContent() {
                                 <button
                                     key={c.id}
                                     onClick={() => toggleCategory(c.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap shrink-0 ${selectedCategory === c.id
-                                        ? "bg-secondary text-white border-secondary shadow-sm"
-                                        : "bg-base-100 text-base-content/60 border-base-300 hover:border-secondary hover:text-secondary"
+                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedCategory === c.id
+                                        ? "bg-secondary text-white border-secondary shadow-md shadow-secondary/20"
+                                        : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary"
                                         }`}
                                 >
                                     {c.name}
@@ -477,7 +477,7 @@ function ExploreContent() {
 
                         {/* Cards Grid (Left) */}
                         <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
-                            <div className="mb-4 flex items-center justify-between sticky top-0 bg-base-100/95 backdrop-blur z-10 py-2">
+                            <div className="mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-xl">
                                 <p className="text-sm font-medium text-base-content/70">
                                     {filteredContent.length} {filteredContent.length === 1 ? "destination" : "destinations"} found
                                 </p>
