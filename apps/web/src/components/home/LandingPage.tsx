@@ -416,7 +416,7 @@ export const LandingPage = () => {
                             <div className="relative isolate px-6 pt-10 sm:px-10 sm:pt-14 md:pl-0 md:pt-0 lg:px-0 lg:pt-0">
                                 <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl relative z-10">
                                     <ImageWithFallback
-                                        src="/images/placeholder.svg"
+                                        src="/images/home/srilankan_weather.jpg"
                                         alt="Safety in Galle"
                                         className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
                                     />

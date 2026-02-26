@@ -93,19 +93,55 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
         fetchData();
     }, [backendItineraryId]);
 
+    // Map legacy database paths to actual current local image names
+    const IMAGE_MAP: Record<string, string> = {
+        '/images/pois/galle-fort.jpg': '/images/attractions/Galle_Fort.jpg',
+        '/images/pois/unawatuna.jpg': '/images/attractions/Unawatuna_Beach.jpg',
+        '/images/pois/peace-pagoda.jpg': '/images/attractions/peace_pagoda.jpg',
+        '/images/pois/jungle-beach.jpg': '/images/attractions/jungle_beach.jpg',
+        '/images/pois/maritime-museum.jpg': '/images/attractions/Maritime_Museum.jpg',
+        '/images/pois/rumassala.jpg': '/images/attractions/rumathsala.jpg.jpg',
+        '/images/pois/turtle-hatchery.jpg': '/images/attractions/Koggala_Sea_Turtle.jpg',
+        '/images/pois/galle-lighthouse.jpg': '/images/attractions/galle_lighthouse.jpg',
+        '/images/pois/moon-bastion.jpg': '/images/attractions/Galle_Fort.jpg', // fallback
+        '/images/pois/hikkaduwa-coral.jpg': '/images/attractions/Coral_Reef.jpg',
+        '/images/pois/mirissa-whales.jpg': '/images/attractions/Mirissa_beach.jpg',
+        '/images/pois/mirissa-beach.jpg': '/images/attractions/Mirissa_beach.jpg',
+        '/images/pois/weligama-surf.jpg': '/images/attractions/Weligama_bay.jpg',
+        '/images/pois/stilt-fishermen.jpg': '/images/experiences/stilt_fishing.jpg',
+        '/images/pois/tea-estate.jpg': '/images/attractions/Tea_estate.jpg',
+    };
+
     // Convert items to display format
     const items: TripCartItem[] = useMemo(() => {
         if (!itinerary?.items) return [];
-        return itinerary.items.map(item => ({
-            id: item.id,
-            backendItemId: item.id,
-            type: (item.snapshotCategory === 'experience' ? 'experience' : 'destination') as any,
-            title: item.snapshotTitle || 'Untitled',
-            location: item.snapshotLocation || 'Sri Lanka',
-            image: item.snapshotImageUrl || undefined,
-            day: item.dayNumber > 0 ? item.dayNumber : undefined,
-            time: item.timeBlock || undefined,
-        }));
+        return itinerary.items.map(item => {
+            let mappedImage = item.snapshotImageUrl;
+            if (mappedImage) {
+                // First check explicit map
+                if (IMAGE_MAP[mappedImage]) {
+                    mappedImage = IMAGE_MAP[mappedImage];
+                } else {
+                    // Fallback to general replacement
+                    mappedImage = mappedImage.replace('/images/pois/', '/images/attractions/');
+                }
+
+                // CRITICAL FIX: react-pdf does NOT support WebP or AVIF formats.
+                // We've generated .jpg fallbacks in the file system, so map them here.
+                mappedImage = mappedImage.replace(/\.webp$/, '.jpg').replace(/\.avif$/, '.jpg');
+            }
+
+            return {
+                id: item.id,
+                backendItemId: item.id,
+                type: (item.snapshotCategory === 'experience' ? 'experience' : 'destination') as any,
+                title: item.snapshotTitle || 'Untitled',
+                location: item.snapshotLocation || 'Sri Lanka',
+                image: mappedImage || undefined,
+                day: item.dayNumber > 0 ? item.dayNumber : undefined,
+                time: item.timeBlock || undefined,
+            };
+        });
     }, [itinerary]);
 
     // Group by day

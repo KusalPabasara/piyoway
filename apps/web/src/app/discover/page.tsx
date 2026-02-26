@@ -38,11 +38,11 @@ export default function DiscoverPage() {
             {/* HERO SECTION */}
             <section className="relative h-[35vh] md:h-[50vh] min-h-[260px] md:min-h-[400px] flex items-center justify-center overflow-hidden">
                 <ImageWithFallback
-                    src="/images/placeholder.svg"
+                    src="/images/home/discover-hero.jpg"
                     alt="Sri Lanka Discovery"
                     className="absolute inset-0 w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+                <div className="absolute inset-0 bg-black/40" />
 
                 <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto mt-10">
                     <h1 className="text-3xl md:text-6xl font-bold font-display mb-3 md:mb-4 animate-fade-in-up">
