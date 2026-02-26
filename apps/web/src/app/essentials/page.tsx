@@ -189,9 +189,9 @@ export default function EssentialsPage() {
             <Header />
 
             {/* High-End Split Dashboard Hero */}
-            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-neutral overflow-hidden">
-                {/* Subtle gradient background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-neutral via-neutral-focus to-[#0B1320] z-0" />
+            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 overflow-hidden">
+                {/* Subtle gradient background adapting to theme */}
+                <div className="absolute inset-0 bg-gradient-to-br from-base-200 via-base-100 to-base-300 z-0" />
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -203,10 +203,10 @@ export default function EssentialsPage() {
                                     <Sparkles className="w-4 h-4 text-primary" />
                                     <span className="text-primary font-medium text-sm">Travel Intelligence</span>
                                 </div>
-                                <h1 className="text-4xl lg:text-5xl font-bold text-white font-display mb-6 leading-tight">
+                                <h1 className="text-4xl lg:text-5xl font-bold text-base-content font-display mb-6 leading-tight">
                                     Your Journey to the <span className="text-primary block mt-2">Wonder of Asia</span>
                                 </h1>
-                                <p className="text-white/60 text-lg mb-10 max-w-lg">
+                                <p className="text-base-content/70 text-lg mb-10 max-w-lg">
                                     Discover dynamically curated travel essentials tailored specifically for your home country—saving you hours of research.
                                 </p>
                             </motion.div>
@@ -214,12 +214,12 @@ export default function EssentialsPage() {
                             {/* Intelligent Country Widget */}
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-                                className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl relative"
+                                className="bg-base-100/50 backdrop-blur-xl border border-base-content/10 rounded-3xl p-6 shadow-2xl relative"
                             >
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-3xl opacity-50 z-0" />
+                                <div className="absolute inset-0 bg-gradient-to-br from-base-100/20 to-transparent rounded-3xl opacity-50 z-0" />
 
                                 <div className="relative z-10">
-                                    <label className="block text-white/50 text-xs uppercase tracking-wider font-semibold mb-2">Origin Selection</label>
+                                    <label className="block text-base-content/60 text-xs uppercase tracking-wider font-semibold mb-2">Origin Selection</label>
                                     <div className="relative mb-6">
                                         <div className="absolute left-4 top-1/2 -translate-y-1/2 text-primary">
                                             <MapPin className="w-5 h-5" />
@@ -227,36 +227,36 @@ export default function EssentialsPage() {
                                         <select
                                             value={country}
                                             onChange={(e) => setCountry(e.target.value)}
-                                            className="w-full bg-black/40 border border-white/20 text-white text-lg rounded-xl pl-12 pr-10 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-all cursor-pointer hover:bg-black/60 focus:bg-black/60 font-medium"
+                                            className="w-full bg-base-200/50 border border-base-content/20 text-base-content text-lg rounded-xl pl-12 pr-10 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-all cursor-pointer hover:bg-base-300 focus:bg-base-100 font-medium"
                                         >
                                             <option value="" className="text-base-content bg-base-100">Select home country...</option>
                                             {COUNTRIES.map(c => (
                                                 <option key={c} value={c} className="text-base-content bg-base-100 cursor-pointer p-4">{c}</option>
                                             ))}
                                         </select>
-                                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-white/50">
+                                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-base-content/50">
                                             <svg className="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
                                         </div>
                                     </div>
 
                                     {/* Flight Metrics (Only visible when country is selected) */}
                                     <div className={`grid grid-cols-2 gap-4 transition-all duration-500 overflow-hidden ${country ? 'max-h-32 opacity-100 mt-4' : 'max-h-0 opacity-0 mt-0'}`}>
-                                        <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
-                                            <div className="flex items-center gap-2 text-white/50 mb-1">
+                                        <div className="bg-base-300/30 rounded-2xl p-4 border border-base-content/10">
+                                            <div className="flex items-center gap-2 text-base-content/60 mb-1">
                                                 <Navigation className="w-4 h-4" />
                                                 <span className="text-xs uppercase tracking-wider font-semibold">Distance</span>
                                             </div>
-                                            <div className="text-xl font-bold text-white font-display">
-                                                {originGeo ? distanceKm.toLocaleString() : 0} <span className="text-sm font-normal text-white/60">km</span>
+                                            <div className="text-xl font-bold text-base-content font-display">
+                                                {originGeo ? distanceKm.toLocaleString() : 0} <span className="text-sm font-normal text-base-content/60">km</span>
                                             </div>
                                         </div>
-                                        <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
-                                            <div className="flex items-center gap-2 text-white/50 mb-1">
+                                        <div className="bg-base-300/30 rounded-2xl p-4 border border-base-content/10">
+                                            <div className="flex items-center gap-2 text-base-content/60 mb-1">
                                                 <Clock className="w-4 h-4" />
                                                 <span className="text-xs uppercase tracking-wider font-semibold">Flight Time</span>
                                             </div>
-                                            <div className="text-xl font-bold text-white font-display">
-                                                ~{flightTime} <span className="text-sm font-normal text-white/60">hrs</span>
+                                            <div className="text-xl font-bold text-base-content font-display">
+                                                ~{flightTime} <span className="text-sm font-normal text-base-content/60">hrs</span>
                                             </div>
                                         </div>
                                     </div>
@@ -279,9 +279,9 @@ export default function EssentialsPage() {
                                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
                                     className="absolute inset-0 flex items-center justify-center pointer-events-none"
                                 >
-                                    <div className="bg-black/40 backdrop-blur-md border border-white/10 px-6 py-3 rounded-full flex items-center gap-3">
+                                    <div className="bg-base-100/60 backdrop-blur-md border border-base-content/10 px-6 py-3 rounded-full flex items-center gap-3 shadow-lg">
                                         <Globe className="w-5 h-5 text-primary animate-pulse" />
-                                        <span className="text-white/90 font-medium text-sm">Select origin to map route</span>
+                                        <span className="text-base-content/90 font-medium text-sm">Select origin to map route</span>
                                     </div>
                                 </motion.div>
                             )}

@@ -58,7 +58,7 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                     const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
                     const midLng = (origin.lng + SRI_LANKA_GEO.lng) / 2;
                     const dist = calculateDistanceKm(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
-                    const alt = Math.max(2.5, Math.min(3.5, dist / 1500));
+                    const alt = Math.max(1.8, Math.min(2.2, dist / 2500));
                     globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude: alt }, 7000); // Track plane over 7 seconds
                 }
 
