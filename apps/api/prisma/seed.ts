@@ -327,6 +327,83 @@ const poiSeeds: SeedPoi[] = [
     lat: 6.3696, lng: 81.5140,
     tags: ["outdoor", "family"],
     images: ["/images/pois/yala-safari.jpg"]
+  },
+
+  // ═══════ CULTURAL TRIANGLE & HILL COUNTRY (popular day/multi-day trips) ═══════
+  {
+    id: "seed-poi-sigiriya",
+    title: "Sigiriya Lion Rock",
+    shortDesc: "Ancient rock fortress & UNESCO site",
+    description: "The iconic 5th-century rock fortress rising 200m above the surrounding plains. Features ancient frescoes, the mirror wall, landscaped gardens, and panoramic views from the summit. One of Sri Lanka's most visited landmarks.",
+    categorySlug: "heritage",
+    bestTime: "Early morning (7 AM)",
+    durationMin: 180,
+    equipment: ["water", "hat", "comfortable shoes"],
+    warnings: ["Steep climb — not suitable for those with mobility issues", "Very hot during midday"],
+    priceLevel: PriceLevel.HIGH,
+    lat: 7.9570, lng: 80.7603,
+    tags: ["culture", "outdoor"],
+    images: ["/images/pois/sigiriya.jpg"]
+  },
+  {
+    id: "seed-poi-ella-train",
+    title: "Tea Hill Train Journey",
+    shortDesc: "Scenic highland rail ride",
+    description: "One of the most scenic train journeys in the world, passing through lush tea plantations, misty mountains, and over the iconic Nine Arch Bridge. The Kandy-to-Ella route is a must-do Sri Lankan experience.",
+    categorySlug: "activities",
+    bestTime: "Morning departure",
+    durationMin: 420,
+    equipment: ["warm layer", "camera", "snacks"],
+    warnings: ["Book tickets in advance", "Trains can be very crowded"],
+    priceLevel: PriceLevel.LOW,
+    lat: 6.8667, lng: 81.0500,
+    tags: ["outdoor", "culture"],
+    images: ["/images/pois/ella-train.jpg"]
+  },
+  {
+    id: "seed-poi-nine-arch-bridge",
+    title: "Nine Arch Bridge",
+    shortDesc: "Colonial-era stone railway bridge",
+    description: "A stunning stone viaduct bridge built during British colonial rule without steel reinforcement. Set amid lush green tea plantations in Ella, it's one of the best examples of colonial-era railway construction in Sri Lanka.",
+    categorySlug: "heritage",
+    bestTime: "Morning (9-10 AM for train crossing)",
+    durationMin: 60,
+    equipment: ["camera", "comfortable shoes"],
+    warnings: ["Stay clear of tracks when train approaches"],
+    priceLevel: PriceLevel.FREE,
+    lat: 6.8788, lng: 81.0590,
+    tags: ["outdoor", "culture"],
+    images: ["/images/pois/nine-arch.jpg"]
+  },
+  {
+    id: "seed-poi-kandy-temple",
+    title: "Temple of the Tooth",
+    shortDesc: "Sacred Buddhist temple in Kandy",
+    description: "Sri Lanka's most important Buddhist temple, housing a relic of the tooth of the Buddha. Located in the royal palace complex in Kandy, it's a UNESCO World Heritage Site and a centre of daily worship.",
+    categorySlug: "heritage",
+    bestTime: "Morning or evening puja",
+    durationMin: 90,
+    equipment: ["modest clothing", "camera"],
+    warnings: ["Remove shoes and cover shoulders/knees", "Can be crowded during puja times"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 7.2936, lng: 80.6413,
+    tags: ["culture", "family"],
+    images: ["/images/pois/kandy-temple.jpg"]
+  },
+  {
+    id: "seed-poi-dambulla-cave",
+    title: "Dambulla Cave Temple",
+    shortDesc: "Ancient cave temple complex",
+    description: "A complex of five cave temples with over 150 Buddha statues and murals dating back to the 1st century BC. Perched atop a massive rock, it offers views of the surrounding countryside including Sigiriya in the distance.",
+    categorySlug: "heritage",
+    bestTime: "Morning",
+    durationMin: 90,
+    equipment: ["water", "comfortable shoes"],
+    warnings: ["Stairs are steep", "Remove shoes before entering caves"],
+    priceLevel: PriceLevel.MEDIUM,
+    lat: 7.8566, lng: 80.6494,
+    tags: ["culture"],
+    images: ["/images/pois/dambulla.jpg"]
   }
 ];
 

@@ -69,9 +69,19 @@ function getPoiMetadata(item: TripItem) {
     const title = item.poi?.title || item.snapshotTitle || '';
     const localPoi = POIS.find(p => p.title.toLowerCase() === title.toLowerCase());
 
+    // Prefer local image (always valid) over DB seed paths (may be /pois/ which don't exist)
+    const dbImage = item.poi?.images?.[0];
+    const snapshotImage = item.snapshotImageUrl;
+    const localImage = localPoi?.image || '';
+    // Only use DB/snapshot image if it doesn't point to non-existent /pois/ dir
+    const resolvedImage = localImage
+        || (snapshotImage && !snapshotImage.includes('/pois/') ? snapshotImage : '')
+        || (dbImage && !dbImage.includes('/pois/') ? dbImage : '')
+        || '/images/placeholder.svg';
+
     return {
         title,
-        image: item.poi?.images?.[0] || item.snapshotImageUrl || localPoi?.image || '',
+        image: resolvedImage,
         location: item.snapshotLocation || localPoi?.region || 'Sri Lanka',
         duration: item.poi?.durationMin
             ? (item.poi.durationMin >= 120 ? `${Math.round(item.poi.durationMin / 60)} hours` : `${item.poi.durationMin} min`)
@@ -479,7 +489,7 @@ export default function ActiveTripPage() {
         return (
             <>
                 <Header />
-                <div className="min-h-screen flex items-center justify-center bg-base-100">
+                <div className="min-h-screen flex items-center justify-center bg-base-100 pt-20">
                     <div className="flex flex-col items-center gap-4">
                         <Loader2 className="w-8 h-8 animate-spin text-primary" />
                         <p className="text-base-content/60">Loading your trip...</p>
@@ -493,7 +503,7 @@ export default function ActiveTripPage() {
         return (
             <>
                 <Header />
-                <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 gap-4">
+                <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 pt-20 gap-4">
                     <Compass className="w-12 h-12 text-base-content/20" />
                     <h2 className="text-xl font-bold">Trip not found</h2>
                     <Link href="/profile" className="btn btn-primary btn-sm">Back to Profile</Link>
@@ -505,7 +515,7 @@ export default function ActiveTripPage() {
     return (
         <>
             <Header />
-            <main className="min-h-screen bg-base-100 text-base-content">
+            <main className="min-h-screen bg-base-100 text-base-content pt-20">
 
                 {/* Trip Header */}
                 <div className="bg-gradient-to-br from-primary/5 via-base-100 to-accent/5 border-b border-base-200">
@@ -657,8 +667,13 @@ export default function ActiveTripPage() {
 
                                                                                     {/* Image */}
                                                                                     <div className="w-12 h-12 rounded-lg overflow-hidden bg-base-200 flex-shrink-0">
-                                                                                        {meta.image ? (
-                                                                                            <img src={meta.image} alt={meta.title} className="w-full h-full object-cover" />
+                                                                                        {meta.image && meta.image !== '/images/placeholder.svg' ? (
+                                                                                            <img
+                                                                                                src={meta.image}
+                                                                                                alt={meta.title}
+                                                                                                className="w-full h-full object-cover"
+                                                                                                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-base-content/20"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>'; }}
+                                                                                            />
                                                                                         ) : (
                                                                                             <div className="w-full h-full flex items-center justify-center"><MapPin className="w-4 h-4 text-base-content/20" /></div>
                                                                                         )}

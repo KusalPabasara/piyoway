@@ -13,6 +13,7 @@ import {
 import {
   optimizeRoute,
   suggestPlaces,
+  lookupKnownCoordinates,
   type OptimizeInput,
   type OptimizeItem,
 } from "./engine/optimizer";
@@ -588,15 +589,29 @@ export class ItineraryService {
 
     for (const item of snapshotOnlyItems) {
       // Try to find matching POI in DB by title for real coordinates
-      // Use item's own snapshot coordinates if available, otherwise fallback to Galle
-      let lat = item.snapshotLat ?? 6.0267;  // Galle Fort fallback if no coordinates at all
-      let lng = item.snapshotLng ?? 80.2170;
+      // Use item's own snapshot coordinates if available, then try known coords lookup, then fallback to Galle
+      let lat = item.snapshotLat ?? 0;
+      let lng = item.snapshotLng ?? 0;
       let durationMin = 90;
       let priceLevel = 'MEDIUM';
       let categorySlug = item.snapshotCategory || 'general';
       let tags: string[] = [];
       let bestTime: string | undefined;
       let matchedPoiId: string | undefined;
+
+      // If no snapshot coordinates, try looking up from well-known POI table
+      if (!lat && !lng && item.snapshotTitle) {
+        const known = lookupKnownCoordinates(item.snapshotTitle);
+        if (known) {
+          lat = known.lat;
+          lng = known.lng;
+        }
+      }
+      // Final fallback: Galle Fort
+      if (!lat && !lng) {
+        lat = 6.0267;
+        lng = 80.2170;
+      }
 
       if (item.snapshotTitle) {
         // Try exact match first, then fuzzy (startsWith, contains)

@@ -35,6 +35,8 @@ interface SuggestedPlace {
     duration: string;
     reason: string;
     poiId?: string;
+    lat?: number;
+    lng?: number;
 }
 
 export const AddPlacesStep = () => {
@@ -96,6 +98,8 @@ export const AddPlacesStep = () => {
                         ? (s.durationMin >= 60 ? `${Math.round(s.durationMin / 60)} hours` : `${s.durationMin} min`)
                         : '1-2 hours',
                     reason: s.reason || s.complementsExisting || 'Great addition to your trip',
+                    lat: s.lat ?? POIS.find(p => p.id === s.id)?.coordinates?.lat,
+                    lng: s.lng ?? POIS.find(p => p.id === s.id)?.coordinates?.lng,
                 }))
                 .filter((s: SuggestedPlace) => !existingTitles.has(s.title.toLowerCase()));
             setSuggestions(mapped);
@@ -113,6 +117,10 @@ export const AddPlacesStep = () => {
         if (!activeTripId) return;
         setAddingId(place.id);
         try {
+            // Look up coordinates from POIS if not already available
+            const coords = place.lat && place.lng
+                ? { lat: place.lat, lng: place.lng }
+                : POIS.find(p => p.id === place.id || p.title.toLowerCase() === place.title.toLowerCase())?.coordinates;
             await addItineraryItem(activeTripId, {
                 dayNumber: 0,
                 timeBlock: 'MORNING',
@@ -120,6 +128,8 @@ export const AddPlacesStep = () => {
                 snapshotTitle: place.title,
                 snapshotImageUrl: place.image !== '/images/placeholder.svg' ? place.image : undefined,
                 snapshotCategory: place.category,
+                snapshotLat: coords?.lat,
+                snapshotLng: coords?.lng,
                 notes: `AI Suggested: ${place.reason}`,
             });
             setAddedIds(prev => new Set(prev).add(place.id));

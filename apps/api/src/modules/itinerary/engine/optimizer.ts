@@ -110,10 +110,13 @@ const BUDGET_MAP: Record<string, number> = { FREE: 0, LOW: 1, MEDIUM: 2, HIGH: 3
 
 // Max distance (km) between any two items on the same day, by pace
 const MAX_INTER_ITEM_KM: Record<string, number> = {
-  RELAXED: 40,
-  MODERATE: 60,
-  ACTIVE: 100,
+  RELAXED: 25,
+  MODERATE: 40,
+  ACTIVE: 70,
 };
+
+// Hard limit: no two items on the same day can be further than this (any pace)
+const ABSOLUTE_MAX_DAY_KM = 80;
 const CATEGORY_TO_PREF: Record<string, string[]> = {
   heritage: ['heritage', 'culture'],
   beach: ['beach', 'beaches'],
@@ -123,6 +126,55 @@ const CATEGORY_TO_PREF: Record<string, string[]> = {
 
 // OSRM public demo server (free, rate-limited)
 const OSRM_BASE_URL = 'https://router.project-osrm.org';
+
+// ───── Well-known Sri Lankan POI Coordinates ─────
+// Fallback when DB matching fails and no snapshotLat/snapshotLng
+const KNOWN_COORDINATES: Record<string, { lat: number; lng: number }> = {
+  'sigiriya': { lat: 7.9570, lng: 80.7603 },
+  'sigiriya lion rock': { lat: 7.9570, lng: 80.7603 },
+  'sigiriya rock fortress': { lat: 7.9570, lng: 80.7603 },
+  'yala national park': { lat: 6.3798, lng: 81.5167 },
+  'yala safari': { lat: 6.3696, lng: 81.5140 },
+  'ella': { lat: 6.8667, lng: 81.0500 },
+  'nine arch bridge': { lat: 6.8788, lng: 81.0590 },
+  'tea hill train journey': { lat: 6.8667, lng: 81.0500 },
+  'kandy': { lat: 7.2906, lng: 80.6337 },
+  'temple of the tooth': { lat: 7.2936, lng: 80.6413 },
+  'nuwara eliya': { lat: 6.9497, lng: 80.7891 },
+  'adam\'s peak': { lat: 6.8096, lng: 80.4994 },
+  'dambulla cave temple': { lat: 7.8566, lng: 80.6494 },
+  'polonnaruwa': { lat: 7.9403, lng: 81.0188 },
+  'anuradhapura': { lat: 8.3114, lng: 80.4037 },
+  'mirissa': { lat: 5.9483, lng: 80.4528 },
+  'mirissa beach': { lat: 5.9483, lng: 80.4528 },
+  'trincomalee': { lat: 8.5874, lng: 81.2152 },
+  'jaffna': { lat: 9.6615, lng: 80.0255 },
+  'arugam bay': { lat: 6.8405, lng: 81.8363 },
+  'horton plains': { lat: 6.8017, lng: 80.8000 },
+  'world\'s end': { lat: 6.7900, lng: 80.7986 },
+  'pinnawala elephant orphanage': { lat: 7.3008, lng: 80.3850 },
+  'galle fort': { lat: 6.0267, lng: 80.2170 },
+  'unawatuna beach': { lat: 6.0174, lng: 80.2497 },
+  'hikkaduwa': { lat: 6.1333, lng: 80.1000 },
+  'colombo': { lat: 6.9271, lng: 79.8612 },
+  'bentota': { lat: 6.4213, lng: 79.9986 },
+  'weligama': { lat: 5.9720, lng: 80.4277 },
+};
+
+export function lookupKnownCoordinates(title: string): { lat: number; lng: number } | null {
+  const lower = title.toLowerCase().trim();
+  // Exact match
+  if (KNOWN_COORDINATES[lower]) return KNOWN_COORDINATES[lower];
+  // Starts-with match (e.g. "Yala National Park Safari (day trip)" matches "yala national park")
+  for (const [key, coords] of Object.entries(KNOWN_COORDINATES)) {
+    if (lower.startsWith(key) || key.startsWith(lower)) return coords;
+  }
+  // Contains match
+  for (const [key, coords] of Object.entries(KNOWN_COORDINATES)) {
+    if (lower.includes(key) || key.includes(lower)) return coords;
+  }
+  return null;
+}
 
 // ───── Distance Matrix ─────
 
@@ -612,6 +664,91 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
 
     const { order: optimizedMini } = twoOptImprove(miniOrder, distKm, lockedMiniPos, 50);
     daySlots[d] = optimizedMini.filter(idx => idx > 0).map(idx => items[idx - 1]);
+  }
+
+  // ── Step 4.5: Hard distance validation — split impossible day groupings ──
+  reasoning.steps.push('Validating geographic feasibility of each day...');
+  let movedCount = 0;
+
+  for (let d = 0; d < daySlots.length; d++) {
+    const dayItems = daySlots[d];
+    if (dayItems.length <= 1) continue;
+
+    // Find the item furthest from the day's centroid
+    let needsRecheck = true;
+    while (needsRecheck && daySlots[d].length > 1) {
+      needsRecheck = false;
+      const current = daySlots[d];
+
+      // Check all pairwise distances
+      let worstPair: [number, number] = [-1, -1];
+      let worstDist = 0;
+      for (let i = 0; i < current.length; i++) {
+        for (let j = i + 1; j < current.length; j++) {
+          const iIdx = items.indexOf(current[i]) + 1;
+          const jIdx = items.indexOf(current[j]) + 1;
+          const dist = distKm[iIdx][jIdx];
+          if (dist > worstDist) {
+            worstDist = dist;
+            worstPair = [i, j];
+          }
+        }
+      }
+
+      // If worst pair exceeds hard limit, evict the outlier
+      if (worstDist > ABSOLUTE_MAX_DAY_KM && worstPair[0] >= 0) {
+        // Determine which item is the outlier (farther from the rest of the day)
+        const [a, b] = worstPair;
+        const avgDistA = current.reduce((sum, it, idx) => {
+          if (idx === a) return sum;
+          return sum + distKm[items.indexOf(current[a]) + 1][items.indexOf(it) + 1];
+        }, 0) / Math.max(current.length - 1, 1);
+        const avgDistB = current.reduce((sum, it, idx) => {
+          if (idx === b) return sum;
+          return sum + distKm[items.indexOf(current[b]) + 1][items.indexOf(it) + 1];
+        }, 0) / Math.max(current.length - 1, 1);
+
+        const outlierIdx = avgDistA > avgDistB ? a : b;
+        const outlierItem = current[outlierIdx];
+
+        // Don't move locked items
+        if (lockedSet.has(outlierItem.itemId)) continue;
+
+        // Find a better day for the outlier
+        let targetDay = -1;
+        let targetScore = -Infinity;
+        const oIdx = items.indexOf(outlierItem) + 1;
+        for (let td = 0; td < daySlots.length; td++) {
+          if (td === d) continue;
+          if (daySlots[td].length >= slotsPerDay) continue;
+          const tdItems = daySlots[td];
+          // Check distance to all items on target day
+          let maxD = 0;
+          for (const tdi of tdItems) {
+            maxD = Math.max(maxD, distKm[oIdx][items.indexOf(tdi) + 1]);
+          }
+          if (tdItems.length > 0 && maxD > ABSOLUTE_MAX_DAY_KM) continue;
+          const prox = tdItems.length > 0 ? -maxD : -500;
+          if (prox > targetScore) { targetScore = prox; targetDay = td; }
+        }
+        if (targetDay < 0) {
+          // Try empty days
+          targetDay = daySlots.findIndex((ds, idx) => idx !== d && ds.length < slotsPerDay);
+        }
+        if (targetDay >= 0) {
+          daySlots[d].splice(outlierIdx, 1);
+          daySlots[targetDay].push(outlierItem);
+          movedCount++;
+          needsRecheck = true;
+          reasoning.improvements.push(
+            `Moved "${outlierItem.title}" from Day ${d + 1} to Day ${targetDay + 1} (was ${Math.round(worstDist)} km from nearest — different region)`,
+          );
+        }
+      }
+    }
+  }
+  if (movedCount > 0) {
+    reasoning.steps.push(`Relocated ${movedCount} item(s) to geographically feasible days`);
   }
 
   // ── Step 5: Build final assignments with distances and reasoning ──

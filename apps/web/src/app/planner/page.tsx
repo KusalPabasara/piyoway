@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, MapPin, Search, CalendarDays, Check, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -25,6 +25,14 @@ const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m 
 });
 
 export default function TripPlannerPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-base-100 flex items-center justify-center"><span className="loading loading-spinner loading-lg text-primary"></span></div>}>
+            <TripPlannerContent />
+        </Suspense>
+    );
+}
+
+function TripPlannerContent() {
     const [isMapOpen, setIsMapOpen] = useState(false);
     const { isAuthenticated } = useAuth();
     const router = useRouter();
