@@ -1,20 +1,46 @@
-FROM node:20-alpine AS deps
+# ---------- Dependencies Stage ----------
+FROM node:20 AS deps
+
 WORKDIR /app
+
+# Copy only package files first (better caching)
 COPY package*.json ./
+
+# Set npm registry (prevents network issues)
+RUN npm config set registry https://registry.npmjs.org/
+
+# Install dependencies
 RUN npm install
 
-FROM node:20-alpine AS builder
+
+# ---------- Build Stage ----------
+FROM node:20 AS builder
+
 WORKDIR /app
+
+# Copy installed node_modules from deps stage
 COPY --from=deps /app/node_modules ./node_modules
+
+# Copy all project files
 COPY . .
+
+# Generate Prisma client
 RUN npx prisma generate
+
+# Build project
 RUN npm run build
 
-FROM node:20-alpine AS runner
-# Install OpenSSL for Prisma
-RUN apk add --no-cache openssl
+
+# ---------- Production Runner ----------
+FROM node:20 AS runner
+
 WORKDIR /app
+
 ENV NODE_ENV=production
-COPY --from=builder /app .
+
+# Copy built app from builder
+COPY --from=builder /app ./
+
 EXPOSE 4000
+
 CMD ["npm", "run", "start"]

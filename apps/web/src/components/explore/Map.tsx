@@ -92,6 +92,16 @@ function MapUpdater({ center, zoom }: { center: [number, number], zoom: number }
     return null;
 }
 
+// Capture map instance via useMap() instead of ref on MapContainer
+function MapRefCapture({ mapRef }: { mapRef: React.MutableRefObject<L.Map | null> }) {
+    const map = useMap();
+    useEffect(() => {
+        mapRef.current = map;
+        return () => { mapRef.current = null; };
+    }, [map, mapRef]);
+    return null;
+}
+
 
 
 const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], onAddToTrip, onDistrictSelect }: MapProps) => {
@@ -99,14 +109,6 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
     const containerRef = useRef<HTMLDivElement>(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
 
-    useEffect(() => {
-        return () => {
-            if (mapRef.current) {
-                mapRef.current.remove();
-                mapRef.current = null;
-            }
-        };
-    }, []);
 
     // Sync region filter → province on map (zoom in on select, zoom out on deselect)
     useEffect(() => {
@@ -279,7 +281,6 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
             </div>
 
             <MapContainer
-                ref={mapRef}
                 center={center}
                 zoom={zoom}
                 scrollWheelZoom={true}
@@ -295,6 +296,7 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
                 className="w-full h-full min-h-[400px] rounded-xl z-0 bg-base-100"
                 style={{ width: '100%', height: '100%' }}
             >
+                <MapRefCapture mapRef={mapRef} />
                 <MapUpdater center={center} zoom={zoom} />
                 <ZoomControl position="bottomright" />
                 <TileLayer

@@ -56,7 +56,7 @@ export const REGIONS = [
         id: 'urban',
         name: 'Capital & Urban',
         subRegions: ['Colombo', 'Negombo'],
-        image: '/images/placeholder.svg',
+        image: '/images/home/Colombo.jpg',
         coords: { x: 30, y: 65 }
     },
 ];
