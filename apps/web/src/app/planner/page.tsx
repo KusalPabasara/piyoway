@@ -240,7 +240,6 @@ export default function TripPlannerPage() {
                                         initial={false}
                                         animate={{
                                             scale: isActive ? 1.15 : 1,
-                                            borderColor: isActive || isCompleted ? 'var(--p)' : undefined,
                                         }}
                                         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                                     >
