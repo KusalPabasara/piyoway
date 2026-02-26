@@ -107,6 +107,13 @@ const PACE_SLOTS: Record<string, number> = {
 const TIME_BLOCKS: ('MORNING' | 'AFTERNOON' | 'EVENING')[] = ['MORNING', 'AFTERNOON', 'EVENING'];
 const MAX_DAY_MINUTES = 540; // 9am-6pm
 const BUDGET_MAP: Record<string, number> = { FREE: 0, LOW: 1, MEDIUM: 2, HIGH: 3 };
+
+// Max distance (km) between any two items on the same day, by pace
+const MAX_INTER_ITEM_KM: Record<string, number> = {
+  RELAXED: 40,
+  MODERATE: 60,
+  ACTIVE: 100,
+};
 const CATEGORY_TO_PREF: Record<string, string[]> = {
   heritage: ['heritage', 'culture'],
   beach: ['beach', 'beaches'],
@@ -416,176 +423,195 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
 
   reasoning.steps.push(`Distance matrix computed for ${allPoints.length} points (${items.length} destinations + start)`);
 
-  // ── Step 2: Initial ordering ──
-  // If items already have day/order assignments (user has arranged them), use that
-  // ordering as the starting point so 2-opt improves their arrangement.
-  // Only fall back to greedy nearest-neighbour if items have no valid ordering.
+  // ── Step 2: Determine optimization mode ──
 
   const usedCategories = new Set<string>();
-  items.forEach(i => usedCategories.add(i.categorySlug));
-
-  // Compute scores for all items
+  // Note: Don't pre-fill usedCategories — let greedy build diversity incrementally
+  // scores used as fallback for Mode A which doesn't do incremental scoring
   const scores = items.map(item => scoreSingle(item, preferences, usedCategories));
+  void scores; // used in Mode A logging; suppress lint
 
-  // Check if items have meaningful current ordering (at least some assigned to days > 0)
-  const hasCurrentOrdering = items.some(i => i.currentDay && i.currentDay > 0 && i.currentSortOrder !== undefined);
+  // Check if most items have user-assigned days (user has organized their trip)
+  const itemsWithDays = items.filter(i => i.currentDay && i.currentDay > 0);
+  const hasUserDayAssignments = itemsWithDays.length >= Math.ceil(items.length * 0.5);
+  const maxInterItemKm = MAX_INTER_ITEM_KM[preferences.travelPace] || 60;
 
-  let indices: number[];
+  // ── Step 3: Build day assignments ──
 
-  if (hasCurrentOrdering) {
-    // Use user's current arrangement as the starting route
-    reasoning.steps.push('Using current item arrangement as starting route for optimization...');
+  const daySlots: OptimizeItem[][] = [];
+  for (let d = 0; d < preferences.daysCount; d++) {
+    daySlots.push([]);
+  }
 
-    // Sort items by currentDay then currentSortOrder to get the user's intended visit order
-    const sortedByUserOrder = items
-      .map((item, idx) => ({ item, matrixIdx: idx + 1 }))
-      .sort((a, b) => {
-        const dayA = a.item.currentDay || 999;
-        const dayB = b.item.currentDay || 999;
-        if (dayA !== dayB) return dayA - dayB;
-        return (a.item.currentSortOrder ?? 999) - (b.item.currentSortOrder ?? 999);
-      });
+  if (hasUserDayAssignments) {
+    // ═══ MODE A: Respect user day assignments, optimize order within days ═══
+    reasoning.steps.push('Respecting your day assignments — optimizing visit order within each day...');
 
-    indices = [0, ...sortedByUserOrder.map(s => s.matrixIdx)];
+    const placedItemIds = new Set<string>();
+
+    // Place items with user day assignments (locked OR user-assigned)
+    for (const item of items) {
+      const hasUserDay = item.currentDay && item.currentDay > 0 && item.currentDay <= preferences.daysCount;
+      if (hasUserDay) {
+        const dayIdx = item.currentDay! - 1;
+        if (daySlots[dayIdx].length < slotsPerDay) {
+          daySlots[dayIdx].push(item);
+          placedItemIds.add(item.itemId);
+        }
+      }
+    }
+
+    // Place remaining unassigned items to nearest-fit day
+    const unassigned = items.filter(i => !placedItemIds.has(i.itemId));
+    for (const item of unassigned) {
+      let bestDay = -1;
+      let bestScore = -Infinity;
+      const itemIdx = items.indexOf(item) + 1;
+
+      for (let d = 0; d < daySlots.length; d++) {
+        if (daySlots[d].length >= slotsPerDay) continue;
+        const dayItems = daySlots[d];
+
+        // Check distance constraint
+        let maxDist = 0;
+        for (const di of dayItems) {
+          const diIdx = items.indexOf(di) + 1;
+          maxDist = Math.max(maxDist, distKm[itemIdx][diIdx]);
+        }
+        if (dayItems.length > 0 && maxDist > maxInterItemKm) continue;
+
+        // Prefer days with closest items; empty days as last resort
+        const proximity = dayItems.length > 0 ? -maxDist : -9999;
+        if (proximity > bestScore) { bestScore = proximity; bestDay = d; }
+      }
+
+      if (bestDay < 0) {
+        // Fallback: first day with space
+        bestDay = daySlots.findIndex(ds => ds.length < slotsPerDay);
+      }
+      if (bestDay >= 0) daySlots[bestDay].push(item);
+    }
+
+    reasoning.steps.push(`Placed ${placedItemIds.size} items on their chosen days, ${unassigned.length} items auto-assigned`);
+
   } else {
-    // No existing ordering — build via greedy nearest-neighbour
-    reasoning.steps.push('Building initial route via greedy nearest-neighbour with score weighting...');
+    // ═══ MODE B: No user groupings — distance-aware day clustering ═══
+    reasoning.steps.push('Building route via greedy nearest-neighbour with score weighting...');
 
-    indices = [0]; // start from index 0 (start point)
+    // Build greedy nearest-neighbour route
+    // Distance penalty is exponential — nearby items strongly preferred
+    const indices: number[] = [0];
     const used = new Set<number>([0]);
-
+    const greedyUsedCats = new Set<string>();
     for (let step = 0; step < items.length; step++) {
       let bestIdx = -1;
       let bestValue = -Infinity;
       const currentIdx = indices[indices.length - 1];
-
       for (let j = 1; j <= items.length; j++) {
         if (used.has(j)) continue;
-
         const dist = distKm[currentIdx][j];
-        const score = scores[j - 1];
-        // Combined metric: score weighted against distance penalty
-        const distPenalty = Math.min(dist / 60, 1) * 0.35;
+        const item = items[j - 1];
+        // Rescore with current diversity context
+        const score = scoreSingle(item, preferences, greedyUsedCats);
+        // Exponential distance penalty: 5km → 0.06, 30km → 0.35, 60km → 0.63, 120km → 0.86
+        const distPenalty = (1 - Math.exp(-dist / 40)) * 0.9;
         const value = score - distPenalty;
-
-        if (value > bestValue) {
-          bestValue = value;
-          bestIdx = j;
-        }
+        if (value > bestValue) { bestValue = value; bestIdx = j; }
       }
-
       if (bestIdx === -1) break;
       indices.push(bestIdx);
       used.add(bestIdx);
+      greedyUsedCats.add(items[bestIdx - 1].categorySlug);
     }
-  }
 
-  const initialCost = routeCost(indices, distKm);
-  reasoning.steps.push(`Initial route total: ${Math.round(initialCost * 10) / 10} km`);
+    reasoning.steps.push(`Initial route total: ${Math.round(routeCost(indices, distKm) * 10) / 10} km`);
 
-  // ── Step 3: 2-opt improvement ──
-  reasoning.steps.push('Applying 2-opt local search to minimize travel distance...');
-
-  // Figure out which positions in the route are locked
-  const lockedPositions = new Set<number>();
-  lockedPositions.add(0); // Start point is always fixed
-
-  // Map locked item IDs to their current positions in the ordering
-  for (let pos = 1; pos < indices.length; pos++) {
-    const itemIdx = indices[pos] - 1;
-    if (itemIdx >= 0 && lockedSet.has(items[itemIdx].itemId)) {
-      lockedPositions.add(pos);
+    // 2-opt improvement on the full route
+    reasoning.steps.push('Applying 2-opt local search...');
+    const lockedPositions = new Set<number>([0]);
+    for (let pos = 1; pos < indices.length; pos++) {
+      const iIdx = indices[pos] - 1;
+      if (iIdx >= 0 && lockedSet.has(items[iIdx].itemId)) lockedPositions.add(pos);
     }
-  }
 
-  const { order: optimizedOrder, improved, savings } = twoOptImprove(
-    indices,
-    distKm,
-    lockedPositions,
-    200, // max iterations
-  );
-
-  if (improved) {
-    reasoning.improvements.push(`2-opt saved ${savings} km of travel distance`);
-    reasoning.steps.push(`Route improved by ${savings} km after 2-opt optimization`);
-  } else {
-    reasoning.steps.push('Route was already near-optimal, no 2-opt improvements found');
-  }
-
-  // ── Step 4: Assign to days with constraint satisfaction ──
-  reasoning.steps.push('Assigning destinations to days with time & pace constraints...');
-
-  // Build the ordered list of items (excluding start point)
-  const orderedItems = optimizedOrder
-    .filter(idx => idx > 0)
-    .map(idx => items[idx - 1]);
-
-  // Handle locked items: they stay in their assigned day/order
-  const lockedAssignments = new Map<string, { day: number; order: number }>();
-  for (const item of orderedItems) {
-    if (lockedSet.has(item.itemId) && item.currentDay && item.currentDay > 0) {
-      lockedAssignments.set(item.itemId, {
-        day: item.currentDay,
-        order: item.currentSortOrder ?? 0,
-      });
+    const { order: optimizedOrder, improved, savings } = twoOptImprove(indices, distKm, lockedPositions, 200);
+    if (improved) {
+      reasoning.improvements.push(`2-opt saved ${savings} km of travel distance`);
     }
-  }
 
-  // First pass: place locked items
-  const daySlots: (OptimizeItem | null)[][] = [];
-  for (let d = 0; d < preferences.daysCount; d++) {
-    daySlots.push(Array(slotsPerDay).fill(null));
-  }
+    // Assign to days with distance + time constraints
+    reasoning.steps.push('Assigning destinations to days (distance + time aware)...');
+    const orderedItems = optimizedOrder.filter(idx => idx > 0).map(idx => items[idx - 1]);
 
-  for (const [itemId, assignment] of lockedAssignments.entries()) {
-    const item = orderedItems.find(i => i.itemId === itemId);
-    if (!item) continue;
-    const dayIdx = assignment.day - 1;
-    const slotIdx = Math.min(assignment.order, slotsPerDay - 1);
-    if (dayIdx >= 0 && dayIdx < daySlots.length) {
-      daySlots[dayIdx][slotIdx] = item;
+    // First: place locked items on their day
+    const placedIds = new Set<string>();
+    for (const item of orderedItems) {
+      if (lockedSet.has(item.itemId) && item.currentDay && item.currentDay > 0 && item.currentDay <= preferences.daysCount) {
+        const dayIdx = item.currentDay - 1;
+        if (daySlots[dayIdx].length < slotsPerDay) {
+          daySlots[dayIdx].push(item);
+          placedIds.add(item.itemId);
+        }
+      }
     }
-  }
 
-  // Second pass: place unlocked items in optimized order
-  const unlockedOrdered = orderedItems.filter(item => !lockedSet.has(item.itemId));
+    // Second: place remaining items using distance + time constraints
+    const remaining = orderedItems.filter(it => !placedIds.has(it.itemId));
+    for (const item of remaining) {
+      let bestDay = -1;
+      let bestScore = -Infinity;
+      const itemIdx = items.indexOf(item) + 1;
 
-  for (const item of unlockedOrdered) {
-    let placed = false;
+      for (let d = 0; d < daySlots.length; d++) {
+        if (daySlots[d].length >= slotsPerDay) continue;
+        const dayItems = daySlots[d];
 
-    // Find the best empty slot respecting time constraints
-    for (let d = 0; d < daySlots.length && !placed; d++) {
-      for (let s = 0; s < slotsPerDay && !placed; s++) {
-        if (daySlots[d][s] !== null) continue;
+        // Distance constraint: check max distance to any existing item on this day
+        let maxDist = 0;
+        for (const di of dayItems) {
+          const diIdx = items.indexOf(di) + 1;
+          maxDist = Math.max(maxDist, distKm[itemIdx][diIdx]);
+        }
+        if (dayItems.length > 0 && maxDist > maxInterItemKm) continue;
 
-        // Check time constraint: sum of durations + travel for this day
-        const dayItems = daySlots[d].filter(Boolean) as OptimizeItem[];
+        // Time constraint
         const dayDuration = dayItems.reduce((sum, di) => sum + di.durationMin, 0);
-        const estimatedTravel = dayItems.length > 0
-          ? dayItems.reduce((sum, di) => {
-              const dist = distKm[items.indexOf(di) + 1]?.[items.indexOf(item) + 1] ?? 0;
-              return sum + travelMinutes(dist);
-            }, 0) / dayItems.length * 0.5 // rough average
+        const travelEst = dayItems.length > 0
+          ? dayItems.reduce((sum, di) => sum + travelMinutes(distKm[items.indexOf(di) + 1][itemIdx]), 0) / dayItems.length
           : 0;
+        if (dayDuration + travelEst + item.durationMin > MAX_DAY_MINUTES) continue;
 
-        if (dayDuration + estimatedTravel + item.durationMin <= MAX_DAY_MINUTES) {
-          daySlots[d][s] = item;
-          placed = true;
-        }
+        // Score: prefer proximity, slightly prefer filling existing days
+        const proximity = dayItems.length > 0 ? -maxDist : 0;
+        const fillBonus = dayItems.length * 0.1;
+        const score = proximity + fillBonus;
+        if (score > bestScore) { bestScore = score; bestDay = d; }
       }
+
+      if (bestDay < 0) {
+        bestDay = daySlots.findIndex(ds => ds.length < slotsPerDay);
+      }
+      if (bestDay >= 0) daySlots[bestDay].push(item);
+    }
+  }
+
+  // ── Step 4: Within-day 2-opt (optimize visit order per day) ──
+  reasoning.steps.push('Optimizing visit order within each day...');
+
+  for (let d = 0; d < daySlots.length; d++) {
+    const dayItems = daySlots[d];
+    if (dayItems.length <= 2) continue;
+
+    // Build mini-route indices: [startPoint, item1, item2, ...]
+    const miniOrder = [0, ...dayItems.map(it => items.indexOf(it) + 1)];
+    const lockedMiniPos = new Set<number>([0]);
+    for (let pos = 1; pos < miniOrder.length; pos++) {
+      const iIdx = miniOrder[pos] - 1;
+      if (iIdx >= 0 && lockedSet.has(items[iIdx].itemId)) lockedMiniPos.add(pos);
     }
 
-    // If no slot found within time constraints, add to first available
-    if (!placed) {
-      for (let d = 0; d < daySlots.length && !placed; d++) {
-        for (let s = 0; s < slotsPerDay && !placed; s++) {
-          if (daySlots[d][s] === null) {
-            daySlots[d][s] = item;
-            placed = true;
-          }
-        }
-      }
-    }
+    const { order: optimizedMini } = twoOptImprove(miniOrder, distKm, lockedMiniPos, 50);
+    daySlots[d] = optimizedMini.filter(idx => idx > 0).map(idx => items[idx - 1]);
   }
 
   // ── Step 5: Build final assignments with distances and reasoning ──
@@ -598,7 +624,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
 
   for (let d = 0; d < daySlots.length; d++) {
     const dayNum = d + 1;
-    const dayItems = daySlots[d].filter(Boolean) as OptimizeItem[];
+    const dayItems = daySlots[d];
     const dayGeneratedItems: GeneratedItem[] = [];
     let dayDistKm = 0;
     let dayTimeMin = 0;

@@ -188,6 +188,19 @@ export class ItineraryController {
         return result;
     }
 
+    // ────────── Update Trip Status ──────────
+
+    @Patch(':id/status')
+    @ApiOperation({ summary: 'Update itinerary status (PLANNING, ACTIVE, COMPLETED)' })
+    async updateStatus(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Body() body: { status: string },
+    ) {
+        const itinerary = await this.itineraryService.updateStatus(user.id, id, body.status);
+        return { id: itinerary.id, status: itinerary.status };
+    }
+
     // ────────── Get single itinerary by ID ──────────
 
     @Get(':id')

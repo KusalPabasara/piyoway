@@ -284,6 +284,7 @@ model Itinerary {
   title               String
   startDate           DateTime?
   daysCount           Int
+  status              String          @default("PLANNING") // PLANNING, ACTIVE, COMPLETED
   // Trip preferences (typed fields for production)
   travelers           Int             @default(2)
   travelPace          TravelPace      @default(MODERATE)
@@ -316,6 +317,8 @@ model ItineraryItem {
   snapshotImageUrl String?
   snapshotLocation String?
   snapshotCategory String?
+  snapshotLat      Float?
+  snapshotLng      Float?
 
   @@index([itineraryId, dayNumber])
 }

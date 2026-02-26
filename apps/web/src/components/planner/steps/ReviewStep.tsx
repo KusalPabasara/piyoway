@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTripCartStore } from '../../../store/tripCartStore';
-import { getItinerary, sendChatMessage } from '../../../services/trip.service';
+import { getItinerary, sendChatMessage, updateTripStatus } from '../../../services/trip.service';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
 
 // Place metadata for context
@@ -512,15 +512,6 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                             Export PDF
                         </>
                     )}
-                </button>
-                <button
-                    className="btn btn-primary flex-1 rounded-xl"
-                    onClick={() => {
-                        router.push('/profile');
-                    }}
-                >
-                    <ExternalLink className="w-4 h-4" />
-                    Start Trip
                 </button>
             </div>
         </div>

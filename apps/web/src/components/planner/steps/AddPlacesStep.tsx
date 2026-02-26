@@ -164,6 +164,8 @@ export const AddPlacesStep = () => {
                 snapshotImageUrl: poi.image,
                 snapshotLocation: poi.region,
                 snapshotCategory: poi.category,
+                snapshotLat: poi.coordinates?.lat,
+                snapshotLng: poi.coordinates?.lng,
                 notes: `Added from browse`,
             });
             const data = await getItinerary(activeTripId);

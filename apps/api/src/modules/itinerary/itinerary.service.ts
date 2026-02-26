@@ -107,27 +107,42 @@ export class ItineraryService {
       throw new ForbiddenException(`You do not have permission to modify this itinerary.`);
     }
 
-    // 2. Try to find matching POI in DB by title (case-insensitive)
+    // 2. Try to find matching POI in DB — uses fuzzy title matching
     //    This links the item to the real POI so we get lat/lng, durationMin, etc.
     let resolvedPoiId: string | undefined;
-    if (dto.snapshotTitle) {
-      const matchedPoi = await this.prisma.pOI.findFirst({
-        where: {
-          title: { equals: dto.snapshotTitle, mode: 'insensitive' },
-        },
-        select: { id: true },
-      });
-      if (matchedPoi) {
-        resolvedPoiId = matchedPoi.id;
-      }
-    }
-    // Also try the explicit poiId if it looks like a real DB ID (not a frontend slug)
-    if (!resolvedPoiId && dto.poiId && dto.poiId.length > 20) {
-      const exists = await this.prisma.pOI.findUnique({
+
+    // Strategy A: Try explicit poiId first (works for both DB IDs and slugs)
+    if (dto.poiId) {
+      const byId = await this.prisma.pOI.findUnique({
         where: { id: dto.poiId },
         select: { id: true },
       });
-      if (exists) resolvedPoiId = dto.poiId;
+      if (byId) resolvedPoiId = byId.id;
+    }
+
+    // Strategy B: Exact title match
+    if (!resolvedPoiId && dto.snapshotTitle) {
+      const exactMatch = await this.prisma.pOI.findFirst({
+        where: { title: { equals: dto.snapshotTitle, mode: 'insensitive' } },
+        select: { id: true },
+      });
+      if (exactMatch) resolvedPoiId = exactMatch.id;
+    }
+
+    // Strategy C: Fuzzy title match (title starts with or contains the snapshot title)
+    if (!resolvedPoiId && dto.snapshotTitle) {
+      const fuzzyMatch = await this.prisma.pOI.findFirst({
+        where: { title: { startsWith: dto.snapshotTitle, mode: 'insensitive' } },
+        select: { id: true },
+      });
+      if (fuzzyMatch) resolvedPoiId = fuzzyMatch.id;
+    }
+    if (!resolvedPoiId && dto.snapshotTitle) {
+      const containsMatch = await this.prisma.pOI.findFirst({
+        where: { title: { contains: dto.snapshotTitle, mode: 'insensitive' } },
+        select: { id: true },
+      });
+      if (containsMatch) resolvedPoiId = containsMatch.id;
     }
 
     // 3. Add the item — link to real POI if found, otherwise snapshot-only
@@ -142,6 +157,8 @@ export class ItineraryService {
         snapshotImageUrl: dto.snapshotImageUrl,
         snapshotLocation: dto.snapshotLocation,
         snapshotCategory: dto.snapshotCategory,
+        snapshotLat: dto.snapshotLat,
+        snapshotLng: dto.snapshotLng,
       }
     });
   }
@@ -252,6 +269,24 @@ export class ItineraryService {
     // Then delete all itineraries
     return this.prisma.itinerary.deleteMany({
       where: { userId }
+    });
+  }
+
+  // ────────── Update Itinerary Status ──────────
+
+  async updateStatus(userId: string, itineraryId: string, status: string) {
+    const validStatuses = ['PLANNING', 'ACTIVE', 'COMPLETED'];
+    if (!validStatuses.includes(status)) {
+      throw new BadRequestException(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
+    }
+
+    const itinerary = await this.prisma.itinerary.findUnique({ where: { id: itineraryId } });
+    if (!itinerary) throw new NotFoundException(`Itinerary '${itineraryId}' not found.`);
+    if (itinerary.userId !== userId) throw new ForbiddenException('Not your itinerary.');
+
+    return this.prisma.itinerary.update({
+      where: { id: itineraryId },
+      data: { status },
     });
   }
 
@@ -553,8 +588,9 @@ export class ItineraryService {
 
     for (const item of snapshotOnlyItems) {
       // Try to find matching POI in DB by title for real coordinates
-      let lat = 6.0267;  // Galle Fort fallback
-      let lng = 80.2170;
+      // Use item's own snapshot coordinates if available, otherwise fallback to Galle
+      let lat = item.snapshotLat ?? 6.0267;  // Galle Fort fallback if no coordinates at all
+      let lng = item.snapshotLng ?? 80.2170;
       let durationMin = 90;
       let priceLevel = 'MEDIUM';
       let categorySlug = item.snapshotCategory || 'general';
@@ -563,13 +599,32 @@ export class ItineraryService {
       let matchedPoiId: string | undefined;
 
       if (item.snapshotTitle) {
-        const matchedPoi = await this.prisma.pOI.findFirst({
+        // Try exact match first, then fuzzy (startsWith, contains)
+        let matchedPoi = await this.prisma.pOI.findFirst({
           where: { title: { equals: item.snapshotTitle, mode: 'insensitive' } },
           include: {
             category: { select: { slug: true } },
             tags: { include: { tag: { select: { slug: true } } } },
           },
         });
+        if (!matchedPoi) {
+          matchedPoi = await this.prisma.pOI.findFirst({
+            where: { title: { startsWith: item.snapshotTitle, mode: 'insensitive' } },
+            include: {
+              category: { select: { slug: true } },
+              tags: { include: { tag: { select: { slug: true } } } },
+            },
+          });
+        }
+        if (!matchedPoi) {
+          matchedPoi = await this.prisma.pOI.findFirst({
+            where: { title: { contains: item.snapshotTitle, mode: 'insensitive' } },
+            include: {
+              category: { select: { slug: true } },
+              tags: { include: { tag: { select: { slug: true } } } },
+            },
+          });
+        }
         if (matchedPoi && matchedPoi.lat && matchedPoi.lng) {
           lat = matchedPoi.lat;
           lng = matchedPoi.lng;

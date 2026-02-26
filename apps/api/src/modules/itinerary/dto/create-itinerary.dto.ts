@@ -72,6 +72,16 @@ export class CreateItineraryItemDto {
     @IsString()
     @IsOptional()
     snapshotCategory?: string;
+
+    @ApiPropertyOptional({ description: 'Latitude for POI location' })
+    @IsNumber()
+    @IsOptional()
+    snapshotLat?: number;
+
+    @ApiPropertyOptional({ description: 'Longitude for POI location' })
+    @IsNumber()
+    @IsOptional()
+    snapshotLng?: number;
 }
 
 export class CreateItineraryDto {

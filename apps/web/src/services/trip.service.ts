@@ -58,6 +58,8 @@ interface AddItineraryItemPayload {
     snapshotImageUrl?: string;
     snapshotLocation?: string;
     snapshotCategory?: string;
+    snapshotLat?: number;
+    snapshotLng?: number;
 }
 
 export async function addItineraryItem(itineraryId: string, payload: AddItineraryItemPayload): Promise<{ id: string }> {
@@ -384,6 +386,28 @@ export async function sendChatMessage(message: string, history?: ChatMessage[]):
 }
 
 // ────────── Route Optimization ──────────
+
+// ────────── Update Trip Status ──────────
+
+export async function updateTripStatus(itineraryId: string, status: 'PLANNING' | 'ACTIVE' | 'COMPLETED'): Promise<{ id: string; status: string }> {
+    const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error?.message || "Failed to update trip status");
+    }
+
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.error?.message || "Failed to update trip status");
+    }
+
+    return result.data;
+}
 
 export interface OptimizeTripResult {
     itinerary: any;

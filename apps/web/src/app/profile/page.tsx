@@ -10,6 +10,7 @@ import {
     ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3
 } from "lucide-react";
 import { authenticatedFetch, getApiBaseUrl } from "../../lib/api-client";
+import { updateTripStatus } from "../../services/trip.service";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -26,6 +27,7 @@ type Itinerary = {
     title: string;
     regionId: string;
     region?: { name: string; slug: string };
+    status?: string; // PLANNING, ACTIVE, COMPLETED
     startDate: string;
     daysCount: number;
     createdAt: string;
@@ -55,6 +57,7 @@ export default function ProfilePage() {
     const [isSaving, setIsSaving] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [message, setMessage] = useState("");
+    const [startingTrip, setStartingTrip] = useState(false);
 
     useEffect(() => {
         if (!loading && !user) {
@@ -130,6 +133,18 @@ export default function ProfilePage() {
             setMessage("Failed to save profile.");
         } finally {
             setIsSaving(false);
+        }
+    };
+
+    const handleStartTrip = async (tripId: string) => {
+        setStartingTrip(true);
+        try {
+            await updateTripStatus(tripId, 'ACTIVE');
+            router.push(`/trip/${tripId}`);
+        } catch (err) {
+            console.error('Failed to start trip:', err);
+        } finally {
+            setStartingTrip(false);
         }
     };
 
@@ -304,47 +319,102 @@ export default function ProfilePage() {
                                             Current Trip
                                         </h2>
                                         {/* Hero Trip Card */}
-                                        <Link href={`/planner?trip=${currentTrip.id}`} className="group block">
-                                            <div className="card bg-base-100 border border-base-200 shadow-sm hover:shadow-md transition-all overflow-hidden">
-                                                <div className="grid grid-cols-1 md:grid-cols-3">
-                                                    <div className="h-48 md:h-auto bg-neutral/10 relative">
-                                                        <Image src="/images/placeholder.svg" alt="Sri Lanka" fill className="object-cover" />
+                                {(() => {
+                                    const isActive = currentTrip.status === 'ACTIVE';
+                                    const isCompleted = currentTrip.status === 'COMPLETED';
+                                    const isPlanning = !isActive && !isCompleted;
+                                    const statusLabel = isActive ? 'ACTIVE' : isCompleted ? 'COMPLETED' : 'PLANNING';
+                                    const statusClass = isActive ? 'badge-success' : isCompleted ? 'badge-neutral' : 'badge-primary';
+
+                                    return (
+                                        <div className="card bg-base-100 border border-base-200 shadow-sm overflow-hidden">
+                                            <div className="grid grid-cols-1 md:grid-cols-3">
+                                                <div className="h-48 md:h-auto bg-neutral/10 relative">
+                                                    <Image src="/images/placeholder.svg" alt="Sri Lanka" fill className="object-cover" />
+                                                </div>
+                                                <div className="col-span-2 p-6 flex flex-col justify-between">
+                                                    <div>
+                                                        <div className={`badge ${statusClass} badge-sm mb-2`}>{statusLabel}</div>
+                                                        <h3 className="text-2xl font-bold mb-1">{currentTrip.title || `Trip to ${currentTrip.region?.name || 'Sri Lanka'}`}</h3>
+                                                        <p className="text-base-content/60 text-sm">
+                                                            {new Date(currentTrip.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} • {currentTrip.daysCount} Days
+                                                            {(currentTrip._count?.items || currentTrip.itemsCount) ? ` • ${currentTrip._count?.items || currentTrip.itemsCount} places` : ''}
+                                                        </p>
                                                     </div>
-                                                    <div className="col-span-2 p-6 flex flex-col justify-between">
-                                                        <div>
-                                                            <div className="badge badge-primary badge-sm mb-2">UPCOMING</div>
-                                                            <h3 className="text-2xl font-bold mb-1 group-hover:text-primary transition-colors">{currentTrip.title || `Trip to ${currentTrip.region?.name || 'Sri Lanka'}`}</h3>
-                                                            <p className="text-base-content/60 text-sm">
-                                                                {new Date(currentTrip.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} • {currentTrip.daysCount} Days
-                                                                {(currentTrip._count?.items || currentTrip.itemsCount) ? ` • ${currentTrip._count?.items || currentTrip.itemsCount} places` : ''}
-                                                            </p>
-                                                        </div>
-                                                        <div className="mt-4 flex items-center text-sm font-semibold text-primary">
-                                                            Continue Planning <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                                                        </div>
+                                                    <div className="mt-4 flex items-center gap-2">
+                                                        {isPlanning && (
+                                                            <>
+                                                                <button onClick={() => handleStartTrip(currentTrip.id)} disabled={startingTrip} className="btn btn-primary btn-sm gap-1">
+                                                                    {startingTrip ? <span className="loading loading-spinner loading-xs" /> : <Compass className="w-4 h-4" />}
+                                                                    Start Trip
+                                                                </button>
+                                                                <Link href={`/planner?trip=${currentTrip.id}`} className="btn btn-outline btn-sm gap-1">
+                                                                    <Edit3 className="w-4 h-4" /> Edit
+                                                                </Link>
+                                                            </>
+                                                        )}
+                                                        {isActive && (
+                                                            <>
+                                                                <Link href={`/trip/${currentTrip.id}`} className="btn btn-primary btn-sm gap-1">
+                                                                    <Compass className="w-4 h-4" /> Continue Trip
+                                                                </Link>
+                                                                <Link href={`/planner?trip=${currentTrip.id}`} className="btn btn-outline btn-sm gap-1">
+                                                                    <Edit3 className="w-4 h-4" /> Edit
+                                                                </Link>
+                                                            </>
+                                                        )}
+                                                        {isCompleted && (
+                                                            <Link href={`/trip/${currentTrip.id}`} className="btn btn-outline btn-sm gap-1">
+                                                                <MapPin className="w-4 h-4" /> View Trip
+                                                            </Link>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
-                                        </Link>
+                                        </div>
+                                    );
+                                })()}
 
                                         {/* Past Trips List */}
                                         <div className="mt-8">
                                             <h2 className="text-lg font-bold font-display mb-4">Past Trips</h2>
                                             {userData.itineraries.length > 1 ? (
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                    {userData.itineraries.slice(1).map(trip => (
-                                                        <Link href={`/planner?trip=${trip.id}`} key={trip.id} className="card bg-base-100 border border-base-200 hover:border-primary/50 transition-colors p-4">
-                                                            <div className="flex items-start gap-3">
-                                                                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary shrink-0">
-                                                                    <MapPin className="w-6 h-6" />
-                                                                </div>
-                                                                <div>
-                                                                    <div className="font-bold text-sm">{trip.title || `Trip to ${trip.region?.name || 'Sri Lanka'}`}</div>
-                                                                    <div className="text-xs text-base-content/60 mt-1">{new Date(trip.createdAt).toLocaleDateString()} • {trip.daysCount} days{(trip._count?.items || trip.itemsCount) ? ` • ${trip._count?.items || trip.itemsCount} places` : ''}</div>
+                                                    {userData.itineraries.slice(1).map(trip => {
+                                                        const tIsActive = trip.status === 'ACTIVE';
+                                                        const tIsCompleted = trip.status === 'COMPLETED';
+                                                        const tIsPlanning = !tIsActive && !tIsCompleted;
+                                                        return (
+                                                            <div key={trip.id} className="card bg-base-100 border border-base-200 hover:border-primary/50 transition-colors p-4">
+                                                                <div className="flex items-start gap-3">
+                                                                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary shrink-0">
+                                                                        <MapPin className="w-6 h-6" />
+                                                                    </div>
+                                                                    <div className="flex-1">
+                                                                        <div className="font-bold text-sm">{trip.title || `Trip to ${trip.region?.name || 'Sri Lanka'}`}</div>
+                                                                        <div className="text-xs text-base-content/60 mt-1">{new Date(trip.createdAt).toLocaleDateString()} • {trip.daysCount} days{(trip._count?.items || trip.itemsCount) ? ` • ${trip._count?.items || trip.itemsCount} places` : ''}</div>
+                                                                        <div className="flex items-center gap-2 mt-2">
+                                                                            {tIsPlanning && (
+                                                                                <>
+                                                                                    <button onClick={() => handleStartTrip(trip.id)} className="btn btn-primary btn-xs gap-1">Start Trip</button>
+                                                                                    <Link href={`/planner?trip=${trip.id}`} className="btn btn-outline btn-xs gap-1">Edit</Link>
+                                                                                </>
+                                                                            )}
+                                                                            {tIsActive && (
+                                                                                <>
+                                                                                    <Link href={`/trip/${trip.id}`} className="btn btn-primary btn-xs gap-1">Continue</Link>
+                                                                                    <Link href={`/planner?trip=${trip.id}`} className="btn btn-outline btn-xs gap-1">Edit</Link>
+                                                                                </>
+                                                                            )}
+                                                                            {tIsCompleted && (
+                                                                                <Link href={`/trip/${trip.id}`} className="btn btn-outline btn-xs gap-1">View</Link>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </Link>
-                                                    ))}
+                                                        );
+                                                    })}
                                                 </div>
                                             ) : (
                                                 <p className="text-sm text-base-content/60 italic">No past trips yet.</p>

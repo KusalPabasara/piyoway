@@ -16,7 +16,7 @@ import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
 import { POIS } from '../../data';
 import { useAuth } from '../../context/AuthContext';
-import { createItinerary, getUserItineraries } from '../../services/trip.service';
+import { createItinerary, getUserItineraries, updateTripStatus } from '../../services/trip.service';
 import dynamic from 'next/dynamic';
 
 const TripMap = dynamic(() => import('../../components/planner/TripMap').then(m => m.TripMap), {
@@ -182,7 +182,7 @@ export default function TripPlannerPage() {
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
         } else if (currentStep === 6) {
-            // Finish Trip — navigate to profile
+            // Finish Trip — navigate to profile where user can start the trip
             router.push('/profile');
         } else if (currentStep < 6) {
             console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);

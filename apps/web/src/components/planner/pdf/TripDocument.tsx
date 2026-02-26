@@ -458,7 +458,7 @@ export const TripDocument: React.FC<TripDocumentProps> = ({
                     </View>
 
                     <View style={styles.insightSection}>
-                        <Text style={styles.insightSubtitle}>What You'll Experience</Text>
+                        <Text style={styles.insightSubtitle}>What You&apos;ll Experience</Text>
                         <Text style={styles.aiOverviewText}>{insights.experience || 'A wonderful trip down south.'}</Text>
                     </View>
 
