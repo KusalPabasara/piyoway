@@ -29,14 +29,18 @@ export function GuideSelectionStep() {
 
                 // Fetch current selection from itinerary
                 if (backendItineraryId) {
-                    const itinerary = await getItinerary(backendItineraryId);
-                    if (itinerary?.guideId) {
-                        setSelectedGuideId(itinerary.guideId);
-                        const guide = guidesData.find(g => g.id === itinerary.guideId);
-                        if (guide) setSelectedGuide(guide);
-                    }
-                    if (itinerary?.guide) {
-                        setSelectedGuide(itinerary.guide);
+                    try {
+                        const itinerary = await getItinerary(backendItineraryId);
+                        if (itinerary?.guideId) {
+                            setSelectedGuideId(itinerary.guideId);
+                            const guide = guidesData.find(g => g.id === itinerary.guideId);
+                            if (guide) setSelectedGuide(guide);
+                        }
+                        if (itinerary?.guide) {
+                            setSelectedGuide(itinerary.guide);
+                        }
+                    } catch (err: any) {
+                        console.error('Failed to load itinerary for guide selection:', err);
                     }
                 }
             } catch (err) {

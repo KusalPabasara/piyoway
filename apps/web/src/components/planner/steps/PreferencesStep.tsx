@@ -75,8 +75,11 @@ export function PreferencesStep() {
                         budget: itinerary.budget || 'MEDIUM',
                     });
                 }
-            } catch (err) {
+            } catch (err: any) {
                 console.error('Failed to load preferences:', err);
+                // We do not delete the trip here anymore because "Failed to fetch itinerary" 
+                // is thrown on ANY !response.ok and it breaks the creation stream 
+                // if there is a transient backend issue or missing offline sync.
             } finally {
                 setIsLoading(false);
             }

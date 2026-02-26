@@ -83,7 +83,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
             try {
                 const data = await getItinerary(backendItineraryId);
                 setItinerary(data);
-            } catch (err) {
+            } catch (err: any) {
                 console.error('Failed to load itinerary:', err);
             } finally {
                 setIsLoading(false);

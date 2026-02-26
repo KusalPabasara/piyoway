@@ -142,6 +142,24 @@ export class ItineraryController {
         };
     }
 
+    // ────────── AI Place Suggestions ──────────
+
+    @Get(':id/suggestions')
+    @ApiOperation({ summary: 'Get AI-powered place suggestions for an itinerary' })
+    async suggestions(
+        @CurrentUser() user: { id: string },
+        @Param('id') id: string,
+        @Query('limit') limit?: string,
+    ) {
+        const suggestions = await this.itineraryService.suggestPlacesForItinerary(
+            user.id,
+            id,
+            limit ? parseInt(limit, 10) : 5,
+        );
+        return suggestions;
+    }
+
+
     @Get('check-duplicate')
     @ApiOperation({ summary: 'Check if a trip name already exists for the user' })
     async checkDuplicate(
@@ -168,23 +186,6 @@ export class ItineraryController {
             body.lockedItemIds ?? [],
         );
         return result;
-    }
-
-    // ────────── AI Place Suggestions ──────────
-
-    @Get(':id/suggestions')
-    @ApiOperation({ summary: 'Get AI-powered place suggestions for an itinerary' })
-    async suggestions(
-        @CurrentUser() user: { id: string },
-        @Param('id') id: string,
-        @Query('limit') limit?: string,
-    ) {
-        const suggestions = await this.itineraryService.suggestPlacesForItinerary(
-            user.id,
-            id,
-            limit ? parseInt(limit, 10) : 5,
-        );
-        return suggestions;
     }
 
     // ────────── Get single itinerary by ID ──────────
