@@ -229,9 +229,22 @@ export default function TripPlannerPage() {
                             const Icon = step.icon;
                             const isActive = currentStep === step.num;
                             const isCompleted = currentStep > step.num;
+                            const canNavigate = activeTripId && (step.num <= currentStep + 1);
+
+                            const handleStepClick = () => {
+                                if (!activeTripId) return; // Must have an active trip to navigate via stepper
+                                // Can go back anywhere, but only forward max 1 step
+                                if (step.num <= currentStep + 1) {
+                                    setTripStep(step.num, activeTripId);
+                                }
+                            };
 
                             return (
-                                <div key={step.num} className="flex flex-col items-center gap-1.5 sm:gap-3 px-1 sm:px-4 relative">
+                                <div
+                                    key={step.num}
+                                    className={`flex flex-col items-center gap-1.5 sm:gap-3 px-1 sm:px-4 relative ${canNavigate ? 'cursor-pointer hover:opacity-80' : 'cursor-not-allowed opacity-50'}`}
+                                    onClick={canNavigate ? handleStepClick : undefined}
+                                >
                                     <motion.div
                                         className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/30'
                                             : isCompleted ? 'border-primary bg-primary text-white'
@@ -240,7 +253,6 @@ export default function TripPlannerPage() {
                                         initial={false}
                                         animate={{
                                             scale: isActive ? 1.15 : 1,
-                                            borderColor: isActive || isCompleted ? 'var(--p)' : undefined,
                                         }}
                                         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                                     >

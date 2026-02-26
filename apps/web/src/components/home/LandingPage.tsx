@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf } from 'lucide-react';
+import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf, TreePine, Compass } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../layout/Navigation';
@@ -22,9 +22,9 @@ import { HumanConnection } from './HumanConnection';
 
 const categoryIcons: Record<string, React.ReactNode> = {
     'Beaches': <Umbrella className="w-8 h-8" />,
-    'Heritage': <Landmark className="w-8 h-8" />,
-    'Food': <Utensils className="w-8 h-8" />,
-    'Nature': <Leaf className="w-8 h-8" />,
+    'Heritage & Culture': <Landmark className="w-8 h-8" />,
+    'Nature & Wildlife': <TreePine className="w-8 h-8" />,
+    'Experiences': <Compass className="w-8 h-8" />,
 };
 
 export const LandingPage = () => {

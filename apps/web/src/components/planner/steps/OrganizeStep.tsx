@@ -138,7 +138,11 @@ export function OrganizeStep() {
             try {
                 const itinerary = await getItinerary(backendItineraryId);
                 if (itinerary?.items) setBackendItems(itinerary.items);
-            } catch (err) { console.error('Failed to load itinerary:', err); }
+            } catch (err: any) {
+                console.error('Failed to load itinerary:', err);
+                // We do not delete the trip here anymore because "Failed to fetch itinerary" 
+                // is thrown on ANY !response.ok and it breaks the creation stream.
+            }
             finally { setIsLoading(false); }
         }
         fetchItems();

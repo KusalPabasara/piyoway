@@ -63,9 +63,11 @@ export const AddPlacesStep = () => {
         try {
             const data = await getItinerary(activeTripId);
             setTripData(data);
-        } catch (err) {
+        } catch (err: any) {
             console.error('Failed to fetch trip:', err);
-            setError('Failed to load trip details');
+            // We ignore the error and DO NOT delete the trip, so the user can continue with local data.
+            // If we throw/set error here, the AddPlacesStep goes into an error view, blocking the UI.
+            // setError('Failed to load trip details'); 
         } finally {
             setIsLoading(false);
         }
@@ -300,8 +302,8 @@ export const AddPlacesStep = () => {
                                         title="Add to trip"
                                     >
                                         {addingId === place.id ? <Loader2 className="w-4 h-4 animate-spin" /> :
-                                         addedIds.has(place.id) ? <Check className="w-4 h-4" /> :
-                                         <Plus className="w-4 h-4" />}
+                                            addedIds.has(place.id) ? <Check className="w-4 h-4" /> :
+                                                <Plus className="w-4 h-4" />}
                                     </button>
                                 </div>
                             ))}
@@ -494,8 +496,8 @@ export const AddPlacesStep = () => {
                                                                 className={`btn btn-sm w-full mt-2 ${alreadyAdded ? 'btn-disabled bg-success/10 text-success' : 'btn-primary'}`}
                                                             >
                                                                 {isAdding ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Adding...</> :
-                                                                 alreadyAdded ? <><Check className="w-3.5 h-3.5" /> Already Added</> :
-                                                                 <><Plus className="w-3.5 h-3.5" /> Add to Trip</>}
+                                                                    alreadyAdded ? <><Check className="w-3.5 h-3.5" /> Already Added</> :
+                                                                        <><Plus className="w-3.5 h-3.5" /> Add to Trip</>}
                                                             </button>
                                                         </div>
                                                     </div>
