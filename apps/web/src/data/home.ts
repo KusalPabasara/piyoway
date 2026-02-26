@@ -164,7 +164,7 @@ export const TESTIMONIALS = [
         id: 't1',
         name: 'Emma Richardson',
         country: 'United Kingdom',
-        avatar: '/images/placeholder.svg',
+        avatar: '/images/home/Emma_Richardson.jpg',
         quote: 'Sri Lanka exceeded every expectation. The people are incredibly warm, the food is extraordinary, and Sigiriya at sunrise was the highlight of my life.',
         rating: 5,
     },
@@ -172,7 +172,7 @@ export const TESTIMONIALS = [
         id: 't2',
         name: 'Marco Bianchi',
         country: 'Italy',
-        avatar: '/images/placeholder.svg',
+        avatar: '/images/home/Marco_Bianchi.jpg',
         quote: 'The train from Kandy to Ella is pure magic. Green hills, waterfalls, tea pickers waving — it felt like a movie. I\'m already planning my return.',
         rating: 5,
     },
@@ -180,7 +180,7 @@ export const TESTIMONIALS = [
         id: 't3',
         name: 'Yuki Tanaka',
         country: 'Japan',
-        avatar: '/images/placeholder.svg',
+        avatar: '/images/home/Yuki_Tanaka.avif',
         quote: 'I came for the temples and stayed for the curries. Every meal was an adventure. The Ayurveda spa in Bentota was deeply restorative.',
         rating: 5,
     },
@@ -188,7 +188,7 @@ export const TESTIMONIALS = [
         id: 't4',
         name: 'Sarah Mitchell',
         country: 'Australia',
-        avatar: '/images/placeholder.svg',
+        avatar: '/images/home/Sarah_Mitchell.png',
         quote: 'From whale watching in Mirissa to leopard spotting in Yala — the wildlife here is world-class. Piyoway made planning so easy!',
         rating: 5,
     },
@@ -196,7 +196,7 @@ export const TESTIMONIALS = [
         id: 't5',
         name: 'David Chen',
         country: 'Canada',
-        avatar: '/images/placeholder.svg',
+        avatar: '/images/home/David_Chen.jpeg',
         quote: 'The Galle Fort sunset walk, fresh king coconut on the beach, and the friendliest locals — this tiny island packs an incredible punch.',
         rating: 4,
     },
@@ -216,7 +216,7 @@ export const LOCALS = [
         role: 'Stilt Fisherman',
         location: 'Koggala',
         quote: 'The ocean gives what it wants. Patience is the only net you need.',
-        image: '/images/placeholder.svg',
+        image: '/images/home/Fisherman.jpeg',
     },
     {
         id: 'l2',
@@ -224,7 +224,7 @@ export const LOCALS = [
         role: 'Tea Plucker',
         location: 'Nuwara Eliya',
         quote: 'Every two leaves and a bud has a story. This is the heart of our hills.',
-        image: '/images/placeholder.svg', // Reusing tea image for now
+        image: '/images/home/Tea_picker.jpg',
     },
     {
         id: 'l3',
@@ -232,6 +232,6 @@ export const LOCALS = [
         role: 'Temple Guardian',
         location: 'Kandy',
         quote: 'To guard the tooth relic is to guard the soul of our nation.',
-        image: '/images/placeholder.svg', // Generic temple/monk vibe
+        image: '/images/home/Temple_guardian.jpeg', // Generic temple/monk vibe
     },
 ];
