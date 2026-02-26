@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTripCartStore } from '../../../store/tripCartStore';
-import { getItinerary } from '../../../services/trip.service';
+import { getItinerary, sendChatMessage } from '../../../services/trip.service';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
 
 // Place metadata for context
@@ -70,6 +70,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
     const [isLoading, setIsLoading] = useState(true);
     const [expandedDay, setExpandedDay] = useState<number | null>(1);
     const [copied, setCopied] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
 
     // Fetch full itinerary
     useEffect(() => {
@@ -178,25 +179,69 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
         }
     };
 
-    // Export as JSON (future: PDF)
-    const handleExport = () => {
-        const data = {
-            title: itinerary?.title || 'My Trip',
-            travelers: itinerary?.travelers,
-            pace: itinerary?.pace,
-            budget: itinerary?.budgetLevel,
-            days: dayGroups,
-            estimatedBudget: budgetEstimate,
-            exportedAt: new Date().toISOString(),
-        };
+    // Export as PDF
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            // First get AI summary
+            const prompt = `Generate a strictly formatted JSON object for my ${totalDays}-day trip to Sri Lanka. The trip name is '${itinerary?.title || 'My Trip'}'. We have ${itinerary?.travelers || 1} people and are on a $${budgetEstimate.low}-$${budgetEstimate.high} USD budget.
+        We are visiting places like: ${items.map(i => i.title).slice(0, 5).join(', ')}.
+        
+        ONLY return valid JSON matching this exact structure, with no markdown code blocks around it:
+        {
+            "experience": "A warm, 3-4 sentence engaging overview of the trip.",
+            "culture": ["3 short bullet points about cultural highlights"],
+            "nature": ["3 short bullet points about nature highlights"],
+            "budget": ["3 short bullet points about budget strategy"],
+            "food": ["3 short bullet points about local food to try"],
+            "tips": ["3 short bullet points of smart travel tips"]
+        }`;
 
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${itinerary?.title || 'trip'}-itinerary.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+            let insights: any = {
+                experience: `Get ready for an amazing ${totalDays}-day adventure in Sri Lanka! This carefully crafted itinerary includes top destinations tailored for your group. Enjoy your trip!`,
+                culture: ['Explore ancient temples and ruins', 'Experience local village life', 'Witness traditional dance performances'],
+                nature: ['Visit lush tea plantations', 'Relax on beautiful pristine beaches', 'Spot wildlife in national parks'],
+                budget: ['Use local transport like Tuk-Tuks', 'Eat at local street food stalls', 'Book guesthouses in advance'],
+                food: ['Try authentic Rice and Curry', 'Sample fresh tropical fruits', 'Taste famous Ceylon Tea'],
+                tips: ['Carry small denomination cash', 'Dress modestly at religious sites', 'Stay hydrated in the tropical heat']
+            };
+
+            try {
+                const response = await sendChatMessage(prompt, []);
+                const cleanJsonStr = response.reply.replace(/```json/g, '').replace(/```/g, '').trim();
+                insights = JSON.parse(cleanJsonStr);
+            } catch (err) {
+                console.error("Failed to fetch or parse AI insights", err);
+                // Fallback to default insights initialized above
+            }
+
+            // Dynamically import to avoid server-side issues
+            const { pdf } = await import('@react-pdf/renderer');
+            const { TripDocument } = await import('../pdf/TripDocument');
+
+            const doc = <TripDocument
+                title={itinerary?.title || 'My Trip'}
+                totalDays={totalDays}
+                travelers={itinerary?.travelers || 1}
+                budgetEstimate={budgetEstimate}
+                dayGroups={dayGroups}
+                insights={insights}
+            />;
+
+            const asPdf = pdf(doc);
+            const blob = await asPdf.toBlob();
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${itinerary?.title || 'Trip'}-Itinerary.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Export failed:', error);
+        } finally {
+            setIsExporting(false);
+        }
     };
 
     if (isLoading) {
@@ -453,10 +498,20 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 </button>
                 <button
                     onClick={handleExport}
-                    className="btn btn-outline flex-1 rounded-xl"
+                    disabled={isExporting}
+                    className="btn btn-outline flex-1 rounded-xl disabled:opacity-70"
                 >
-                    <Download className="w-4 h-4" />
-                    Export
+                    {isExporting ? (
+                        <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Generating...
+                        </>
+                    ) : (
+                        <>
+                            <Download className="w-4 h-4" />
+                            Export PDF
+                        </>
+                    )}
                 </button>
                 <button
                     className="btn btn-primary flex-1 rounded-xl"
