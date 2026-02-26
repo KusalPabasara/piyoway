@@ -132,7 +132,7 @@ export default function RegisterPage() {
             {/* Country Field */}
             <div className="form-control w-full">
               <label className="label">
-                <span className="label-text font-semibold text-neutral">Country <span className="text-base-content/40 font-normal">(optional)</span></span>
+                <span className="label-text font-semibold text-neutral">Country</span>
               </label>
               <div className="relative">
                 <Globe className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
@@ -140,6 +140,7 @@ export default function RegisterPage() {
                   className="select select-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 appearance-none"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
+                  required
                 >
                   <option value="">Select your country</option>
                   <option value="Sri Lanka">Sri Lanka</option>
