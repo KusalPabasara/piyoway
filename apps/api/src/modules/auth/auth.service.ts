@@ -11,6 +11,7 @@ type JwtPayload = {
   sub: string;
   email: string;
   role: UserRole;
+  country?: string;
 };
 
 @Injectable()
@@ -45,7 +46,10 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+      include: { profile: true }
+    });
 
     if (!user) {
       throw new UnauthorizedException("Invalid email or password");
@@ -92,7 +96,10 @@ export class AuthService {
       data: { revokedAt: new Date() }
     });
 
-    const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      include: { profile: true }
+    });
     if (!user) {
       throw new UnauthorizedException("User not found");
     }
@@ -100,11 +107,12 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
-  private async createAuthResponse(user: User) {
+  private async createAuthResponse(user: User & { profile?: { country?: string | null } | null }) {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
-      role: user.role
+      role: user.role,
+      ...(user.profile?.country && { country: user.profile.country })
     };
 
     const accessToken = this.jwtService.sign(payload, {
@@ -139,7 +147,8 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
-        role: user.role
+        role: user.role,
+        country: user.profile?.country || null
       },
       accessToken,
       refreshToken

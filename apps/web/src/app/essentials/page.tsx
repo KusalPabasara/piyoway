@@ -5,6 +5,7 @@ import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, Chec
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useChat } from '../../context/ChatContext';
+import { useAuth } from '../../context/AuthContext';
 
 const iconMap: Record<string, React.ReactNode> = {
     FileText: <FileText className="w-6 h-6" />,
@@ -89,9 +90,24 @@ function BentoCardSkeleton({ featured = false }: { featured?: boolean }) {
     );
 }
 
-function BentoSkeleton() {
+function BentoSkeleton({ country }: { country?: string }) {
     return (
         <div className="space-y-6 md:space-y-8">
+            {country && (
+                <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex flex-col items-center justify-center p-8 bg-gradient-to-br from-primary/5 to-accent/5 backdrop-blur-sm rounded-3xl border border-primary/20 mb-8"
+                >
+                    <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+                    <h3 className="text-xl md:text-2xl font-display font-bold text-base-content text-center">
+                        Consulting AI Travel Expert...
+                    </h3>
+                    <p className="text-base-content/60 text-center mt-2 max-w-lg">
+                        Curating highly personalized travel essentials, visa requirements, and cultural tips specifically for travelers from <span className="font-bold text-primary">{country}</span>.
+                    </p>
+                </motion.div>
+            )}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
                 <BentoCardSkeleton featured />
                 <BentoCardSkeleton featured />
@@ -104,10 +120,18 @@ function BentoSkeleton() {
 }
 
 export default function EssentialsPage() {
+    const { user } = useAuth();
     const [country, setCountry] = useState<string>('');
     const [essentials, setEssentials] = useState<typeof TRAVEL_ESSENTIALS>(TRAVEL_ESSENTIALS);
     const [isLoading, setIsLoading] = useState(false);
     const { openChat } = useChat();
+
+    // Auto-select user's country if they are logged in and haven't manually changed it yet
+    useEffect(() => {
+        if (user?.country && !country) {
+            setCountry(user.country);
+        }
+    }, [user, country]);
 
     useEffect(() => {
         if (!country) {
@@ -186,16 +210,21 @@ export default function EssentialsPage() {
                                 <p className="text-sm text-base-content/60">Select your country of origin</p>
                             </div>
                         </div>
-                        <select
-                            value={country}
-                            onChange={(e) => setCountry(e.target.value)}
-                            className="w-full bg-base-100/50 border-2 border-base-200 text-base-content text-lg rounded-2xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 appearance-none font-bold transition-all cursor-pointer hover:bg-base-200/50"
-                        >
-                            <option value="" className="text-base-content/50">Select home country...</option>
-                            {COUNTRIES.map(c => (
-                                <option key={c} value={c}>{c}</option>
-                            ))}
-                        </select>
+                        <div className="relative">
+                            <select
+                                value={country}
+                                onChange={(e) => setCountry(e.target.value)}
+                                className="w-full bg-base-100/50 border-2 border-base-200 text-base-content text-lg rounded-2xl pl-5 pr-10 py-4 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 appearance-none font-bold transition-all cursor-pointer hover:bg-base-200/50"
+                            >
+                                <option value="" className="text-base-content/50">Select home country...</option>
+                                {COUNTRIES.map(c => (
+                                    <option key={c} value={c}>{c}</option>
+                                ))}
+                            </select>
+                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-base-content/50">
+                                <svg className="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -204,7 +233,7 @@ export default function EssentialsPage() {
             <main className="flex-1 py-16 md:py-24 px-4 relative z-10">
                 <div className="max-w-7xl mx-auto">
                     {isLoading ? (
-                        <BentoSkeleton />
+                        <BentoSkeleton country={country} />
                     ) : (
                         <div className="space-y-6 md:space-y-8">
                             {/* Top Priority Highlighting */}
