@@ -1,11 +1,13 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles } from 'lucide-react';
+import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
+import TravelGlobe from '../../components/home/TravelGlobe';
+import { COUNTRY_COORDINATES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
 
 const iconMap: Record<string, React.ReactNode> = {
     FileText: <FileText className="w-6 h-6" />,
@@ -177,54 +179,114 @@ export default function EssentialsPage() {
     const displayTop = topCards.length === 2 ? topCards : essentials.slice(0, 2);
     const displayOther = topCards.length === 2 ? otherCards : essentials.slice(2);
 
+    // Calculate dynamic flight metrics
+    const originGeo = country ? COUNTRY_COORDINATES[country] : undefined;
+    const distanceKm = originGeo ? calculateDistanceKm(originGeo.lat, originGeo.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng) : 0;
+    const flightTime = originGeo ? estimateFlightTimeHours(distanceKm) : 0;
+
     return (
         <div className="min-h-screen flex flex-col bg-base-100/50 font-sans">
             <Header />
 
-            {/* Hero */}
-            <section className="relative pt-32 pb-20 bg-primary overflow-hidden">
-                <div className="absolute inset-0 opacity-[0.04]"
-                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='m36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm-30 30v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")` }}
-                />
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center gap-10">
-                    <div className="flex-1">
-                        <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-3">
-                            Intelligent Guide
-                        </p>
-                        <h1 className="text-4xl md:text-5xl font-bold text-white font-display mb-4">
-                            Personalized Travel Intelligence
-                        </h1>
-                        <p className="text-white/70 max-w-2xl text-lg">
-                            Discover dynamically curated travel essentials tailored specifically for your home country—saving you hours of research.
-                        </p>
-                    </div>
+            {/* High-End Split Dashboard Hero */}
+            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-neutral overflow-hidden">
+                {/* Subtle gradient background */}
+                <div className="absolute inset-0 bg-gradient-to-br from-neutral via-neutral-focus to-[#0B1320] z-0" />
 
-                    {/* Country Selector Widget */}
-                    <div className="w-full lg:w-[420px] bg-white rounded-3xl p-8 shadow-2xl relative z-20 border border-white/20">
-                        <div className="flex items-center gap-4 mb-6">
-                            <div className="p-3 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl text-primary font-bold">
-                                <Globe className="w-7 h-7" />
-                            </div>
-                            <div>
-                                <h3 className="text-xl font-bold text-base-content font-display">Personalize Info</h3>
-                                <p className="text-sm text-base-content/60">Select your country of origin</p>
-                            </div>
-                        </div>
-                        <div className="relative">
-                            <select
-                                value={country}
-                                onChange={(e) => setCountry(e.target.value)}
-                                className="w-full bg-base-100/50 border-2 border-base-200 text-base-content text-lg rounded-2xl pl-5 pr-10 py-4 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 appearance-none font-bold transition-all cursor-pointer hover:bg-base-200/50"
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+                        {/* LEFT PANE: Travel Information Panel (40%) */}
+                        <div className="lg:col-span-5 flex flex-col z-20">
+                            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
+                                    <Sparkles className="w-4 h-4 text-primary" />
+                                    <span className="text-primary font-medium text-sm">Travel Intelligence</span>
+                                </div>
+                                <h1 className="text-4xl lg:text-5xl font-bold text-white font-display mb-6 leading-tight">
+                                    Your Journey to the <span className="text-primary block mt-2">Wonder of Asia</span>
+                                </h1>
+                                <p className="text-white/60 text-lg mb-10 max-w-lg">
+                                    Discover dynamically curated travel essentials tailored specifically for your home country—saving you hours of research.
+                                </p>
+                            </motion.div>
+
+                            {/* Intelligent Country Widget */}
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+                                className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl relative"
                             >
-                                <option value="" className="text-base-content/50">Select home country...</option>
-                                {COUNTRIES.map(c => (
-                                    <option key={c} value={c}>{c}</option>
-                                ))}
-                            </select>
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-base-content/50">
-                                <svg className="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
-                            </div>
+                                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-3xl opacity-50 z-0" />
+
+                                <div className="relative z-10">
+                                    <label className="block text-white/50 text-xs uppercase tracking-wider font-semibold mb-2">Origin Selection</label>
+                                    <div className="relative mb-6">
+                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-primary">
+                                            <MapPin className="w-5 h-5" />
+                                        </div>
+                                        <select
+                                            value={country}
+                                            onChange={(e) => setCountry(e.target.value)}
+                                            className="w-full bg-black/40 border border-white/20 text-white text-lg rounded-xl pl-12 pr-10 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-all cursor-pointer hover:bg-black/60 focus:bg-black/60 font-medium"
+                                        >
+                                            <option value="" className="text-base-content bg-base-100">Select home country...</option>
+                                            {COUNTRIES.map(c => (
+                                                <option key={c} value={c} className="text-base-content bg-base-100 cursor-pointer p-4">{c}</option>
+                                            ))}
+                                        </select>
+                                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-white/50">
+                                            <svg className="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+                                        </div>
+                                    </div>
+
+                                    {/* Flight Metrics (Only visible when country is selected) */}
+                                    <div className={`grid grid-cols-2 gap-4 transition-all duration-500 overflow-hidden ${country ? 'max-h-32 opacity-100 mt-4' : 'max-h-0 opacity-0 mt-0'}`}>
+                                        <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
+                                            <div className="flex items-center gap-2 text-white/50 mb-1">
+                                                <Navigation className="w-4 h-4" />
+                                                <span className="text-xs uppercase tracking-wider font-semibold">Distance</span>
+                                            </div>
+                                            <div className="text-xl font-bold text-white font-display">
+                                                {originGeo ? distanceKm.toLocaleString() : 0} <span className="text-sm font-normal text-white/60">km</span>
+                                            </div>
+                                        </div>
+                                        <div className="bg-black/20 rounded-2xl p-4 border border-white/5">
+                                            <div className="flex items-center gap-2 text-white/50 mb-1">
+                                                <Clock className="w-4 h-4" />
+                                                <span className="text-xs uppercase tracking-wider font-semibold">Flight Time</span>
+                                            </div>
+                                            <div className="text-xl font-bold text-white font-display">
+                                                ~{flightTime} <span className="text-sm font-normal text-white/60">hrs</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
                         </div>
+
+                        {/* RIGHT PANE: 3D Interactive Globe (60%) */}
+                        <div className="lg:col-span-7 flex justify-center items-center relative min-h-[400px] lg:min-h-[600px] z-10 overflow-visible mt-8 lg:mt-0">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: "easeOut" }}
+                                className="w-full flex justify-center lg:justify-end pr-0 lg:pr-10"
+                            >
+                                <TravelGlobe origin={originGeo} />
+                            </motion.div>
+
+                            {/* Empty State Overlay */}
+                            {!country && (
+                                <motion.div
+                                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
+                                    className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                                >
+                                    <div className="bg-black/40 backdrop-blur-md border border-white/10 px-6 py-3 rounded-full flex items-center gap-3">
+                                        <Globe className="w-5 h-5 text-primary animate-pulse" />
+                                        <span className="text-white/90 font-medium text-sm">Select origin to map route</span>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </div>
+
                     </div>
                 </div>
             </section>
