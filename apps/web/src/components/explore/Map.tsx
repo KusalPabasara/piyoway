@@ -9,7 +9,8 @@ import { DISTRICTS_BY_PROVINCE } from '../../data/geo/provinceDistricts';
 import L from 'leaflet';
 import { DiscoverItem } from '../../data/types';
 import Link from 'next/link';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Maximize2, Minimize2, Landmark, TreePine, Sparkles, Utensils, PartyPopper, MapPin } from 'lucide-react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 // Fix for default marker icons
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -19,8 +20,8 @@ L.Icon.Default.mergeOptions({
     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
-// Category-specific Div Icons with emojis
-const createCategoryIcon = (emoji: string, color: string) => L.divIcon({
+// Category-specific Div Icons with lucide-react SVGs
+const createCategoryIcon = (iconElement: React.ReactElement, color: string) => L.divIcon({
     html: `<div style="
         background: ${color};
         width: 36px;
@@ -33,7 +34,9 @@ const createCategoryIcon = (emoji: string, color: string) => L.divIcon({
         border: 2px solid white;
         box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     ">
-        <span style="transform: rotate(45deg); font-size: 16px; line-height: 1;">${emoji}</span>
+        <div style="transform: rotate(45deg); display: flex; align-items: center; justify-content: center; color: white;">
+            ${renderToStaticMarkup(iconElement)}
+        </div>
     </div>`,
     className: 'custom-category-marker',
     iconSize: [36, 36],
@@ -42,15 +45,15 @@ const createCategoryIcon = (emoji: string, color: string) => L.divIcon({
 });
 
 const categoryIcons: Record<string, L.DivIcon> = {
-    heritage: createCategoryIcon('🏛️', '#8B5CF6'),
-    nature: createCategoryIcon('🌿', '#10B981'),
-    experience: createCategoryIcon('⭐', '#F59E0B'),
-    cuisine: createCategoryIcon('🍽️', '#EF4444'),
-    culture: createCategoryIcon('🎭', '#8B5CF6'),
-    event: createCategoryIcon('🎉', '#EC4899'),
+    heritage: createCategoryIcon(<Landmark size={18} strokeWidth={2.5} />, '#8B5CF6'),
+    nature: createCategoryIcon(<TreePine size={18} strokeWidth={2.5} />, '#10B981'),
+    experience: createCategoryIcon(<Sparkles size={18} strokeWidth={2.5} />, '#F59E0B'),
+    cuisine: createCategoryIcon(<Utensils size={18} strokeWidth={2.5} />, '#EF4444'),
+    culture: createCategoryIcon(<Landmark size={18} strokeWidth={2.5} />, '#8B5CF6'),
+    event: createCategoryIcon(<PartyPopper size={18} strokeWidth={2.5} />, '#EC4899'),
 };
 
-const defaultIcon = createCategoryIcon('📍', '#3B82F6');
+const defaultIcon = createCategoryIcon(<MapPin size={18} strokeWidth={2.5} />, '#3B82F6');
 
 // Map region filter ID to province name
 const REGION_TO_PROVINCE: Record<string, string> = {
@@ -273,10 +276,10 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
             <div className="absolute bottom-3 left-3 z-[1000] bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-lg text-xs">
                 <div className="font-semibold mb-1.5 text-slate-700">Legend</div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-                    <span className="flex items-center gap-1"><span>🏛️</span> Heritage</span>
-                    <span className="flex items-center gap-1"><span>🌿</span> Nature</span>
-                    <span className="flex items-center gap-1"><span>⭐</span> Experience</span>
-                    <span className="flex items-center gap-1"><span>🍽️</span> Food</span>
+                    <span className="flex items-center gap-1.5 text-slate-700"><Landmark size={14} className="text-[#8B5CF6]" /> Heritage</span>
+                    <span className="flex items-center gap-1.5 text-slate-700"><TreePine size={14} className="text-[#10B981]" /> Nature</span>
+                    <span className="flex items-center gap-1.5 text-slate-700"><Sparkles size={14} className="text-[#F59E0B]" /> Experience</span>
+                    <span className="flex items-center gap-1.5 text-slate-700"><Utensils size={14} className="text-[#EF4444]" /> Food</span>
                 </div>
             </div>
 
