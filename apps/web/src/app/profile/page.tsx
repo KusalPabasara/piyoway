@@ -109,16 +109,14 @@ export default function ProfilePage() {
         setMessage("");
 
         try {
-            // Saving Mock for now, replace with actual endpoint if available
-            const token = localStorage.getItem("accessToken");
-            // Using Fetch directly for PATCH as implemented previously
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1"}/users/profile`, {
+            const payload = {
+                ...profile,
+                travelStyle: profile.travelStyle.toUpperCase(),
+            };
+            const res = await authenticatedFetch(`${getApiBaseUrl()}/users/profile`, {
                 method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify(profile)
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
             });
 
             if (!res.ok) throw new Error("Failed to update");
