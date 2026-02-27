@@ -22,10 +22,10 @@ export const Testimonials = () => {
 
     return (
         <section className="py-6 px-4 sm:px-6 lg:px-8">
-            <div className="relative py-24 bg-primary overflow-hidden rounded-3xl max-w-7xl mx-auto">
+            <div className="relative py-24 bg-primary overflow-hidden rounded-xl max-w-7xl mx-auto">
             {/* Decorative */}
-            <div className="absolute top-10 left-10 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-10 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
+            <div className="absolute top-10 left-10 w-72 h-72 bg-accent/10 rounded-full opacity-50" />
+            <div className="absolute bottom-10 right-10 w-96 h-96 bg-secondary/10 rounded-full opacity-50" />
 
             <div className="max-w-4xl mx-auto relative z-10">
                 <div className="text-center mb-12">
@@ -43,9 +43,9 @@ export const Testimonials = () => {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -20 }}
                             transition={{ duration: 0.5 }}
-                            className="text-center bg-white/5 backdrop-blur-sm rounded-3xl p-8 md:p-12"
+                            className="text-center bg-white/5 rounded-xl p-8 md:p-12"
                         >
-                            <div className="inline-flex items-center justify-center w-16 h-16 bg-secondary/20 rounded-full mb-8">
+                            <div className="inline-flex items-center justify-center w-16 h-16 bg-secondary/20 rounded-xl mb-8">
                                 <Quote className="w-8 h-8 text-secondary" />
                             </div>
                             <blockquote className="text-xl md:text-2xl text-white/90 leading-relaxed mb-8 max-w-3xl mx-auto font-medium italic">
@@ -75,14 +75,14 @@ export const Testimonials = () => {
                     {/* Nav arrows */}
                     <button
                         onClick={prev}
-                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 transition-all duration-200 hidden md:flex"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white hover:bg-white/25 transition-colors duration-200 hidden md:flex"
                         aria-label="Previous testimonial"
                     >
                         <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                         onClick={next}
-                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 transition-all duration-200 hidden md:flex"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white hover:bg-white/25 transition-colors duration-200 hidden md:flex"
                         aria-label="Next testimonial"
                     >
                         <ChevronRight className="w-5 h-5" />

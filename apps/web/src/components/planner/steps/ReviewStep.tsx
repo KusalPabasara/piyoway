@@ -95,21 +95,21 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
 
     // Map legacy database paths to actual current local image names
     const IMAGE_MAP: Record<string, string> = {
-        '/images/pois/galle-fort.jpg': '/images/attractions/Galle_Fort.jpg',
-        '/images/pois/unawatuna.jpg': '/images/attractions/Unawatuna_Beach.jpg',
-        '/images/pois/peace-pagoda.jpg': '/images/attractions/peace_pagoda.jpg',
-        '/images/pois/jungle-beach.jpg': '/images/attractions/jungle_beach.jpg',
-        '/images/pois/maritime-museum.jpg': '/images/attractions/Maritime_Museum.jpg',
-        '/images/pois/rumassala.jpg': '/images/attractions/rumathsala.jpg.jpg',
-        '/images/pois/turtle-hatchery.jpg': '/images/attractions/Koggala_Sea_Turtle.jpg',
-        '/images/pois/galle-lighthouse.jpg': '/images/attractions/galle_lighthouse.jpg',
-        '/images/pois/moon-bastion.jpg': '/images/attractions/Galle_Fort.jpg', // fallback
-        '/images/pois/hikkaduwa-coral.jpg': '/images/attractions/Coral_Reef.jpg',
-        '/images/pois/mirissa-whales.jpg': '/images/attractions/Mirissa_beach.jpg',
-        '/images/pois/mirissa-beach.jpg': '/images/attractions/Mirissa_beach.jpg',
-        '/images/pois/weligama-surf.jpg': '/images/attractions/Weligama_bay.jpg',
-        '/images/pois/stilt-fishermen.jpg': '/images/experiences/stilt_fishing.jpg',
-        '/images/pois/tea-estate.jpg': '/images/attractions/Tea_estate.jpg',
+        '/images/pois/galle-fort.jpg': '/images/attractions/Galle_Fort.webp',
+        '/images/pois/unawatuna.jpg': '/images/attractions/Unawatuna_Beach.webp',
+        '/images/pois/peace-pagoda.jpg': '/images/attractions/peace_pagoda.webp',
+        '/images/pois/jungle-beach.jpg': '/images/attractions/jungle_beach.webp',
+        '/images/pois/maritime-museum.jpg': '/images/attractions/Maritime_Museum.webp',
+        '/images/pois/rumassala.jpg': '/images/attractions/rumathsala.webp',
+        '/images/pois/turtle-hatchery.jpg': '/images/attractions/Koggala_Sea_Turtle.webp',
+        '/images/pois/galle-lighthouse.jpg': '/images/attractions/galle_lighthouse.webp',
+        '/images/pois/moon-bastion.jpg': '/images/attractions/Galle_Fort.webp', // fallback
+        '/images/pois/hikkaduwa-coral.jpg': '/images/attractions/Coral_Reef.webp',
+        '/images/pois/mirissa-whales.jpg': '/images/attractions/Mirissa_beach.webp',
+        '/images/pois/mirissa-beach.jpg': '/images/attractions/Mirissa_beach.webp',
+        '/images/pois/weligama-surf.jpg': '/images/attractions/Weligama_bay.webp',
+        '/images/pois/stilt-fishermen.jpg': '/images/experiences/stilt_fishing.webp',
+        '/images/pois/tea-estate.jpg': '/images/attractions/Tea_estate.webp',
     };
 
     // Convert items to display format
