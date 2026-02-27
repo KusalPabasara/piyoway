@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, useState, Suspense } from "react";
 import { apiPost } from "../../lib/api-client";
 import { Compass, Mail, Lock, Eye, EyeOff, ArrowRight, X } from "lucide-react";
 import Image from "next/image";
@@ -17,7 +17,16 @@ type AuthResponse = {
 };
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParamsHook = useSearchParams();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -59,13 +68,14 @@ export default function LoginPage() {
       if (sessionRedirect) sessionStorage.removeItem('redirectAfterLogin');
 
       // Small delay for better UX
+      // Small delay for better UX
       setTimeout(() => {
         if (redirectUrl) {
-          router.push(redirectUrl);
+          window.location.href = redirectUrl;
         } else {
-          router.push(response.data.user.role === "ADMIN" ? "/admin" : "/");
+          window.location.href = response.data.user.role === "ADMIN" ? "/admin" : "/";
         }
-      }, 800);
+      }, 600);
 
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Invalid email or password");
@@ -211,7 +221,10 @@ export default function LoginPage() {
 
           <p className="mt-8 text-center text-sm">
             Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-primary font-bold hover:underline">
+            <Link
+              href={`/register${searchParamsHook.toString() ? `?${searchParamsHook.toString()}` : ''}`}
+              className="text-primary font-bold hover:underline"
+            >
               Create free account
             </Link>
           </p>

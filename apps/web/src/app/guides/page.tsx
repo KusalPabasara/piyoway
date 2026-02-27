@@ -64,7 +64,7 @@ export default function GuidesPage() {
                                 className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-base-200"
                             >
                                 <div className="p-8 text-center">
-                                    <div className="w-24 h-24 mx-auto rounded-full overflow-hidden mb-5 ring-4 ring-primary/10 group-hover:ring-secondary/30 transition-all">
+                                    <div className="relative w-24 h-24 mx-auto rounded-full overflow-hidden mb-5 ring-4 ring-primary/10 group-hover:ring-secondary/30 transition-all">
                                         <ImageWithFallback
                                             src={guide.image}
                                             alt={guide.name}
