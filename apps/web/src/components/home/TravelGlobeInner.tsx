@@ -142,7 +142,7 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                     width={globeSize}
                     height={globeSize}
                     backgroundColor="rgba(0,0,0,0)"
-                    globeImageUrl="//unpkg.com/three-globe/example/img/earth-night.jpg"
+                    globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
                     bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
 
                     // Arc configuration
