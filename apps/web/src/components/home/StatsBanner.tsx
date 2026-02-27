@@ -48,32 +48,22 @@ function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: str
 export const StatsBanner = () => {
     return (
         <section className="py-4 px-4 sm:px-6 lg:px-8">
-            <div className="relative py-16 bg-gradient-to-r from-primary via-primary/95 to-accent overflow-hidden rounded-3xl max-w-7xl mx-auto">
-            {/* Decorative pattern */}
-            <div className="absolute inset-0 opacity-[0.04]"
-                style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='m36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm-30 30v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                }}
-            />
-            <div className="px-6 sm:px-10 lg:px-16 relative z-10">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+            <div className="max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl px-4 py-8 sm:px-6 sm:py-10">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:divide-x divide-white/15">
                     {STATS.map((stat) => (
-                        <div key={stat.id} className="text-center text-white group">
-                            <div className="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4 group-hover:bg-white/20 transition-all duration-200 group-hover:shadow-lg group-hover:shadow-white/10 group-hover:scale-110">
-                                <div className="text-secondary">
-                                    {iconMap[stat.icon] || <Landmark className="w-7 h-7" />}
-                                </div>
+                        <div key={stat.id} className="flex flex-col items-center text-center text-white group px-2">
+                            <div className="text-white/70 mb-3 group-hover:text-secondary transition-colors duration-200">
+                                {iconMap[stat.icon] || <Landmark className="w-7 h-7" />}
                             </div>
-                            <p className="text-4xl md:text-5xl font-bold mb-2 font-display">
+                            <p className="text-3xl md:text-4xl font-bold mb-1 font-display">
                                 <AnimatedCounter target={stat.value} suffix={(stat as any).suffix || ''} />
                             </p>
-                            <p className="text-sm text-white/70 font-medium uppercase tracking-wider">
+                            <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest">
                                 {stat.label}
                             </p>
                         </div>
                     ))}
                 </div>
-            </div>
             </div>
         </section>
     );

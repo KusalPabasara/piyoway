@@ -1,5 +1,6 @@
 'use client';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, MapPin, Calendar, ShieldCheck, Sun, CloudRain, Clock, Umbrella, Landmark, Utensils, Leaf, TreePine, Compass } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -10,14 +11,55 @@ import { FEATURED_EXPERIENCES } from '../../data/experiences';
 import { CATEGORIES } from '../../data/categories';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { StatsBanner } from './StatsBanner';
-import { DiscoverRegions } from './DiscoverRegions';
-import { CulturalEvents } from './CulturalEvents';
-import { UniqueExperiences } from './UniqueExperiences';
-import { CuisineShowcase } from './CuisineShowcase';
-import { Testimonials } from './Testimonials';
-import { MicroStory } from './MicroStory';
 import { SeasonalBanner } from './SeasonalBanner';
-import { HumanConnection } from './HumanConnection';
+
+// Lazy-load below-fold components
+const DiscoverRegions = dynamic(() => import('./DiscoverRegions').then(m => ({ default: m.DiscoverRegions })), { ssr: false });
+const CulturalEvents = dynamic(() => import('./CulturalEvents').then(m => ({ default: m.CulturalEvents })), { ssr: false });
+const UniqueExperiences = dynamic(() => import('./UniqueExperiences').then(m => ({ default: m.UniqueExperiences })), { ssr: false });
+const CuisineShowcase = dynamic(() => import('./CuisineShowcase').then(m => ({ default: m.CuisineShowcase })), { ssr: false });
+const Testimonials = dynamic(() => import('./Testimonials').then(m => ({ default: m.Testimonials })), { ssr: false });
+const MicroStory = dynamic(() => import('./MicroStory').then(m => ({ default: m.MicroStory })), { ssr: false });
+const HumanConnection = dynamic(() => import('./HumanConnection').then(m => ({ default: m.HumanConnection })), { ssr: false });
+
+// Isolated clock component — only this re-renders every second, not the entire page
+const LiveClock = memo(function LiveClock() {
+    const [time, setTime] = useState<Date | null>(null);
+
+    useEffect(() => {
+        setTime(new Date());
+        const timer = setInterval(() => setTime(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const formatTime = (date: Date | null) => {
+        if (!date) return 'Loading...';
+        return date.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
+    const formatDate = (date: Date | null) => {
+        if (!date) return 'Loading...';
+        return date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    };
+
+    return (
+        <>
+            <div className="flex items-center gap-3 px-2">
+                <Clock className="text-white/70 w-7 h-7 shrink-0" />
+                <div className="min-w-0">
+                    <p className="text-[9px] text-white/50 uppercase font-bold tracking-widest">Local Time</p>
+                    <p className="text-xs font-bold text-white truncate tabular-nums">{formatTime(time)}</p>
+                </div>
+            </div>
+            <div className="flex items-center gap-3 px-2">
+                <Calendar className="text-white/70 w-7 h-7 shrink-0" />
+                <div className="min-w-0">
+                    <p className="text-[9px] text-white/50 uppercase font-bold tracking-widest">Date</p>
+                    <p className="text-xs font-bold text-white truncate">{formatDate(time)}</p>
+                </div>
+            </div>
+        </>
+    );
+});
 
 
 const categoryIcons: Record<string, React.ReactNode> = {
@@ -27,10 +69,11 @@ const categoryIcons: Record<string, React.ReactNode> = {
     'Experiences': <Compass className="w-8 h-8" />,
 };
 
-export const LandingPage = () => {
+// Isolated hero + fixed background — manages its own carousel / scroll state
+// so that state changes here never re-render the content sections below.
+const HeroWithBackground = memo(function HeroWithBackground() {
     const router = useRouter();
     const [currentSlide, setCurrentSlide] = useState(0);
-    const [time, setTime] = useState<Date | null>(null);
     const [scrolledPastHero, setScrolledPastHero] = useState(false);
     const sliderRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -49,43 +92,40 @@ export const LandingPage = () => {
     }, []);
 
     useEffect(() => {
-        setTime(new Date());
-        const timer = setInterval(() => setTime(new Date()), 1000);
         startCarousel();
 
+        let rafId: number | null = null;
+        let lastScrollState = false;
         const onScroll = () => {
-            const past = window.scrollY > window.innerHeight * 0.6;
-            setScrolledPastHero(past);
-            if (past) stopCarousel(); else startCarousel();
+            if (rafId) return;
+            rafId = requestAnimationFrame(() => {
+                const past = window.scrollY > window.innerHeight * 0.6;
+                if (past !== lastScrollState) {
+                    lastScrollState = past;
+                    setScrolledPastHero(past);
+                    if (past) stopCarousel(); else startCarousel();
+                }
+                rafId = null;
+            });
         };
         window.addEventListener('scroll', onScroll, { passive: true });
 
         return () => {
-            clearInterval(timer);
             stopCarousel();
             window.removeEventListener('scroll', onScroll);
+            if (rafId) cancelAnimationFrame(rafId);
         };
     }, [startCarousel, stopCarousel]);
-
-    const formatTime = (date: Date | null) => {
-        if (!date) return 'Loading...';
-        return date.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    };
-    const formatDate = (date: Date | null) => {
-        if (!date) return 'Loading...';
-        return date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    };
 
     const slide = HERO_SLIDES[currentSlide];
 
     return (
-        <div className="min-h-screen">
+        <>
             {/* ═══════════════════ FIXED BACKGROUND (carousel images — blurs when scrolled) ═══════════════════ */}
             <div className="fixed inset-0 z-0 w-full h-screen overflow-hidden">
                 <div
-                    className="absolute inset-0 transition-all duration-700 ease-out"
+                    className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform"
                     style={{
-                        filter: scrolledPastHero ? 'blur(18px) brightness(0.85)' : 'none',
                         transform: scrolledPastHero ? 'scale(1.08)' : 'scale(1)',
                     }}
                 >
@@ -109,9 +149,9 @@ export const LandingPage = () => {
                 {/* Gradient overlays */}
                 <div className="absolute inset-0 bg-gradient-to-r from-neutral/75 via-neutral/40 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-t from-neutral/30 via-transparent to-transparent" />
-                {/* Extra darken when blurred so glass content is readable */}
+                {/* Darken overlay when scrolled past hero (replaces expensive CSS filter blur) */}
                 <div
-                    className="absolute inset-0 bg-black/20 transition-opacity duration-700"
+                    className="absolute inset-0 bg-black/50 transition-opacity duration-700"
                     style={{ opacity: scrolledPastHero ? 1 : 0 }}
                 />
             </div>
@@ -126,7 +166,7 @@ export const LandingPage = () => {
                         className="max-w-2xl text-white"
                     >
                         {/* Award badge */}
-                        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-secondary px-4 py-1.5 rounded-full text-xs font-bold mb-6 uppercase tracking-wider">
+                        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-secondary px-4 py-1.5 rounded-xl text-xs font-bold mb-6 uppercase tracking-wider">
                             <span className="relative flex h-2 w-2">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
@@ -157,14 +197,14 @@ export const LandingPage = () => {
                         <div className="flex flex-wrap gap-4">
                             <button
                                 onClick={() => router.push(slide.ctaLink)}
-                                className="bg-secondary text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-glow-secondary"
+                                className="bg-secondary text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-glow-secondary"
                             >
                                 {slide.cta}
                                 <ArrowRight className="w-5 h-5" />
                             </button>
                             <button
                                 onClick={() => router.push('/explore')}
-                                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-white hover:text-primary transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-white hover:text-primary transition-all duration-200 shadow-lg hover:shadow-xl"
                             >
                                 Explore Sri Lanka
                             </button>
@@ -186,58 +226,43 @@ export const LandingPage = () => {
 
                 {/* Floating Info Bar */}
                 <div className="absolute bottom-6 left-0 right-0 px-4 z-20">
-                    <div className="max-w-5xl mx-auto glass-panel rounded-2xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-neutral/10 glow-accent">
+                    <div className="max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-white/15">
                         <div className="flex items-center gap-3 px-2">
-                            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                                <MapPin className="text-primary w-4 h-4" />
-                            </div>
+                            <MapPin className="text-white/70 w-7 h-7 shrink-0" />
                             <div className="min-w-0">
-                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Location</p>
-                                <p className="text-xs font-bold text-primary truncate">Colombo, Sri Lanka</p>
+                                <p className="text-[9px] text-white/50 uppercase font-bold tracking-widest">Location</p>
+                                <p className="text-xs font-bold text-white truncate">Colombo, Sri Lanka</p>
                             </div>
                         </div>
+                        <LiveClock />
                         <div className="flex items-center gap-3 px-2">
-                            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                                <Clock className="text-primary w-4 h-4" />
-                            </div>
+                            <Sun className="text-secondary w-7 h-7 shrink-0" />
                             <div className="min-w-0">
-                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Local Time</p>
-                                <p className="text-xs font-bold text-primary truncate tabular-nums">{formatTime(time)}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3 px-2">
-                            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                                <Calendar className="text-primary w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Date</p>
-                                <p className="text-xs font-bold text-primary truncate">{formatDate(time)}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3 px-2">
-                            <div className="w-9 h-9 bg-secondary/10 rounded-xl flex items-center justify-center shrink-0">
-                                <Sun className="text-secondary w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="text-[9px] text-base-content/50 uppercase font-bold tracking-widest">Weather</p>
+                                <p className="text-[9px] text-white/50 uppercase font-bold tracking-widest">Weather</p>
                                 <div className="flex items-center gap-1.5">
-                                    <p className="text-xs font-bold text-primary">29°C</p>
-                                    <span className="text-[9px] font-bold text-accent uppercase">Sunny</span>
+                                    <p className="text-xs font-bold text-white">29°C</p>
+                                    <span className="text-[9px] font-bold text-secondary uppercase">Sunny</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+        </>
+    );
+});
+
+export const LandingPage = () => {
+    return (
+        <div className="min-h-screen">
+            <HeroWithBackground />
 
             {/* ═══════════════════ ALL CONTENT (scrolls over the fixed blurred bg) ═══════════════════ */}
             <div className="relative z-10">
-                {/* Stats + Seasonal use their own strong colors — keep as-is */}
-                <StatsBanner />
-                <SeasonalBanner />
-
                 {/* Glass sections — transparent bg, blurred image shows through */}
                 <div className="section-glass-bg">
+                    <StatsBanner />
+                    <SeasonalBanner />
                     <MicroStory />
 
                     {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
@@ -268,7 +293,7 @@ export const LandingPage = () => {
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.1, duration: 0.5 }}
                                     >
-                                        <Link href={`/discover/featured-${exp.id}`} className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-float transition-all duration-300">
+                                        <Link href={`/discover/featured-${exp.id}`} className="group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
                                             <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                             <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
                                             <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
@@ -318,7 +343,7 @@ export const LandingPage = () => {
                                         whileInView={{ opacity: 1, y: 0 }}
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.08, duration: 0.4 }}
-                                        className="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 border border-base-200/50 card-hover-lift"
+                                        className="group bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow duration-200 border border-base-200/50 card-hover-lift"
                                     >
                                         <div className="relative h-48 overflow-hidden">
                                             <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -356,13 +381,12 @@ export const LandingPage = () => {
                                         whileInView={{ opacity: 1, y: 0 }}
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.1, duration: 0.4 }}
-                                        whileHover={{ y: -5 }}
                                     >
                                         <Link
                                             href={`/explore?category=${cat.id}`}
-                                            className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-all duration-200 group card-hover-lift"
+                                            className="flex flex-col items-center text-center p-8 bg-white rounded-xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-[box-shadow,border-color] duration-200 group card-hover-lift"
                                         >
-                                            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
+                                            <div className="w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
                                                 <div className="text-primary group-hover:text-white transition-colors duration-300">
                                                     {categoryIcons[cat.name] || <Umbrella className="w-8 h-8" />}
                                                 </div>
@@ -385,7 +409,7 @@ export const LandingPage = () => {
                                     <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white font-display">Real-time Weather & Safety</h2>
                                     <p className="text-white/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div className="bg-white p-6 rounded-2xl shadow-soft border border-base-200/50 hover:shadow-card transition-all duration-200">
+                                        <div className="bg-white p-6 rounded-xl shadow-soft border border-base-200/50 hover:shadow-card transition-shadow duration-200">
                                             <div className="flex justify-between items-center mb-4">
                                                 <Sun className="text-secondary w-8 h-8" />
                                                 <span className="text-2xl font-bold text-base-content">29°C</span>
@@ -393,7 +417,7 @@ export const LandingPage = () => {
                                             <p className="font-bold text-base-content">Galle, SL</p>
                                             <p className="text-xs text-base-content/60 mt-1">Sunny with ocean breeze</p>
                                         </div>
-                                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-200">
+                                        <div className="bg-white p-6 rounded-xl shadow-sm border border-base-200">
                                             <div className="flex justify-between items-center mb-4">
                                                 <CloudRain className="text-primary w-8 h-8" />
                                                 <span className="text-2xl font-bold text-base-content">24°C</span>
@@ -403,8 +427,8 @@ export const LandingPage = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="bg-primary text-white p-8 rounded-3xl shadow-xl flex items-start gap-5">
-                                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
+                                <div className="bg-primary text-white p-8 rounded-xl shadow-xl flex items-start gap-5">
+                                    <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center shrink-0">
                                         <ShieldCheck className="w-6 h-6 text-secondary" />
                                     </div>
                                     <div>
@@ -414,18 +438,18 @@ export const LandingPage = () => {
                                 </div>
                             </div>
                             <div className="relative isolate px-6 pt-10 sm:px-10 sm:pt-14 md:pl-0 md:pt-0 lg:px-0 lg:pt-0">
-                                <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl relative z-10">
+                                <div className="aspect-square rounded-xl overflow-hidden shadow-2xl relative z-10">
                                     <ImageWithFallback
-                                        src="/images/home/srilankan_weather.jpg"
+                                        src="/images/home/srilankan_weather.webp"
                                         alt="Safety in Galle"
                                         className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
                                     />
                                 </div>
-                                <div className="absolute -bottom-6 -right-4 md:-right-8 bg-secondary p-6 md:p-8 rounded-3xl shadow-xl text-white max-w-[260px] z-20">
+                                <div className="absolute -bottom-6 -right-4 md:-right-8 bg-secondary p-6 md:p-8 rounded-xl shadow-xl text-white max-w-[260px] z-20">
                                     <p className="text-5xl font-bold mb-2 tracking-tight font-display">98%</p>
                                     <p className="text-sm font-bold leading-snug opacity-90">Safety satisfaction among active travelers.</p>
                                 </div>
-                                <div className="absolute -top-12 -left-12 w-64 h-64 bg-accent/10 rounded-full blur-3xl -z-10" />
+                                <div className="absolute -top-12 -left-12 w-64 h-64 bg-accent/10 rounded-full opacity-50 -z-10" />
                             </div>
                         </div>
                     </section>

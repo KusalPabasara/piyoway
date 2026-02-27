@@ -23,7 +23,7 @@ export const CULTURE_ITEMS: DiscoverItem[] = [
         category: 'culture',
         title: 'Kandyan Dance (Udarata Natum)',
         subtitle: 'The Sacred Rhythm of the Hills',
-        image: '/images/culture/Kandyan_Dance.jpg',
+        image: '/images/culture/Kandyan_Dance.webp',
         shortDescription: 'The national dance of Sri Lanka, characterized by powerful footwork, whirls, and the iconic silver "Ves" costume.',
         longDescription: 'Kandyan dance, or "Udarata Natum", originated from the ancient "Kohomba Kankariya" purification ritual performed to heal a king. Today, it is a spectacular display of athleticism and grace. Dancers wear the sacred "Ves" costume, featuring a metallic headdress and silver ornaments that symbolize the sun\'s rays. The performance is driven by the rhythmic beating of the "Geta Beraya" drum.',
         highlights: ['Ves Dance (Sacred)', 'Vannam (Animal movements)', 'Geta Beraya Drumming'],

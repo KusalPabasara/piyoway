@@ -30,7 +30,7 @@ export const UniqueExperiences = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.5 }}
                         >
-                            <Link href={`/discover/${exp.id}`} className="group relative h-[340px] rounded-3xl overflow-hidden shadow-card hover:shadow-float transition-all duration-300 cursor-pointer hover:scale-[1.02] block">
+                            <Link href={`/discover/${exp.id}`} className="group relative h-[340px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-[box-shadow,transform] duration-300 cursor-pointer hover:scale-[1.02] block">
                                 <ImageWithFallback
                                     src={exp.image}
                                     alt={exp.name}
@@ -48,7 +48,7 @@ export const UniqueExperiences = () => {
                                         {exp.description}
                                     </p>
                                 </div>
-                                <div className="absolute top-4 right-4 w-10 h-10 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:bg-secondary">
+                                <div className="absolute top-4 right-4 w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 group-hover:bg-secondary">
                                     <ArrowRight className="w-5 h-5 text-white" />
                                 </div>
                             </Link>

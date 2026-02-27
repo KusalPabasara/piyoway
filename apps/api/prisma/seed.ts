@@ -40,7 +40,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 6.0267, lng: 80.2170,
     tags: ["culture", "sunset", "family"],
-    images: ["/images/pois/galle-fort.jpg"]
+    images: ["/images/pois/galle-fort.webp"]
   },
   {
     id: "seed-poi-unawatuna-beach",
@@ -55,7 +55,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 6.0174, lng: 80.2497,
     tags: ["outdoor", "sunset", "family", "budget"],
-    images: ["/images/pois/unawatuna.jpg"]
+    images: ["/images/pois/unawatuna.webp"]
   },
   {
     id: "seed-poi-jungle-beach",
@@ -70,7 +70,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 6.0119, lng: 80.2458,
     tags: ["outdoor", "budget"],
-    images: ["/images/pois/jungle-beach.jpg"]
+    images: ["/images/pois/jungle-beach.webp"]
   },
   {
     id: "seed-poi-japanese-peace-pagoda",
@@ -85,7 +85,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 6.0125, lng: 80.2407,
     tags: ["culture", "outdoor"],
-    images: ["/images/pois/peace-pagoda.jpg"]
+    images: ["/images/pois/peace-pagoda.webp"]
   },
   {
     id: "seed-poi-maritime-museum",
@@ -100,7 +100,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 6.0280, lng: 80.2170,
     tags: ["culture", "family"],
-    images: ["/images/pois/maritime-museum.jpg"]
+    images: ["/images/pois/maritime-museum.webp"]
   },
   {
     id: "seed-poi-rumassala",
@@ -115,7 +115,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 6.0092, lng: 80.2393,
     tags: ["outdoor", "budget"],
-    images: ["/images/pois/rumassala.jpg"]
+    images: ["/images/pois/rumassala.webp"]
   },
   {
     id: "seed-poi-sea-turtle-hatchery",
@@ -130,7 +130,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 5.9896, lng: 80.2755,
     tags: ["family", "outdoor"],
-    images: ["/images/pois/turtle-hatchery.jpg"]
+    images: ["/images/pois/turtle-hatchery.webp"]
   },
   {
     id: "seed-poi-galle-lighthouse",
@@ -145,7 +145,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 6.0241, lng: 80.2195,
     tags: ["sunset", "culture"],
-    images: ["/images/pois/galle-lighthouse.jpg"]
+    images: ["/images/pois/galle-lighthouse.webp"]
   },
   {
     id: "seed-poi-moon-bastion",
@@ -160,7 +160,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 6.0307, lng: 80.2151,
     tags: ["sunset", "culture", "budget"],
-    images: ["/images/pois/moon-bastion.jpg"]
+    images: ["/images/pois/moon-bastion.webp"]
   },
   {
     id: "seed-poi-hikkaduwa-coral",
@@ -175,7 +175,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 6.1333, lng: 80.1000,
     tags: ["outdoor", "family"],
-    images: ["/images/pois/hikkaduwa-coral.jpg"]
+    images: ["/images/pois/hikkaduwa-coral.webp"]
   },
   // ═══════ ADDITIONAL GALLE-AREA POIS ═══════
   {
@@ -191,7 +191,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 5.9480, lng: 80.4590,
     tags: ["outdoor", "family"],
-    images: ["/images/pois/mirissa-whales.jpg"]
+    images: ["/images/pois/mirissa-whales.webp"]
   },
   {
     id: "seed-poi-mirissa-beach",
@@ -206,7 +206,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 5.9483, lng: 80.4528,
     tags: ["outdoor", "sunset", "budget"],
-    images: ["/images/pois/mirissa-beach.jpg"]
+    images: ["/images/pois/mirissa-beach.webp"]
   },
   {
     id: "seed-poi-weligama-surfing",
@@ -221,7 +221,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 5.9720, lng: 80.4277,
     tags: ["outdoor", "budget"],
-    images: ["/images/pois/weligama-surf.jpg"]
+    images: ["/images/pois/weligama-surf.webp"]
   },
   {
     id: "seed-poi-koggala-stilt-fishermen",
@@ -236,7 +236,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 5.9833, lng: 80.3167,
     tags: ["culture", "budget"],
-    images: ["/images/pois/stilt-fishermen.jpg"]
+    images: ["/images/pois/stilt-fishermen.webp"]
   },
   {
     id: "seed-poi-handunugoda-tea-estate",
@@ -251,7 +251,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 6.0494, lng: 80.3314,
     tags: ["culture", "food", "family"],
-    images: ["/images/pois/tea-estate.jpg"]
+    images: ["/images/pois/tea-estate.webp"]
   },
   {
     id: "seed-poi-sinharaja-rainforest",
@@ -266,7 +266,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 6.3989, lng: 80.4750,
     tags: ["outdoor", "culture"],
-    images: ["/images/pois/sinharaja.jpg"]
+    images: ["/images/pois/sinharaja.webp"]
   },
   {
     id: "seed-poi-ahangama-surf",
@@ -281,7 +281,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 5.9681, lng: 80.3617,
     tags: ["outdoor"],
-    images: ["/images/pois/ahangama-surf.jpg"]
+    images: ["/images/pois/ahangama-surf.webp"]
   },
   {
     id: "seed-poi-galle-food-walk",
@@ -296,7 +296,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 6.0275, lng: 80.2180,
     tags: ["food", "culture", "family"],
-    images: ["/images/pois/galle-food.jpg"]
+    images: ["/images/pois/galle-food.webp"]
   },
   {
     id: "seed-poi-dalawella-beach-swing",
@@ -311,7 +311,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 5.9650, lng: 80.4389,
     tags: ["outdoor", "budget"],
-    images: ["/images/pois/dalawella-swing.jpg"]
+    images: ["/images/pois/dalawella-swing.webp"]
   },
   {
     id: "seed-poi-yala-safari",
@@ -326,7 +326,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.HIGH,
     lat: 6.3696, lng: 81.5140,
     tags: ["outdoor", "family"],
-    images: ["/images/pois/yala-safari.jpg"]
+    images: ["/images/pois/yala-safari.webp"]
   },
 
   // ═══════ CULTURAL TRIANGLE & HILL COUNTRY (popular day/multi-day trips) ═══════
@@ -343,7 +343,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.HIGH,
     lat: 7.9570, lng: 80.7603,
     tags: ["culture", "outdoor"],
-    images: ["/images/pois/sigiriya.jpg"]
+    images: ["/images/pois/sigiriya.webp"]
   },
   {
     id: "seed-poi-ella-train",
@@ -358,7 +358,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 6.8667, lng: 81.0500,
     tags: ["outdoor", "culture"],
-    images: ["/images/pois/ella-train.jpg"]
+    images: ["/images/pois/ella-train.webp"]
   },
   {
     id: "seed-poi-nine-arch-bridge",
@@ -373,7 +373,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.FREE,
     lat: 6.8788, lng: 81.0590,
     tags: ["outdoor", "culture"],
-    images: ["/images/pois/nine-arch.jpg"]
+    images: ["/images/pois/nine-arch.webp"]
   },
   {
     id: "seed-poi-kandy-temple",
@@ -388,7 +388,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 7.2936, lng: 80.6413,
     tags: ["culture", "family"],
-    images: ["/images/pois/kandy-temple.jpg"]
+    images: ["/images/pois/kandy-temple.webp"]
   },
   {
     id: "seed-poi-dambulla-cave",
@@ -403,7 +403,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.MEDIUM,
     lat: 7.8566, lng: 80.6494,
     tags: ["culture"],
-    images: ["/images/pois/dambulla.jpg"]
+    images: ["/images/pois/dambulla.webp"]
   }
 ];
 
