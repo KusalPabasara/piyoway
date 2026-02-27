@@ -41,7 +41,7 @@ export const HERO_SLIDES = [
         subtitle: 'Ancient kingdoms, golden beaches, and misty highlands — Sri Lanka awaits.',
         cta: 'Plan Your Journey',
         ctaLink: '/planner',
-        image: '/images/home/Sigiriya.jpg',
+        image: '/images/home/Sigiriya.webp',
         alt: 'Sigiriya Lion Rock fortress at sunrise',
     },
     {
@@ -50,7 +50,7 @@ export const HERO_SLIDES = [
         subtitle: 'Wind through emerald tea plantations on the iconic Kandy-to-Ella train.',
         cta: 'Explore Hill Country',
         ctaLink: '/explore?region=hills',
-        image: '/images/home/train.avif',
+        image: '/images/home/train.webp',
         alt: 'Blue train crossing Nine Arch Bridge in Ella',
     },
     {
@@ -59,7 +59,7 @@ export const HERO_SLIDES = [
         subtitle: 'From the golden sands of Unawatuna to the surf breaks of Arugam Bay.',
         cta: 'Find Your Beach',
         ctaLink: '/explore?category=beaches',
-        image: '/images/home/beach.avif',
+        image: '/images/home/beach.webp',
         alt: 'Tropical beach in southern Sri Lanka',
     },
     {
@@ -68,7 +68,7 @@ export const HERO_SLIDES = [
         subtitle: 'Walk through 2,500 years of spiritual history at ancient temples and dagobas.',
         cta: 'Explore Heritage',
         ctaLink: '/explore?category=heritage',
-        image: '/images/home/temple.jpg',
+        image: '/images/home/temple.webp',
         alt: 'Buddhist temple in Kandy Sri Lanka',
     },
     {
@@ -77,7 +77,7 @@ export const HERO_SLIDES = [
         subtitle: 'The highest leopard density on Earth — witness it at Yala National Park.',
         cta: 'Safari Adventures',
         ctaLink: '/explore?category=nature',
-        image: '/images/home/Elephants.jpg',
+        image: '/images/home/Elephants.webp',
         alt: 'Elephant at Yala National Park',
     },
 ];
@@ -87,28 +87,28 @@ export const SEASONAL_HIGHLIGHTS = [
         id: '1',
         name: 'South & West Coast Beach Season',
         months: 'Dec – March',
-        image: '/images/home/south-west-beach-season.jpg',
+        image: '/images/home/south-west-beach-season.webp',
         description: 'The golden period for sun-seekers and surfers on the southern coast.'
     },
     {
         id: '2',
         name: 'Whale Watching in Mirissa',
         months: 'Dec – April',
-        image: '/images/home/whale-watching-mirissa.jpg',
+        image: '/images/home/whale-watching-mirissa.webp',
         description: 'Top marine life experience: Witness blue whales in their natural habitat.'
     },
     {
         id: '3',
         name: 'Cultural Triangle Dry Season',
         months: 'Dec – April',
-        image: '/images/home/cultural-triangle-dry-season.jpg',
+        image: '/images/home/cultural-triangle-dry-season.webp',
         description: 'Perfect weather for exploring Sigiriya, Dambulla, and Polonnaruwa.'
     },
     {
         id: '4',
         name: 'East Coast Surf Season',
         months: 'May – Sept',
-        image: '/images/home/east-coast-surf-season.jpg',
+        image: '/images/home/east-coast-surf-season.webp',
         description: 'World-class surfing conditions in Trincomalee and Arugam Bay.'
     }
 ];
@@ -164,7 +164,7 @@ export const TESTIMONIALS = [
         id: 't1',
         name: 'Emma Richardson',
         country: 'United Kingdom',
-        avatar: '/images/home/Emma_Richardson.jpg',
+        avatar: '/images/home/Emma_Richardson.webp',
         quote: 'Sri Lanka exceeded every expectation. The people are incredibly warm, the food is extraordinary, and Sigiriya at sunrise was the highlight of my life.',
         rating: 5,
     },
@@ -172,7 +172,7 @@ export const TESTIMONIALS = [
         id: 't2',
         name: 'Marco Bianchi',
         country: 'Italy',
-        avatar: '/images/home/Marco_Bianchi.jpg',
+        avatar: '/images/home/Marco_Bianchi.webp',
         quote: 'The train from Kandy to Ella is pure magic. Green hills, waterfalls, tea pickers waving — it felt like a movie. I\'m already planning my return.',
         rating: 5,
     },
@@ -180,7 +180,7 @@ export const TESTIMONIALS = [
         id: 't3',
         name: 'Yuki Tanaka',
         country: 'Japan',
-        avatar: '/images/home/Yuki_Tanaka.avif',
+        avatar: '/images/home/Yuki_Tanaka.webp',
         quote: 'I came for the temples and stayed for the curries. Every meal was an adventure. The Ayurveda spa in Bentota was deeply restorative.',
         rating: 5,
     },
@@ -188,7 +188,7 @@ export const TESTIMONIALS = [
         id: 't4',
         name: 'Sarah Mitchell',
         country: 'Australia',
-        avatar: '/images/home/Sarah_Mitchell.png',
+        avatar: '/images/home/Sarah_Mitchell.webp',
         quote: 'From whale watching in Mirissa to leopard spotting in Yala — the wildlife here is world-class. Piyoway made planning so easy!',
         rating: 5,
     },
@@ -196,7 +196,7 @@ export const TESTIMONIALS = [
         id: 't5',
         name: 'David Chen',
         country: 'Canada',
-        avatar: '/images/home/David_Chen.jpeg',
+        avatar: '/images/home/David_Chen.webp',
         quote: 'The Galle Fort sunset walk, fresh king coconut on the beach, and the friendliest locals — this tiny island packs an incredible punch.',
         rating: 4,
     },
@@ -216,7 +216,7 @@ export const LOCALS = [
         role: 'Stilt Fisherman',
         location: 'Koggala',
         quote: 'The ocean gives what it wants. Patience is the only net you need.',
-        image: '/images/home/Fisherman.jpeg',
+        image: '/images/home/Fisherman.webp',
     },
     {
         id: 'l2',
@@ -224,7 +224,7 @@ export const LOCALS = [
         role: 'Tea Plucker',
         location: 'Nuwara Eliya',
         quote: 'Every two leaves and a bud has a story. This is the heart of our hills.',
-        image: '/images/home/Tea_picker.jpg',
+        image: '/images/home/Tea_picker.webp',
     },
     {
         id: 'l3',
@@ -232,6 +232,6 @@ export const LOCALS = [
         role: 'Temple Guardian',
         location: 'Kandy',
         quote: 'To guard the tooth relic is to guard the soul of our nation.',
-        image: '/images/home/Temple_guardian.jpeg', // Generic temple/monk vibe
+        image: '/images/home/Temple_guardian.webp', // Generic temple/monk vibe
     },
 ];

@@ -2,7 +2,7 @@ export const GUIDES = [
     {
         id: 'guide-1',
         name: 'Anura Kumara',
-        image: '/images/guides/Anura_Kumara.jpg',
+        image: '/images/guides/Anura_Kumara.webp',
         languages: ['English', 'Sinhala', 'German'],
         specialization: 'Heritage',
         experience: '12 Years',
@@ -12,7 +12,7 @@ export const GUIDES = [
     {
         id: 'guide-2',
         name: 'Dilini Perera',
-        image: '/images/guides/Dilini_Perera.jpeg',
+        image: '/images/guides/Dilini_Perera.webp',
         languages: ['English', 'Sinhala', 'French'],
         specialization: 'Safari',
         experience: '5 Years',

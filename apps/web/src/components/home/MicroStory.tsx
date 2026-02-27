@@ -13,7 +13,7 @@ export const MicroStory = () => {
                     transition={{ duration: 0.8 }}
                 >
                     <div className="relative inline-block">
-                        <div className="absolute inset-0 bg-secondary/10 rounded-full blur-xl animate-glow-pulse" />
+                        
                         <Quote className="w-12 h-12 text-secondary mx-auto mb-6 relative" />
                     </div>
                     <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-8 leading-tight">
@@ -29,8 +29,8 @@ export const MicroStory = () => {
             </div>
 
             {/* Background decorative elements */}
-            <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
+            <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full opacity-50 -translate-x-1/2 -translate-y-1/2" />
+            <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary/5 rounded-full opacity-50 translate-x-1/3 translate-y-1/3" />
         </section>
     );
 };

@@ -7,9 +7,19 @@ import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const HERO_IMAGES = [
+    '/images/experiences/train.webp',
+    '/images/experiences/tea_trails.webp',
+    '/images/experiences/stilt_fishing.webp',
+    '/images/experiences/leopard_safari.webp',
+    '/images/experiences/proketail.webp'
+];
 
 export default function DiscoverPage() {
     const [activeTab, setActiveTab] = useState('all');
+    const [currentHero, setCurrentHero] = useState(0);
 
     // Initial tab from URL hash or query (basic implementation)
     useEffect(() => {
@@ -27,6 +37,13 @@ export default function DiscoverPage() {
 
     }, []);
 
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentHero((prev) => (prev + 1) % HERO_IMAGES.length);
+        }, 6000);
+        return () => clearInterval(timer);
+    }, []);
+
     const filteredContent = activeTab === 'all'
         ? DISCOVER_CONTENT
         : DISCOVER_CONTENT.filter(item => item.category === activeTab);
@@ -37,12 +54,23 @@ export default function DiscoverPage() {
 
             {/* HERO SECTION */}
             <section className="relative h-[35vh] md:h-[50vh] min-h-[260px] md:min-h-[400px] flex items-center justify-center overflow-hidden">
-                <ImageWithFallback
-                    src="/images/home/discover-hero.jpg"
-                    alt="Sri Lanka Discovery"
-                    className="absolute inset-0 w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/40" />
+                <AnimatePresence>
+                    <motion.div
+                        key={currentHero}
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 1.5, ease: "easeInOut" }}
+                        className="absolute inset-0"
+                    >
+                        <ImageWithFallback
+                            src={HERO_IMAGES[currentHero]}
+                            alt="Sri Lanka Discovery"
+                            className="w-full h-full object-cover object-[center_25%]"
+                        />
+                    </motion.div>
+                </AnimatePresence>
+                <div className="absolute inset-0 bg-black/40 z-0" />
 
                 <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto mt-10">
                     <h1 className="text-3xl md:text-6xl font-bold font-display mb-3 md:mb-4 animate-fade-in-up">

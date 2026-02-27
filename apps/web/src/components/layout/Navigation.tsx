@@ -30,11 +30,13 @@ export const Header = () => {
         { name: 'Essentials', href: '/essentials' },
     ];
 
-    const isTransparent = isHome && !scrolled && !isOpen;
+    const isTransparent = isHome && !isOpen;
 
     return (
         <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isTransparent
-            ? 'bg-transparent border-b border-white/10'
+            ? scrolled
+                ? 'bg-white/10 backdrop-blur-md border-b border-white/20'
+                : 'bg-transparent border-b border-white/10'
             : 'bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-soft'
             }`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -93,7 +95,7 @@ export const Header = () => {
                             ) : (
                                 <Link
                                     href="/login"
-                                    className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-full transition-all ${isTransparent
+                                    className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all ${isTransparent
                                         ? 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'
                                         : 'bg-primary text-white hover:bg-primary/90'
                                         }`}
@@ -109,7 +111,7 @@ export const Header = () => {
                     <div className="md:hidden flex items-center">
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className={`p-2 rounded-md transition-colors ${isTransparent ? 'text-white hover:bg-white/10' : 'text-base-content/70 hover:text-primary hover:bg-base-200'}`}
+                            className={`p-2 rounded-xl transition-colors ${isTransparent ? 'text-white hover:bg-white/10' : 'text-base-content/70 hover:text-primary hover:bg-base-200'}`}
                         >
                             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                         </button>
@@ -132,7 +134,7 @@ export const Header = () => {
                                     key={item.name}
                                     href={item.href}
                                     onClick={() => setIsOpen(false)}
-                                    className={`block w-full text-left px-3 py-4 text-base font-medium rounded-lg transition-colors ${pathname === item.href
+                                    className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${pathname === item.href
                                         ? 'text-primary bg-primary/5'
                                         : 'text-base-content/70 hover:text-primary hover:bg-base-200'
                                         }`}
@@ -151,15 +153,15 @@ export const Header = () => {
                                             </div>
                                             <span className="font-bold">{user.email}</span>
                                         </div>
-                                        <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-lg">My Profile</Link>
-                                        <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-lg">My Trips</Link>
-                                        <button onClick={() => { logout(); setIsOpen(false); }} className="w-full text-left px-3 py-3 text-error hover:bg-error/10 rounded-lg">Sign Out</button>
+                                        <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Profile</Link>
+                                        <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Trips</Link>
+                                        <button onClick={() => { logout(); setIsOpen(false); }} className="w-full text-left px-3 py-3 text-error hover:bg-error/10 rounded-xl">Sign Out</button>
                                     </>
                                 ) : (
                                     <Link
                                         href="/login"
                                         onClick={() => setIsOpen(false)}
-                                        className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-full hover:bg-primary/90 transition-colors"
+                                        className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition-colors"
                                     >
                                         <User className="w-5 h-5" />
                                         <span>Sign In</span>
@@ -382,7 +384,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                 <div className="flex items-center gap-1">
                     <button
                         onClick={() => setIsMaximized(!isMaximized)}
-                        className="p-1.5 hover:bg-white/15 rounded-lg transition-colors"
+                        className="p-1.5 hover:bg-white/15 rounded-xl transition-colors"
                         title={isMaximized ? 'Exit fullscreen' : 'Fullscreen'}
                     >
                         {isMaximized
@@ -390,7 +392,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                             : <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-80"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
                         }
                     </button>
-                    <button onClick={() => { closeChat(); setIsMaximized(false); }} className="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+                    <button onClick={() => { closeChat(); setIsMaximized(false); }} className="p-1.5 hover:bg-white/15 rounded-xl transition-colors">
                         <X className="w-4 h-4 opacity-80" />
                     </button>
                 </div>
@@ -403,18 +405,18 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         <div key={i}>
                             <div className={`flex items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                                 {msg.role === 'bot' && (
-                                    <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
+                                    <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
                                         <MessageCircle className={`${fullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-primary`} />
                                     </div>
                                 )}
                                 <div className={`max-w-[80%] px-3.5 py-2.5 ${fullscreen ? 'text-base' : 'text-sm'} leading-relaxed ${msg.role === 'user'
-                                    ? 'bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
-                                    : 'bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
+                                    ? 'bg-primary text-white rounded-xl rounded-br-md shadow-sm'
+                                    : 'bg-white border border-base-200 rounded-xl rounded-bl-md shadow-sm text-base-content/80'
                                     }`}>
                                     {msg.text}
                                     {/* Login button for unauthenticated users */}
                                     {msg.role === 'bot' && msg.text.includes('🔐') && !user && (
-                                        <Link href="/login" className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-bold w-fit hover:bg-primary/90 transition-colors">
+                                        <Link href="/login" className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-xl text-xs font-bold w-fit hover:bg-primary/90 transition-colors">
                                             <LogIn className="w-3 h-3" /> Sign In to Chat
                                         </Link>
                                     )}
@@ -426,7 +428,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                     {msg.places.map((place, pi) => (
                                         <button key={pi} onClick={() => handleAddPlaceFromChat(place)}
                                             disabled={addingPlace === place}
-                                            className="flex items-center gap-1 px-2.5 py-1.5 bg-primary/10 text-primary rounded-lg text-[10px] font-semibold hover:bg-primary hover:text-white transition-all border border-primary/20">
+                                            className="flex items-center gap-1 px-2.5 py-1.5 bg-primary/10 text-primary rounded-xl text-[10px] font-semibold hover:bg-primary hover:text-white transition-all border border-primary/20">
                                             <Plus className="w-3 h-3" /> {place}
                                         </button>
                                     ))}
@@ -438,10 +440,10 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                     {/* Typing indicator */}
                     {isTyping && (
                         <div className="flex items-end gap-2">
-                            <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
+                            <div className={`${fullscreen ? 'w-8 h-8' : 'w-7 h-7'} rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mb-1`}>
                                 <MessageCircle className={`${fullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-primary`} />
                             </div>
-                            <div className="bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
+                            <div className="bg-white border border-base-200 rounded-xl rounded-bl-md shadow-sm px-4 py-3">
                                 <div className="flex gap-1.5">
                                     <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                                     <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -512,7 +514,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                            className="w-full h-full max-w-5xl bg-white flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-white/20"
+                            className="w-full h-full max-w-5xl bg-white flex flex-col rounded-xl overflow-hidden shadow-2xl border border-white/20"
                         >
                             {renderChatContent(true)}
                         </motion.div>
@@ -530,7 +532,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
                             transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                            className="bg-white rounded-2xl shadow-2xl shadow-black/15 border border-base-200/80 w-80 md:w-96 overflow-hidden pointer-events-auto flex flex-col max-h-[600px]"
+                            className="bg-white rounded-xl shadow-2xl shadow-black/15 border border-base-200/80 w-80 md:w-96 overflow-hidden pointer-events-auto flex flex-col max-h-[600px]"
                         >
                             {renderChatContent(false)}
                         </motion.div>

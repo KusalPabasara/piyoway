@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, useState, Suspense } from "react";
 import { apiPost } from "../../lib/api-client";
 import { Compass, Mail, Lock, Eye, EyeOff, User, ArrowRight, X, Globe } from "lucide-react";
 import Image from "next/image";
@@ -16,7 +16,16 @@ type AuthResponse = {
 };
 
 export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <RegisterForm />
+    </Suspense>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
+  const searchParamsHook = useSearchParams();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,8 +72,18 @@ export default function RegisterPage() {
 
       setSuccess("Account created successfully! Redirecting...");
 
+      const searchParams = new URLSearchParams(window.location.search);
+      const queryRedirect = searchParams.get('redirect');
+      const sessionRedirect = sessionStorage.getItem('redirectAfterLogin');
+      const redirectUrl = queryRedirect || sessionRedirect || null;
+      if (sessionRedirect) sessionStorage.removeItem('redirectAfterLogin');
+
       setTimeout(() => {
-        router.push(response.data.user.role === "ADMIN" ? "/admin" : "/profile");
+        if (redirectUrl) {
+          window.location.href = redirectUrl;
+        } else {
+          window.location.href = response.data.user.role === "ADMIN" ? "/admin" : "/profile";
+        }
       }, 800);
 
     } catch (submitError) {
@@ -132,7 +151,7 @@ export default function RegisterPage() {
             {/* Country Field */}
             <div className="form-control w-full">
               <label className="label">
-                <span className="label-text font-semibold text-neutral">Country <span className="text-base-content/40 font-normal">(optional)</span></span>
+                <span className="label-text font-semibold text-neutral">Country</span>
               </label>
               <div className="relative">
                 <Globe className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
@@ -140,6 +159,7 @@ export default function RegisterPage() {
                   className="select select-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 appearance-none"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
+                  required
                 >
                   <option value="">Select your country</option>
                   <option value="Sri Lanka">Sri Lanka</option>
@@ -288,7 +308,10 @@ export default function RegisterPage() {
 
           <p className="mt-8 text-center text-sm">
             Already have an account?{" "}
-            <Link href="/login" className="text-primary font-bold hover:underline">
+            <Link
+              href={`/login${searchParamsHook.toString() ? `?${searchParamsHook.toString()}` : ''}`}
+              className="text-primary font-bold hover:underline"
+            >
               Log in
             </Link>
           </p>
