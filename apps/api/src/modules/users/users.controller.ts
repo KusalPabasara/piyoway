@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Patch, UseGuards, Request } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import { UsersService } from "./users.service";
+import { UpdateProfileDto } from "./dto/update-profile.dto";
 
 @Controller("users")
 export class UsersController {
@@ -14,7 +15,7 @@ export class UsersController {
 
     @UseGuards(AuthGuard("jwt"))
     @Patch("profile")
-    async updateProfile(@Request() req: any, @Body() data: any) {
+    async updateProfile(@Request() req: any, @Body() data: UpdateProfileDto) {
         return this.usersService.updateProfile(req.user.id, data);
     }
 }

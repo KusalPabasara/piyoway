@@ -33,9 +33,10 @@ export class UsersService {
     }
 
     async updateProfile(userId: string, data: any) {
-        return this.prisma.profile.update({
+        return this.prisma.profile.upsert({
             where: { userId },
-            data
+            update: data,
+            create: { userId, ...data }
         });
     }
 }

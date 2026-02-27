@@ -1,0 +1,391 @@
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { PrismaService } from "../../prisma/prisma.service";
+import { PublishStatus, UserRole } from "@prisma/client";
+
+@Injectable()
+export class AdminService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // ─── Dashboard Stats ───
+
+  async getDashboardStats() {
+    const [
+      totalUsers,
+      totalPois,
+      totalItineraries,
+      totalReviews,
+      activeTrips,
+      recentUsers,
+      topPois,
+      reviewsByStatus,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.pOI.count(),
+      this.prisma.itinerary.count(),
+      this.prisma.review.count(),
+      this.prisma.itinerary.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.user.findMany({
+        take: 5,
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, email: true, role: true, createdAt: true, profile: { select: { fullName: true, country: true } } },
+      }),
+      this.prisma.pOI.findMany({
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, title: true, status: true, category: { select: { name: true } }, _count: { select: { itineraryItems: true } } },
+      }),
+      this.prisma.review.groupBy({
+        by: ['status'],
+        _count: { id: true },
+      }),
+    ]);
+
+    // User signups by month (last 6 months)
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+    const userSignups = await this.prisma.user.findMany({
+      where: { createdAt: { gte: sixMonthsAgo } },
+      select: { createdAt: true },
+    });
+    const signupsByMonth: Record<string, number> = {};
+    userSignups.forEach(u => {
+      const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, '0')}`;
+      signupsByMonth[key] = (signupsByMonth[key] || 0) + 1;
+    });
+
+    return {
+      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips },
+      recentUsers,
+      topPois,
+      reviewsByStatus: reviewsByStatus.map(r => ({ status: r.status, count: r._count.id })),
+      signupsByMonth,
+    };
+  }
+
+  // ─── Users ───
+
+  async listUsers(page = 1, limit = 20, search?: string, role?: string) {
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { email: { contains: search, mode: 'insensitive' } },
+        { profile: { fullName: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+    if (role) where.role = role;
+
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          createdAt: true,
+          profile: { select: { fullName: true, country: true, travelStyle: true, interests: true } },
+          _count: { select: { itineraries: true, reviews: true } },
+        },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return { users, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  async getUser(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        profile: true,
+        itineraries: {
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+          include: { _count: { select: { items: true } } },
+        },
+        reviews: { orderBy: { createdAt: 'desc' }, take: 10 },
+      },
+    });
+    if (!user) throw new NotFoundException('User not found');
+    const { passwordHash: _, ...result } = user;
+    return result;
+  }
+
+  async updateUserRole(userId: string, role: UserRole) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { role },
+      select: { id: true, email: true, role: true },
+    });
+  }
+
+  async deleteUser(userId: string) {
+    await this.prisma.user.delete({ where: { id: userId } });
+    return { deleted: true };
+  }
+
+  // ─── POIs ───
+
+  async listPois(page = 1, limit = 20, search?: string, status?: string, categorySlug?: string) {
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+    if (status) where.status = status;
+    if (categorySlug) where.category = { slug: categorySlug };
+
+    const [pois, total] = await Promise.all([
+      this.prisma.pOI.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          category: { select: { slug: true, name: true } },
+          region: { select: { slug: true, name: true } },
+          tags: { include: { tag: { select: { slug: true, name: true } } } },
+        },
+      }),
+      this.prisma.pOI.count({ where }),
+    ]);
+
+    return { pois, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  async getPoi(poiId: string) {
+    const poi = await this.prisma.pOI.findUnique({
+      where: { id: poiId },
+      include: {
+        category: true,
+        region: true,
+        tags: { include: { tag: true } },
+      },
+    });
+    if (!poi) throw new NotFoundException('POI not found');
+    return poi;
+  }
+
+  async createPoi(data: any) {
+    const { tags: tagSlugs, categorySlug, regionSlug, categoryId: directCategoryId, slug, difficulty, name, ...poiData } = data;
+
+    let categoryId = directCategoryId;
+    if (!categoryId && categorySlug) {
+      const category = await this.prisma.category.findUnique({ where: { slug: categorySlug } });
+      if (!category) throw new NotFoundException(`Category '${categorySlug}' not found`);
+      categoryId = category.id;
+    }
+    if (!categoryId) {
+      const firstCat = await this.prisma.category.findFirst();
+      if (!firstCat) throw new NotFoundException('No categories exist');
+      categoryId = firstCat.id;
+    }
+
+    let regionId: string | undefined;
+    if (regionSlug) {
+      const region = await this.prisma.region.findUnique({ where: { slug: regionSlug } });
+      if (region) regionId = region.id;
+    }
+    if (!regionId) {
+      const firstRegion = await this.prisma.region.findFirst();
+      if (firstRegion) regionId = firstRegion.id;
+    }
+
+    return this.prisma.pOI.create({
+      data: {
+        ...poiData,
+        categoryId,
+        regionId: regionId!,
+        tags: tagSlugs?.length ? {
+          create: await Promise.all(
+            tagSlugs.map(async (slug: string) => {
+              const tag = await this.prisma.tag.upsert({
+                where: { slug },
+                update: {},
+                create: { slug, name: slug.charAt(0).toUpperCase() + slug.slice(1) },
+              });
+              return { tagId: tag.id };
+            })
+          ),
+        } : undefined,
+      },
+      include: { category: true, tags: { include: { tag: true } } },
+    });
+  }
+
+  async updatePoi(poiId: string, data: any) {
+    const existing = await this.prisma.pOI.findUnique({ where: { id: poiId } });
+    if (!existing) throw new NotFoundException('POI not found');
+
+    const { tags: tagSlugs, categorySlug, regionSlug, categoryId, slug, difficulty, name, ...poiData } = data;
+
+    if (categoryId) {
+      poiData.categoryId = categoryId;
+    } else if (categorySlug) {
+      const category = await this.prisma.category.findUnique({ where: { slug: categorySlug } });
+      if (!category) throw new NotFoundException(`Category '${categorySlug}' not found`);
+      poiData.categoryId = category.id;
+    }
+
+    if (regionSlug !== undefined) {
+      if (regionSlug) {
+        const region = await this.prisma.region.findUnique({ where: { slug: regionSlug } });
+        if (region) poiData.regionId = region.id;
+      } else {
+        poiData.regionId = null;
+      }
+    }
+
+    // Update tags if provided
+    if (tagSlugs) {
+      await this.prisma.pOITag.deleteMany({ where: { poiId } });
+      for (const slug of tagSlugs) {
+        const tag = await this.prisma.tag.upsert({
+          where: { slug },
+          update: {},
+          create: { slug, name: slug.charAt(0).toUpperCase() + slug.slice(1) },
+        });
+        await this.prisma.pOITag.create({ data: { poiId, tagId: tag.id } });
+      }
+    }
+
+    return this.prisma.pOI.update({
+      where: { id: poiId },
+      data: poiData,
+      include: { category: true, region: true, tags: { include: { tag: true } } },
+    });
+  }
+
+  async deletePoi(poiId: string) {
+    await this.prisma.pOITag.deleteMany({ where: { poiId } });
+    await this.prisma.review.deleteMany({ where: { targetId: poiId } });
+    await this.prisma.pOI.delete({ where: { id: poiId } });
+    return { deleted: true };
+  }
+
+  async togglePoiStatus(poiId: string) {
+    const poi = await this.prisma.pOI.findUnique({ where: { id: poiId } });
+    if (!poi) throw new NotFoundException('POI not found');
+    const newStatus = poi.status === PublishStatus.PUBLISHED ? PublishStatus.DRAFT : PublishStatus.PUBLISHED;
+    return this.prisma.pOI.update({
+      where: { id: poiId },
+      data: { status: newStatus },
+      select: { id: true, title: true, status: true },
+    });
+  }
+
+  // ─── Reviews ───
+
+  async listReviews(page = 1, limit = 20, status?: string) {
+    const where: any = {};
+    if (status) where.status = status;
+
+    const [reviews, total] = await Promise.all([
+      this.prisma.review.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { id: true, email: true, profile: { select: { fullName: true } } } },
+        },
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+
+    return { reviews, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  async moderateReview(reviewId: string, action: 'VISIBLE' | 'HIDDEN') {
+    return this.prisma.review.update({
+      where: { id: reviewId },
+      data: { status: action },
+      include: { user: { select: { email: true } } },
+    });
+  }
+
+  async deleteReview(reviewId: string) {
+    await this.prisma.review.delete({ where: { id: reviewId } });
+    return { deleted: true };
+  }
+
+  // ─── Categories & Tags ───
+
+  async listCategories() {
+    return this.prisma.category.findMany({
+      include: { _count: { select: { pois: true } } },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listTags() {
+    return this.prisma.tag.findMany({
+      include: { _count: { select: { poiTags: true } } },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  // ─── Itineraries ───
+
+  async listItineraries(page = 1, limit = 20) {
+    const [itineraries, total] = await Promise.all([
+      this.prisma.itinerary.findMany({
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { email: true, profile: { select: { fullName: true } } } },
+          _count: { select: { items: true } },
+        },
+      }),
+      this.prisma.itinerary.count(),
+    ]);
+
+    return { itineraries, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  // ─── System Stats ───
+
+  async getSystemStats() {
+    const [dbTables, poiCategories, userRoles, tripStatuses] = await Promise.all([
+      // Table row counts
+      Promise.all([
+        this.prisma.user.count().then(c => ({ table: 'Users', count: c })),
+        this.prisma.pOI.count().then(c => ({ table: 'POIs', count: c })),
+        this.prisma.itinerary.count().then(c => ({ table: 'Itineraries', count: c })),
+        this.prisma.itineraryItem.count().then(c => ({ table: 'Itinerary Items', count: c })),
+        this.prisma.review.count().then(c => ({ table: 'Reviews', count: c })),
+        this.prisma.category.count().then(c => ({ table: 'Categories', count: c })),
+        this.prisma.tag.count().then(c => ({ table: 'Tags', count: c })),
+        this.prisma.region.count().then(c => ({ table: 'Regions', count: c })),
+        this.prisma.listing.count().then(c => ({ table: 'Listings', count: c })),
+        this.prisma.tip.count().then(c => ({ table: 'Tips', count: c })),
+        this.prisma.profile.count().then(c => ({ table: 'Profiles', count: c })),
+      ]),
+      // POIs by category
+      this.prisma.pOI.groupBy({ by: ['categoryId'], _count: { id: true } }),
+      // Users by role
+      this.prisma.user.groupBy({ by: ['role'], _count: { id: true } }),
+      // Trips by status
+      this.prisma.itinerary.groupBy({ by: ['status'], _count: { id: true } }),
+    ]);
+
+    // Resolve category names
+    const categories = await this.prisma.category.findMany({ select: { id: true, name: true } });
+    const categoryMap = Object.fromEntries(categories.map(c => [c.id, c.name]));
+
+    return {
+      dbTables,
+      poiCategories: poiCategories.map(pc => ({
+        category: categoryMap[pc.categoryId] || pc.categoryId,
+        count: pc._count.id,
+      })),
+      userRoles: userRoles.map(r => ({ role: r.role, count: r._count.id })),
+      tripStatuses: tripStatuses.map(s => ({ status: s.status, count: s._count.id })),
+    };
+  }
+}

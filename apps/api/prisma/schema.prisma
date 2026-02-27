@@ -45,7 +45,10 @@ enum BudgetRange {
 enum TravelStyle {
   SOLO
   COUPLE
+  FAMILY
   GROUP
+  BACKPACKER
+  LUXURY
 }
 
 enum TravelPace {
