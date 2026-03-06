@@ -6,7 +6,7 @@ import { RegisterDto } from "./dto/register.dto";
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Post("register")
   register(@Body() dto: RegisterDto) {
@@ -21,5 +21,10 @@ export class AuthController {
   @Post("refresh")
   refresh(@Body() dto: RefreshDto) {
     return this.authService.refresh(dto.refreshToken);
+  }
+
+  @Post("register-admin")
+  registerAdmin(@Body() dto: RegisterDto) {
+    return this.authService.registerAdmin(dto);
   }
 }

@@ -3,26 +3,115 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import { useWindowSize } from 'usehooks-ts';
 import Globe from 'react-globe.gl';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Line2 } from 'three/examples/jsm/lines/Line2.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 
 import { CountryGeoData, SRI_LANKA_GEO, calculateDistanceKm } from '../../lib/geoData';
-
-type ArcData = {
-    startLat: number;
-    startLng: number;
-    endLat: number;
-    endLng: number;
-    color: string;
-};
 
 type TravelGlobeProps = {
     origin?: CountryGeoData;
 };
 
+// Preload the GLB model once (module-level cache)
+let cachedPlaneModel: THREE.Group | null = null;
+const loader = new GLTFLoader();
+loader.load('/models/plane_a340.glb', (gltf) => {
+    cachedPlaneModel = gltf.scene;
+    cachedPlaneModel.scale.set(0.003, 0.003, 0.003);
+    // Add a subtle muddy yellow tint to the plane
+    const tint = new THREE.Color('#b8960c');
+    cachedPlaneModel.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+            const mesh = child as THREE.Mesh;
+            const mat = mesh.material as THREE.MeshStandardMaterial;
+            if (mat.color) {
+                mat.color.lerp(tint, 0.25);
+            }
+        }
+    });
+});
+
+// --- Arc curve replication helpers (matches three-globe internals exactly) ---
+
+const GLOBE_RADIUS = 100;
+
+function polar2Cartesian(lat: number, lng: number, relAltitude: number = 0): THREE.Vector3 {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (90 - lng) * Math.PI / 180;
+    const r = GLOBE_RADIUS * (1 + relAltitude);
+    const phiSin = Math.sin(phi);
+    return new THREE.Vector3(
+        r * phiSin * Math.cos(theta),
+        r * Math.cos(phi),
+        r * phiSin * Math.sin(theta)
+    );
+}
+
+function geoInterpolate(
+    a: [number, number],
+    b: [number, number]
+): ((t: number) => [number, number]) & { distance: number } {
+    const toRad = Math.PI / 180;
+    const toDeg = 180 / Math.PI;
+    const x0 = a[0] * toRad, y0 = a[1] * toRad;
+    const x1 = b[0] * toRad, y1 = b[1] * toRad;
+    const cy0 = Math.cos(y0), sy0 = Math.sin(y0);
+    const cy1 = Math.cos(y1), sy1 = Math.sin(y1);
+    const kx0 = cy0 * Math.cos(x0), ky0 = cy0 * Math.sin(x0);
+    const kx1 = cy1 * Math.cos(x1), ky1 = cy1 * Math.sin(x1);
+    const haversin = (x: number) => { const s = Math.sin(x / 2); return s * s; };
+    const d = 2 * Math.asin(Math.sqrt(
+        haversin(y1 - y0) + cy0 * cy1 * haversin(x1 - x0)
+    ));
+    const k = Math.sin(d);
+    const interpolate = (d
+        ? (t: number): [number, number] => {
+            const B = Math.sin(t *= d) / k;
+            const A = Math.sin(d - t) / k;
+            const x = A * kx0 + B * kx1;
+            const y = A * ky0 + B * ky1;
+            const z = A * sy0 + B * sy1;
+            return [
+                Math.atan2(y, x) * toDeg,
+                Math.atan2(z, Math.sqrt(x * x + y * y)) * toDeg
+            ];
+        }
+        : (): [number, number] => [x0 * toDeg, y0 * toDeg]
+    ) as ((t: number) => [number, number]) & { distance: number };
+    interpolate.distance = d;
+    return interpolate;
+}
+
+function buildArcCurve(
+    startLat: number, startLng: number,
+    endLat: number, endLng: number
+): THREE.CubicBezierCurve3 {
+    const startPnt: [number, number] = [startLng, startLat];
+    const endPnt: [number, number] = [endLng, endLat];
+    const interpolate = geoInterpolate(startPnt, endPnt);
+    const altitude = interpolate.distance / 2 * 0.5;
+    const cpAlt = altitude * 1.5;
+    const m1 = interpolate(0.25);
+    const m2 = interpolate(0.75);
+    const p0 = polar2Cartesian(startLat, startLng, 0);
+    const p1 = polar2Cartesian(m1[1], m1[0], cpAlt);
+    const p2 = polar2Cartesian(m2[1], m2[0], cpAlt);
+    const p3 = polar2Cartesian(endLat, endLng, 0);
+    return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
+}
+
 export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
     const globeRef = useRef<any>(null);
     const [globeReady, setGlobeReady] = useState(false);
-    const [flightProgress, setFlightProgress] = useState(0); // 0 to 1
+    const [isFlying, setIsFlying] = useState(false);
+    const planeObjRef = useRef<THREE.Group | null>(null);
+    const arcCurveRef = useRef<THREE.CubicBezierCurve3 | null>(null);
+    const trailLineRef = useRef<Line2 | null>(null);
     const { width } = useWindowSize();
+
+    const TRAIL_SEGMENTS = 200;
 
     // Responsive globe sizing
     const globeSize = useMemo(() => {
@@ -39,82 +128,148 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         let timeoutId1: NodeJS.Timeout;
         let animationFrameId: number;
 
+        // Remove previous trail line from scene
+        if (trailLineRef.current) {
+            const scene = globeRef.current.scene();
+            scene.remove(trailLineRef.current);
+            trailLineRef.current.geometry.dispose();
+            (trailLineRef.current.material as THREE.Material).dispose();
+            trailLineRef.current = null;
+        }
+
         if (origin && origin.lat && origin.lng) {
             // Reset plane animation
-            setFlightProgress(0);
+            setIsFlying(false);
 
             // STEP 1: Smoothly rotate and zoom completely into the selected country
             if (typeof globeRef.current.pointOfView === 'function') {
-                globeRef.current.pointOfView({ lat: origin.lat, lng: origin.lng, altitude: 0.8 }, 3000); // 3 seconds, slower
+                globeRef.current.pointOfView({ lat: origin.lat, lng: origin.lng, altitude: 0.8 }, 3000);
             }
 
             // STEP 2: After a slight pause, pan smoothly to Sri Lanka exactly in sync with the plane
             timeoutId1 = setTimeout(() => {
-                if (!globeRef.current) return; // Safety check
+                if (!globeRef.current) return;
+
+                setIsFlying(true); // Show the plane (single re-render)
+
+                const curve = arcCurveRef.current;
+                if (!curve) return;
+
+                // Create the dashed trail line (fat line for visibility)
+                const positions: number[] = [];
+                for (let i = 0; i <= TRAIL_SEGMENTS; i++) {
+                    const pt = curve.getPoint(i / TRAIL_SEGMENTS);
+                    positions.push(pt.x, pt.y, pt.z);
+                }
+
+                const trailGeometry = new LineGeometry();
+                trailGeometry.setPositions(positions);
+
+                const trailMaterial = new LineMaterial({
+                    color: 0x10b981,
+                    linewidth: 3,
+                    dashed: true,
+                    dashSize: 3,
+                    gapSize: 2,
+                    dashScale: 1,
+                    resolution: new THREE.Vector2(globeSize, globeSize),
+                });
+
+                const trailLine = new Line2(trailGeometry, trailMaterial);
+                trailLine.computeLineDistances();
+                trailLine.geometry.instanceCount = 0; // Start fully hidden
+                trailLineRef.current = trailLine;
+
+                const scene = globeRef.current.scene();
+                scene.add(trailLine);
 
                 // Animate the camera tracking to zoom out and show the full world path
                 if (typeof globeRef.current.pointOfView === 'function') {
-                    // Zoom out fully to see the whole path, slightly more zoomed out
                     const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
                     const midLng = (origin.lng + SRI_LANKA_GEO.lng) / 2;
                     const dist = calculateDistanceKm(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
                     const alt = Math.max(1.8, Math.min(2.2, dist / 2500));
-                    globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude: alt }, 7000); // Track plane over 7 seconds
+                    globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude: alt }, 7000);
                 }
 
-                // Animate the airplane flying smoothly
+                // Animate the airplane directly via Three.js (no React re-renders)
                 const startTime = performance.now();
-                const flightDuration = 7000; // Plane takes 7 seconds
+                const flightDuration = 7000;
 
                 const animatePlane = (time: number) => {
-                    const elapsed = time - startTime;
-                    // Modulo ensures it loops 0->1 repeatedly
-                    const rawProgress = (elapsed % flightDuration) / flightDuration;
+                    const obj = planeObjRef.current;
 
-                    // Smooth easing (easeInOutQuad) for a realistic flight speed
-                    const progress = rawProgress < 0.5
-                        ? 2 * rawProgress * rawProgress
-                        : 1 - Math.pow(-2 * rawProgress + 2, 2) / 2;
+                    if (curve && obj) {
+                        const elapsed = time - startTime;
+                        const rawProgress = (elapsed % flightDuration) / flightDuration;
 
-                    setFlightProgress(progress);
+                        const progress = rawProgress < 0.5
+                            ? 2 * rawProgress * rawProgress
+                            : 1 - Math.pow(-2 * rawProgress + 2, 2) / 2;
 
-                    // Continuously request next frame
+                        // Move the plane directly on the Bezier arc curve
+                        const position = curve.getPoint(progress);
+                        obj.position.copy(position);
+
+                        obj.up.copy(position).normalize();
+
+                        const tangent = curve.getTangent(progress);
+                        const lookTarget = position.clone().add(tangent);
+                        obj.lookAt(lookTarget);
+
+                        // Progressively reveal the dashed trail behind the plane
+                        if (trailLineRef.current) {
+                            const visibleSegments = Math.floor(progress * TRAIL_SEGMENTS);
+                            trailLineRef.current.geometry.instanceCount = visibleSegments;
+                        }
+                    }
+
                     animationFrameId = requestAnimationFrame(animatePlane);
                 };
                 animationFrameId = requestAnimationFrame(animatePlane);
 
-            }, 3500); // 3000ms zoom + 500ms slight pause before takeoff
+            }, 3500);
 
         } else {
             // Default view
-            setFlightProgress(0);
+            setIsFlying(false);
             if (typeof globeRef.current.pointOfView === 'function') {
                 globeRef.current.pointOfView({ lat: 10, lng: 80, altitude: 2.5 }, 2000);
             }
         }
 
-        // Re-enable manual zoom and rotation so the user can explore while plane loops
+        // Enable smooth zoom and rotation
         const controls = globeRef.current.controls && globeRef.current.controls();
         if (controls) {
             controls.enableZoom = true;
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.1;
+            controls.zoomSpeed = 0.8;
         }
 
         return () => {
             if (timeoutId1) clearTimeout(timeoutId1);
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            // Clean up trail line
+            if (trailLineRef.current && globeRef.current) {
+                const scene = globeRef.current.scene();
+                scene.remove(trailLineRef.current);
+                trailLineRef.current.geometry.dispose();
+                (trailLineRef.current.material as THREE.Material).dispose();
+                trailLineRef.current = null;
+            }
         };
     }, [origin, globeReady]);
 
-    // Data for the animated flight path arc
-    const arcsData: ArcData[] = useMemo(() => {
-        if (!origin) return [];
-        return [{
-            startLat: origin.lat,
-            startLng: origin.lng,
-            endLat: SRI_LANKA_GEO.lat,
-            endLng: SRI_LANKA_GEO.lng,
-            color: '#10b981' // Primary aesthetic color (emerald glow)
-        }];
+    // Pre-compute the Bezier curve that matches the arc's internal curve
+    const arcCurve = useMemo(() => {
+        if (!origin) {
+            arcCurveRef.current = null;
+            return null;
+        }
+        const curve = buildArcCurve(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
+        arcCurveRef.current = curve;
+        return curve;
     }, [origin]);
 
 
@@ -135,7 +290,7 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
             {/* Ambient glow behind globe */}
             <div className="absolute inset-0 bg-primary/20 blur-[100px] w-full h-full rounded-full z-0 transform scale-75 opacity-50" />
 
-            <div className="relative z-10 cursor-grab active:cursor-grabbing">
+            <div className="relative z-10 cursor-grab active:cursor-grabbing rounded-full overflow-hidden">
                 <Globe
                     ref={globeRef}
                     onGlobeReady={() => setGlobeReady(true)}
@@ -145,81 +300,21 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                     globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
                     bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
 
-                    // Arc configuration
-                    arcsData={arcsData}
-                    arcColor="color"
-                    arcDashLength={0.05} // Small dashed lines
-                    arcDashGap={0.05}    // Gap between dashes
-                    arcDashInitialGap={0}
-                    arcDashAnimateTime={7000} // The dashes flow at the exact same overall speed as the plane
-                    arcsTransitionDuration={0}
-                    arcStroke={0.5}
-
 
                     // Custom Layer: 3D Airplane
-                    customLayerData={origin && flightProgress > 0 ? [origin] : []}
+                    customLayerData={origin && isFlying ? [origin] : []}
                     customThreeObject={() => {
-                        // Create a tiny, stylized airplane using core Three primitives
-                        const group = new THREE.Group();
-
-                        // Fuselage (Body) - white
-                        const fuselageGeometry = new THREE.ConeGeometry(0.5, 3, 8);
-                        fuselageGeometry.rotateX(Math.PI / 2); // Point forward
-                        const fuselageMaterial = new THREE.MeshLambertMaterial({ color: '#ffffff' });
-                        const fuselage = new THREE.Mesh(fuselageGeometry, fuselageMaterial);
-                        group.add(fuselage);
-
-                        // Wings - gold/accent
-                        const wingsGeometry = new THREE.BoxGeometry(3.5, 0.1, 0.8);
-                        wingsGeometry.translate(0, 0, -0.2); // Move back slightly
-                        const wingsMaterial = new THREE.MeshLambertMaterial({ color: '#f59e0b' }); // Emerald green: #10b981, Amber: #f59e0b
-                        const wings = new THREE.Mesh(wingsGeometry, wingsMaterial);
-                        group.add(wings);
-
-                        // Tail - gold/accent
-                        const tailGeometry = new THREE.BoxGeometry(1.2, 1, 0.4);
-                        tailGeometry.translate(0, 0.5, -1.2);
-                        const tail = new THREE.Mesh(tailGeometry, wingsMaterial);
-                        group.add(tail);
-
-                        // Scale the entire plane extremely small so it fits the globe
-                        group.scale.set(1.5, 1.5, 1.5);
-
-                        return group;
+                        const wrapper = new THREE.Group();
+                        if (cachedPlaneModel) {
+                            const model = cachedPlaneModel.clone();
+                            model.rotation.set(0, -Math.PI / 2, 0);
+                            wrapper.add(model);
+                        }
+                        planeObjRef.current = wrapper;
+                        return wrapper;
                     }}
-                    customThreeObjectUpdate={(obj: any) => {
-                        if (!origin || !globeRef.current) return;
-
-                        // 1. Calculate current lat/lng via spherical interpolation (Slerp)
-                        // This ensures the plane perfectly tracks the curved arc across the globe
-                        const startVec = globeRef.current.getCoords(origin.lat, origin.lng, 0);
-                        const endVec = globeRef.current.getCoords(SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng, 0);
-
-                        // Convert coordinates into normalized vectors for Quaternions
-                        const v1 = new THREE.Vector3(startVec.x, startVec.y, startVec.z).normalize();
-                        const v2 = new THREE.Vector3(endVec.x, endVec.y, endVec.z).normalize();
-
-                        const currentVec = v1.clone().lerp(v2, flightProgress).normalize();
-
-                        // 2. Add an altitude curve (parabola) so the plane 'flies' off the surface
-                        // Peak altitude happens at progress 0.5 (midpoint)
-                        const peakAltitude = 0.2; // How high it flies off the globe
-                        const altitudeProgress = Math.sin(flightProgress * Math.PI) * peakAltitude;
-
-                        // Calculate the actual World X/Y/Z position given the sphere radius + altitude
-                        // Assumes the globe has a radius of 100 units
-                        const radius = 100 * (1 + altitudeProgress);
-                        currentVec.multiplyScalar(radius);
-
-                        obj.position.copy(currentVec);
-
-                        // 3. Rotate the plane so it faces the destination AND stays upright
-                        // Calculate a "forward" direction slightly ahead on the curve
-                        const lookAheadVec = v1.clone().lerp(v2, Math.min(1, flightProgress + 0.01)).normalize().multiplyScalar(radius);
-                        obj.lookAt(lookAheadVec);
-
-                        // Ensure "up" is always pointing away from the center of the earth
-                        obj.up.copy(currentVec).normalize();
+                    customThreeObjectUpdate={() => {
+                        // Animation is handled directly in requestAnimationFrame loop
                     }}
 
                     // Rings configuration (highlight origin)
