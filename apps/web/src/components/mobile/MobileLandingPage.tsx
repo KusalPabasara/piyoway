@@ -1,0 +1,527 @@
+'use client';
+import React from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import {
+    MapPin, ArrowRight, Search, Waves, Landmark, PawPrint, Mountain,
+    UtensilsCrossed, Star, Plane, Quote, Sun, Flame, Umbrella, TreePine, Compass,
+    Calendar
+} from 'lucide-react';
+import { ImageWithFallback } from '../common/ImageWithFallback';
+import { FEATURED_EXPERIENCES, UNIQUE_EXPERIENCES } from '../../data/experiences';
+import { REGIONS } from '../../data/regions';
+import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '../../data/home';
+import { CATEGORIES } from '../../data/categories';
+import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
+import { MobileBottomNav } from './MobileBottomNav';
+
+const STAT_ICONS: Record<string, React.ReactNode> = {
+    Landmark: <Landmark className="w-5 h-5" />,
+    Waves: <Waves className="w-5 h-5" />,
+    Droplets: <Waves className="w-5 h-5" />,
+    Clock: <Calendar className="w-5 h-5" />,
+};
+
+const CATEGORY_ICONS: Record<string, React.ReactNode> = {
+    Umbrella: <Umbrella className="w-6 h-6" />,
+    Landmark: <Landmark className="w-6 h-6" />,
+    TreePine: <TreePine className="w-6 h-6" />,
+    Compass: <Compass className="w-6 h-6" />,
+};
+
+const SPICE_COLORS: Record<string, string> = {
+    Mild: 'bg-green-500/80',
+    Medium: 'bg-yellow-500/80',
+    'Medium-Hot': 'bg-orange-500/80',
+    Hot: 'bg-red-500/80',
+};
+
+function getGreeting(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+}
+
+const QUICK_ACTIONS = [
+    { label: 'Beaches', icon: Waves, category: 'beaches' },
+    { label: 'Heritage', icon: Landmark, category: 'heritage' },
+    { label: 'Wildlife', icon: PawPrint, category: 'nature' },
+    { label: 'Mountains', icon: Mountain, category: 'nature' },
+    { label: 'Food', icon: UtensilsCrossed, category: 'experience' },
+];
+
+const fadeInUp = {
+    initial: { opacity: 0, y: 24 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-40px' as any },
+    transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
+};
+
+export const MobileLandingPage = () => {
+    return (
+        <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans">
+            {/* ─── Premium App Bar ─── */}
+            <div className="sticky top-0 z-40 bg-white/70 backdrop-blur-2xl px-5 py-3.5 flex items-center justify-between border-b border-white shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+                <div className="flex flex-col">
+                    <h1 className="text-2xl font-black text-primary font-display tracking-tight leading-none">Piyoway.</h1>
+                    <p className="text-[9px] text-base-content/40 uppercase tracking-widest font-bold mt-0.5">Explore Sri Lanka</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <button className="w-9 h-9 rounded-full bg-white shadow-soft flex items-center justify-center text-base-content/70 hover:text-primary transition-colors border border-base-200/50">
+                        <Search className="w-4 h-4" />
+                    </button>
+                    <Link href="/profile" className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary p-[2px] shadow-soft">
+                        <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
+                            <span className="text-primary text-xs font-bold font-display">G</span>
+                        </div>
+                    </Link>
+                </div>
+            </div>
+
+            <main className="px-5 py-6 space-y-10">
+
+                {/* ─── 1. Greeting + Quick Actions ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="mb-5">
+                        <h2 className="text-2xl font-black text-base-content font-display tracking-tight">{getGreeting()}!</h2>
+                        <p className="text-sm text-base-content/50 mt-1">Where to next?</p>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 -mx-5 px-5 scrollbar-hide">
+                        {QUICK_ACTIONS.map((action) => {
+                            const Icon = action.icon;
+                            return (
+                                <Link
+                                    key={action.label}
+                                    href={`/explore?category=${action.category}`}
+                                    className="snap-start shrink-0 flex items-center gap-2 bg-white/80 backdrop-blur border border-base-200/50 rounded-2xl px-4 py-3 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] active:scale-95 transition-transform"
+                                >
+                                    <Icon className="w-4 h-4 text-primary/70" />
+                                    <span className="text-sm font-bold text-base-content/70 whitespace-nowrap">{action.label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </motion.section>
+
+                {/* ─── 2. Hero Card ─── */}
+                <motion.section {...fadeInUp} className="relative w-full h-[320px] rounded-[2rem] overflow-hidden shadow-card">
+                    <ImageWithFallback src={HERO_SLIDES[0].image} alt={HERO_SLIDES[0].alt} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                    }} />
+                    <div className="absolute bottom-0 left-0 right-0 p-6 text-white z-10 flex flex-col justify-end h-full">
+                        <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-xl w-fit mb-3">
+                            <Plane className="w-3 h-3 text-secondary" />
+                            The Wonder of Asia
+                        </div>
+                        <h2 className="text-3xl font-black font-display tracking-tight leading-none mb-3">
+                            Find your next<br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">adventure.</span>
+                        </h2>
+                        <Link href="/explore" className="bg-white text-primary text-sm font-bold px-6 py-3.5 rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.12)] flex items-center justify-center gap-2 w-full active:scale-95 transition-transform">
+                            Start Exploring <ArrowRight className="w-4 h-4" />
+                        </Link>
+                    </div>
+                </motion.section>
+
+                {/* ─── 3. Micro Story (Ayubowan) ─── */}
+                <motion.section {...fadeInUp} className="text-center py-2">
+                    <Quote className="w-8 h-8 text-primary/20 mx-auto mb-3 rotate-180" />
+                    <h3 className="text-lg font-black font-display text-base-content tracking-tight mb-2">
+                        Ayubowan &mdash; May you live long.
+                    </h3>
+                    <p className="text-xs text-base-content/50 leading-relaxed max-w-[280px] mx-auto">
+                        A land where ancient kingdoms whisper through ruins, spice-scented breezes drift across golden shores, and every stranger greets you like family.
+                    </p>
+                </motion.section>
+
+                {/* ─── 4. Top Destinations ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Top Destinations</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Where do you want to go?</p>
+                        </div>
+                        <Link href="/explore" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {REGIONS.map((region, i) => (
+                            <motion.div
+                                key={region.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                            >
+                                <Link href={`/explore?region=${region.id}`} className="snap-start shrink-0 w-[200px] relative h-[280px] rounded-3xl overflow-hidden shadow-soft active:scale-95 transition-transform block">
+                                    <ImageWithFallback src={region.image} alt={region.name} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)',
+                                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)'
+                                    }} />
+                                    <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10">
+                                        <h3 className="font-black font-display text-lg tracking-tight mb-0.5">{region.name}</h3>
+                                        <p className="text-[10px] text-white/80 font-medium">{region.subRegions.length} places to explore</p>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 5. Stats Banner ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 -mx-5 px-5 scrollbar-hide">
+                        {STATS.map((stat, i) => (
+                            <motion.div
+                                key={stat.id}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.3, delay: i * 0.08 }}
+                                className="snap-start shrink-0 bg-white rounded-2xl p-4 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.06)] border border-base-200/30 min-w-[140px] text-center"
+                            >
+                                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-2.5 text-primary">
+                                    {STAT_ICONS[stat.icon] || <Landmark className="w-5 h-5" />}
+                                </div>
+                                <div className="text-2xl font-black text-primary font-display leading-none">
+                                    {stat.value.toLocaleString()}{stat.suffix || ''}
+                                </div>
+                                <p className="text-[10px] text-base-content/50 font-bold uppercase tracking-wider mt-1.5 leading-tight">{stat.label}</p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 6. Seasonal Banner ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="bg-gradient-to-r from-secondary/10 to-primary/10 rounded-2xl p-4 flex items-center gap-3 border border-secondary/10">
+                        <div className="w-10 h-10 rounded-xl bg-secondary/15 flex items-center justify-center shrink-0">
+                            <Sun className="w-5 h-5 text-secondary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-base-content">Best Time to Visit</p>
+                            <p className="text-[11px] text-base-content/50 leading-relaxed mt-0.5">Peak season on the South Coast! Perfect for surfing &amp; whale watching.</p>
+                        </div>
+                        <Link href="/explore?region=south" className="shrink-0">
+                            <ArrowRight className="w-4 h-4 text-secondary" />
+                        </Link>
+                    </div>
+                </motion.section>
+
+                {/* ─── 7. Featured Experiences ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Featured</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Handpicked experiences</p>
+                        </div>
+                        <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
+                    </div>
+                    <div className="flex flex-col gap-4">
+                        {FEATURED_EXPERIENCES.map((exp, i) => (
+                            <motion.div
+                                key={exp.id}
+                                initial={{ opacity: 0, y: 16 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.08 }}
+                            >
+                                <Link href={`/discover/featured-${exp.id}`} className="flex bg-white rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden h-[140px] border border-white p-2 active:scale-[0.97] transition-transform">
+                                    <div className="w-[124px] shrink-0 relative rounded-2xl overflow-hidden">
+                                        <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover" />
+                                        <div className="absolute top-2 left-2 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-2 py-1 rounded-lg flex items-center gap-0.5">
+                                            <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" /> 4.9
+                                        </div>
+                                    </div>
+                                    <div className="p-3 pl-4 flex flex-col justify-center flex-1">
+                                        <div className="flex items-center gap-1 text-[9px] text-secondary font-bold uppercase tracking-widest mb-1.5">
+                                            <MapPin className="w-3 h-3" /> <span className="truncate">{exp.location}</span>
+                                        </div>
+                                        <h3 className="font-black text-sm leading-snug text-base-content mb-1.5 line-clamp-2 tracking-tight">{exp.name}</h3>
+                                        <p className="text-[11px] text-base-content/50 line-clamp-2 leading-relaxed">{exp.description}</p>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 8. Cultural Events ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Festivals</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Celebrate with Sri Lanka</p>
+                        </div>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {CULTURAL_EVENTS.map((event, i) => (
+                            <motion.div
+                                key={event.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                            >
+                                <div className="snap-start shrink-0 w-[220px] relative h-[300px] rounded-3xl overflow-hidden shadow-soft">
+                                    <ImageWithFallback src={event.image} alt={event.title} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                                    }} />
+                                    {event.date && (
+                                        <div className="absolute top-3 left-3 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[9px] font-bold px-2.5 py-1 rounded-xl z-10">
+                                            {event.date}
+                                        </div>
+                                    )}
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                                        <div className="flex items-center gap-1 text-[9px] text-white/70 font-medium mb-1">
+                                            <MapPin className="w-3 h-3" /> {event.location}
+                                        </div>
+                                        <h3 className="font-black font-display text-base tracking-tight mb-1">{event.title}</h3>
+                                        <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{event.shortDescription}</p>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 9. Unique Experiences (Bucket List) ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Bucket List</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Only in Sri Lanka</p>
+                        </div>
+                        <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {UNIQUE_EXPERIENCES.map((exp, i) => (
+                            <motion.div
+                                key={exp.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                            >
+                                <Link href={`/discover/${exp.id}`} className="snap-start shrink-0 w-[200px] relative h-[260px] rounded-3xl overflow-hidden shadow-soft active:scale-95 transition-transform block">
+                                    <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                                    }} />
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                                        <div className="flex items-center gap-1 text-[9px] text-white/70 font-medium mb-1">
+                                            <MapPin className="w-3 h-3" /> {exp.location}
+                                        </div>
+                                        <h3 className="font-black font-display text-base tracking-tight mb-0.5">{exp.name}</h3>
+                                        <p className="text-[10px] text-white/60 italic">{exp.tagline}</p>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 10. Cuisine Showcase ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Flavours</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Sri Lankan Cuisine</p>
+                        </div>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {SRI_LANKAN_CUISINE.slice(0, 6).map((dish, i) => (
+                            <motion.div
+                                key={dish.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                            >
+                                <div className="snap-start shrink-0 w-[200px] relative h-[260px] rounded-3xl overflow-hidden shadow-soft">
+                                    <ImageWithFallback src={dish.image} alt={dish.title} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                                    }} />
+                                    {dish.spiceLevel && (
+                                        <div className={`absolute top-3 left-3 ${SPICE_COLORS[dish.spiceLevel] || 'bg-gray-500/80'} backdrop-blur-md text-white text-[9px] font-bold px-2.5 py-1 rounded-xl z-10 flex items-center gap-1`}>
+                                            <Flame className="w-3 h-3" /> {dish.spiceLevel}
+                                        </div>
+                                    )}
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                                        <p className="text-[9px] text-secondary font-bold uppercase tracking-widest mb-1">{dish.region || dish.location}</p>
+                                        <h3 className="font-black font-display text-base tracking-tight mb-0.5">{dish.title}</h3>
+                                        <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{dish.shortDescription}</p>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 11. Faces of Sri Lanka (Human Connection) ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="text-center mb-5">
+                        <h2 className="text-xl font-black text-base-content font-display tracking-tight">Faces of Sri Lanka</h2>
+                        <p className="text-xs text-base-content/50 mt-0.5">People of the island</p>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {LOCALS.map((local, i) => (
+                            <motion.div
+                                key={local.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.08 }}
+                                className="snap-start shrink-0 w-[240px] bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-base-200/30 text-center"
+                            >
+                                <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-3 border-2 border-primary/20">
+                                    <ImageWithFallback src={local.image} alt={local.name} className="w-full h-full object-cover" />
+                                </div>
+                                <Quote className="w-5 h-5 text-primary/20 mx-auto mb-2 rotate-180" />
+                                <p className="text-xs text-base-content/70 italic leading-relaxed mb-3 line-clamp-3">&ldquo;{local.quote}&rdquo;</p>
+                                <div className="border-t border-base-200/50 pt-3">
+                                    <p className="text-sm font-bold text-base-content">{local.name}</p>
+                                    <p className="text-[10px] text-base-content/50">{local.role} &middot; {local.location}</p>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 12. Seasonal Highlights ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">When to Go</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Seasonal highlights</p>
+                        </div>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {SEASONAL_HIGHLIGHTS.map((season, i) => (
+                            <motion.div
+                                key={season.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                            >
+                                <div className="snap-start shrink-0 w-[220px] relative h-[280px] rounded-3xl overflow-hidden shadow-soft">
+                                    <ImageWithFallback src={season.image} alt={season.name} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                                    }} />
+                                    <div className="absolute top-3 left-3 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[9px] font-bold px-2.5 py-1 rounded-xl z-10">
+                                        {season.months}
+                                    </div>
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                                        <h3 className="font-black font-display text-base tracking-tight mb-1">{season.name}</h3>
+                                        <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{season.description}</p>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 13. Browse Categories ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="text-center mb-5">
+                        <h2 className="text-xl font-black text-base-content font-display tracking-tight">Explore by Category</h2>
+                        <p className="text-xs text-base-content/50 mt-0.5">Find what excites you</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        {CATEGORIES.map((cat, i) => (
+                            <motion.div
+                                key={cat.id}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.3, delay: i * 0.06 }}
+                            >
+                                <Link
+                                    href={`/explore?category=${cat.id}`}
+                                    className="flex flex-col items-center gap-2 bg-white rounded-2xl p-5 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.06)] border border-base-200/30 active:scale-95 transition-transform"
+                                >
+                                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                                        {CATEGORY_ICONS[cat.icon] || <Compass className="w-6 h-6" />}
+                                    </div>
+                                    <span className="text-sm font-bold text-base-content">{cat.name}</span>
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 14. Traveler Reviews ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Travelers Say</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Real stories, real adventures</p>
+                        </div>
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                        {TESTIMONIALS.map((review, i) => (
+                            <motion.div
+                                key={review.id}
+                                initial={{ opacity: 0, x: 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                                className="snap-start shrink-0 w-[260px] bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-base-200/30"
+                            >
+                                <div className="flex items-center gap-3 mb-3">
+                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-base-200 shrink-0 relative">
+                                        <ImageWithFallback src={review.avatar} alt={review.name} className="w-full h-full object-cover" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-bold text-base-content truncate">{review.name}</p>
+                                        <p className="text-[10px] text-base-content/50 font-medium">{review.country}</p>
+                                    </div>
+                                </div>
+                                <p className="text-xs text-base-content/70 leading-relaxed line-clamp-4 mb-3">&ldquo;{review.quote}&rdquo;</p>
+                                <div className="flex gap-0.5">
+                                    {Array.from({ length: 5 }).map((_, idx) => (
+                                        <Star
+                                            key={idx}
+                                            className={`w-3.5 h-3.5 ${idx < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-base-content/15'}`}
+                                        />
+                                    ))}
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </motion.section>
+
+                {/* ─── 15. Plan Trip CTA ─── */}
+                <motion.section {...fadeInUp}>
+                    <div className="bg-gradient-to-br from-primary via-primary to-accent rounded-3xl p-6 text-white text-center shadow-[0_12px_40px_-12px_rgba(14,77,100,0.4)]">
+                        <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-4">
+                            <Plane className="w-6 h-6 text-white" />
+                        </div>
+                        <h3 className="text-xl font-black font-display tracking-tight mb-2">Ready to plan?</h3>
+                        <p className="text-sm text-white/70 mb-5 max-w-[240px] mx-auto leading-relaxed">Build your personalized Sri Lanka itinerary in minutes.</p>
+                        <Link
+                            href="/planner"
+                            className="inline-flex items-center gap-2 bg-white text-primary font-bold text-sm px-6 py-3.5 rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.1)] active:scale-95 transition-transform"
+                        >
+                            Start Planning <ArrowRight className="w-4 h-4" />
+                        </Link>
+                    </div>
+                </motion.section>
+
+            </main>
+
+            <MobileBottomNav />
+        </div>
+    );
+};
