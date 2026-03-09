@@ -12,6 +12,7 @@ import { CountryGeoData, SRI_LANKA_GEO, calculateDistanceKm } from '../../lib/ge
 
 type TravelGlobeProps = {
     origin?: CountryGeoData;
+    originName?: string;
 };
 
 // Preload the GLB model once (module-level cache)
@@ -102,7 +103,7 @@ function buildArcCurve(
     return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
 }
 
-export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
+export default function TravelGlobeInner({ origin, originName }: TravelGlobeProps) {
     const globeRef = useRef<any>(null);
     const [globeReady, setGlobeReady] = useState(false);
     const [isFlying, setIsFlying] = useState(false);
@@ -113,19 +114,29 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
 
     const TRAIL_SEGMENTS = 200;
 
-    // Responsive globe sizing
+    // Responsive globe sizing — full screen width canvas
     const globeSize = useMemo(() => {
-        if (!width) return 600;
-        if (width < 768) return width - 32; // Mobile
-        if (width < 1024) return 500; // Tablet
-        return Math.min(width * 0.45, 650); // Desktop
+        return width || 1200;
     }, [width]);
 
     // Camera animation when origin changes (or when globe first becomes ready)
     useEffect(() => {
         if (!globeReady || !globeRef.current) return;
 
+        // Shift the camera view so the globe sphere renders on the right side of the canvas
+        const camera = globeRef.current.camera();
+        if (camera) {
+            camera.fov = 85;
+            // setViewOffset shifts what part of the scene the camera shows:
+            // by offsetting X negatively, the globe appears shifted to the right
+            const offsetX = Math.round(globeSize * 0.2);
+            const offsetY = Math.round(globeSize * -0.01);
+            camera.setViewOffset(globeSize, globeSize, -offsetX, offsetY, globeSize, globeSize);
+            camera.updateProjectionMatrix();
+        }
+
         let timeoutId1: NodeJS.Timeout;
+        let timeoutId2: NodeJS.Timeout;
         let animationFrameId: number;
 
         // Remove previous trail line from scene
@@ -140,6 +151,13 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         if (origin && origin.lat && origin.lng) {
             // Reset plane animation
             setIsFlying(false);
+
+            // Disable controls during animations to prevent OrbitControls-vs-tween fight
+            const controls = globeRef.current.controls?.();
+            if (controls) {
+                controls.enableRotate = false;
+                controls.enableZoom = false;
+            }
 
             // STEP 1: Smoothly rotate and zoom completely into the selected country
             if (typeof globeRef.current.pointOfView === 'function') {
@@ -183,18 +201,18 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                 const scene = globeRef.current.scene();
                 scene.add(trailLine);
 
-                // Animate the camera tracking to zoom out and show the full world path
-                if (typeof globeRef.current.pointOfView === 'function') {
-                    const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
-                    const midLng = (origin.lng + SRI_LANKA_GEO.lng) / 2;
-                    const dist = calculateDistanceKm(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
-                    const alt = Math.max(1.8, Math.min(2.2, dist / 2500));
-                    globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude: alt }, 7000);
-                }
+                // Build a geo-interpolator to track camera lat/lng with the plane
+                const geoInterp = geoInterpolate(
+                    [origin.lng, origin.lat],
+                    [SRI_LANKA_GEO.lng, SRI_LANKA_GEO.lat]
+                );
+                const dist = calculateDistanceKm(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
+                const maxAlt = Math.max(1.8, Math.min(2.2, dist / 2500));
 
                 // Animate the airplane directly via Three.js (no React re-renders)
                 const startTime = performance.now();
                 const flightDuration = 7000;
+                let firstPassDone = false;
 
                 const animatePlane = (time: number) => {
                     const obj = planeObjRef.current;
@@ -203,9 +221,12 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                         const elapsed = time - startTime;
                         const rawProgress = (elapsed % flightDuration) / flightDuration;
 
-                        const progress = rawProgress < 0.5
+                        const easedProgress = rawProgress < 0.5
                             ? 2 * rawProgress * rawProgress
                             : 1 - Math.pow(-2 * rawProgress + 2, 2) / 2;
+
+                        // Clamp progress so the plane starts/ends above the globe surface, not inside it
+                        const progress = 0.03 + easedProgress * 0.94;
 
                         // Move the plane directly on the Bezier arc curve
                         const position = curve.getPoint(progress);
@@ -219,8 +240,47 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
 
                         // Progressively reveal the dashed trail behind the plane
                         if (trailLineRef.current) {
-                            const visibleSegments = Math.floor(progress * TRAIL_SEGMENTS);
+                            const visibleSegments = Math.floor(easedProgress * TRAIL_SEGMENTS);
                             trailLineRef.current.geometry.instanceCount = visibleSegments;
+                        }
+
+                        // Track camera with the plane only on the first pass
+                        if (!firstPassDone) {
+                            const firstPassProgress = Math.min(elapsed / flightDuration, 1.0);
+                            if (globeRef.current && typeof globeRef.current.pointOfView === 'function') {
+                                const [camLng, camLat] = geoInterp(firstPassProgress);
+                                const altProgress = 1 - Math.abs(firstPassProgress - 0.5) * 2;
+                                const camAlt = 0.8 + (maxAlt - 0.8) * altProgress;
+                                globeRef.current.pointOfView({ lat: camLat, lng: camLng, altitude: camAlt }, 0);
+                            }
+
+                            if (elapsed >= flightDuration) {
+                                firstPassDone = true;
+                                // Zoom out: camera above the path looking down
+                                if (globeRef.current && typeof globeRef.current.pointOfView === 'function') {
+                                    const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
+                                    const midLng = (origin.lng + SRI_LANKA_GEO.lng) / 2;
+                                    // Shift 30% of lat span toward origin for elevated top-down angle
+                                    const latSpan = Math.abs(origin.lat - SRI_LANKA_GEO.lat);
+                                    const direction = origin.lat >= SRI_LANKA_GEO.lat ? 1 : -1;
+                                    const camLat = Math.max(-85, Math.min(85, midLat + latSpan * 0.3 * direction));
+                                    // Boost altitude for large longitude spans (e.g. Canada) so both endpoints stay visible
+                                    const lngDiff = Math.abs(origin.lng - SRI_LANKA_GEO.lng);
+                                    const effectiveLngDiff = lngDiff > 180 ? 360 - lngDiff : lngDiff;
+                                    const altBoost = effectiveLngDiff > 100 ? (effectiveLngDiff - 100) * 0.015 : 0;
+                                    globeRef.current.pointOfView({ lat: camLat, lng: midLng, altitude: maxAlt + altBoost }, 2000);
+                                }
+                                // Re-enable controls after zoom-out completes
+                                timeoutId2 = setTimeout(() => {
+                                    const ctrl = globeRef.current?.controls?.();
+                                    if (ctrl) {
+                                        ctrl.enableRotate = true;
+                                        ctrl.enableZoom = true;
+                                        ctrl.rotateSpeed = Math.max(0.6, ctrl.rotateSpeed);
+                                        ctrl.update();
+                                    }
+                                }, 2100);
+                            }
                         }
                     }
 
@@ -233,22 +293,38 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         } else {
             // Default view
             setIsFlying(false);
+            const controls = globeRef.current.controls?.();
+            if (controls) {
+                controls.enableRotate = false;
+                controls.enableZoom = false;
+            }
             if (typeof globeRef.current.pointOfView === 'function') {
                 globeRef.current.pointOfView({ lat: 10, lng: 80, altitude: 2.5 }, 2000);
+                timeoutId2 = setTimeout(() => {
+                    const ctrl = globeRef.current?.controls?.();
+                    if (ctrl) {
+                        ctrl.enableRotate = true;
+                        ctrl.enableZoom = true;
+                        ctrl.rotateSpeed = Math.max(0.6, ctrl.rotateSpeed);
+                        ctrl.update();
+                    }
+                }, 2100);
             }
         }
 
-        // Enable smooth zoom and rotation
-        const controls = globeRef.current.controls && globeRef.current.controls();
-        if (controls) {
-            controls.enableZoom = true;
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.1;
-            controls.zoomSpeed = 0.8;
+        // Configure damping (rotation/zoom enable is managed by tween lifecycle above)
+        const ctrlSetup = globeRef.current.controls?.();
+        if (ctrlSetup) {
+            ctrlSetup.enableDamping = true;
+            ctrlSetup.dampingFactor = 0.1;
+            ctrlSetup.zoomSpeed = 0.8;
+            ctrlSetup.minDistance = 200;  // Prevent zooming in so close the globe clips
+            ctrlSetup.maxDistance = 600;  // Prevent zooming too far out
         }
 
         return () => {
             if (timeoutId1) clearTimeout(timeoutId1);
+            if (timeoutId2) clearTimeout(timeoutId2);
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
             // Clean up trail line
             if (trailLineRef.current && globeRef.current) {
@@ -284,13 +360,24 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         return rings;
     }, [origin]);
 
+    // Data for beautiful location markers
+    const markersData = useMemo(() => {
+        const markers: { lat: number; lng: number; color: string; glowColor: string; label: string }[] = [
+            { lat: SRI_LANKA_GEO.lat, lng: SRI_LANKA_GEO.lng, color: '#10b981', glowColor: 'rgba(16,185,129,0.4)', label: 'Sri Lanka' }
+        ];
+        if (origin) {
+            markers.push({ lat: origin.lat, lng: origin.lng, color: '#f59e0b', glowColor: 'rgba(245,158,11,0.4)', label: originName || 'Origin' });
+        }
+        return markers;
+    }, [origin, originName]);
+
 
     return (
-        <div className="relative flex justify-center items-center w-full touch-none select-none">
+        <div className="relative flex justify-center items-center touch-none select-none" style={{ width: globeSize + 300, height: globeSize + 300 }}>
             {/* Ambient glow behind globe */}
-            <div className="absolute inset-0 bg-primary/20 blur-[100px] w-full h-full rounded-full z-0 transform scale-75 opacity-50" />
+            <div className="absolute inset-0 bg-primary/20 blur-[100px] w-full h-full rounded-full z-0 transform scale-75 opacity-50 pointer-events-none" />
 
-            <div className="relative z-10 cursor-grab active:cursor-grabbing rounded-full overflow-hidden">
+            <div className="relative z-10 cursor-grab active:cursor-grabbing">
                 <Globe
                     ref={globeRef}
                     onGlobeReady={() => setGlobeReady(true)}
@@ -323,6 +410,49 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                     ringMaxRadius="maxR"
                     ringPropagationSpeed="propagationSpeed"
                     ringRepeatPeriod="repeatPeriod"
+
+                    // Beautiful location markers
+                    htmlElementsData={markersData}
+                    htmlLat="lat"
+                    htmlLng="lng"
+                    htmlAltitude={0.01}
+                    htmlElement={(d: any) => {
+                        const el = document.createElement('div');
+                        el.style.cssText = `
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            pointer-events: none;
+                            transform: translate(-50%, -100%);
+                        `;
+                        el.innerHTML = `
+                            <div style="
+                                padding: 4px 10px;
+                                background: ${d.color};
+                                color: white;
+                                font-size: 10px;
+                                font-weight: 700;
+                                border-radius: 12px;
+                                white-space: nowrap;
+                                letter-spacing: 0.5px;
+                                text-transform: uppercase;
+                                box-shadow: 0 2px 8px ${d.glowColor};
+                            ">${d.label}</div>
+                        `;
+                        // Add pulse animation style
+                        if (!document.getElementById('marker-pulse-style')) {
+                            const style = document.createElement('style');
+                            style.id = 'marker-pulse-style';
+                            style.textContent = `
+                                @keyframes markerPulse {
+                                    0%, 100% { transform: scale(1); }
+                                    50% { transform: scale(1.3); }
+                                }
+                            `;
+                            document.head.appendChild(style);
+                        }
+                        return el;
+                    }}
                 />
             </div>
         </div>

@@ -58,34 +58,54 @@ export class EssentialsService implements OnModuleInit {
     async getEssentials(country: string): Promise<TravelEssential[]> {
         const prompt = `You are an expert Sri Lankan travel guide. Given a tourist's home country "${country}", return exactly 6 essential travel tips tailored specifically for travelers from this country, in a strict JSON array format.
 The array should contain 6 objects with the following rules:
-- Object 1: id="visa", title="Visa & Entry Rules", icon="FileText". Provide exact ETA visa costs and registration links for this passport.
-- Object 2: id="flights", title="Flights & Travel routes", icon="Train". Provide average flight time to CMB, direct flight availability, and major airlines from ${country}.
-- Object 3: id="currency", title="Currency & Costs", icon="Banknote". Provide approx exchange rate to LKR and a real-world cost reference (e.g. price of a basic local meal in their currency).
-- Object 4: id="embassy", title="Embassy / Assistance", icon="ShieldCheck". Provide the location/contact info of their embassy/consulate in Sri Lanka.
-- Object 5: id="culture", title="Culture & Etiquette", icon="Sun". Provide tipping expectations and cultural norms specific to ${country}'s travelers.
-- Object 6: id="safety", title="Safety & Connectivity", icon="Wifi". Provide general safety + specific phone roaming advice for their major carriers.
+- Object 1: id="visa", title="Visa & Entry", icon="FileText". Provide exact ETA visa costs, passport requirements, and registration links specific to ${country} passport holders.
+- Object 2: id="currency", title="Currency & Payments", icon="Banknote". Provide the current approximate exchange rate from ${country}'s currency to LKR, ATM/card acceptance info, and a real-world cost reference (e.g. price of a local meal).
+- Object 3: id="best-time", title="Best Time to Visit", icon="Sun". Provide the best seasons to visit different parts of Sri Lanka, monsoon info, and any travel timing advice relevant to ${country}'s holidays or weather patterns.
+- Object 4: id="transport", title="Getting Around", icon="Train". Provide local transport options (trains, tuk-tuks, buses, ride-hailing apps), tips for getting around, and any driving/license info relevant to ${country} travelers.
+- Object 5: id="safety", title="Safety Tips", icon="ShieldCheck". Provide general safety advice, common scams to watch for, health precautions, and any specific advisories relevant to ${country} nationals.
+- Object 6: id="connectivity", title="SIM & WiFi", icon="Wifi". Provide tourist SIM card options, 4G/5G coverage info, WiFi availability, and specific phone roaming advice for major carriers from ${country}.
 
 Each object must have:
-- "id": the unique string requested above.
-- "title": the title requested above.
-- "icon": the exact icon string requested above.
+- "id": the exact unique string specified above.
+- "title": the exact title specified above.
+- "icon": the exact icon string specified above.
 - "summary": 1-2 sentences summarizing the point.
 - "details": An array of exactly 3 short bullet points (strings).
 
 Return ONLY the raw JSON array, with no markdown formatting like \`\`\`json.`;
 
+        // Try Gemini first
         if (this.geminiModel) {
             try {
+                this.logger.log(`Calling Gemini for country: ${country}`);
                 const result = await this.geminiModel.generateContent(prompt);
                 const text = result.response.text();
-                return JSON.parse(text);
+                this.logger.log(`Gemini raw response length: ${text.length}`);
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    this.logger.log(`Gemini returned ${parsed.length} essentials`);
+                    return parsed;
+                }
+                // Handle case where Gemini wraps in an object
+                if (parsed && typeof parsed === 'object') {
+                    const arr = Object.values(parsed).find(v => Array.isArray(v));
+                    if (arr && (arr as any[]).length > 0) {
+                        this.logger.log(`Gemini returned wrapped array with ${(arr as any[]).length} essentials`);
+                        return arr as TravelEssential[];
+                    }
+                }
+                this.logger.warn('Gemini returned unexpected format, falling back to Groq');
             } catch (error) {
-                this.logger.error('Gemini error:', error);
+                this.logger.error(`Gemini error for ${country}: ${error instanceof Error ? error.message : error}`);
             }
+        } else {
+            this.logger.warn('Gemini model not initialized (missing GEMINI_API_KEY or @google/generative-ai package)');
         }
 
+        // Fallback to Groq
         if (this.groqClient) {
             try {
+                this.logger.log(`Calling Groq for country: ${country}`);
                 const completion = await this.groqClient.chat.completions.create({
                     model: 'llama-3.3-70b-versatile',
                     messages: [{ role: 'system', content: prompt }],
@@ -93,24 +113,22 @@ Return ONLY the raw JSON array, with no markdown formatting like \`\`\`json.`;
                     response_format: { type: 'json_object' }
                 });
 
-                let reply = completion.choices[0]?.message?.content || '[]';
-                // Groq response format for json_object requires an object, so we might need to handle { "essentials": [...] }
-                try {
-                    const parsed = JSON.parse(reply);
-                    if (Array.isArray(parsed)) return parsed;
-                    if (parsed.essentials && Array.isArray(parsed.essentials)) return parsed.essentials;
-                    // Attempt to find array values
-                    const values = Object.values(parsed).find(v => Array.isArray(v));
-                    if (values) return values as any;
-                    return [];
-                } catch (e) {
-                    return [];
-                }
+                const reply = completion.choices[0]?.message?.content || '[]';
+                this.logger.log(`Groq raw response length: ${reply.length}`);
+                const parsed = JSON.parse(reply);
+                if (Array.isArray(parsed)) return parsed;
+                if (parsed.essentials && Array.isArray(parsed.essentials)) return parsed.essentials;
+                const values = Object.values(parsed).find(v => Array.isArray(v));
+                if (values) return values as TravelEssential[];
+                this.logger.warn('Groq returned unexpected format');
+                return [];
             } catch (error) {
-                this.logger.error('Groq error:', error);
+                this.logger.error(`Groq error for ${country}: ${error instanceof Error ? error.message : error}`);
             }
+        } else {
+            this.logger.warn('Groq client not initialized (missing GROQ_API_KEY)');
         }
 
-        throw new Error("No AI providers available or all failed.");
+        throw new Error("No AI providers available or all providers failed. Check GEMINI_API_KEY and GROQ_API_KEY in .env");
     }
 }
