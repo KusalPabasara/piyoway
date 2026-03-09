@@ -1,13 +1,14 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin, Search, X, ChevronDown } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
 import TravelGlobe from '../../components/home/TravelGlobe';
-import { COUNTRY_COORDINATES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
+import { COUNTRY_COORDINATES, COUNTRY_ISO_CODES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
+import { apiGet } from '../../lib/api-client';
 
 const iconMap: Record<string, React.ReactNode> = {
     FileText: <FileText className="w-6 h-6" />,
@@ -18,10 +19,138 @@ const iconMap: Record<string, React.ReactNode> = {
     Wifi: <Wifi className="w-6 h-6" />,
 };
 
-const COUNTRIES = [
-    "Australia", "Canada", "China", "France", "Germany", "India",
-    "Italy", "Japan", "Russia", "United Kingdom", "United States"
-];
+const COUNTRIES = Object.keys(COUNTRY_COORDINATES).sort();
+
+function getFlagUrl(countryName: string): string {
+    const code = COUNTRY_ISO_CODES[countryName];
+    if (!code) return '';
+    return `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+}
+
+function CountryDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [search, setSearch] = useState('');
+    const dropdownRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const filtered = search
+        ? COUNTRIES.filter(c => c.toLowerCase().includes(search.toLowerCase()))
+        : COUNTRIES;
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+                setIsOpen(false);
+                setSearch('');
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Focus the search input when dropdown opens
+    useEffect(() => {
+        if (isOpen && inputRef.current) {
+            inputRef.current.focus();
+        }
+    }, [isOpen]);
+
+    function selectCountry(c: string) {
+        onChange(c);
+        setIsOpen(false);
+        setSearch('');
+    }
+
+    return (
+        <div ref={dropdownRef} className="relative">
+            {/* Trigger button */}
+            <button
+                type="button"
+                onClick={() => setIsOpen(prev => !prev)}
+                className="w-full bg-base-200/50 border border-base-content/20 text-base-content text-lg rounded-xl pl-12 pr-12 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer hover:bg-base-300 font-medium text-left flex items-center gap-3 relative"
+            >
+                <MapPin className="w-5 h-5 text-primary absolute left-4 top-1/2 -translate-y-1/2" />
+                {value ? (
+                    <>
+                        <span>{value}</span>
+                        <img
+                            src={getFlagUrl(value)}
+                            alt={`${value} flag`}
+                            className="w-7 h-5 object-cover border border-base-content/10 ml-auto"
+                        />
+                    </>
+                ) : (
+                    <span className="text-base-content/50">Select home country...</span>
+                )}
+                <ChevronDown className={`w-5 h-5 text-base-content/50 absolute right-4 top-1/2 -translate-y-1/2 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Dropdown panel */}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute top-full left-0 right-0 mt-2 bg-base-100 border border-base-content/15 rounded-2xl shadow-2xl z-50 overflow-hidden"
+                    >
+                        {/* Search bar */}
+                        <div className="p-3 border-b border-base-200">
+                            <div className="relative">
+                                <Search className="w-4 h-4 text-base-content/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                                <input
+                                    ref={inputRef}
+                                    type="text"
+                                    value={search}
+                                    onChange={e => setSearch(e.target.value)}
+                                    placeholder="Search country..."
+                                    className="w-full bg-base-200/60 border border-base-content/10 rounded-xl pl-9 pr-8 py-2.5 text-sm text-base-content placeholder:text-base-content/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                                />
+                                {search && (
+                                    <button
+                                        onClick={() => setSearch('')}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content/70"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Country list */}
+                        <ul className="max-h-64 overflow-y-auto py-1 scrollbar-thin">
+                            {filtered.length === 0 ? (
+                                <li className="px-4 py-6 text-center text-sm text-base-content/50">
+                                    No countries found
+                                </li>
+                            ) : (
+                                filtered.map(c => (
+                                    <li key={c}>
+                                        <button
+                                            type="button"
+                                            onClick={() => selectCountry(c)}
+                                            className={`w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm font-medium transition-colors hover:bg-primary/8 ${value === c ? 'bg-primary/10 text-primary' : 'text-base-content'}`}
+                                        >
+                                            {value === c && <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
+                                            <span>{c}</span>
+                                            <img
+                                                src={getFlagUrl(c)}
+                                                alt={`${c} flag`}
+                                                className="w-7 h-5 object-cover border border-base-content/10 ml-auto shrink-0"
+                                            />
+                                        </button>
+                                    </li>
+                                ))
+                            )}
+                        </ul>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
 
 function BentoCard({ item, featured = false, country, onAskAI }: { item: typeof TRAVEL_ESSENTIALS[0]; featured?: boolean; country: string; onAskAI: (prompt: string) => void }) {
     if (!item) return null;
@@ -144,14 +273,9 @@ export default function EssentialsPage() {
         const fetchCustomEssentials = async () => {
             setIsLoading(true);
             try {
-                const res = await fetch(`http://localhost:4000/api/v1/essentials?country=${encodeURIComponent(country)}`);
-                if (!res.ok) throw new Error('API Error');
-                const data = await res.json();
-
-                const payload = data.data || data;
-
-                if (Array.isArray(payload) && payload.length > 0) {
-                    setEssentials(payload);
+                const result = await apiGet<typeof TRAVEL_ESSENTIALS>(`/essentials?country=${encodeURIComponent(country)}`);
+                if (Array.isArray(result.data) && result.data.length > 0) {
+                    setEssentials(result.data);
                 } else {
                     setEssentials(TRAVEL_ESSENTIALS);
                 }
@@ -185,7 +309,7 @@ export default function EssentialsPage() {
     const flightTime = originGeo ? estimateFlightTimeHours(distanceKm) : 0;
 
     return (
-        <div className="min-h-screen flex flex-col bg-base-100/50 font-sans">
+        <div className="min-h-screen flex flex-col bg-base-100/50 font-sans overflow-x-hidden">
             <Header />
 
             {/* High-End Split Dashboard Hero */}
@@ -220,23 +344,8 @@ export default function EssentialsPage() {
 
                                 <div className="relative z-10">
                                     <label className="block text-base-content/60 text-xs uppercase tracking-wider font-semibold mb-2">Origin Selection</label>
-                                    <div className="relative mb-6">
-                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-primary">
-                                            <MapPin className="w-5 h-5" />
-                                        </div>
-                                        <select
-                                            value={country}
-                                            onChange={(e) => setCountry(e.target.value)}
-                                            className="w-full bg-base-200/50 border border-base-content/20 text-base-content text-lg rounded-xl pl-12 pr-10 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-all cursor-pointer hover:bg-base-300 focus:bg-base-100 font-medium"
-                                        >
-                                            <option value="" className="text-base-content bg-base-100">Select home country...</option>
-                                            {COUNTRIES.map(c => (
-                                                <option key={c} value={c} className="text-base-content bg-base-100 cursor-pointer p-4">{c}</option>
-                                            ))}
-                                        </select>
-                                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-base-content/50">
-                                            <svg className="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
-                                        </div>
+                                    <div className="mb-6">
+                                        <CountryDropdown value={country} onChange={setCountry} />
                                     </div>
 
                                     {/* Flight Metrics (Only visible when country is selected) */}
@@ -265,7 +374,7 @@ export default function EssentialsPage() {
                         </div>
 
                         {/* RIGHT PANE: 3D Interactive Globe (60%) */}
-                        <div className="lg:col-span-7 flex justify-center items-center relative min-h-[400px] lg:min-h-[600px] z-10 overflow-visible mt-8 lg:mt-0">
+                        <div className="lg:col-span-7 flex justify-center items-center relative min-h-[400px] lg:min-h-[600px] z-0 mt-8 lg:mt-0">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: "easeOut" }}
                                 className="w-full flex justify-center lg:justify-end pr-0 lg:pr-10"

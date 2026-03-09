@@ -125,7 +125,15 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
     useEffect(() => {
         if (!globeReady || !globeRef.current) return;
 
+        // Widen camera FOV so the globe never fills the entire canvas at close zoom
+        const camera = globeRef.current.camera();
+        if (camera) {
+            camera.fov = 45;
+            camera.updateProjectionMatrix();
+        }
+
         let timeoutId1: NodeJS.Timeout;
+        let timeoutId2: NodeJS.Timeout;
         let animationFrameId: number;
 
         // Remove previous trail line from scene
@@ -140,6 +148,13 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         if (origin && origin.lat && origin.lng) {
             // Reset plane animation
             setIsFlying(false);
+
+            // Disable controls during animations to prevent OrbitControls-vs-tween fight
+            const controls = globeRef.current.controls?.();
+            if (controls) {
+                controls.enableRotate = false;
+                controls.enableZoom = false;
+            }
 
             // STEP 1: Smoothly rotate and zoom completely into the selected country
             if (typeof globeRef.current.pointOfView === 'function') {
@@ -183,18 +198,18 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                 const scene = globeRef.current.scene();
                 scene.add(trailLine);
 
-                // Animate the camera tracking to zoom out and show the full world path
-                if (typeof globeRef.current.pointOfView === 'function') {
-                    const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
-                    const midLng = (origin.lng + SRI_LANKA_GEO.lng) / 2;
-                    const dist = calculateDistanceKm(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
-                    const alt = Math.max(1.8, Math.min(2.2, dist / 2500));
-                    globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude: alt }, 7000);
-                }
+                // Build a geo-interpolator to track camera lat/lng with the plane
+                const geoInterp = geoInterpolate(
+                    [origin.lng, origin.lat],
+                    [SRI_LANKA_GEO.lng, SRI_LANKA_GEO.lat]
+                );
+                const dist = calculateDistanceKm(origin.lat, origin.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng);
+                const maxAlt = Math.max(1.8, Math.min(2.2, dist / 2500));
 
                 // Animate the airplane directly via Three.js (no React re-renders)
                 const startTime = performance.now();
                 const flightDuration = 7000;
+                let firstPassDone = false;
 
                 const animatePlane = (time: number) => {
                     const obj = planeObjRef.current;
@@ -217,10 +232,53 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                         const lookTarget = position.clone().add(tangent);
                         obj.lookAt(lookTarget);
 
-                        // Progressively reveal the dashed trail behind the plane
-                        if (trailLineRef.current) {
+                        // Progressively reveal the dashed trail behind the plane (only first pass)
+                        if (!firstPassDone && trailLineRef.current) {
                             const visibleSegments = Math.floor(progress * TRAIL_SEGMENTS);
                             trailLineRef.current.geometry.instanceCount = visibleSegments;
+                        }
+
+                        // Track camera with the plane only on the first pass
+                        if (!firstPassDone) {
+                            const firstPassProgress = Math.min(elapsed / flightDuration, 1.0);
+                            if (globeRef.current && typeof globeRef.current.pointOfView === 'function') {
+                                const [camLng, camLat] = geoInterp(firstPassProgress);
+                                const altProgress = 1 - Math.abs(firstPassProgress - 0.5) * 2;
+                                const camAlt = 0.8 + (maxAlt - 0.8) * altProgress;
+                                globeRef.current.pointOfView({ lat: camLat, lng: camLng, altitude: camAlt }, 0);
+                            }
+
+                            if (elapsed >= flightDuration) {
+                                firstPassDone = true;
+                                // Show full trail
+                                if (trailLineRef.current) {
+                                    trailLineRef.current.geometry.instanceCount = TRAIL_SEGMENTS;
+                                }
+                                // Zoom out: camera above the path looking down
+                                if (globeRef.current && typeof globeRef.current.pointOfView === 'function') {
+                                    const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
+                                    const midLng = (origin.lng + SRI_LANKA_GEO.lng) / 2;
+                                    // Shift 30% of lat span toward origin for elevated top-down angle
+                                    const latSpan = Math.abs(origin.lat - SRI_LANKA_GEO.lat);
+                                    const direction = origin.lat >= SRI_LANKA_GEO.lat ? 1 : -1;
+                                    const camLat = Math.max(-85, Math.min(85, midLat + latSpan * 0.3 * direction));
+                                    // Boost altitude for large longitude spans (e.g. Canada) so both endpoints stay visible
+                                    const lngDiff = Math.abs(origin.lng - SRI_LANKA_GEO.lng);
+                                    const effectiveLngDiff = lngDiff > 180 ? 360 - lngDiff : lngDiff;
+                                    const altBoost = effectiveLngDiff > 100 ? (effectiveLngDiff - 100) * 0.015 : 0;
+                                    globeRef.current.pointOfView({ lat: camLat, lng: midLng, altitude: maxAlt + altBoost }, 2000);
+                                }
+                                // Re-enable controls after zoom-out completes
+                                timeoutId2 = setTimeout(() => {
+                                    const ctrl = globeRef.current?.controls?.();
+                                    if (ctrl) {
+                                        ctrl.enableRotate = true;
+                                        ctrl.enableZoom = true;
+                                        ctrl.rotateSpeed = Math.max(0.6, ctrl.rotateSpeed);
+                                        ctrl.update();
+                                    }
+                                }, 2100);
+                            }
                         }
                     }
 
@@ -233,22 +291,38 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         } else {
             // Default view
             setIsFlying(false);
+            const controls = globeRef.current.controls?.();
+            if (controls) {
+                controls.enableRotate = false;
+                controls.enableZoom = false;
+            }
             if (typeof globeRef.current.pointOfView === 'function') {
                 globeRef.current.pointOfView({ lat: 10, lng: 80, altitude: 2.5 }, 2000);
+                timeoutId2 = setTimeout(() => {
+                    const ctrl = globeRef.current?.controls?.();
+                    if (ctrl) {
+                        ctrl.enableRotate = true;
+                        ctrl.enableZoom = true;
+                        ctrl.rotateSpeed = Math.max(0.6, ctrl.rotateSpeed);
+                        ctrl.update();
+                    }
+                }, 2100);
             }
         }
 
-        // Enable smooth zoom and rotation
-        const controls = globeRef.current.controls && globeRef.current.controls();
-        if (controls) {
-            controls.enableZoom = true;
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.1;
-            controls.zoomSpeed = 0.8;
+        // Configure damping (rotation/zoom enable is managed by tween lifecycle above)
+        const ctrlSetup = globeRef.current.controls?.();
+        if (ctrlSetup) {
+            ctrlSetup.enableDamping = true;
+            ctrlSetup.dampingFactor = 0.1;
+            ctrlSetup.zoomSpeed = 0.8;
+            ctrlSetup.minDistance = 200;  // Prevent zooming in so close the globe clips
+            ctrlSetup.maxDistance = 600;  // Prevent zooming too far out
         }
 
         return () => {
             if (timeoutId1) clearTimeout(timeoutId1);
+            if (timeoutId2) clearTimeout(timeoutId2);
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
             // Clean up trail line
             if (trailLineRef.current && globeRef.current) {
@@ -286,11 +360,11 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
 
 
     return (
-        <div className="relative flex justify-center items-center w-full touch-none select-none">
+        <div className="relative flex justify-center items-center w-full touch-none select-none " >
             {/* Ambient glow behind globe */}
             <div className="absolute inset-0 bg-primary/20 blur-[100px] w-full h-full rounded-full z-0 transform scale-75 opacity-50" />
 
-            <div className="relative z-10 cursor-grab active:cursor-grabbing rounded-full overflow-hidden">
+            <div className="relative z-10 cursor-grab active:cursor-grabbing">
                 <Globe
                     ref={globeRef}
                     onGlobeReady={() => setGlobeReady(true)}
