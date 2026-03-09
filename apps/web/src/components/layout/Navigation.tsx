@@ -37,7 +37,7 @@ export const Header = () => {
             ? scrolled
                 ? 'bg-white/10 backdrop-blur-md border-b border-white/20'
                 : 'bg-transparent border-b border-white/10'
-            : 'bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-soft'
+            : 'bg-white/30 backdrop-blur-2xl border-b border-base-content/5 shadow-sm'
             }`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-20">

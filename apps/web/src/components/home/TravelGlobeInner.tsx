@@ -12,6 +12,7 @@ import { CountryGeoData, SRI_LANKA_GEO, calculateDistanceKm } from '../../lib/ge
 
 type TravelGlobeProps = {
     origin?: CountryGeoData;
+    originName?: string;
 };
 
 // Preload the GLB model once (module-level cache)
@@ -102,7 +103,7 @@ function buildArcCurve(
     return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
 }
 
-export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
+export default function TravelGlobeInner({ origin, originName }: TravelGlobeProps) {
     const globeRef = useRef<any>(null);
     const [globeReady, setGlobeReady] = useState(false);
     const [isFlying, setIsFlying] = useState(false);
@@ -220,9 +221,12 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                         const elapsed = time - startTime;
                         const rawProgress = (elapsed % flightDuration) / flightDuration;
 
-                        const progress = rawProgress < 0.5
+                        const easedProgress = rawProgress < 0.5
                             ? 2 * rawProgress * rawProgress
                             : 1 - Math.pow(-2 * rawProgress + 2, 2) / 2;
+
+                        // Clamp progress so the plane starts/ends above the globe surface, not inside it
+                        const progress = 0.03 + easedProgress * 0.94;
 
                         // Move the plane directly on the Bezier arc curve
                         const position = curve.getPoint(progress);
@@ -234,9 +238,9 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                         const lookTarget = position.clone().add(tangent);
                         obj.lookAt(lookTarget);
 
-                        // Progressively reveal the dashed trail behind the plane (only first pass)
-                        if (!firstPassDone && trailLineRef.current) {
-                            const visibleSegments = Math.floor(progress * TRAIL_SEGMENTS);
+                        // Progressively reveal the dashed trail behind the plane
+                        if (trailLineRef.current) {
+                            const visibleSegments = Math.floor(easedProgress * TRAIL_SEGMENTS);
                             trailLineRef.current.geometry.instanceCount = visibleSegments;
                         }
 
@@ -252,10 +256,6 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
 
                             if (elapsed >= flightDuration) {
                                 firstPassDone = true;
-                                // Show full trail
-                                if (trailLineRef.current) {
-                                    trailLineRef.current.geometry.instanceCount = TRAIL_SEGMENTS;
-                                }
                                 // Zoom out: camera above the path looking down
                                 if (globeRef.current && typeof globeRef.current.pointOfView === 'function') {
                                     const midLat = (origin.lat + SRI_LANKA_GEO.lat) / 2;
@@ -360,6 +360,17 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
         return rings;
     }, [origin]);
 
+    // Data for beautiful location markers
+    const markersData = useMemo(() => {
+        const markers: { lat: number; lng: number; color: string; glowColor: string; label: string }[] = [
+            { lat: SRI_LANKA_GEO.lat, lng: SRI_LANKA_GEO.lng, color: '#10b981', glowColor: 'rgba(16,185,129,0.4)', label: 'Sri Lanka' }
+        ];
+        if (origin) {
+            markers.push({ lat: origin.lat, lng: origin.lng, color: '#f59e0b', glowColor: 'rgba(245,158,11,0.4)', label: originName || 'Origin' });
+        }
+        return markers;
+    }, [origin, originName]);
+
 
     return (
         <div className="relative flex justify-center items-center touch-none select-none" style={{ width: globeSize + 300, height: globeSize + 300 }}>
@@ -399,6 +410,49 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
                     ringMaxRadius="maxR"
                     ringPropagationSpeed="propagationSpeed"
                     ringRepeatPeriod="repeatPeriod"
+
+                    // Beautiful location markers
+                    htmlElementsData={markersData}
+                    htmlLat="lat"
+                    htmlLng="lng"
+                    htmlAltitude={0.01}
+                    htmlElement={(d: any) => {
+                        const el = document.createElement('div');
+                        el.style.cssText = `
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            pointer-events: none;
+                            transform: translate(-50%, -100%);
+                        `;
+                        el.innerHTML = `
+                            <div style="
+                                padding: 4px 10px;
+                                background: ${d.color};
+                                color: white;
+                                font-size: 10px;
+                                font-weight: 700;
+                                border-radius: 12px;
+                                white-space: nowrap;
+                                letter-spacing: 0.5px;
+                                text-transform: uppercase;
+                                box-shadow: 0 2px 8px ${d.glowColor};
+                            ">${d.label}</div>
+                        `;
+                        // Add pulse animation style
+                        if (!document.getElementById('marker-pulse-style')) {
+                            const style = document.createElement('style');
+                            style.id = 'marker-pulse-style';
+                            style.textContent = `
+                                @keyframes markerPulse {
+                                    0%, 100% { transform: scale(1); }
+                                    50% { transform: scale(1.3); }
+                                }
+                            `;
+                            document.head.appendChild(style);
+                        }
+                        return el;
+                    }}
                 />
             </div>
         </div>

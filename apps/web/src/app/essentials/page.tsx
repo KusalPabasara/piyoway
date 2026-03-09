@@ -162,7 +162,7 @@ function BentoCard({ item, featured = false, country, onAskAI }: { item: typeof 
         >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
                 <div className="flex items-center gap-4">
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${featured ? 'bg-gradient-to-br from-primary to-accent text-white shadow-lg shadow-primary/30' : 'bg-primary/10 text-primary'}`}>
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${featured ? 'text-primary' : 'text-primary'}`}>
                         {iconMap[item.icon] || <FileText className="w-6 h-6" />}
                     </div>
                     <div>
@@ -323,7 +323,7 @@ export default function EssentialsPage() {
                         initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: "easeOut" }}
                         className="pointer-events-auto"
                     >
-                        <TravelGlobe origin={originGeo} />
+                        <TravelGlobe origin={originGeo} originName={country} />
                     </motion.div>
                 </div>
 
