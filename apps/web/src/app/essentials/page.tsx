@@ -189,7 +189,7 @@ export default function EssentialsPage() {
             <Header />
 
             {/* High-End Split Dashboard Hero */}
-            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 overflow-hidden">
+            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 overflow-visible">
                 {/* Subtle gradient background adapting to theme */}
                 <div className="absolute inset-0 bg-gradient-to-br from-base-200 via-base-100 to-base-300 z-0" />
 

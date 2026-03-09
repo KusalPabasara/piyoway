@@ -45,6 +45,31 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
+  async registerAdmin(dto: RegisterDto) {
+    const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (existingUser) {
+      throw new ConflictException("Email is already registered");
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+
+    const user = await this.prisma.user.create({
+      data: {
+        email: dto.email,
+        passwordHash,
+        role: UserRole.ADMIN,
+        profile: {
+          create: {
+            fullName: dto.name,
+            country: dto.country || null,
+          }
+        }
+      }
+    });
+
+    return this.createAuthResponse(user);
+  }
+
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
