@@ -129,7 +129,8 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
             // setViewOffset shifts what part of the scene the camera shows:
             // by offsetting X negatively, the globe appears shifted to the right
             const offsetX = Math.round(globeSize * 0.2);
-            camera.setViewOffset(globeSize, globeSize, -offsetX, 0, globeSize, globeSize);
+            const offsetY = Math.round(globeSize * -0.01);
+            camera.setViewOffset(globeSize, globeSize, -offsetX, offsetY, globeSize, globeSize);
             camera.updateProjectionMatrix();
         }
 

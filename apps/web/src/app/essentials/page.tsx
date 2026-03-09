@@ -120,7 +120,7 @@ function CountryDropdown({ value, onChange }: { value: string; onChange: (v: str
                         </div>
 
                         {/* Country list */}
-                        <ul className="max-h-64 overflow-y-auto py-1 scrollbar-thin">
+                        <ul className="max-h-[9.5rem] overflow-y-auto py-1 scrollbar-thin">
                             {filtered.length === 0 ? (
                                 <li className="px-4 py-6 text-center text-sm text-base-content/50">
                                     No countries found
@@ -313,7 +313,7 @@ export default function EssentialsPage() {
             <Header />
 
             {/* High-End Split Dashboard Hero */}
-            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 overflow-hidden min-h-[700px] lg:min-h-[800px]">
+            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 min-h-[700px] lg:min-h-[800px]">
                 {/* Subtle gradient background adapting to theme */}
                 <div className="absolute inset-0 bg-gradient-to-br from-base-200 via-base-100 to-base-300 z-0" />
 
@@ -331,26 +331,32 @@ export default function EssentialsPage() {
 
                 {/* Content overlay — sits on top of the globe */}
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-[3]">
-                    <div className="max-w-lg">
+                    <div className="max-w-xl">
 
                         {/* Travel Information Panel */}
-                        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6 backdrop-blur-sm">
-                                <Sparkles className="w-4 h-4 text-primary" />
-                                <span className="text-primary font-medium text-sm">Travel Intelligence</span>
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}
+                            className="bg-base-100/20 backdrop-blur-xl border border-base-content/10 rounded-3xl p-6 md:p-8 shadow-2xl relative mb-6"
+                        >
+                            <div className="absolute inset-0 bg-gradient-to-br from-base-100/20 to-transparent rounded-3xl opacity-50 z-0" />
+                            <div className="relative z-10">
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
+                                    <Sparkles className="w-4 h-4 text-primary" />
+                                    <span className="text-primary font-medium text-sm">Travel Intelligence</span>
+                                </div>
+                                <h1 className="text-4xl lg:text-5xl font-bold text-base-content font-display mb-6 leading-tight">
+                                    Your Journey to the <span className="text-primary block mt-2">Wonder of Asia</span>
+                                </h1>
+                                <p className="text-base-content/70 text-lg max-w-lg">
+                                    Discover dynamically curated travel essentials tailored specifically for your home country—saving you hours of research.
+                                </p>
                             </div>
-                            <h1 className="text-4xl lg:text-5xl font-bold text-base-content font-display mb-6 leading-tight">
-                                Your Journey to the <span className="text-primary block mt-2">Wonder of Asia</span>
-                            </h1>
-                            <p className="text-base-content/70 text-lg mb-10 max-w-lg">
-                                Discover dynamically curated travel essentials tailored specifically for your home country—saving you hours of research.
-                            </p>
                         </motion.div>
 
                         {/* Intelligent Country Widget */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-                            className="bg-base-100/70 backdrop-blur-xl border border-base-content/10 rounded-3xl p-6 shadow-2xl relative"
+                            className="bg-base-100/40 backdrop-blur-xl border border-base-content/10 rounded-3xl p-6 shadow-2xl relative"
                         >
                             <div className="absolute inset-0 bg-gradient-to-br from-base-100/20 to-transparent rounded-3xl opacity-50 z-0" />
 
