@@ -30,7 +30,7 @@ export const UniqueExperiences = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.5 }}
                         >
-                            <Link href={`/discover/${exp.id}`} className="group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
+                            <Link href={`/discover/${exp.id}`} className="group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                                 <ImageWithFallback
                                     src={exp.image}
                                     alt={exp.name}
