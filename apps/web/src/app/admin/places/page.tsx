@@ -13,6 +13,7 @@ import {
   createPoiNearbyService,
   updateNearbyService,
   deleteNearbyService,
+  uploadImage,
 } from '../../../services/admin.service';
 
 interface Poi {
@@ -107,6 +108,7 @@ export default function AdminPlacesPage() {
   const [formHotels, setFormHotels] = useState<{ name: string; price: string; rating: string; image: string }[]>([]);
   const [formRestaurants, setFormRestaurants] = useState<{ name: string; cuisine: string; rating: string }[]>([]);
   const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
   const limit = 20;
 
   // Nearby services state
@@ -198,7 +200,7 @@ export default function AdminPlacesPage() {
         title: form.title, description: form.description || undefined,
         lat: form.latitude ? parseFloat(form.latitude) : undefined,
         lng: form.longitude ? parseFloat(form.longitude) : undefined,
-        images: form.imageUrl ? [form.imageUrl] : undefined,
+        images: form.imageUrl ? [form.imageUrl] : [],
         priceLevel: form.priceLevel, durationMin: parseInt(form.estimatedDuration) || 60,
         categoryId: form.categoryId || undefined,
         tags: tagList.map((t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-')),
@@ -592,8 +594,34 @@ export default function AdminPlacesPage() {
                   <input type="number" className="w-full rounded-xl border border-black/[0.08] bg-white px-4 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-semibold text-base-content/60 uppercase tracking-wider mb-1.5">Image URL</label>
-                  <input type="text" className="w-full rounded-xl border border-black/[0.08] bg-white px-4 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="/images/pois/..." />
+                  <label className="block text-[12px] font-semibold text-base-content/60 uppercase tracking-wider mb-1.5">Image</label>
+                  {form.imageUrl && (
+                    <div className="relative mb-2 rounded-xl overflow-hidden border border-black/[0.08]">
+                      <img src={form.imageUrl} alt="Preview" className="w-full h-32 object-cover" />
+                      <button type="button" className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/50 text-white flex items-center justify-center text-xs hover:bg-black/70 transition-colors" onClick={() => setForm({ ...form, imageUrl: '' })}>×</button>
+                    </div>
+                  )}
+                  <label className={`flex items-center justify-center gap-2 w-full rounded-xl border-2 border-dashed border-black/[0.12] bg-base-100/50 px-4 py-3 text-[13px] cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                    {imageUploading ? (
+                      <><span className="loading loading-spinner loading-sm"></span> Uploading...</>
+                    ) : (
+                      <><svg className="w-4 h-4 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg> {form.imageUrl ? 'Change image' : 'Choose image from device'}</>
+                    )}
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setImageUploading(true);
+                      try {
+                        const result = await uploadImage(file);
+                        setForm((prev) => ({ ...prev, imageUrl: result.url }));
+                      } catch (err) {
+                        alert('Failed to upload image. Please try again.');
+                      } finally {
+                        setImageUploading(false);
+                        e.target.value = '';
+                      }
+                    }} />
+                  </label>
                 </div>
               </div>
 
