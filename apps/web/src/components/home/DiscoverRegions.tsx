@@ -40,30 +40,36 @@ export const DiscoverRegions = () => {
                         >
                             <Link
                                 href={`/explore?region=${region.id}`}
-                                className="group block bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-2 hover:bg-white/10 hover:border-white/20 transition-all duration-300 hover:scale-[1.02]"
+                                className="group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                             >
                                 {/* Image container */}
-                                <div className="relative h-[180px] rounded-lg overflow-hidden">
-                                    <ImageWithFallback
-                                        src={region.image}
-                                        alt={region.name}
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                                    {/* Badge */}
-                                    <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/20 text-secondary text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg">
-                                        <MapPin className="w-3 h-3" />
-                                        {region.subRegions.length} places
-                                    </div>
-                                    {/* Arrow */}
-                                    <div className="absolute top-3 right-3 w-8 h-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                        <ArrowRight className="w-4 h-4 text-white" />
-                                    </div>
+                                <ImageWithFallback
+                                    src={region.image}
+                                    alt={region.name}
+                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                />
+                                
+                                {/* Fading Transparent Glass Overlay */}
+                                <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                    maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)',
+                                    WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)'
+                                }} />
+                                
+                                {/* Badge */}
+                                <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 bg-black/30 backdrop-blur-md border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg z-10">
+                                    <MapPin className="w-3.5 h-3.5 text-secondary" />
+                                    {region.subRegions.length} places
                                 </div>
-                                {/* Info */}
-                                <div className="px-2 pt-3 pb-1.5">
-                                    <h3 className="text-base font-bold text-white font-display mb-1">{region.name}</h3>
-                                    <p className="text-[11px] text-white/50 line-clamp-1">
+                                
+                                {/* Arrow */}
+                                <div className="absolute top-4 right-4 w-9 h-9 bg-black/30 backdrop-blur-md border border-white/20 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                                    <ArrowRight className="w-4 h-4 text-white" />
+                                </div>
+                                
+                                {/* Info inside Frosted Glass */}
+                                <div className="absolute bottom-0 left-0 right-0 p-6 z-10 text-white">
+                                    <h3 className="text-xl font-bold font-display mb-1.5">{region.name}</h3>
+                                    <p className="text-xs text-white/80 line-clamp-1 font-medium">
                                         {region.subRegions.join(' · ')}
                                     </p>
                                 </div>

@@ -30,25 +30,34 @@ export const UniqueExperiences = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.5 }}
                         >
-                            <Link href={`/discover/${exp.id}`} className="group relative h-[340px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-[box-shadow,transform] duration-300 cursor-pointer hover:scale-[1.02] block">
+                            <Link href={`/discover/${exp.id}`} className="group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                                 <ImageWithFallback
                                     src={exp.image}
                                     alt={exp.name}
                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-neutral/85 via-neutral/30 to-transparent" />
-                                <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                                    <div className="flex items-center gap-2 text-secondary text-xs font-bold uppercase tracking-widest mb-2">
+
+                                {/* Fading Transparent Glass Overlay */}
+                                <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                    maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)',
+                                    WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)'
+                                }} />
+
+                                {/* Content inside Frosted Glass */}
+                                <div className="absolute bottom-0 left-0 right-0 p-6 text-white z-10 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 text-secondary text-[10px] font-bold uppercase tracking-widest mb-2">
                                         <MapPin className="w-3.5 h-3.5" />
                                         {exp.location}
                                     </div>
                                     <h3 className="text-xl font-bold font-display mb-1">{exp.name}</h3>
-                                    <p className="text-sm text-white/80 italic mb-3">{exp.tagline}</p>
-                                    <p className="text-xs text-white/60 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all">
+                                    <p className="text-sm text-white/80 italic mb-2">{exp.tagline}</p>
+                                    <p className="text-xs text-white/60 leading-relaxed line-clamp-2 transition-all">
                                         {exp.description}
                                     </p>
                                 </div>
-                                <div className="absolute top-4 right-4 w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 group-hover:bg-secondary">
+                                
+                                {/* Arrow Button */}
+                                <div className="absolute top-4 right-4 w-10 h-10 bg-black/30 backdrop-blur-md border border-white/20 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:bg-secondary z-10">
                                     <ArrowRight className="w-5 h-5 text-white" />
                                 </div>
                             </Link>
