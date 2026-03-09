@@ -11,9 +11,10 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getItinerary, updateTripStatus, sendChatMessage, ChatMessage } from '../../../services/trip.service';
-import { POIS } from '../../../data/attractions';
 import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
 import { useAuth } from '../../../context/AuthContext';
+import { usePois } from '../../../hooks/usePois';
+import type { PoiItem } from '../../../services/content.service';
 
 // ── Types ──
 
@@ -65,9 +66,9 @@ interface TodoItem {
 
 // ── Helpers ──
 
-function getPoiMetadata(item: TripItem) {
+function getPoiMetadata(item: TripItem, pois: PoiItem[]) {
     const title = item.poi?.title || item.snapshotTitle || '';
-    const localPoi = POIS.find(p => p.title.toLowerCase() === title.toLowerCase());
+    const localPoi = pois.find(p => p.title.toLowerCase() === title.toLowerCase());
 
     // Prefer local image (always valid) over DB seed paths (may be /pois/ which don't exist)
     const dbImage = item.poi?.images?.[0];
@@ -164,7 +165,7 @@ function getUberToNameUrl(destName: string, nearLat?: number, nearLng?: number) 
 }
 
 // Aggregate travel pack items across all places
-function buildTravelPack(items: TripItem[]): { essentials: string[]; placeSpecific: Array<{ place: string; items: string[] }>; tips: string[] } {
+function buildTravelPack(items: TripItem[], allPois: PoiItem[]): { essentials: string[]; placeSpecific: Array<{ place: string; items: string[] }>; tips: string[] } {
     const allCarryItems = new Set<string>();
     const placeSpecific: Array<{ place: string; items: string[] }> = [];
     const tips: string[] = [];
@@ -183,7 +184,7 @@ function buildTravelPack(items: TripItem[]): { essentials: string[]; placeSpecif
     baseEssentials.forEach(e => allCarryItems.add(e));
 
     for (const item of items) {
-        const meta = getPoiMetadata(item);
+        const meta = getPoiMetadata(item, allPois);
         if (meta.whatToCarry.length > 0) {
             placeSpecific.push({ place: meta.title, items: meta.whatToCarry });
             meta.whatToCarry.forEach(c => allCarryItems.add(c));
@@ -402,6 +403,7 @@ export default function ActiveTripPage() {
     const [expandedPlace, setExpandedPlace] = useState<string | null>(null);
     const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
     const [activeTab, setActiveTab] = useState<'itinerary' | 'travel-pack'>('itinerary');
+    const { pois: allPois } = usePois();
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -472,8 +474,8 @@ export default function ActiveTripPage() {
 
     const travelPack = useMemo(() => {
         if (!trip?.items) return { essentials: [], placeSpecific: [], tips: [] };
-        return buildTravelPack(trip.items);
-    }, [trip]);
+        return buildTravelPack(trip.items, allPois);
+    }, [trip, allPois]);
 
     const progress = useMemo(() => {
         const total = trip?.items?.filter(i => i.dayNumber > 0).length || 0;
@@ -621,11 +623,11 @@ export default function ActiveTripPage() {
                                                         >
                                                             <div className="px-4 py-3 space-y-3">
                                                                 {dayItems.map((item, idx) => {
-                                                                    const meta = getPoiMetadata(item);
+                                                                    const meta = getPoiMetadata(item, allPois);
                                                                     const isDone = completedItems.has(item.id);
                                                                     const isPlaceExpanded = expandedPlace === item.id;
                                                                     const prevItem = idx > 0 ? dayItems[idx - 1] : null;
-                                                                    const prevMeta = prevItem ? getPoiMetadata(prevItem) : null;
+                                                                    const prevMeta = prevItem ? getPoiMetadata(prevItem, allPois) : null;
                                                                     const mapsUrl = getGoogleMapsDirectionUrl(prevMeta?.lat, prevMeta?.lng, meta.lat, meta.lng);
                                                                     const uberUrl = getUberDeepLink(prevMeta?.lat, prevMeta?.lng, meta.lat, meta.lng, meta.title, prevMeta?.title);
 

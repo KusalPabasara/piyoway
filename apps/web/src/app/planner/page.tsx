@@ -14,7 +14,7 @@ import { ReviewStep } from '../../components/planner/steps/ReviewStep';
 
 import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
-import { POIS } from '../../data';
+import { usePois } from '../../hooks/usePois';
 import { useAuth } from '../../context/AuthContext';
 import { createItinerary, getUserItineraries, updateTripStatus } from '../../services/trip.service';
 import dynamic from 'next/dynamic';
@@ -38,6 +38,7 @@ function TripPlannerContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { trips, activeTripId, addItem, removeItem, updateItem, setCartName, createTrip, setTripStep, setActiveTrip, setTrips } = useTripCartStore();
+    const { pois: allPois } = usePois();
 
     // Handle ?trip=<id> query param — load specific trip from backend
     useEffect(() => {
@@ -102,7 +103,7 @@ function TripPlannerContent() {
         if (!activeTrip) return [];
         return activeTrip.items
             .map((item) => {
-                const poi = POIS.find(
+                const poi = allPois.find(
                     (p) => p.title === item.title || p.region === item.location
                 );
                 if (poi?.coordinates) {
@@ -116,7 +117,7 @@ function TripPlannerContent() {
                 return null;
             })
             .filter((m): m is NonNullable<typeof m> => m !== null);
-    }, [activeTrip]);
+    }, [activeTrip, allPois]);
 
     const currentStep = activeTrip?.currentStep || 1;
 

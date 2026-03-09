@@ -5,7 +5,7 @@ import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary, deleteItineraryItem, getTripSuggestions, addItineraryItem } from '../../../services/trip.service';
 import { useChat } from '../../../context/ChatContext';
 import { enrichItineraryItem } from '../../../lib/poiLookup';
-import { POIS } from '../../../data/attractions';
+import { usePois } from '../../../hooks/usePois';
 import Image from 'next/image';
 
 interface ItineraryItem {
@@ -42,6 +42,7 @@ interface SuggestedPlace {
 export const AddPlacesStep = () => {
     const { activeTripId, trips } = useTripCartStore();
     const { openChat } = useChat();
+    const { pois: POIS } = usePois();
     const [tripData, setTripData] = useState<TripData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [deletingItemId, setDeletingItemId] = useState<string | null>(null);

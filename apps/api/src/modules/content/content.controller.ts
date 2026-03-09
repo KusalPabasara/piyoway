@@ -5,16 +5,32 @@ import { PoiListQueryDto } from "./dto/poi-list-query.dto";
 
 @Controller()
 export class ContentController {
-  constructor(private readonly contentService: ContentService) {}
+  constructor(private readonly contentService: ContentService) { }
 
   @Get("regions")
   listRegions() {
     return this.contentService.listRegions();
   }
 
+  @Get("pois")
+  listAllPois(
+    @Query("category") category?: string,
+    @Query("highlighted") highlighted?: string,
+  ) {
+    return this.contentService.listAllPois({
+      category,
+      highlighted: highlighted === "true",
+    });
+  }
+
   @Get("regions/:slug/pois")
   listPois(@Param("slug") slug: string, @Query() query: PoiListQueryDto) {
     return this.contentService.listPoisByRegion(slug, query);
+  }
+
+  @Get("pois/:id/nearby-services")
+  listNearbyServices(@Param("id") id: string) {
+    return this.contentService.listNearbyServices(id);
   }
 
   @Get("pois/:id")

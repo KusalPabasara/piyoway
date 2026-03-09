@@ -6,8 +6,8 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
 import { TripCartDropdown, TripCartDropdownRef } from "../../components/explore/TripCartDropdown";
 import { useTripCartStore } from "../../store/tripCartStore";
-import { POIS } from "../../data/attractions";
 import { REGIONS, CATEGORIES } from "../../data";
+import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
 import { DiscoverItem } from "../../data/types";
@@ -43,6 +43,7 @@ function ExploreContent() {
 
     const { isAuthenticated } = useAuth();
     const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
+    const { pois: POIS, loading: poisLoading } = usePois();
 
     // Load "don't ask again" preference from localStorage
     useEffect(() => {
@@ -95,12 +96,11 @@ function ExploreContent() {
             if (selectedCategory) {
                 const catLower = selectedCategory.toLowerCase();
                 if (catLower === 'beaches') {
-                    matchCategory = item.tags?.some(t => t.toLowerCase().includes('beach') || t.toLowerCase().includes('ocean') || t.toLowerCase().includes('swimming')) || false;
+                    matchCategory = item.category === 'beach' || item.tags?.some((t: string) => t.toLowerCase().includes('beach') || t.toLowerCase().includes('ocean') || t.toLowerCase().includes('swimming')) || false;
                 } else if (catLower === 'heritage') {
                     matchCategory = item.category === 'heritage';
                 } else if (catLower === 'nature') {
-                    // Nature but exclude things that are primarily beaches
-                    matchCategory = item.category === 'nature' && !item.tags?.some(t => t.toLowerCase() === 'beach');
+                    matchCategory = item.category === 'nature';
                 } else if (catLower === 'experience') {
                     matchCategory = item.category === 'experience';
                 } else {
@@ -112,7 +112,7 @@ function ExploreContent() {
             const matchSearch =
                 (item.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (item.shortDescription || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (item.tags || []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+                (item.tags || []).some((t: string) => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
             // District Filter
             let matchDistrict = true;
@@ -122,7 +122,7 @@ function ExploreContent() {
 
             return matchRegion && matchCategory && matchSearch && matchDistrict;
         });
-    }, [selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
+    }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 

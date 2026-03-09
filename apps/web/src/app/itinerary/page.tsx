@@ -7,7 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Header, Footer } from "../../components/layout/Navigation";
 import { getUserItineraries, deleteItinerary } from "../../services/trip.service";
 import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft, Plus, Loader2, Users, Navigation as NavIcon } from "lucide-react";
-import { POIS } from "../../data/attractions";
+import { usePois } from "../../hooks/usePois";
 
 type BackendItinerary = {
   id: string;
@@ -29,10 +29,10 @@ type BackendItinerary = {
   }>;
 };
 
-function getTripImage(trip: BackendItinerary): string {
+function getTripImage(trip: BackendItinerary, pois: { title: string; image: string }[]): string {
   for (const item of trip.items) {
     const title = item.poi?.title || item.snapshotTitle || '';
-    const localPoi = POIS.find(p => p.title.toLowerCase() === title.toLowerCase());
+    const localPoi = pois.find(p => p.title.toLowerCase() === title.toLowerCase());
     if (localPoi?.image) return localPoi.image;
     if (item.snapshotImageUrl && !item.snapshotImageUrl.includes('/pois/')) return item.snapshotImageUrl;
   }
@@ -54,6 +54,7 @@ export default function ItineraryListPage() {
   const [itineraries, setItineraries] = useState<BackendItinerary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const { pois } = usePois();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -151,7 +152,7 @@ export default function ItineraryListPage() {
                 <div key={trip.id} className="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-all group overflow-hidden">
                   <figure className="h-40 relative">
                     <img
-                      src={getTripImage(trip)}
+                      src={getTripImage(trip, pois)}
                       alt={trip.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e) => { (e.target as HTMLImageElement).src = '/images/placeholder.svg'; }}

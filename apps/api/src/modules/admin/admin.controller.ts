@@ -1,15 +1,20 @@
-import { Controller, Get, Post, Patch, Delete, Param, Query, Body, UseGuards, ParseIntPipe, DefaultValuePipe } from "@nestjs/common";
+import { Controller, Get, Post, Patch, Delete, Param, Query, Body, UseGuards, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { UserRole } from "@prisma/client";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { AdminService } from "./admin.service";
+import { UploadService } from "./upload.service";
 
 @Controller("admin")
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN)
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly uploadService: UploadService,
+  ) { }
 
   // ─── Dashboard ───
   @Get("dashboard")
@@ -20,6 +25,16 @@ export class AdminController {
   @Get("system-stats")
   getSystemStats() {
     return this.adminService.getSystemStats();
+  }
+
+  // ─── Upload ───
+  @Post("upload")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 5 * 1024 * 1024 } }))
+  uploadImage(
+    @UploadedFile() file: Express.Multer.File,
+    @Body("folder") folder?: string,
+  ) {
+    return this.uploadService.uploadImage(file, folder || "piyoway/pois");
   }
 
   // ─── Users ───
@@ -60,6 +75,22 @@ export class AdminController {
     return this.adminService.listPois(page, limit, search, status, categorySlug);
   }
 
+  // ─── Nearby Services (must be before pois/:id to avoid route conflict) ───
+  @Get("pois/:id/nearby-services")
+  listNearbyServices(@Param("id") poiId: string) {
+    return this.adminService.listNearbyServices(poiId);
+  }
+
+  @Post("pois/:id/nearby-services")
+  createNearbyService(@Param("id") poiId: string, @Body() data: any) {
+    return this.adminService.createNearbyService(poiId, data);
+  }
+
+  @Patch("pois/:id/toggle-status")
+  togglePoiStatus(@Param("id") id: string) {
+    return this.adminService.togglePoiStatus(id);
+  }
+
   @Get("pois/:id")
   getPoi(@Param("id") id: string) {
     return this.adminService.getPoi(id);
@@ -80,9 +111,14 @@ export class AdminController {
     return this.adminService.deletePoi(id);
   }
 
-  @Patch("pois/:id/toggle-status")
-  togglePoiStatus(@Param("id") id: string) {
-    return this.adminService.togglePoiStatus(id);
+  @Patch("nearby-services/:id")
+  updateNearbyService(@Param("id") id: string, @Body() data: any) {
+    return this.adminService.updateNearbyService(id, data);
+  }
+
+  @Delete("nearby-services/:id")
+  deleteNearbyService(@Param("id") id: string) {
+    return this.adminService.deleteNearbyService(id);
   }
 
   // ─── Reviews ───

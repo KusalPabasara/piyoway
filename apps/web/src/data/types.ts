@@ -1,6 +1,6 @@
 export interface DiscoverItem {
     id: string;
-    category: 'culture' | 'cuisine' | 'experience' | 'event' | 'heritage' | 'nature';
+    category: 'culture' | 'cuisine' | 'experience' | 'event' | 'heritage' | 'nature' | 'beach';
     title: string;
     subtitle?: string;
     image: string;

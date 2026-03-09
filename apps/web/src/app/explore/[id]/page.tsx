@@ -3,14 +3,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { POIS } from "../../../data";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { AddToTripModal } from "../../../components/explore/AddToTripModal";
 import { useChat } from "../../../context/ChatContext";
 import { useTripCartStore } from "../../../store/tripCartStore";
-import { NEARBY_SERVICES } from "../../../data/nearbyServices";
-import type { NearbyService, NearbyServiceType } from "../../../data/nearbyServices";
+import type { NearbyServiceType } from "../../../data/nearbyServices";
+import { usePoi } from "../../../hooks/usePois";
 import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
     Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
@@ -65,8 +64,8 @@ export default function PoiDetailPage() {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
 
-    const poi = POIS.find(p => p.id === id);
-    const nearbyServices: NearbyService[] = typeof id === 'string' ? (NEARBY_SERVICES[id] || []) : [];
+    const poiId = typeof id === 'string' ? id : null;
+    const { poi, nearbyServices, loading: poiLoading } = usePoi(poiId);
 
     // Check if this POI is already in any trip
     const isInAnyTrip = poi ? trips.some(t => t.items.some(i => i.id === poi.id)) : false;
@@ -124,6 +123,21 @@ export default function PoiDetailPage() {
         }
     };
 
+    // ── Loading ────────────────────────────────────────────────────────────
+
+    if (poiLoading) {
+        return (
+            <div className="min-h-screen bg-base-100 font-sans text-base-content">
+                <Header />
+                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+                    <span className="loading loading-spinner loading-lg text-primary"></span>
+                    <p className="text-base-content/60">Loading destination...</p>
+                </div>
+                <Footer />
+            </div>
+        );
+    }
+
     // ── Not Found ─────────────────────────────────────────────────────────────
 
     if (!poi) {
@@ -147,8 +161,8 @@ export default function PoiDetailPage() {
 
     // ── Data ──────────────────────────────────────────────────────────────────
 
-    const hotels = poi.hotels || [];
-    const restaurants = poi.restaurants || [];
+    const hotels = (poi.hotels || []) as { name: string; price: string; rating: number; image: string }[];
+    const restaurants = (poi.restaurants || []) as { name: string; cuisine: string; rating: number }[];
     const gradient = CATEGORY_GRADIENT[poi.category] || CATEGORY_GRADIENT.heritage;
     const accent = CATEGORY_ACCENT[poi.category] || CATEGORY_ACCENT.heritage;
 
@@ -379,11 +393,11 @@ export default function PoiDetailPage() {
                                             className="flex items-start gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
                                         >
                                             <div className="p-2.5 bg-primary/10 rounded-xl shrink-0">
-                                                {SERVICE_ICON[service.type]}
+                                                {SERVICE_ICON[service.type as NearbyServiceType]}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <p className="font-bold text-sm truncate">{service.name}</p>
-                                                <p className="text-[11px] text-base-content/50 mt-0.5">{SERVICE_LABEL[service.type]}</p>
+                                                <p className="text-[11px] text-base-content/50 mt-0.5">{SERVICE_LABEL[service.type as NearbyServiceType]}</p>
                                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-base-content/60">
                                                     {service.distance && (
                                                         <span className="flex items-center gap-1">

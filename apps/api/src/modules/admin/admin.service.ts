@@ -4,7 +4,7 @@ import { PublishStatus, UserRole } from "@prisma/client";
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   // ─── Dashboard Stats ───
 
@@ -164,6 +164,7 @@ export class AdminService {
         category: true,
         region: true,
         tags: { include: { tag: true } },
+        nearbyServices: { orderBy: { type: 'asc' } },
       },
     });
     if (!poi) throw new NotFoundException('POI not found');
@@ -261,6 +262,7 @@ export class AdminService {
   }
 
   async deletePoi(poiId: string) {
+    await this.prisma.nearbyService.deleteMany({ where: { poiId } });
     await this.prisma.pOITag.deleteMany({ where: { poiId } });
     await this.prisma.review.deleteMany({ where: { targetId: poiId } });
     await this.prisma.pOI.delete({ where: { id: poiId } });
@@ -276,6 +278,41 @@ export class AdminService {
       data: { status: newStatus },
       select: { id: true, title: true, status: true },
     });
+  }
+
+  // ─── Nearby Services ───
+
+  async listNearbyServices(poiId: string) {
+    return this.prisma.nearbyService.findMany({
+      where: { poiId },
+      orderBy: { type: 'asc' },
+    });
+  }
+
+  async createNearbyService(poiId: string, data: any) {
+    const poi = await this.prisma.pOI.findUnique({ where: { id: poiId } });
+    if (!poi) throw new NotFoundException('POI not found');
+
+    const { type, name, phone, distance, address, lat, lng } = data;
+    return this.prisma.nearbyService.create({
+      data: { poiId, type, name, phone, distance, address, lat, lng },
+    });
+  }
+
+  async updateNearbyService(id: string, data: any) {
+    const existing = await this.prisma.nearbyService.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Nearby service not found');
+
+    const { type, name, phone, distance, address, lat, lng } = data;
+    return this.prisma.nearbyService.update({
+      where: { id },
+      data: { type, name, phone, distance, address, lat, lng },
+    });
+  }
+
+  async deleteNearbyService(id: string) {
+    await this.prisma.nearbyService.delete({ where: { id } });
+    return { deleted: true };
   }
 
   // ─── Reviews ───
