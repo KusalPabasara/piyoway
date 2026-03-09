@@ -34,14 +34,20 @@ export const FeaturedExperiences = () => {
                         >
                             <Link href="/explore" className="group relative block h-[420px] rounded-3xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                                 <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
-                                <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
+                                {/* Fading Transparent Glass Overlay */}
+                                <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                    maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)',
+                                    WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)'
+                                }} />
+
+                                {/* Content */}
+                                <div className="absolute bottom-0 left-0 right-0 p-7 pt-12 text-white z-10">
                                     <div className="flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
                                         <MapPin className="w-3.5 h-3.5" />
                                         {exp.location}
                                     </div>
                                     <h3 className="text-2xl font-bold mb-2 font-display">{exp.name}</h3>
-                                    <p className="text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
+                                    <p className="text-sm text-white/90 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
                                 </div>
                             </Link>
                         </motion.div>

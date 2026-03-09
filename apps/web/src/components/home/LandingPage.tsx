@@ -295,8 +295,13 @@ export const LandingPage = () => {
                                     >
                                         <Link href={`/discover/featured-${exp.id}`} className="group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
                                             <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/30 to-transparent" />
-                                            <div className="absolute bottom-0 left-0 right-0 p-7 text-white">
+                                            {/* Fading Transparent Glass Overlay */}
+                                            <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                                maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)',
+                                                WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)'
+                                            }} />
+                                            
+                                            <div className="absolute bottom-0 left-0 right-0 p-7 text-white z-10">
                                                 <div className="flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
                                                     <MapPin className="w-3.5 h-3.5" />
                                                     {exp.location}
