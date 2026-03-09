@@ -113,22 +113,23 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
 
     const TRAIL_SEGMENTS = 200;
 
-    // Responsive globe sizing
+    // Responsive globe sizing — full screen width canvas
     const globeSize = useMemo(() => {
-        if (!width) return 600;
-        if (width < 768) return width - 32; // Mobile
-        if (width < 1024) return 500; // Tablet
-        return Math.min(width * 0.45, 650); // Desktop
+        return width || 1200;
     }, [width]);
 
     // Camera animation when origin changes (or when globe first becomes ready)
     useEffect(() => {
         if (!globeReady || !globeRef.current) return;
 
-        // Widen camera FOV so the globe never fills the entire canvas at close zoom
+        // Shift the camera view so the globe sphere renders on the right side of the canvas
         const camera = globeRef.current.camera();
         if (camera) {
-            camera.fov = 45;
+            camera.fov = 85;
+            // setViewOffset shifts what part of the scene the camera shows:
+            // by offsetting X negatively, the globe appears shifted to the right
+            const offsetX = Math.round(globeSize * 0.3);
+            camera.setViewOffset(globeSize, globeSize, -offsetX, 0, globeSize, globeSize);
             camera.updateProjectionMatrix();
         }
 
@@ -360,9 +361,9 @@ export default function TravelGlobeInner({ origin }: TravelGlobeProps) {
 
 
     return (
-        <div className="relative flex justify-center items-center w-full touch-none select-none " >
+        <div className="relative flex justify-center items-center touch-none select-none" style={{ width: globeSize + 300, height: globeSize + 300 }}>
             {/* Ambient glow behind globe */}
-            <div className="absolute inset-0 bg-primary/20 blur-[100px] w-full h-full rounded-full z-0 transform scale-75 opacity-50" />
+            <div className="absolute inset-0 bg-primary/20 blur-[100px] w-full h-full rounded-full z-0 transform scale-75 opacity-50 pointer-events-none" />
 
             <div className="relative z-10 cursor-grab active:cursor-grabbing">
                 <Globe
