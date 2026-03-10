@@ -142,27 +142,44 @@ model Tag {
 }
 
 model POI {
-  id             String          @id @default(cuid())
-  regionId       String
-  categoryId     String
-  region         Region          @relation(fields: [regionId], references: [id], onDelete: Restrict)
-  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  title          String
-  shortDesc      String?
-  description    String
-  lat            Float?
-  lng            Float?
-  bestTime       String?
-  durationMin    Int?
-  equipment      String[]        @default([])
-  warnings       String[]        @default([])
-  priceLevel     PriceLevel      @default(LOW)
-  status         PublishStatus   @default(PUBLISHED)
-  images         String[]        @default([])
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  tags           POITag[]
-  itineraryItems ItineraryItem[]
+  id              String           @id @default(cuid())
+  regionId        String
+  categoryId      String
+  region          Region           @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title           String
+  shortDesc       String?
+  description     String
+  lat             Float?
+  lng             Float?
+  bestTime        String?
+  durationMin     Int?
+  equipment       String[]         @default([])
+  warnings        String[]         @default([])
+  priceLevel      PriceLevel       @default(LOW)
+  status          PublishStatus    @default(PUBLISHED)
+  images          String[]         @default([])
+  // Display fields for frontend
+  subtitle        String?
+  rating          Float?
+  district        String?
+  scams           String?
+  highlights      String[]         @default([])
+  tips            String[]         @default([])
+  duration        String?
+  price           String?
+  location        String?
+  highlighted     Boolean          @default(false)
+  hotels          Json?
+  restaurants     Json?
+  // Transport & challenges
+  transportNotes  String?
+  challenges      String[]         @default([])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  tags            POITag[]
+  itineraryItems  ItineraryItem[]
+  nearbyServices  NearbyService[]
 
   @@index([regionId, categoryId])
   @@index([regionId])
@@ -176,6 +193,23 @@ model POITag {
   tag   Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([poiId, tagId])
+}
+
+model NearbyService {
+  id        String   @id @default(cuid())
+  poiId     String
+  poi       POI      @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  type      String   // police, hospital, pharmacy, atm, tourist_police, fire_station, bus_station, train_station, taxi_stand, airport
+  name      String
+  phone     String?
+  distance  String?
+  address   String?
+  lat       Float?
+  lng       Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([poiId])
 }
 
 model Tip {

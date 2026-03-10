@@ -107,7 +107,11 @@ export async function createAdminPoi(data: any) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to create POI');
+    if (!res.ok) {
+        const errorJson = await res.json().catch(() => null);
+        const msg = errorJson?.error?.message || errorJson?.message || 'Failed to create POI';
+        throw new Error(msg);
+    }
     const json = await res.json();
     return json.data;
 }
@@ -118,7 +122,11 @@ export async function updateAdminPoi(id: string, data: any) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to update POI');
+    if (!res.ok) {
+        const errorJson = await res.json().catch(() => null);
+        const msg = errorJson?.error?.message || errorJson?.message || 'Failed to update POI';
+        throw new Error(msg);
+    }
     const json = await res.json();
     return json.data;
 }
@@ -188,6 +196,71 @@ export async function getAdminItineraries(page = 1, limit = 20) {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     const res = await adminFetch(`${ADMIN_BASE()}/itineraries?${params}`);
     if (!res.ok) throw new Error('Failed to fetch itineraries');
+    const json = await res.json();
+    return json.data;
+}
+
+// ─── Nearby Services ───
+
+export async function getPoiNearbyServices(poiId: string) {
+    const res = await adminFetch(`${ADMIN_BASE()}/pois/${poiId}/nearby-services`);
+    if (!res.ok) throw new Error('Failed to fetch nearby services');
+    const json = await res.json();
+    return json.data;
+}
+
+export async function createPoiNearbyService(poiId: string, data: {
+    type: string; name: string; phone?: string; distance?: string;
+    address?: string; lat?: number; lng?: number;
+}) {
+    const res = await adminFetch(`${ADMIN_BASE()}/pois/${poiId}/nearby-services`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to create nearby service');
+    const json = await res.json();
+    return json.data;
+}
+
+export async function updateNearbyService(id: string, data: {
+    type?: string; name?: string; phone?: string; distance?: string;
+    address?: string; lat?: number; lng?: number;
+}) {
+    const res = await adminFetch(`${ADMIN_BASE()}/nearby-services/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update nearby service');
+    const json = await res.json();
+    return json.data;
+}
+
+export async function deleteNearbyService(id: string) {
+    const res = await adminFetch(`${ADMIN_BASE()}/nearby-services/${id}`, {
+        method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete nearby service');
+    const json = await res.json();
+    return json.data;
+}
+
+// ─── Image Upload ───
+
+export async function uploadImage(file: File, folder = 'piyoway/pois'): Promise<{ url: string; publicId: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', folder);
+    const res = await authenticatedFetch(`${ADMIN_BASE()}/upload`, {
+        method: 'POST',
+        body: formData,
+    });
+    if (!res.ok) {
+        const errorJson = await res.json().catch(() => null);
+        const msg = errorJson?.error?.message || errorJson?.message || 'Failed to upload image';
+        throw new Error(msg);
+    }
     const json = await res.json();
     return json.data;
 }

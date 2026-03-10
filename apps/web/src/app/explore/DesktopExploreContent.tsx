@@ -1,17 +1,18 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PoiCard } from "../../components/explore/PoiCard";
 import { TripCartDropdown, TripCartDropdownRef } from "../../components/explore/TripCartDropdown";
 import { useTripCartStore } from "../../store/tripCartStore";
-import { POIS } from "../../data/attractions";
 import { REGIONS, CATEGORIES } from "../../data";
+import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
 import { DiscoverItem } from "../../data/types";
 import { useAuth } from "../../context/AuthContext";
+import { AdminToolbar } from "../../components/admin/AdminToolbar";
 import { addItineraryItem, createItinerary, getUserItineraries } from "../../services/trip.service";
 
 import dynamic from 'next/dynamic';
@@ -42,6 +43,27 @@ export default function DesktopExploreContent() {
 
     const { isAuthenticated } = useAuth();
     const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
+    const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois();
+
+    // Admin selection state
+    const [isSelectMode, setIsSelectMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+    const handleToggleSelect = useCallback(() => {
+        setIsSelectMode(prev => !prev);
+        setSelectedIds([]);
+    }, []);
+
+    const handleSelectPoi = useCallback((id: string) => {
+        setSelectedIds(prev =>
+            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+        );
+    }, []);
+
+    const handleClearSelection = useCallback(() => {
+        setSelectedIds([]);
+        setIsSelectMode(false);
+    }, []);
 
     // Load "don't ask again" preference from localStorage
     useEffect(() => {
@@ -112,7 +134,7 @@ export default function DesktopExploreContent() {
 
             return matchRegion && matchCategory && matchSearch && matchDistrict;
         });
-    }, [selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
+    }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
@@ -372,8 +394,8 @@ export default function DesktopExploreContent() {
                             subtitle="Discover ancient wonders, pristine beaches, and vibrant culture."
                         />
 
-                        {/* Search + Trip Cart */}
-                        <div className="flex items-center gap-3 max-w-2xl mx-auto mt-2 mb-5">
+                        {/* Search + Trip Cart + Admin */}
+                        <div className="flex items-center gap-3 max-w-3xl mx-auto mt-2 mb-5">
                             <div className="relative flex-1">
                                 <input
                                     type="text"
@@ -390,6 +412,13 @@ export default function DesktopExploreContent() {
                                 )}
                             </div>
                             <TripCartDropdown ref={tripCartRef} />
+                            <AdminToolbar
+                                onRefresh={refetchPois}
+                                selectedIds={selectedIds}
+                                onToggleSelect={handleToggleSelect}
+                                isSelectMode={isSelectMode}
+                                onClearSelection={handleClearSelection}
+                            />
                         </div>
 
                         {/* Compact Filters */}
@@ -450,11 +479,17 @@ export default function DesktopExploreContent() {
                         <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
                             <div className="mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-xl">
                                 <p className="text-sm font-medium text-base-content/70">
-                                    {filteredContent.length} {filteredContent.length === 1 ? "destination" : "destinations"} found
+                                    {poisLoading ? 'Loading...' : `${filteredContent.length} ${filteredContent.length === 1 ? "destination" : "destinations"} found`}
                                 </p>
                             </div>
 
-                            {filteredContent.length > 0 ? (
+                            {poisLoading ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-20">
+                                    {[...Array(6)].map((_, i) => (
+                                        <div key={i} className="bg-base-200/50 rounded-2xl h-72 animate-pulse" />
+                                    ))}
+                                </div>
+                            ) : filteredContent.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-20">
                                     {filteredContent.map(item => (
                                         <div
@@ -476,6 +511,10 @@ export default function DesktopExploreContent() {
                                                 isHighlighted={hoveredPoi === item.id}
                                                 onClick={() => router.push(`/explore/${item.id}`)}
                                                 onAddToTrip={() => handleAddToTrip(item)}
+                                                onAdminRefresh={refetchPois}
+                                                isSelectMode={isSelectMode}
+                                                isSelected={selectedIds.includes(item.id)}
+                                                onSelect={handleSelectPoi}
                                             />
                                         </div>
                                     ))}

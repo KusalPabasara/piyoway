@@ -1,260 +1,792 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { POIS } from "../../../data";
+import { motion } from "framer-motion";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
+import { AddToTripModal } from "../../../components/explore/AddToTripModal";
 import { useChat } from "../../../context/ChatContext";
+import { useTripCartStore } from "../../../store/tripCartStore";
+import type { NearbyServiceType } from "../../../data/nearbyServices";
+import { usePoi } from "../../../hooks/usePois";
 import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
-    Backpack, Hotel, UtensilsCrossed, Sparkles
+    Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
+    Phone, Building2, ShoppingBag, Siren, Banknote, Navigation,
+    Check, Info, Bus, Train, Plane, Car, AlertCircle, Search
 } from "lucide-react";
+import { AdminPoiActions } from "../../../components/admin/AdminPoiActions";
+import { AdminQuickActions } from "../../../components/admin/AdminQuickActions";
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const CATEGORY_GRADIENT: Record<string, string> = {
+    heritage: 'from-sky-500/30 to-blue-600/30',
+    nature: 'from-lime-500/30 to-green-600/30',
+    experience: 'from-emerald-500/30 to-teal-600/30',
+    beach: 'from-cyan-500/30 to-sky-600/30',
+};
+
+const CATEGORY_ACCENT: Record<string, string> = {
+    heritage: 'bg-sky-500',
+    nature: 'bg-lime-600',
+    experience: 'bg-emerald-500',
+    beach: 'bg-cyan-500',
+};
+
+const SERVICE_ICON: Record<NearbyServiceType, React.ReactNode> = {
+    hospital: <Building2 className="w-4 h-4" />,
+    police: <Siren className="w-4 h-4" />,
+    tourist_police: <Siren className="w-4 h-4" />,
+    pharmacy: <ShoppingBag className="w-4 h-4" />,
+    atm: <Banknote className="w-4 h-4" />,
+    fire_station: <Siren className="w-4 h-4" />,
+    bus_station: <Bus className="w-4 h-4" />,
+    train_station: <Train className="w-4 h-4" />,
+    taxi_stand: <Car className="w-4 h-4" />,
+    airport: <Plane className="w-4 h-4" />,
+};
+
+const SERVICE_LABEL: Record<NearbyServiceType, string> = {
+    hospital: 'Hospital',
+    police: 'Police',
+    tourist_police: 'Tourist Police',
+    pharmacy: 'Pharmacy',
+    atm: 'ATM',
+    fire_station: 'Fire Station',
+    bus_station: 'Bus Station',
+    train_station: 'Train Station',
+    taxi_stand: 'Taxi Stand',
+    airport: 'Airport',
+};
+
+const SERVICE_CATEGORIES: { key: string; label: string; icon: React.ReactNode; types: NearbyServiceType[] }[] = [
+    { key: 'emergency', label: 'Emergency', icon: <Siren className="w-3.5 h-3.5" />, types: ['police', 'tourist_police', 'fire_station'] },
+    { key: 'medical', label: 'Medical', icon: <Building2 className="w-3.5 h-3.5" />, types: ['hospital', 'pharmacy'] },
+    { key: 'transport', label: 'Transport', icon: <Bus className="w-3.5 h-3.5" />, types: ['bus_station', 'train_station', 'taxi_stand', 'airport'] },
+    { key: 'financial', label: 'Financial', icon: <Banknote className="w-3.5 h-3.5" />, types: ['atm'] },
+];
+
+const stagger = (i: number) => ({ delay: 0.1 + i * 0.05 });
+
+// ── Component ─────────────────────────────────────────────────────────────────
 
 export default function PoiDetailPage() {
     const { id } = useParams();
     const router = useRouter();
     const { openChat } = useChat();
+    const trips = useTripCartStore(s => s.trips);
 
-    const poi = POIS.find(p => p.id === id);
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
+    const [serviceFilter, setServiceFilter] = useState<string>('all');
+    const [serviceSearch, setServiceSearch] = useState('');
 
-    if (!poi) {
+    const poiId = typeof id === 'string' ? id : null;
+    const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId);
+
+    // Check if this POI is already in any trip
+    const isInAnyTrip = poi ? trips.some(t => t.items.some(i => i.id === poi.id)) : false;
+    const tripContainingPoi = poi ? trips.find(t => t.items.some(i => i.id === poi.id)) : undefined;
+
+    // Auto-dismiss toast
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), 4000);
+        return () => clearTimeout(timer);
+    }, [toast]);
+
+    const handleAddToCart = useCallback(() => {
+        if (isInAnyTrip && tripContainingPoi) {
+            setToast({
+                type: 'info',
+                message: `Already in "${tripContainingPoi.name}". Open your cart to manage trips.`,
+            });
+            return;
+        }
+        setIsAddModalOpen(true);
+    }, [isInAnyTrip, tripContainingPoi]);
+
+    const handleModalClose = useCallback(() => {
+        setIsAddModalOpen(false);
+        if (poi) {
+            const nowInTrip = useTripCartStore.getState().trips.some(t =>
+                t.items.some(i => i.id === poi.id)
+            );
+            if (nowInTrip && !isInAnyTrip) {
+                const trip = useTripCartStore.getState().trips.find(t =>
+                    t.items.some(i => i.id === poi.id)
+                );
+                setToast({
+                    type: 'success',
+                    message: `Added to "${trip?.name || 'your trip'}". You can view it in your cart.`,
+                });
+            }
+        }
+    }, [poi, isInAnyTrip]);
+
+    const handleShare = async () => {
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: poi?.title,
+                    text: poi?.shortDescription,
+                    url: window.location.href,
+                });
+            } else {
+                await navigator.clipboard.writeText(window.location.href);
+            }
+        } catch {
+            // User cancelled the share dialog — safe to ignore
+        }
+    };
+
+    // ── Loading ────────────────────────────────────────────────────────────
+
+    if (poiLoading) {
         return (
-            <>
+            <div className="min-h-screen bg-base-100 font-sans text-base-content">
                 <Header />
-                <main className="min-h-screen bg-base-100 pt-24 flex items-center justify-center">
-                    <div className="text-center">
-                        <h1 className="text-2xl font-bold opacity-50">Destination not found</h1>
-                        <button onClick={() => router.push("/explore")} className="btn btn-primary mt-4">Back to Explore</button>
-                    </div>
-                </main>
+                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+                    <span className="loading loading-spinner loading-lg text-primary"></span>
+                    <p className="text-base-content/60">Loading destination...</p>
+                </div>
                 <Footer />
-            </>
+            </div>
         );
     }
 
-    const hotels = poi.hotels || [];
-    const restaurants = poi.restaurants || [];
+    // ── Not Found ─────────────────────────────────────────────────────────────
+
+    if (!poi) {
+        return (
+            <div className="min-h-screen bg-base-100 font-sans text-base-content">
+                <Header />
+                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+                    <h1 className="text-3xl font-bold font-display">Not Found</h1>
+                    <p className="text-base-content/60">This destination could not be found.</p>
+                    <button
+                        onClick={() => router.push('/explore')}
+                        className="btn btn-primary rounded-full"
+                    >
+                        Back to Explore
+                    </button>
+                </div>
+                <Footer />
+            </div>
+        );
+    }
+
+    // ── Data ──────────────────────────────────────────────────────────────────
+
+    const hotels = (poi.hotels || []) as { name: string; price: string; rating: number; image: string }[];
+    const restaurants = (poi.restaurants || []) as { name: string; cuisine: string; rating: number }[];
+    const gradient = CATEGORY_GRADIENT[poi.category] || CATEGORY_GRADIENT.heritage;
+    const accent = CATEGORY_ACCENT[poi.category] || CATEGORY_ACCENT.heritage;
+
+    // ── Render ─────────────────────────────────────────────────────────────────
 
     return (
-        <>
+        <div className="min-h-screen bg-base-100 font-sans text-base-content">
             <Header />
-            <main className="min-h-screen bg-base-100 text-base-content pt-20 pb-20">
 
-                {/* Hero Image */}
-                <section className="relative h-[45vh] min-h-[350px] overflow-hidden">
+            {/* ═══════════════════════════════════════════════ */}
+            {/* HERO BANNER                                     */}
+            {/* ═══════════════════════════════════════════════ */}
+            <section className="relative h-[35vh] md:h-[60vh] overflow-hidden">
+                <motion.div
+                    initial={{ scale: 1.08 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 1.2, ease: 'easeOut' }}
+                    className="absolute inset-0"
+                >
                     <ImageWithFallback
                         src={poi.image}
                         alt={poi.title}
                         className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 max-w-7xl mx-auto">
-                        <button
-                            onClick={() => router.back()}
-                            className="flex items-center gap-2 text-white/70 hover:text-white text-sm mb-4 transition-colors"
+                </motion.div>
+                <div className={`absolute inset-0 bg-gradient-to-t ${gradient}`} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+                {/* Back + Share buttons */}
+                <div className="absolute top-24 left-0 right-0 z-10 max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
+                    <motion.button
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        onClick={() => router.back()}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200 group"
+                    >
+                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                        Back
+                    </motion.button>
+                    <div className="flex items-center gap-2">
+                        <AdminPoiActions poiId={poiId!} poiTitle={poi?.title || ''} onRefresh={refetchPoi} variant="detail" />
+                        <motion.button
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            onClick={handleShare}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
                         >
-                            <ArrowLeft className="w-4 h-4" /> Back
-                        </button>
-                        <span className="bg-secondary text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                            {poi.category}
-                        </span>
-                        <h1 className="text-3xl sm:text-4xl font-bold text-white mt-3">{poi.title}</h1>
-                        <div className="flex flex-wrap items-center gap-4 mt-3 text-white/80 text-sm">
-                            <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {poi.region}</span>
-                            <span className="flex items-center gap-1"><Star className="w-4 h-4 text-orange-400 fill-orange-400" /> {poi.rating}</span>
-                            <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {poi.duration}</span>
-                            <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {poi.bestTime}</span>
-                            <span className="font-bold text-white">{poi.price}</span>
-                        </div>
+                            <Share2 className="w-4 h-4" />
+                            Share
+                        </motion.button>
                     </div>
-                </section>
+                </div>
 
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                {/* Title overlay at bottom of hero */}
+                <div className="absolute bottom-0 left-0 right-0 z-10">
+                    <div className="max-w-7xl mx-auto px-4 md:px-8 pb-6 md:pb-10">
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6 }}
+                        >
+                            <span className={`inline-block px-4 py-1.5 ${accent} text-white text-[11px] font-bold uppercase tracking-widest rounded-full mb-4 shadow-lg`}>
+                                {poi.category}
+                            </span>
+                            <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold font-display text-white mb-2 md:mb-3 drop-shadow-xl leading-tight max-w-3xl">
+                                {poi.title}
+                            </h1>
+                            <p className="text-sm md:text-xl text-white/80 font-medium drop-shadow-md max-w-2xl">
+                                {poi.region}{poi.district ? ` · ${poi.district}` : ''}
+                            </p>
+                        </motion.div>
+                    </div>
+                </div>
+            </section>
 
-                        {/* Left: Main Content */}
-                        <div className="lg:col-span-2 space-y-8">
+            {/* ═══════════════════════════════════════════════ */}
+            {/* CONTENT BODY                                    */}
+            {/* ═══════════════════════════════════════════════ */}
+            <section className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-16">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 lg:gap-16">
 
-                            {/* Description */}
-                            <section>
-                                <h2 className="text-xl font-bold mb-3">About this destination</h2>
-                                <p className="text-base-content/80 leading-relaxed">{poi.longDescription || poi.shortDescription}</p>
-                                <button
-                                    onClick={() => openChat(`Tell me everything about ${poi.title}. Best things to do, tips, and hidden gems.`)}
-                                    className="mt-4 flex items-center gap-2 text-sm font-bold text-primary hover:text-primary/80 transition-colors"
-                                >
-                                    <Sparkles className="w-4 h-4" /> Ask AI for more details
-                                </button>
-                            </section>
+                    {/* ── LEFT COLUMN: Main Content ── */}
+                    <div className="space-y-8">
 
-                            {/* What to Carry */}
-                            {poi.whatToCarry && (
-                                <section className="bg-base-200/50 rounded-2xl p-6 border border-base-300">
-                                    <h3 className="font-bold flex items-center gap-2 mb-3">
-                                        <Backpack className="w-5 h-5 text-primary" /> What to Carry
-                                    </h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {poi.whatToCarry.map((item: string) => (
-                                            <span key={item} className="bg-white px-3 py-1.5 rounded-full text-sm border border-base-300">
-                                                {item}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </section>
+                        {/* Description Lead */}
+                        <motion.p
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(0)}
+                            className="text-lg md:text-2xl leading-relaxed font-medium text-base-content/85"
+                        >
+                            {poi.shortDescription}
+                        </motion.p>
+
+                        {/* Metadata Pill Row */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(1)}
+                            className="flex flex-wrap gap-3"
+                        >
+                            {poi.region && (
+                                <span className="inline-flex items-center gap-2 px-4 py-2.5 bg-base-200/60 rounded-xl text-sm font-semibold text-base-content/70 border border-base-300/50 hover:bg-base-200 hover:-translate-y-0.5 transition-all duration-200">
+                                    <MapPin className="w-4 h-4 text-primary" />
+                                    {poi.region}
+                                </span>
                             )}
+                            {poi.bestTime && (
+                                <span className="inline-flex items-center gap-2 px-4 py-2.5 bg-base-200/60 rounded-xl text-sm font-semibold text-base-content/70 border border-base-300/50 hover:bg-base-200 hover:-translate-y-0.5 transition-all duration-200">
+                                    <Calendar className="w-4 h-4 text-secondary" />
+                                    {poi.bestTime}
+                                </span>
+                            )}
+                            {poi.duration && (
+                                <span className="inline-flex items-center gap-2 px-4 py-2.5 bg-base-200/60 rounded-xl text-sm font-semibold text-base-content/70 border border-base-300/50 hover:bg-base-200 hover:-translate-y-0.5 transition-all duration-200">
+                                    <Clock className="w-4 h-4 text-accent" />
+                                    {poi.duration}
+                                </span>
+                            )}
+                            {poi.rating && (
+                                <span className="inline-flex items-center gap-2 px-4 py-2.5 bg-base-200/60 rounded-xl text-sm font-semibold text-base-content/70 border border-base-300/50 hover:bg-base-200 hover:-translate-y-0.5 transition-all duration-200">
+                                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                                    {poi.rating}
+                                </span>
+                            )}
+                            {poi.price && (
+                                <span className="inline-flex items-center gap-2 px-4 py-2.5 bg-base-200/60 rounded-xl text-sm font-semibold text-base-content/70 border border-base-300/50 hover:bg-base-200 hover:-translate-y-0.5 transition-all duration-200">
+                                    <Sparkles className="w-4 h-4 text-primary" />
+                                    {poi.price}
+                                </span>
+                            )}
+                        </motion.div>
 
-                            {/* Safety & Scams */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Divider */}
+                        <div className="border-t border-base-200/80" />
+
+                        {/* About Section */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(2)}
+                        >
+                            <h2 className="text-xl font-bold font-display mb-4 flex items-center gap-2.5 text-base-content/90">
+                                <div className="p-2 bg-secondary/10 rounded-xl">
+                                    <Info className="w-5 h-5 text-secondary" />
+                                </div>
+                                About this Destination
+                            </h2>
+                            <p className="leading-relaxed text-base text-base-content/65 whitespace-pre-line">
+                                {poi.longDescription || poi.shortDescription}
+                            </p>
+                            <button
+                                onClick={() => openChat(`Tell me everything about ${poi.title}. Best things to do, tips, and hidden gems.`)}
+                                className="mt-4 flex items-center gap-2 text-sm font-bold text-primary hover:text-primary/80 transition-colors"
+                            >
+                                <Sparkles className="w-4 h-4" /> Ask AI for more details
+                            </button>
+                        </motion.div>
+
+                        {/* What to Carry */}
+                        {poi.whatToCarry && poi.whatToCarry.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(3)}
+                                className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-500/5 dark:to-orange-500/10 border border-amber-200/30 dark:border-amber-500/10 p-6 rounded-2xl"
+                            >
+                                <h3 className="font-bold text-xs uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-4 flex items-center gap-2">
+                                    <Backpack className="w-4 h-4" />
+                                    What to Carry
+                                </h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {poi.whatToCarry.map((item: string) => (
+                                        <span
+                                            key={item}
+                                            className="px-3 py-1.5 bg-white/60 dark:bg-white/10 border border-amber-200/40 dark:border-amber-500/15 rounded-lg text-sm text-base-content/70 font-medium"
+                                        >
+                                            {item}
+                                        </span>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+
+                        {/* Safety & Scams */}
+                        {(poi.safety || poi.scams) && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(4)}
+                                className="grid grid-cols-1 sm:grid-cols-2 gap-5"
+                            >
                                 {poi.safety && (
-                                    <div className="bg-green-50 border border-green-200 rounded-xl p-5">
-                                        <h4 className="font-bold text-green-800 flex items-center gap-2 text-sm mb-2">
-                                            <Shield className="w-4 h-4" /> Safety Tip
-                                        </h4>
-                                        <p className="text-green-700 text-sm">{poi.safety}</p>
+                                    <div className="bg-green-50 dark:bg-green-500/5 border border-green-200/30 dark:border-green-500/10 p-5 rounded-2xl">
+                                        <h3 className="font-bold text-xs uppercase tracking-widest text-green-600 dark:text-green-400 mb-3 flex items-center gap-2">
+                                            <Shield className="w-4 h-4" />
+                                            Safety Note
+                                        </h3>
+                                        <p className="text-sm text-base-content/65">{poi.safety}</p>
                                     </div>
                                 )}
                                 {poi.scams && (
-                                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
-                                        <h4 className="font-bold text-amber-800 flex items-center gap-2 text-sm mb-2">
-                                            <AlertTriangle className="w-4 h-4" /> Scam Alert
-                                        </h4>
-                                        <p className="text-amber-700 text-sm">{poi.scams}</p>
+                                    <div className="bg-red-50 dark:bg-red-500/5 border border-red-200/30 dark:border-red-500/10 p-5 rounded-2xl">
+                                        <h3 className="font-bold text-xs uppercase tracking-widest text-red-500 dark:text-red-400 mb-3 flex items-center gap-2">
+                                            <AlertTriangle className="w-4 h-4" />
+                                            Watch Out
+                                        </h3>
+                                        <p className="text-sm text-base-content/65">{poi.scams}</p>
                                     </div>
                                 )}
-                            </div>
+                            </motion.div>
+                        )}
 
-                            {/* Hotels */}
-                            {hotels.length > 0 && (
-                                <section>
-                                    <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
-                                        <Hotel className="w-5 h-5 text-secondary" /> Where to Stay
+                        {/* Getting There - Transport Notes */}
+                        {poi.transportNotes && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(4.5)}
+                                className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-500/5 dark:to-indigo-500/10 border border-blue-200/30 dark:border-blue-500/10 p-6 rounded-2xl"
+                            >
+                                <h3 className="font-bold text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-3 flex items-center gap-2">
+                                    <Bus className="w-4 h-4" />
+                                    Getting There
+                                </h3>
+                                <p className="text-sm text-base-content/65 whitespace-pre-line">{poi.transportNotes}</p>
+                            </motion.div>
+                        )}
+
+                        {/* Challenges */}
+                        {poi.challenges && poi.challenges.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(4.7)}
+                                className="bg-gradient-to-br from-orange-50 to-yellow-50 dark:from-orange-500/5 dark:to-yellow-500/10 border border-orange-200/30 dark:border-orange-500/10 p-6 rounded-2xl"
+                            >
+                                <h3 className="font-bold text-xs uppercase tracking-widest text-orange-600 dark:text-orange-400 mb-4 flex items-center gap-2">
+                                    <AlertCircle className="w-4 h-4" />
+                                    Challenges You May Face
+                                </h3>
+                                <div className="space-y-2">
+                                    {poi.challenges.map((challenge: string) => (
+                                        <div
+                                            key={challenge}
+                                            className="flex items-start gap-2.5 text-sm text-base-content/65"
+                                        >
+                                            <AlertTriangle className="w-3.5 h-3.5 mt-0.5 text-orange-500 shrink-0" />
+                                            <span>{challenge}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+
+                        {/* Nearby Essential Services */}
+                        {nearbyServices.length > 0 && (() => {
+                            // Compute filtered services
+                            const activeCat = SERVICE_CATEGORIES.find(c => c.key === serviceFilter);
+                            const typeFiltered = activeCat
+                                ? nearbyServices.filter(s => activeCat.types.includes(s.type as NearbyServiceType))
+                                : nearbyServices;
+                            const filtered = serviceSearch.trim()
+                                ? typeFiltered.filter(s => s.name.toLowerCase().includes(serviceSearch.toLowerCase()))
+                                : typeFiltered;
+
+                            // Compute category counts (only categories with items)
+                            const catsWithCounts = SERVICE_CATEGORIES
+                                .map(cat => ({ ...cat, count: nearbyServices.filter(s => cat.types.includes(s.type as NearbyServiceType)).length }))
+                                .filter(cat => cat.count > 0);
+
+                            return (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={stagger(5)}
+                                >
+                                    <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
+                                        <div className="p-2 bg-primary/10 rounded-xl">
+                                            <Building2 className="w-5 h-5 text-primary" />
+                                        </div>
+                                        Nearby Essential Services
                                     </h2>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {hotels.map((hotel) => (
-                                            <div key={hotel.name} className="group bg-white rounded-xl overflow-hidden border border-base-200 shadow-sm hover:shadow-md transition-shadow">
-                                                <div className="relative h-32 overflow-hidden">
-                                                    <ImageWithFallback
-                                                        src={hotel.image}
-                                                        alt={hotel.name}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                    />
-                                                    <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-bold flex items-center gap-1">
-                                                        <Star className="w-3 h-3 text-orange-400 fill-orange-400" /> {hotel.rating}
-                                                    </div>
 
-                                                    {/* Ask AI hover on hotel card too */}
-                                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                                        <button
-                                                            onClick={(e) => { e.stopPropagation(); openChat(`Tell me about ${hotel.name} hotel near ${poi.title}. Is it good? What are the amenities?`); }}
-                                                            className="flex items-center gap-1.5 bg-white/95 text-primary font-bold text-xs px-3 py-1.5 rounded-full shadow-lg"
-                                                        >
-                                                            <Sparkles className="w-3 h-3" /> Ask AI
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div className="p-3">
-                                                    <h4 className="font-bold text-sm">{hotel.name}</h4>
-                                                    <p className="text-primary font-bold text-xs mt-1">{hotel.price}</p>
-                                                </div>
-                                            </div>
+                                    {/* Filter chips */}
+                                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                                        <button
+                                            onClick={() => { setServiceFilter('all'); setServiceSearch(''); }}
+                                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
+                                                ${serviceFilter === 'all'
+                                                    ? 'bg-primary text-white border-primary shadow-sm'
+                                                    : 'bg-base-100 text-base-content/60 border-base-300/50 hover:bg-base-200/70 hover:text-base-content/80'
+                                                }`}
+                                        >
+                                            All ({nearbyServices.length})
+                                        </button>
+                                        {catsWithCounts.map(cat => (
+                                            <button
+                                                key={cat.key}
+                                                onClick={() => { setServiceFilter(cat.key); setServiceSearch(''); }}
+                                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
+                                                    ${serviceFilter === cat.key
+                                                        ? 'bg-primary text-white border-primary shadow-sm'
+                                                        : 'bg-base-100 text-base-content/60 border-base-300/50 hover:bg-base-200/70 hover:text-base-content/80'
+                                                    }`}
+                                            >
+                                                {cat.icon}
+                                                {cat.label} ({cat.count})
+                                            </button>
                                         ))}
                                     </div>
-                                </section>
-                            )}
 
-                            {/* Restaurants */}
-                            {restaurants.length > 0 && (
-                                <section>
-                                    <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
-                                        <UtensilsCrossed className="w-5 h-5 text-secondary" /> Where to Eat
-                                    </h2>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {restaurants.map((rest) => (
-                                            <div key={rest.name} className="group bg-white rounded-xl p-4 border border-base-200 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
-                                                <div>
-                                                    <h4 className="font-bold text-sm">{rest.name}</h4>
-                                                    <p className="text-xs text-base-content/60 mt-0.5">{rest.cuisine}</p>
+                                    {/* Search bar (shown when 6+ services) */}
+                                    {nearbyServices.length >= 6 && (
+                                        <div className="relative mb-4">
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/30" />
+                                            <input
+                                                type="text"
+                                                value={serviceSearch}
+                                                onChange={(e) => setServiceSearch(e.target.value)}
+                                                placeholder="Search services..."
+                                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-base-300/50 bg-base-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
+                                            />
+                                            {serviceSearch && (
+                                                <button
+                                                    onClick={() => setServiceSearch('')}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/30 hover:text-base-content/60"
+                                                >
+                                                    <ArrowLeft className="w-4 h-4 rotate-45" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Service cards */}
+                                    {filtered.length > 0 ? (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            {filtered.map((service, index) => (
+                                                <div
+                                                    key={`${service.type}-${index}`}
+                                                    className="flex items-start gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
+                                                >
+                                                    <div className="p-2.5 bg-primary/10 rounded-xl shrink-0">
+                                                        {SERVICE_ICON[service.type as NearbyServiceType]}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="font-bold text-sm truncate">{service.name}</p>
+                                                        <p className="text-[11px] text-base-content/50 mt-0.5">{SERVICE_LABEL[service.type as NearbyServiceType]}</p>
+                                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-base-content/60">
+                                                            {service.distance && (
+                                                                <span className="flex items-center gap-1">
+                                                                    <MapPin className="w-3 h-3" /> {service.distance}
+                                                                </span>
+                                                            )}
+                                                            {service.phone && (
+                                                                <a
+                                                                    href={`tel:${service.phone}`}
+                                                                    className="flex items-center gap-1 text-primary font-bold hover:underline"
+                                                                >
+                                                                    <Phone className="w-3 h-3" /> {service.phone}
+                                                                </a>
+                                                            )}
+                                                            {service.lat && service.lng && (
+                                                                <a
+                                                                    href={`https://www.google.com/maps/dir/?api=1&destination=${service.lat},${service.lng}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="flex items-center gap-1 text-accent font-bold hover:underline"
+                                                                >
+                                                                    <Navigation className="w-3 h-3" /> Directions
+                                                                </a>
+                                                            )}
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div className="flex items-center gap-3">
-                                                    <span className="flex items-center gap-1 text-xs font-bold text-orange-500">
-                                                        <Star className="w-3 h-3 fill-orange-400 text-orange-400" /> {rest.rating}
-                                                    </span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className="text-center py-8 text-sm text-base-content/40">
+                                            No services found{serviceSearch ? ` for "${serviceSearch}"` : ' in this category'}
+                                        </div>
+                                    )}
+                                </motion.div>
+                            );
+                        })()}
+
+                        {/* Hotels */}
+                        {hotels.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(6)}
+                            >
+                                <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
+                                    <div className="p-2 bg-secondary/10 rounded-xl">
+                                        <Hotel className="w-5 h-5 text-secondary" />
+                                    </div>
+                                    Where to Stay
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {hotels.map((hotel) => (
+                                        <div key={hotel.name} className="group bg-base-200/40 border border-base-300/40 rounded-2xl overflow-hidden hover:bg-base-200/70 transition-colors">
+                                            <div className="relative h-32 overflow-hidden">
+                                                <ImageWithFallback
+                                                    src={hotel.image}
+                                                    alt={hotel.name}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                />
+                                                <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-lg text-xs font-bold flex items-center gap-1">
+                                                    <Star className="w-3 h-3 text-amber-500 fill-amber-500" /> {hotel.rating}
+                                                </div>
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                     <button
-                                                        onClick={() => openChat(`Tell me about ${rest.name} restaurant near ${poi.title}. What should I order?`)}
-                                                        className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-primary/10 text-primary font-bold text-[10px] px-2 py-1 rounded-full"
+                                                        onClick={(e) => { e.stopPropagation(); openChat(`Tell me about ${hotel.name} hotel near ${poi.title}. Is it good? What are the amenities?`); }}
+                                                        className="flex items-center gap-1.5 bg-white/95 text-primary font-bold text-xs px-3 py-1.5 rounded-full shadow-lg"
                                                     >
                                                         <Sparkles className="w-3 h-3" /> Ask AI
                                                     </button>
                                                 </div>
                                             </div>
-                                        ))}
-                                    </div>
-                                </section>
-                            )}
-                        </div>
-
-                        {/* Right: Sidebar */}
-                        <aside className="space-y-6">
-
-                            {/* Quick Info Card */}
-                            <div className="bg-base-200/50 rounded-2xl border border-base-300 p-6 sticky top-24">
-                                <h3 className="font-bold text-lg mb-4">Quick Info</h3>
-                                <dl className="space-y-3 text-sm">
-                                    <div className="flex justify-between">
-                                        <dt className="text-base-content/60">Duration</dt>
-                                        <dd className="font-bold">{poi.duration}</dd>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-base-content/60">Best Time</dt>
-                                        <dd className="font-bold">{poi.bestTime}</dd>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-base-content/60">Price</dt>
-                                        <dd className="font-bold text-primary">{poi.price}</dd>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-base-content/60">Rating</dt>
-                                        <dd className="font-bold flex items-center gap-1">
-                                            <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" /> {poi.rating}
-                                        </dd>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-base-content/60">Region</dt>
-                                        <dd className="font-bold">{poi.region}</dd>
-                                    </div>
-                                </dl>
-
-                                {/* Tags */}
-                                <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-base-300">
-                                    {poi.tags.map((tag: string) => (
-                                        <span key={tag} className="text-[10px] bg-white px-2 py-1 rounded-full border border-base-300 font-medium">
-                                            {tag}
-                                        </span>
+                                            <div className="p-4">
+                                                <h4 className="font-bold text-sm">{hotel.name}</h4>
+                                                <p className="text-emerald-600 font-semibold text-xs mt-1">{hotel.price}</p>
+                                            </div>
+                                        </div>
                                     ))}
                                 </div>
+                            </motion.div>
+                        )}
 
-                                {/* CTA Buttons */}
-                                <div className="mt-6 space-y-3">
-                                    <button
-                                        onClick={() => openChat(`I want to plan a trip to ${poi.title}. Help me create a full day itinerary including nearby attractions.`)}
-                                        className="btn btn-primary w-full gap-2"
-                                    >
-                                        <Sparkles className="w-4 h-4" /> Plan Trip with AI
-                                    </button>
-                                    <button
-                                        onClick={() => router.push("/planner")}
-                                        className="btn btn-outline w-full"
-                                    >
-                                        Open Trip Planner
-                                    </button>
+                        {/* Restaurants */}
+                        {restaurants.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(7)}
+                            >
+                                <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
+                                    <div className="p-2 bg-orange-100 dark:bg-orange-500/10 rounded-xl">
+                                        <UtensilsCrossed className="w-5 h-5 text-orange-500" />
+                                    </div>
+                                    Nearby Restaurants
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {restaurants.map((rest) => (
+                                        <div
+                                            key={rest.name}
+                                            className="group flex items-center gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
+                                        >
+                                            <div className="p-2.5 bg-orange-100 dark:bg-orange-500/10 rounded-xl">
+                                                <UtensilsCrossed className="w-5 h-5 text-orange-500" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="font-bold text-sm truncate">{rest.name}</p>
+                                                <p className="text-xs text-base-content/50">{rest.cuisine}</p>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <span className="flex items-center gap-1 text-sm font-semibold text-amber-600">
+                                                    <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                                                    {rest.rating}
+                                                </span>
+                                                <button
+                                                    onClick={() => openChat(`Tell me about ${rest.name} restaurant near ${poi.title}. What should I order?`)}
+                                                    className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-primary/10 text-primary font-bold text-[10px] px-2 py-1 rounded-full"
+                                                >
+                                                    <Sparkles className="w-3 h-3" /> Ask AI
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
+                            </motion.div>
+                        )}
+                    </div>
+
+                    {/* ── RIGHT COLUMN: Sidebar ── */}
+                    <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+
+                        <AdminQuickActions poiId={poiId!} poiTitle={poi?.title || ''} onRefresh={refetchPoi} />
+
+                        {/* Quick Info Card */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(1)}
+                            className="bg-base-100 border border-base-200/80 p-6 rounded-2xl shadow-sm"
+                        >
+                            <h3 className="font-bold text-xs uppercase tracking-widest text-base-content/50 mb-4">Quick Info</h3>
+                            <dl className="space-y-3 text-sm">
+                                <div className="flex justify-between">
+                                    <dt className="text-base-content/60">Duration</dt>
+                                    <dd className="font-bold">{poi.duration}</dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-base-content/60">Best Time</dt>
+                                    <dd className="font-bold">{poi.bestTime}</dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-base-content/60">Price</dt>
+                                    <dd className="font-bold text-emerald-600">{poi.price}</dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-base-content/60">Rating</dt>
+                                    <dd className="font-bold flex items-center gap-1">
+                                        <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" /> {poi.rating}
+                                    </dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-base-content/60">Region</dt>
+                                    <dd className="font-bold">{poi.region}</dd>
+                                </div>
+                            </dl>
+
+                            {/* CTA Buttons */}
+                            <div className="mt-6 space-y-3 pt-4 border-t border-base-200/80">
+                                <button
+                                    onClick={() => openChat(`I want to plan a trip to ${poi.title}. Help me create a full day itinerary including nearby attractions.`)}
+                                    className="btn btn-primary w-full gap-2 rounded-xl"
+                                >
+                                    <Sparkles className="w-4 h-4" /> Plan Trip with AI
+                                </button>
+                                <button
+                                    onClick={handleAddToCart}
+                                    className={`btn w-full gap-2 rounded-xl ${isInAnyTrip ? 'btn-disabled bg-base-200 text-base-content/50' : 'btn-outline'}`}
+                                    disabled={isInAnyTrip}
+                                >
+                                    {isInAnyTrip ? (
+                                        <><Check className="w-4 h-4" /> Already in Cart</>
+                                    ) : (
+                                        <><ShoppingBag className="w-4 h-4" /> Add to Cart</>
+                                    )}
+                                </button>
                             </div>
-                        </aside>
+                        </motion.div>
+
+                        {/* Tags Cloud */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(2)}
+                            className="bg-base-100 border border-base-200/80 p-6 rounded-2xl shadow-sm"
+                        >
+                            <h3 className="font-bold text-xs uppercase tracking-widest text-base-content/50 mb-4">Tags</h3>
+                            <div className="flex flex-wrap gap-2">
+                                {poi.tags.map((tag: string) => (
+                                    <span
+                                        key={tag}
+                                        className="text-xs font-bold text-primary/70 bg-primary/8 border border-primary/12 px-3 py-1.5 rounded-lg hover:bg-primary/15 hover:text-primary hover:-translate-y-0.5 transition-all duration-200 cursor-default"
+                                    >
+                                        #{tag}
+                                    </span>
+                                ))}
+                            </div>
+                        </motion.div>
+
+                        {/* Explore More */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(3)}
+                            className="bg-base-100 border border-base-200/80 p-6 rounded-2xl shadow-sm"
+                        >
+                            <h3 className="font-bold text-xs uppercase tracking-widest text-base-content/50 mb-4">Explore More</h3>
+                            <button
+                                onClick={() => router.push('/explore')}
+                                className="w-full btn btn-outline btn-primary rounded-xl text-sm"
+                            >
+                                ← Back to All Destinations
+                            </button>
+                        </motion.div>
                     </div>
                 </div>
-            </main>
+            </section>
+
             <Footer />
             <Chatbot currentPage="explore" />
-        </>
+            <AddToTripModal
+                isOpen={isAddModalOpen}
+                onClose={handleModalClose}
+                poi={poi}
+            />
+
+            {/* Toast Notification */}
+            {toast && (
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] animate-in fade-in slide-in-from-bottom-4 duration-300">
+                    <div className={`flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border ${toast.type === 'success'
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-base-100 text-base-content border-base-300'
+                        }`}>
+                        {toast.type === 'success' ? (
+                            <Check className="w-5 h-5 shrink-0" />
+                        ) : (
+                            <Info className="w-5 h-5 shrink-0" />
+                        )}
+                        <p className="text-sm font-medium">{toast.message}</p>
+                        <button
+                            onClick={() => setToast(null)}
+                            className={`text-xs font-bold ml-2 shrink-0 ${toast.type === 'success' ? 'text-white/70 hover:text-white' : 'text-base-content/50 hover:text-base-content'
+                                }`}
+                        >
+                            Dismiss
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
     );
 }

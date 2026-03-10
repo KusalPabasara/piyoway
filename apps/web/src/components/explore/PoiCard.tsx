@@ -1,8 +1,9 @@
 'use client';
 import { motion } from 'framer-motion';
-import { MapPin, Star, Clock, Sparkles } from 'lucide-react';
+import { MapPin, Star, Clock, Sparkles, Check } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { useChat } from '../../context/ChatContext';
+import { AdminPoiActions } from '../admin/AdminPoiActions';
 
 interface PoiCardProps {
     id: string;
@@ -17,6 +18,10 @@ interface PoiCardProps {
     isHighlighted?: boolean;
     onClick?: () => void;
     onAddToTrip?: (e: React.MouseEvent) => void;
+    onAdminRefresh?: () => void;
+    isSelectMode?: boolean;
+    isSelected?: boolean;
+    onSelect?: (id: string) => void;
 }
 
 export const PoiCard = ({
@@ -31,7 +36,11 @@ export const PoiCard = ({
     tags = [],
     isHighlighted = false,
     onClick,
-    onAddToTrip
+    onAddToTrip,
+    onAdminRefresh,
+    isSelectMode = false,
+    isSelected = false,
+    onSelect,
 }: PoiCardProps) => {
     const { openChat } = useChat();
 
@@ -40,17 +49,41 @@ export const PoiCard = ({
         openChat(`Tell me about ${name} in ${region}. What should I know before visiting?`);
     };
 
+    const handleClick = () => {
+        if (isSelectMode && onSelect) {
+            onSelect(id);
+        } else {
+            onClick?.();
+        }
+    };
+
     return (
         <motion.div
             layout
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            whileHover={{ y: -5 }}
-            onClick={onClick}
-            className={`group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border-2 ${isHighlighted ? 'border-primary shadow-lg shadow-primary/10' : 'border-base-200/50'
-                }`}
+            whileHover={{ y: isSelectMode ? 0 : -5 }}
+            onClick={handleClick}
+            className={`group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border-2 ${
+                isSelected ? 'border-blue-500 shadow-lg shadow-blue-500/15 ring-1 ring-blue-500/30' :
+                isHighlighted ? 'border-primary shadow-lg shadow-primary/10' :
+                'border-base-200/50'
+            }`}
         >
+            {/* Selection checkbox overlay */}
+            {isSelectMode && (
+                <div className="absolute top-3 left-3 z-10">
+                    <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                        isSelected
+                            ? 'bg-blue-500 text-white shadow-md'
+                            : 'bg-white/90 backdrop-blur-sm border-2 border-base-300/60'
+                    }`}>
+                        {isSelected && <Check className="w-4 h-4" strokeWidth={3} />}
+                    </div>
+                </div>
+            )}
+
             <div className="relative h-48 overflow-hidden">
                 <ImageWithFallback
                     src={image}
@@ -61,34 +94,39 @@ export const PoiCard = ({
                     <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
                     <span className="text-xs font-bold text-base-content">{rating}</span>
                 </div>
-                <div className="absolute top-3 left-3">
-                    <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
-                        {category}
-                    </span>
-                </div>
+                {!isSelectMode && (
+                    <div className="absolute top-3 left-3">
+                        <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
+                            {category}
+                        </span>
+                    </div>
+                )}
 
-                {/* Ask AI & Add to Trip hover overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3 gap-2">
-                    <button
-                        onClick={handleAskAI}
-                        className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
-                    >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Ask AI
-                    </button>
-                    {onAddToTrip && (
+                {/* Ask AI & Add to Trip hover overlay (hidden in select mode) */}
+                {!isSelectMode && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3 gap-2">
                         <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onAddToTrip(e);
-                            }}
-                            className="flex items-center gap-1.5 bg-primary/95 backdrop-blur-sm text-white font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary-focus transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                            onClick={handleAskAI}
+                            className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-                            Add
+                            <Sparkles className="w-3.5 h-3.5" />
+                            Ask AI
                         </button>
-                    )}
-                </div>
+                        {onAddToTrip && (
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onAddToTrip(e);
+                                }}
+                                className="flex items-center gap-1.5 bg-primary/95 backdrop-blur-sm text-white font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary-focus transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                                Add
+                            </button>
+                        )}
+                        <AdminPoiActions poiId={id} poiTitle={name} onRefresh={onAdminRefresh} variant="card" />
+                    </div>
+                )}
             </div>
 
             <div className="p-4">

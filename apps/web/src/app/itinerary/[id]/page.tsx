@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../../../context/AuthContext";
 import { PageHeader } from "../../../components/ui/PageHeader";
-import { REGIONS, POIS } from "../../../data";
+import { REGIONS } from "../../../data";
+import type { PoiItem } from "../../../services/content.service";
 import { Calendar, MapPin, Clock, Star, Share2, Printer, ArrowLeft } from "lucide-react";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 
@@ -17,7 +18,7 @@ type SavedItinerary = {
     createdAt: string; // ISO date
     regionId: string;
     days: number;
-    pois: (typeof POIS)[0][];
+    pois: PoiItem[];
 };
 
 export default function ItineraryDetailPage({ params }: { params: { id: string } }) {
@@ -121,7 +122,7 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Itinerary Timeline */}
                     <div className="lg:col-span-2 space-y-6">
-                        {itinerary.pois.map((poi: typeof POIS[0], index: number) => (
+                        {itinerary.pois.map((poi: PoiItem, index: number) => (
                             <div key={index} className="flex gap-4 group">
                                 <div className="flex flex-col items-center">
                                     <div className="w-8 h-8 rounded-full bg-primary text-primary-content flex items-center justify-center font-bold text-sm shrink-0 shadow-md z-10">

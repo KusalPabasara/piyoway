@@ -1,0 +1,1016 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
+import {
+  X, ImageIcon, MapPin, Star, Tag, Hotel, UtensilsCrossed,
+  Sparkles, Info, Shield, Plus, Landmark, Phone, Navigation,
+  Trash2, Loader2, Zap, ChevronLeft, ChevronRight, Check,
+  ExternalLink, ChevronDown, Bus, Train, Plane, AlertCircle,
+} from 'lucide-react';
+import {
+  getAdminPoi, updateAdminPoi, createAdminPoi,
+  getAdminCategories, getAdminTags, uploadImage,
+  getPoiNearbyServices, createPoiNearbyService,
+  updateNearbyService, deleteNearbyService,
+} from '../../services/admin.service';
+import {
+  fetchNearbyServices, fetchNearbyHotels, fetchNearbyRestaurants, fetchNearbyTransport,
+  type NearbyResult, type HotelResult, type RestaurantResult,
+} from '../../services/overpass.service';
+
+const LocationPicker = dynamic(() => import('./LocationPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-[220px] rounded-xl bg-base-100 border border-black/[0.06]">
+      <span className="loading loading-spinner loading-sm text-primary" />
+    </div>
+  ),
+});
+
+interface AdminPoiEditModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  poiId?: string | null;
+  onSaveSuccess: () => void;
+}
+
+const PRICE_LEVELS = ['FREE', 'LOW', 'MEDIUM', 'HIGH'];
+const SERVICE_TYPES = [
+  { value: 'police', label: 'Police' },
+  { value: 'tourist_police', label: 'Tourist Police' },
+  { value: 'hospital', label: 'Hospital' },
+  { value: 'pharmacy', label: 'Pharmacy' },
+  { value: 'atm', label: 'ATM' },
+  { value: 'fire_station', label: 'Fire Station' },
+  { value: 'bus_station', label: 'Bus Station' },
+  { value: 'train_station', label: 'Train Station' },
+  { value: 'taxi_stand', label: 'Taxi Stand' },
+  { value: 'airport', label: 'Airport' },
+];
+
+const STEPS = [
+  { id: 'basics', label: 'Basics', icon: Info },
+  { id: 'details', label: 'Details', icon: Sparkles },
+  { id: 'location', label: 'Location', icon: MapPin },
+  { id: 'nearby', label: 'Nearby', icon: Landmark },
+] as const;
+
+const inputClass = "w-full rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all";
+const labelClass = "block text-[11px] font-semibold text-base-content/50 uppercase tracking-wider mb-1.5";
+
+const EMPTY_FORM = {
+  title: '', description: '', latitude: '', longitude: '',
+  imageUrl: '', priceLevel: 'FREE', estimatedDuration: '60',
+  categoryId: '', tagNames: '',
+  subtitle: '', shortDesc: '', bestTime: '', rating: '',
+  district: '', scams: '', duration: '', price: '', location: '',
+  highlighted: false as boolean,
+  highlights: '', tips: '', equipment: '', warnings: '',
+  transportNotes: '', challenges: '',
+};
+
+export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: AdminPoiEditModalProps) {
+  const isCreateMode = !poiId;
+  const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
+  const [form, setForm] = useState({ ...EMPTY_FORM });
+  const [formHotels, setFormHotels] = useState<{ name: string; price: string; rating: string; image: string }[]>([]);
+  const [formRestaurants, setFormRestaurants] = useState<{ name: string; cuisine: string; rating: string }[]>([]);
+  const [nearbyServices, setNearbyServices] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [autoFilling, setAutoFilling] = useState<'services' | 'hotels' | 'restaurants' | 'transport' | null>(null);
+  const [picker, setPicker] = useState<{
+    type: 'services' | 'hotels' | 'restaurants' | 'transport';
+    items: any[];
+    selected: Set<number>;
+  } | null>(null);
+  const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
+
+  // Reset step when modal opens
+  useEffect(() => {
+    if (isOpen) setStep(0);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setLoading(true);
+    setErrorMsg(null);
+    const loadData = async () => {
+      try {
+        const [cats, tgs] = await Promise.all([getAdminCategories(), getAdminTags()]);
+        setCategories(cats);
+        setTags(tgs);
+        if (poiId) {
+          const [poi, services] = await Promise.all([getAdminPoi(poiId), getPoiNearbyServices(poiId)]);
+          setForm({
+            title: poi.title, description: poi.description || '',
+            latitude: poi.lat?.toString() || '', longitude: poi.lng?.toString() || '',
+            imageUrl: poi.images?.[0] || '', priceLevel: poi.priceLevel || 'FREE',
+            estimatedDuration: poi.durationMin?.toString() || '60',
+            categoryId: poi.category?.id || '',
+            tagNames: poi.tags?.map((pt: any) => pt.tag.name).join(', ') || '',
+            subtitle: poi.subtitle || '', shortDesc: poi.shortDesc || '',
+            bestTime: poi.bestTime || '', rating: poi.rating?.toString() || '',
+            district: poi.district || '', scams: poi.scams || '',
+            duration: poi.duration || '', price: poi.price || '',
+            location: poi.location || '', highlighted: poi.highlighted || false,
+            highlights: poi.highlights?.join(', ') || '', tips: poi.tips?.join(', ') || '',
+            equipment: poi.equipment?.join(', ') || '', warnings: poi.warnings?.join(', ') || '',
+            transportNotes: poi.transportNotes || '', challenges: poi.challenges?.join(', ') || '',
+          });
+          setFormHotels((poi.hotels as any[])?.map((h: any) => ({ name: h.name || '', price: h.price || '', rating: h.rating?.toString() || '', image: h.image || '' })) || []);
+          setFormRestaurants((poi.restaurants as any[])?.map((r: any) => ({ name: r.name || '', cuisine: r.cuisine || '', rating: r.rating?.toString() || '' })) || []);
+          setNearbyServices((services || []).map((s: any) => ({ id: s.id, type: s.type || '', name: s.name || '', phone: s.phone || '', distance: s.distance || '', address: s.address || '', lat: s.lat?.toString() || '', lng: s.lng?.toString() || '' })));
+        } else {
+          setForm({ ...EMPTY_FORM });
+          setFormHotels([]);
+          setFormRestaurants([]);
+          setNearbyServices([]);
+        }
+      } catch (err: any) {
+        setErrorMsg(err.message || 'Failed to load data');
+        onClose();
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, [isOpen, poiId]);
+
+  const handleSave = async () => {
+    if (!form.title.trim()) { setErrorMsg('Title is required'); setStep(0); return; }
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      const tagList = form.tagNames ? form.tagNames.split(',').map((t) => t.trim()).filter(Boolean) : [];
+      const splitList = (s: string) => s ? s.split(',').map(v => v.trim()).filter(Boolean) : [];
+      const payload: any = {
+        title: form.title.trim(),
+        description: form.description || form.shortDesc || form.title,
+        lat: form.latitude ? parseFloat(form.latitude) : undefined,
+        lng: form.longitude ? parseFloat(form.longitude) : undefined,
+        images: form.imageUrl ? [form.imageUrl] : [],
+        priceLevel: form.priceLevel, durationMin: parseInt(form.estimatedDuration) || 60,
+        categoryId: form.categoryId || undefined,
+        tags: tagList.map((t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-')),
+        subtitle: form.subtitle || undefined, shortDesc: form.shortDesc || undefined,
+        bestTime: form.bestTime || undefined, rating: form.rating ? parseFloat(form.rating) : undefined,
+        district: form.district || undefined, scams: form.scams || undefined,
+        duration: form.duration || undefined, price: form.price || undefined,
+        location: form.location || undefined, highlighted: form.highlighted,
+        highlights: splitList(form.highlights), tips: splitList(form.tips),
+        equipment: splitList(form.equipment), warnings: splitList(form.warnings),
+        transportNotes: form.transportNotes || undefined,
+        challenges: splitList(form.challenges),
+        hotels: formHotels.filter(h => h.name).map(h => ({ name: h.name, price: h.price, rating: h.rating ? parseFloat(h.rating) : 0, image: h.image })),
+        restaurants: formRestaurants.filter(r => r.name).map(r => ({ name: r.name, cuisine: r.cuisine, rating: r.rating ? parseFloat(r.rating) : 0 })),
+      };
+      let savedPoiId = poiId;
+      if (isCreateMode) { const created = await createAdminPoi(payload); savedPoiId = created.id; }
+      else { await updateAdminPoi(poiId, payload); }
+      if (savedPoiId) {
+        for (const s of nearbyServices.filter(s => s._deleted && s.id)) await deleteNearbyService(s.id!);
+        for (const s of nearbyServices.filter(s => s._new && !s._deleted && s.name)) {
+          await createPoiNearbyService(savedPoiId, { type: s.type, name: s.name, phone: s.phone || undefined, distance: s.distance || undefined, address: s.address || undefined, lat: s.lat ? parseFloat(s.lat) : undefined, lng: s.lng ? parseFloat(s.lng) : undefined });
+        }
+        for (const s of nearbyServices.filter(s => !s._new && !s._deleted && s.id)) {
+          await updateNearbyService(s.id!, { type: s.type, name: s.name, phone: s.phone || undefined, distance: s.distance || undefined, address: s.address || undefined, lat: s.lat ? parseFloat(s.lat) : undefined, lng: s.lng ? parseFloat(s.lng) : undefined });
+        }
+      }
+      onSaveSuccess();
+      onClose();
+    } catch (e: any) { setErrorMsg(e.message || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  const updateField = (field: string, value: any) => setForm(prev => ({ ...prev, [field]: value }));
+  const hasCoords = !!(parseFloat(form.latitude) && parseFloat(form.longitude));
+
+  const toggleCard = (key: string) => {
+    setExpandedCards(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  };
+
+  const handleAutoFillServices = async () => {
+    if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
+    setAutoFilling('services');
+    setErrorMsg(null);
+    try {
+      const results = await fetchNearbyServices(parseFloat(form.latitude), parseFloat(form.longitude));
+      if (results.length === 0) { setErrorMsg('No nearby services found in this area'); return; }
+      setPicker({ type: 'services', items: results, selected: new Set(results.map((_, i) => i)) });
+    } catch { setErrorMsg('Failed to fetch nearby services. Try again.'); }
+    finally { setAutoFilling(null); }
+  };
+
+  const handleAutoFillHotels = async () => {
+    if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
+    setAutoFilling('hotels');
+    setErrorMsg(null);
+    try {
+      const results = await fetchNearbyHotels(parseFloat(form.latitude), parseFloat(form.longitude));
+      if (results.length === 0) { setErrorMsg('No nearby hotels found in this area'); return; }
+      setPicker({ type: 'hotels', items: results, selected: new Set(results.map((_, i) => i)) });
+    } catch { setErrorMsg('Failed to fetch nearby hotels. Try again.'); }
+    finally { setAutoFilling(null); }
+  };
+
+  const handleAutoFillRestaurants = async () => {
+    if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
+    setAutoFilling('restaurants');
+    setErrorMsg(null);
+    try {
+      const results = await fetchNearbyRestaurants(parseFloat(form.latitude), parseFloat(form.longitude));
+      if (results.length === 0) { setErrorMsg('No nearby restaurants found in this area'); return; }
+      setPicker({ type: 'restaurants', items: results, selected: new Set(results.map((_, i) => i)) });
+    } catch { setErrorMsg('Failed to fetch nearby restaurants. Try again.'); }
+    finally { setAutoFilling(null); }
+  };
+
+  const handleAutoFillTransport = async () => {
+    if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
+    setAutoFilling('transport');
+    setErrorMsg(null);
+    try {
+      const results = await fetchNearbyTransport(parseFloat(form.latitude), parseFloat(form.longitude));
+      if (results.length === 0) { setErrorMsg('No nearby transport hubs found in this area'); return; }
+      setPicker({ type: 'transport', items: results, selected: new Set(results.map((_, i) => i)) });
+    } catch { setErrorMsg('Failed to fetch nearby transport. Try again.'); }
+    finally { setAutoFilling(null); }
+  };
+
+  const handlePickerToggle = (idx: number) => {
+    if (!picker) return;
+    const next = new Set(picker.selected);
+    if (next.has(idx)) next.delete(idx); else next.add(idx);
+    setPicker({ ...picker, selected: next });
+  };
+
+  const handlePickerConfirm = () => {
+    if (!picker) return;
+    const selectedItems = picker.items.filter((_, i) => picker.selected.has(i));
+    if (picker.type === 'services' || picker.type === 'transport') {
+      const newServices = (selectedItems as NearbyResult[]).map(r => ({
+        type: r.type, name: r.name, phone: r.phone, distance: r.distance,
+        address: r.address, lat: r.lat, lng: r.lng, _new: true as const,
+      }));
+      setNearbyServices(prev => [...prev.filter(s => !s._new), ...newServices]);
+    } else if (picker.type === 'hotels') {
+      setFormHotels(prev => [...prev, ...(selectedItems as HotelResult[])]);
+    } else if (picker.type === 'restaurants') {
+      setFormRestaurants(prev => [...prev, ...(selectedItems as RestaurantResult[])]);
+    }
+    setPicker(null);
+  };
+
+  const handleImageUpload = async (file: File) => {
+    setImageUploading(true);
+    setErrorMsg(null);
+    try {
+      const result = await uploadImage(file);
+      updateField('imageUrl', result.url);
+    } catch (err: any) { setErrorMsg(err.message || 'Image upload failed'); }
+    finally { setImageUploading(false); }
+  };
+
+  if (typeof document === 'undefined') return null;
+
+  // ─── Step content renderers ────────────────────────────────
+
+  const renderStep0 = () => (
+    <div className="space-y-4">
+      {/* Image */}
+      <div>
+        {form.imageUrl ? (
+          <div className="relative rounded-xl overflow-hidden border border-black/[0.06]">
+            <img src={form.imageUrl} alt="Preview" className="w-full h-40 object-cover" />
+            <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('imageUrl', '')}>
+              <X className="w-3.5 h-3.5" />
+            </button>
+            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-white transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+              {imageUploading ? <span className="loading loading-spinner loading-xs" /> : <ImageIcon className="w-3.5 h-3.5" />}
+              {imageUploading ? 'Uploading...' : 'Change'}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
+            </label>
+          </div>
+        ) : (
+          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-black/[0.1] bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            {imageUploading ? (
+              <><span className="loading loading-spinner loading-sm" /><span className="text-xs text-base-content/40">Uploading...</span></>
+            ) : (
+              <><ImageIcon className="w-6 h-6 text-base-content/20" /><span className="text-xs text-base-content/40 font-medium">Click to upload image</span></>
+            )}
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
+          </label>
+        )}
+      </div>
+
+      {/* Title */}
+      <div>
+        <label className={labelClass}>Title *</label>
+        <input type="text" className={inputClass} value={form.title} onChange={(e) => updateField('title', e.target.value)} placeholder="Enter place name" />
+      </div>
+
+      {/* Short Description */}
+      <div>
+        <label className={labelClass}>Short Description</label>
+        <textarea className={`${inputClass} resize-none`} rows={2} value={form.shortDesc} onChange={(e) => updateField('shortDesc', e.target.value)} placeholder="Brief summary shown on cards..." />
+      </div>
+
+      {/* Category + Rating */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Category</label>
+          <select className={`${inputClass} cursor-pointer`} value={form.categoryId} onChange={(e) => updateField('categoryId', e.target.value)}>
+            <option value="">Select...</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass}>Rating</label>
+          <div className="relative">
+            <Star className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-base-content/30" />
+            <input type="number" step="0.1" min="0" max="5" className={`${inputClass} pl-8`} value={form.rating} onChange={(e) => updateField('rating', e.target.value)} placeholder="4.8" />
+          </div>
+        </div>
+      </div>
+
+      {/* Price + Level */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Price (Display)</label>
+          <input type="text" className={inputClass} value={form.price} onChange={(e) => updateField('price', e.target.value)} placeholder="Free / $10 / $$" />
+        </div>
+        <div>
+          <label className={labelClass}>Price Level</label>
+          <select className={`${inputClass} cursor-pointer`} value={form.priceLevel} onChange={(e) => updateField('priceLevel', e.target.value)}>
+            {PRICE_LEVELS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {/* Duration */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Duration (Display)</label>
+          <input type="text" className={inputClass} value={form.duration} onChange={(e) => updateField('duration', e.target.value)} placeholder="2-3 Hours" />
+        </div>
+        <div>
+          <label className={labelClass}>Duration (Minutes)</label>
+          <input type="number" className={inputClass} value={form.estimatedDuration} onChange={(e) => updateField('estimatedDuration', e.target.value)} />
+        </div>
+      </div>
+
+      {/* Featured */}
+      <label className="flex items-center gap-2 cursor-pointer py-1">
+        <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={form.highlighted} onChange={(e) => updateField('highlighted', e.target.checked)} />
+        <span className="text-sm font-medium text-base-content/70">Featured Destination</span>
+      </label>
+    </div>
+  );
+
+  const renderStep1 = () => (
+    <div className="space-y-4">
+      {/* Subtitle */}
+      <div>
+        <label className={labelClass}>Subtitle</label>
+        <input type="text" className={inputClass} value={form.subtitle} onChange={(e) => updateField('subtitle', e.target.value)} placeholder="e.g. Ancient Wonder" />
+      </div>
+      {/* Full Description */}
+      <div>
+        <label className={labelClass}>Full Description</label>
+        <textarea className={`${inputClass} resize-none`} rows={4} value={form.description} onChange={(e) => updateField('description', e.target.value)} placeholder="Detailed description of this place..." />
+      </div>
+      {/* Best Time */}
+      <div>
+        <label className={labelClass}>Best Time to Visit</label>
+        <input type="text" className={inputClass} value={form.bestTime} onChange={(e) => updateField('bestTime', e.target.value)} placeholder="e.g. Morning, Dec - Apr" />
+      </div>
+
+      {/* Tags */}
+      <div>
+        <label className={labelClass}>Tags (comma-separated)</label>
+        <input type="text" className={inputClass} placeholder="beach, nature, historic" value={form.tagNames} onChange={(e) => updateField('tagNames', e.target.value)} />
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {tags.map((t) => (
+              <button key={t.id} type="button" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/[0.05] text-primary/70 text-[11px] font-medium hover:bg-primary/[0.12] hover:text-primary transition-all" onClick={() => {
+                const current = form.tagNames.split(',').map((s) => s.trim()).filter(Boolean);
+                if (!current.includes(t.name)) updateField('tagNames', [...current, t.name].join(', '));
+              }}>
+                + {t.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-black/[0.04] pt-4">
+        <p className="text-[11px] font-semibold text-base-content/40 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <Shield className="w-3.5 h-3.5" /> Visitor Information
+        </p>
+      </div>
+
+      {/* Highlights + Tips */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Highlights</label>
+          <input type="text" className={inputClass} value={form.highlights} onChange={(e) => updateField('highlights', e.target.value)} placeholder="item1, item2" />
+        </div>
+        <div>
+          <label className={labelClass}>Tips</label>
+          <input type="text" className={inputClass} value={form.tips} onChange={(e) => updateField('tips', e.target.value)} placeholder="tip1, tip2" />
+        </div>
+      </div>
+      {/* Equipment + Warnings */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>What to Carry</label>
+          <input type="text" className={inputClass} value={form.equipment} onChange={(e) => updateField('equipment', e.target.value)} placeholder="sunscreen, water" />
+        </div>
+        <div>
+          <label className={labelClass}>Warnings</label>
+          <input type="text" className={inputClass} value={form.warnings} onChange={(e) => updateField('warnings', e.target.value)} placeholder="warning1, warning2" />
+        </div>
+      </div>
+      {/* Scams */}
+      <div>
+        <label className={labelClass}>Scams / Watch Out</label>
+        <textarea className={`${inputClass} resize-none`} rows={2} value={form.scams} onChange={(e) => updateField('scams', e.target.value)} placeholder="Common scams to watch for..." />
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-black/[0.04] pt-4">
+        <p className="text-[11px] font-semibold text-base-content/40 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <Bus className="w-3.5 h-3.5" /> Transport &amp; Challenges
+        </p>
+      </div>
+
+      {/* Transport Notes */}
+      <div>
+        <label className={labelClass}>Transport / Getting There</label>
+        <textarea className={`${inputClass} resize-none`} rows={3} value={form.transportNotes} onChange={(e) => updateField('transportNotes', e.target.value)} placeholder="e.g. PickMe and Uber available. Tuk-tuks at entrance. Nearest bus from Galle..." />
+      </div>
+
+      {/* Challenges */}
+      <div>
+        <label className={labelClass}>Challenges (comma-separated)</label>
+        <input type="text" className={inputClass} value={form.challenges} onChange={(e) => updateField('challenges', e.target.value)} placeholder="No phone signal, Unpaved road, Floods in monsoon" />
+      </div>
+    </div>
+  );
+
+  const renderStep2 = () => (
+    <div className="space-y-4">
+      <LocationPicker
+        lat={form.latitude}
+        lng={form.longitude}
+        onLocationChange={(lat, lng, locationName, district) => {
+          setForm(prev => ({
+            ...prev, latitude: lat, longitude: lng,
+            ...(locationName ? { location: locationName } : {}),
+            ...(district ? { district } : {}),
+          }));
+        }}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Location Name</label>
+          <input type="text" className={inputClass} value={form.location} onChange={(e) => updateField('location', e.target.value)} placeholder="Southern Coast" />
+        </div>
+        <div>
+          <label className={labelClass}>District</label>
+          <input type="text" className={inputClass} value={form.district} onChange={(e) => updateField('district', e.target.value)} placeholder="Galle District" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Latitude</label>
+          <input type="number" step="any" className={inputClass} value={form.latitude} onChange={(e) => updateField('latitude', e.target.value)} placeholder="6.0535" />
+        </div>
+        <div>
+          <label className={labelClass}>Longitude</label>
+          <input type="number" step="any" className={inputClass} value={form.longitude} onChange={(e) => updateField('longitude', e.target.value)} placeholder="80.2210" />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderStep3 = () => (
+    <div className="space-y-5">
+      {/* Hotels */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <Hotel className="w-4 h-4 text-primary/70" />
+          <span className="text-[13px] font-semibold text-base-content">Hotels ({formHotels.length})</span>
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-3 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillHotels} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'hotels' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+          {autoFilling === 'hotels' ? 'Fetching nearby hotels...' : 'Auto-fill from OpenStreetMap'}
+        </button>
+        {formHotels.map((hotel, idx) => {
+          const cardKey = `hotel-${idx}`;
+          const isExpanded = expandedCards.has(cardKey);
+          return (
+            <div key={idx} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                <div className="flex-1 min-w-0 flex items-center gap-2">
+                  <span className="text-sm font-medium text-base-content truncate">{hotel.name || 'Untitled Hotel'}</span>
+                  {hotel.rating && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{hotel.rating} stars</span>}
+                  {hotel.price && <span className="text-[10px] text-base-content/40 shrink-0">{hotel.price}</span>}
+                </div>
+                <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => { e.stopPropagation(); setFormHotels(formHotels.filter((_, i) => i !== idx)); }}>Remove</span>
+              </button>
+              {isExpanded && (
+                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <input type="text" className={inputClass} value={hotel.name} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], name: e.target.value }; setFormHotels(h); }} placeholder="Hotel name" />
+                  <div className="grid grid-cols-3 gap-2">
+                    <input type="text" className={inputClass} value={hotel.price} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], price: e.target.value }; setFormHotels(h); }} placeholder="$$$$" />
+                    <input type="number" step="0.1" min="0" max="5" className={inputClass} value={hotel.rating || ''} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], rating: e.target.value }; setFormHotels(h); }} placeholder="Rating" />
+                    <input type="text" className={inputClass} value={hotel.image} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], image: e.target.value }; setFormHotels(h); }} placeholder="Image URL" />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormHotels([...formHotels, { name: '', price: '', rating: '', image: '' }])}>
+          + Add Hotel
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-black/[0.06]" />
+
+      {/* Restaurants */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <UtensilsCrossed className="w-4 h-4 text-primary/70" />
+          <span className="text-[13px] font-semibold text-base-content">Restaurants ({formRestaurants.length})</span>
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-3 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillRestaurants} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'restaurants' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+          {autoFilling === 'restaurants' ? 'Fetching nearby restaurants...' : 'Auto-fill from OpenStreetMap'}
+        </button>
+        {formRestaurants.map((rest, idx) => {
+          const cardKey = `rest-${idx}`;
+          const isExpanded = expandedCards.has(cardKey);
+          return (
+            <div key={idx} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                <div className="flex-1 min-w-0 flex items-center gap-2">
+                  <span className="text-sm font-medium text-base-content truncate">{rest.name || 'Untitled Restaurant'}</span>
+                  {rest.cuisine && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{rest.cuisine}</span>}
+                  {rest.rating && <span className="text-[10px] text-base-content/40 shrink-0">{rest.rating} stars</span>}
+                </div>
+                <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => { e.stopPropagation(); setFormRestaurants(formRestaurants.filter((_, i) => i !== idx)); }}>Remove</span>
+              </button>
+              {isExpanded && (
+                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <input type="text" className={inputClass} value={rest.name} onChange={e => { const r = [...formRestaurants]; r[idx] = { ...r[idx], name: e.target.value }; setFormRestaurants(r); }} placeholder="Restaurant name" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="text" className={inputClass} value={rest.cuisine} onChange={e => { const r = [...formRestaurants]; r[idx] = { ...r[idx], cuisine: e.target.value }; setFormRestaurants(r); }} placeholder="Cuisine type" />
+                    <input type="number" step="0.1" min="0" max="5" className={inputClass} value={rest.rating || ''} onChange={e => { const r = [...formRestaurants]; r[idx] = { ...r[idx], rating: e.target.value }; setFormRestaurants(r); }} placeholder="Rating" />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormRestaurants([...formRestaurants, { name: '', cuisine: '', rating: '' }])}>
+          + Add Restaurant
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-black/[0.06]" />
+
+      {/* Nearby Services */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <Landmark className="w-4 h-4 text-primary/70" />
+          <span className="text-[13px] font-semibold text-base-content">Nearby Services ({nearbyServices.filter(s => !s._deleted).length})</span>
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-3 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillServices} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'services' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+          {autoFilling === 'services' ? 'Fetching nearby services...' : 'Auto-fill from OpenStreetMap'}
+        </button>
+        {nearbyServices.filter(s => !s._deleted).map((svc, idx) => {
+          const realIdx = nearbyServices.indexOf(svc);
+          const cardKey = `svc-${svc.id || idx}`;
+          const isExpanded = expandedCards.has(cardKey);
+          const typeLabel = SERVICE_TYPES.find(t => t.value === svc.type)?.label || svc.type;
+          return (
+            <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                <div className="flex-1 min-w-0 flex items-center gap-2">
+                  <span className="text-sm font-medium text-base-content truncate">{svc.name || 'Untitled Service'}</span>
+                  {typeLabel && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{typeLabel}</span>}
+                  {svc.distance && <span className="text-[10px] text-base-content/40 shrink-0">{svc.distance}</span>}
+                </div>
+                <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => {
+                  e.stopPropagation();
+                  const updated = [...nearbyServices];
+                  if (svc.id) { updated[realIdx] = { ...updated[realIdx], _deleted: true }; }
+                  else { updated.splice(realIdx, 1); }
+                  setNearbyServices(updated);
+                }}>Remove</span>
+              </button>
+              {isExpanded && (
+                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className={labelClass}>Type</label>
+                      <select className={`${inputClass} cursor-pointer`} value={svc.type} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], type: e.target.value }; setNearbyServices(u); }}>
+                        <option value="">Select type...</option>
+                        {SERVICE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Name *</label>
+                      <input type="text" className={inputClass} value={svc.name} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], name: e.target.value }; setNearbyServices(u); }} placeholder="e.g. Galle Hospital" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className={labelClass}>Phone</label>
+                      <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                        <input type="text" className={`${inputClass} pl-8`} value={svc.phone} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], phone: e.target.value }; setNearbyServices(u); }} placeholder="+94 91 2234567" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Distance</label>
+                      <div className="relative">
+                        <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                        <input type="text" className={`${inputClass} pl-8`} value={svc.distance} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], distance: e.target.value }; setNearbyServices(u); }} placeholder="2.5 km" />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelClass}>Address</label>
+                    <input type="text" className={inputClass} value={svc.address} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setNearbyServices(u); }} placeholder="123 Main Street, Galle" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className={labelClass}>Latitude</label>
+                      <input type="number" step="any" className={inputClass} value={svc.lat} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setNearbyServices(u); }} placeholder="6.0535" />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Longitude</label>
+                      <input type="number" step="any" className={inputClass} value={svc.lng} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setNearbyServices(u); }} placeholder="80.2210" />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyServices([...nearbyServices, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
+          + Add Service
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-black/[0.06]" />
+
+      {/* Transport Hubs */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <Bus className="w-4 h-4 text-primary/70" />
+          <span className="text-[13px] font-semibold text-base-content">Transport Hubs</span>
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-1 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillTransport} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'transport' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+          {autoFilling === 'transport' ? 'Fetching transport hubs...' : 'Auto-fill Bus/Train/Airport from OpenStreetMap'}
+        </button>
+        <p className="text-[10px] text-base-content/35 mb-2">Transport hubs are added to Nearby Services above with their type set automatically.</p>
+      </div>
+    </div>
+  );
+
+  const stepRenderers = [renderStep0, renderStep1, renderStep2, renderStep3];
+
+  // ─── Main render ───────────────────────────────────────────
+
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-[2px]"
+            onClick={onClose}
+          />
+
+          {/* Modal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            className="fixed inset-0 z-[201] flex items-center justify-center p-4 pointer-events-none"
+          >
+            <div
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl h-[85vh] flex flex-col pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center gap-3 px-6 py-4 border-b border-black/[0.06] shrink-0">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/[0.08]">
+                  {isCreateMode ? <Plus className="w-5 h-5 text-primary" /> : <Sparkles className="w-5 h-5 text-primary" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-[15px] font-bold text-base-content truncate">
+                    {loading ? 'Loading...' : isCreateMode ? 'Add New Place' : (form.title || 'Edit Place')}
+                  </h3>
+                  <p className="text-[11px] text-base-content/40">
+                    Step {step + 1} of {STEPS.length} — {STEPS[step].label}
+                  </p>
+                </div>
+                <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-base-content/30 hover:bg-base-200/60 hover:text-base-content/60 transition-all">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Step indicator */}
+              {!loading && (
+                <div className="px-6 pt-4 pb-2 shrink-0">
+                  <div className="flex items-center gap-1">
+                    {STEPS.map((s, idx) => {
+                      const StepIcon = s.icon;
+                      const isActive = idx === step;
+                      const isCompleted = idx < step;
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setStep(idx)}
+                          className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all
+                            ${isActive
+                              ? 'bg-primary/[0.08] text-primary ring-1 ring-primary/20'
+                              : isCompleted
+                                ? 'bg-primary/[0.05] text-primary/70 hover:bg-primary/[0.1]'
+                                : 'bg-base-100 text-base-content/40 hover:bg-base-200/60 hover:text-base-content/60'
+                            }`}
+                        >
+                          <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0
+                            ${isActive
+                              ? 'bg-primary text-white'
+                              : isCompleted
+                                ? 'bg-primary/70 text-white'
+                                : 'bg-base-content/10 text-base-content/30'
+                            }`}
+                          >
+                            {isCompleted ? <Check className="w-3 h-3" /> : <StepIcon className="w-3 h-3" />}
+                          </div>
+                          <span className="hidden sm:inline">{s.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {loading ? (
+                <div className="flex-1 flex flex-col items-center justify-center gap-3 py-20">
+                  <span className="loading loading-spinner loading-lg text-primary" />
+                  <p className="text-sm text-base-content/40">Loading...</p>
+                </div>
+              ) : picker ? (
+                <>
+                  {/* Selection picker panel */}
+                  <div className="flex-1 overflow-y-auto px-6 py-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h4 className="text-sm font-semibold text-base-content">
+                          Select {picker.type === 'services' ? 'Nearby Services' : picker.type === 'hotels' ? 'Hotels' : picker.type === 'transport' ? 'Transport Hubs' : 'Restaurants'}
+                        </h4>
+                        <p className="text-[11px] text-base-content/40 mt-0.5">
+                          {picker.selected.size} of {picker.items.length} selected
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="text-[11px] font-medium text-base-content/40 hover:text-base-content/60 transition-colors"
+                        onClick={() => setPicker({ ...picker, selected: picker.selected.size === picker.items.length ? new Set() : new Set(picker.items.map((_: any, i: number) => i)) })}
+                      >
+                        {picker.selected.size === picker.items.length ? 'Deselect all' : 'Select all'}
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {picker.items.map((item: any, idx: number) => {
+                        const isChecked = picker.selected.has(idx);
+                        const hasLatLng = item.lat && item.lng;
+                        const osmMapUrl = hasLatLng ? `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}` : null;
+                        return (
+                          <div
+                            key={idx}
+                            className={`rounded-xl border transition-all ${
+                              isChecked
+                                ? 'bg-primary/[0.03] border-primary/20'
+                                : 'bg-white border-black/[0.06]'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handlePickerToggle(idx)}
+                              className="w-full flex items-start gap-3 px-3.5 py-3 text-left"
+                            >
+                              <div className={`w-[18px] h-[18px] mt-0.5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${
+                                isChecked ? 'bg-primary border-primary' : 'border-base-content/20'
+                              }`}>
+                                {isChecked && <Check className="w-3 h-3 text-white" />}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                {/* Name + type badge */}
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-medium text-base-content truncate">{item.name}</span>
+                                  {(picker.type === 'services' || picker.type === 'transport') && (
+                                    <span className="text-[10px] font-medium text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">
+                                      {SERVICE_TYPES.find(t => t.value === item.type)?.label || item.type}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Detail rows */}
+                                <div className="mt-1.5 space-y-1">
+                                  {/* Distance + Address row */}
+                                  {(item.distance || item.address) && (
+                                    <div className="flex items-center gap-1.5 text-[11px] text-base-content/50">
+                                      <Navigation className="w-3 h-3 shrink-0" />
+                                      {item.distance && <span className="font-medium">{item.distance}</span>}
+                                      {item.distance && item.address && <span>-</span>}
+                                      {item.address && <span className="truncate">{item.address}</span>}
+                                    </div>
+                                  )}
+
+                                  {/* Phone */}
+                                  {item.phone && (
+                                    <div className="flex items-center gap-1.5 text-[11px] text-base-content/50">
+                                      <Phone className="w-3 h-3 shrink-0" />
+                                      <span>{item.phone}</span>
+                                    </div>
+                                  )}
+
+                                  {/* Cuisine (restaurants) */}
+                                  {picker.type === 'restaurants' && item.cuisine && (
+                                    <div className="flex items-center gap-1.5 text-[11px] text-base-content/50">
+                                      <UtensilsCrossed className="w-3 h-3 shrink-0" />
+                                      <span>{item.cuisine}</span>
+                                    </div>
+                                  )}
+
+                                  {/* Rating (hotels) */}
+                                  {picker.type === 'hotels' && item.rating && (
+                                    <div className="flex items-center gap-1.5 text-[11px] text-base-content/50">
+                                      <Star className="w-3 h-3 shrink-0" />
+                                      <span>{item.rating} stars</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </button>
+
+                            {/* Action links */}
+                            <div className="flex items-center gap-3 px-3.5 pb-2.5 pl-[42px]">
+                              {osmMapUrl && (
+                                <a
+                                  href={osmMapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary/70 hover:text-primary transition-colors"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <MapPin className="w-3 h-3" />
+                                  View on Map
+                                </a>
+                              )}
+                              {item.website && (
+                                <a
+                                  href={item.website.startsWith('http') ? item.website : `https://${item.website}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary/70 hover:text-primary transition-colors"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                  Official Website
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Picker footer */}
+                  <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-black/[0.06] bg-[#fafbfc] rounded-b-2xl">
+                    <button className="px-4 py-2.5 rounded-xl text-sm font-medium text-base-content/50 hover:bg-base-200/50 transition-all" onClick={() => setPicker(null)}>
+                      Cancel
+                    </button>
+                    <button
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-sm hover:shadow-md hover:bg-primary/90 transition-all disabled:opacity-50"
+                      onClick={handlePickerConfirm}
+                      disabled={picker.selected.size === 0}
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add {picker.selected.size} {picker.selected.size === 1 ? 'item' : 'items'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Step content */}
+                  <div className="flex-1 overflow-y-auto px-6 py-4">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={step}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        {stepRenderers[step]()}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Error message */}
+                  {errorMsg && (
+                    <div className="mx-6 mb-0 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
+                      <X className="w-4 h-4 mt-0.5 shrink-0 cursor-pointer hover:text-red-900" onClick={() => setErrorMsg(null)} />
+                      <span>{errorMsg}</span>
+                    </div>
+                  )}
+
+                  {/* Footer with navigation */}
+                  <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-black/[0.06] bg-[#fafbfc] rounded-b-2xl">
+                    <div className="flex items-center gap-2">
+                      {step > 0 ? (
+                        <button className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium text-base-content/50 hover:bg-base-200/50 transition-all" onClick={() => setStep(step - 1)}>
+                          <ChevronLeft className="w-4 h-4" /> Back
+                        </button>
+                      ) : (
+                        <button className="px-4 py-2.5 rounded-xl text-sm font-medium text-base-content/50 hover:bg-base-200/50 transition-all" onClick={onClose} disabled={saving}>
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {step < STEPS.length - 1 ? (
+                        <button
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-sm hover:shadow-md hover:bg-primary/90 transition-all"
+                          onClick={() => setStep(step + 1)}
+                        >
+                          Next <ChevronRight className="w-4 h-4" />
+                        </button>
+                      ) : (
+                        <button
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-sm hover:shadow-md hover:bg-primary/90 transition-all disabled:opacity-50"
+                          onClick={handleSave}
+                          disabled={saving || !form.title}
+                        >
+                          {saving ? (
+                            <span className="loading loading-spinner loading-xs" />
+                          ) : isCreateMode ? (
+                            <Plus className="w-4 h-4" />
+                          ) : (
+                            <Check className="w-4 h-4" />
+                          )}
+                          {isCreateMode ? 'Create Place' : 'Save Changes'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState, Suspense } from "react";
 import { apiPost } from "../../lib/api-client";
-import { Compass, Mail, Lock, Eye, EyeOff, ArrowRight, X } from "lucide-react";
+import { Compass, Mail, Lock, Eye, EyeOff, ArrowRight, X, LayoutDashboard, MapPin } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
@@ -35,6 +35,7 @@ function LoginForm() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [showRoleModal, setShowRoleModal] = useState(false);
 
   // Use Sigiriya or Train image for login
   const bgImage = HERO_SLIDES[0];
@@ -67,15 +68,19 @@ function LoginForm() {
       const redirectUrl = queryRedirect || sessionRedirect || null;
       if (sessionRedirect) sessionStorage.removeItem('redirectAfterLogin');
 
-      // Small delay for better UX
-      // Small delay for better UX
-      setTimeout(() => {
-        if (redirectUrl) {
-          window.location.href = redirectUrl;
-        } else {
-          window.location.href = response.data.user.role === "ADMIN" ? "/admin" : "/";
-        }
-      }, 600);
+      // If there's a pending redirect, go there directly regardless of role
+      if (redirectUrl) {
+        setTimeout(() => { window.location.href = redirectUrl; }, 600);
+        return;
+      }
+
+      // Admin users get a choice modal; tourists go to home
+      if (response.data.user.role === "ADMIN") {
+        setSuccess("Welcome back, Admin!");
+        setShowRoleModal(true);
+      } else {
+        setTimeout(() => { window.location.href = "/"; }, 600);
+      }
 
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Invalid email or password");
@@ -270,6 +275,65 @@ function LoginForm() {
           </p>
         </div>
       </div>
+
+      {/* Admin Role Choice Modal */}
+      <AnimatePresence>
+        {showRoleModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div className="absolute inset-0 bg-neutral/60 backdrop-blur-sm" />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+            >
+              <div className="p-8 text-center">
+                <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Compass className="w-7 h-7 text-primary" />
+                </div>
+                <h2 className="text-2xl font-bold font-display text-neutral mb-2">Welcome back, Admin</h2>
+                <p className="text-base-content/60 text-sm">Where would you like to go?</p>
+              </div>
+
+              <div className="px-8 pb-8 space-y-3">
+                <button
+                  onClick={() => { window.location.href = "/admin"; }}
+                  className="w-full flex items-center gap-4 p-4 bg-primary/5 border border-primary/15 rounded-2xl hover:bg-primary/10 hover:border-primary/25 transition-all group text-left"
+                >
+                  <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <LayoutDashboard className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-neutral">Admin Dashboard</p>
+                    <p className="text-xs text-base-content/50 mt-0.5">Manage places, users, and reviews</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-primary/40 ml-auto group-hover:translate-x-1 transition-transform" />
+                </button>
+
+                <button
+                  onClick={() => { window.location.href = "/"; }}
+                  className="w-full flex items-center gap-4 p-4 bg-secondary/5 border border-secondary/15 rounded-2xl hover:bg-secondary/10 hover:border-secondary/25 transition-all group text-left"
+                >
+                  <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <MapPin className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-neutral">Continue as Tourist</p>
+                    <p className="text-xs text-base-content/50 mt-0.5">Browse destinations, plan trips</p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-secondary/40 ml-auto group-hover:translate-x-1 transition-transform" />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

@@ -37,6 +37,27 @@ Alternatively, connect your preferred SQL client to `localhost:55434` (`piyoway_
 
 ---
 
+## After Pulling New Changes
+
+When you pull updates from the repository, run these steps to stay in sync:
+
+```bash
+# 1. Install any new dependencies
+cd Piyoway
+npm install
+
+# 2. Apply database migrations
+cd apps/api
+npx prisma migrate deploy
+
+# 3. Re-seed the database (loads/updates POI data with Cloudinary images)
+npx prisma db seed
+```
+
+Make sure your `apps/api/.env` has the Cloudinary variables (see env setup above).
+
+---
+
 ## Local Setup (Manual via Node.js)
 
 If you prefer to run the development servers directly on your machine without Docker for the apps:
@@ -63,15 +84,22 @@ Set these values:
 - `apps/api/.env`
   - `DATABASE_URL=postgresql://postgres:postgres@localhost:55434/piyoway_db?schema=public`
   - `PORT=4000`
+  - `CLOUDINARY_CLOUD_NAME=dfpz2s0rk`
+  - `CLOUDINARY_API_KEY=594267929632271`
+  - `CLOUDINARY_API_SECRET=mLQF_tG2Nj37CQs988fetPgcPX8`
 - `apps/web/.env.local`
   - `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1`
+
+> **Note:** The Cloudinary credentials are required for the admin image upload feature. Without them, uploading images from the admin panel will fail.
 
 ### 4. Run migrations and seed
 ```bash
 cd Piyoway/apps/api
-npx prisma migrate dev
+npx prisma migrate deploy
 npx prisma db seed
 ```
+
+> **Important:** Always run `migrate deploy` then `db seed` after pulling new changes. The seed populates 27 POIs with Cloudinary-hosted images across 4 categories (Heritage, Beach, Nature, Experience).
 
 ### 5. Run backend
 ```bash
@@ -95,7 +123,7 @@ Newly registered users are `TOURIST` by default.
 To access `/admin`, promote a user manually:
 
 ```bash
-cd /Users/k.e.oshada/Documents/Piyoway/apps/api
+cd Piyoway/apps/api
 npx prisma studio
 ```
 

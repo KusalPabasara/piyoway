@@ -6,7 +6,7 @@ import { PoiListQueryDto } from "./dto/poi-list-query.dto";
 
 @Injectable()
 export class ContentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async listRegions() {
     return this.prisma.region.findMany({
@@ -37,18 +37,18 @@ export class ContentService {
       status: PublishStatus.PUBLISHED,
       ...(query.category
         ? {
-            category: {
-              slug: query.category
-            }
+          category: {
+            slug: query.category
           }
+        }
         : {}),
       ...(query.q
         ? {
-            OR: [
-              { title: { contains: query.q, mode: "insensitive" } },
-              { shortDesc: { contains: query.q, mode: "insensitive" } }
-            ]
-          }
+          OR: [
+            { title: { contains: query.q, mode: "insensitive" } },
+            { shortDesc: { contains: query.q, mode: "insensitive" } }
+          ]
+        }
         : {})
     };
 
@@ -89,12 +89,24 @@ export class ContentService {
     };
   }
 
-  async getPoiById(poiId: string) {
-    const poi = await this.prisma.pOI.findFirst({
-      where: { id: poiId, status: PublishStatus.PUBLISHED },
+  async listAllPois(query?: { category?: string; highlighted?: boolean }) {
+    const where: Prisma.POIWhereInput = {
+      status: PublishStatus.PUBLISHED,
+    };
+    if (query?.category) {
+      where.category = { slug: query.category };
+    }
+    if (query?.highlighted) {
+      where.highlighted = true;
+    }
+
+    return this.prisma.pOI.findMany({
+      where,
+      orderBy: { title: "asc" },
       select: {
         id: true,
         title: true,
+        subtitle: true,
         shortDesc: true,
         description: true,
         bestTime: true,
@@ -105,20 +117,72 @@ export class ContentService {
         lat: true,
         lng: true,
         images: true,
-        region: {
+        rating: true,
+        district: true,
+        scams: true,
+        highlights: true,
+        tips: true,
+        duration: true,
+        price: true,
+        location: true,
+        highlighted: true,
+        hotels: true,
+        restaurants: true,
+        transportNotes: true,
+        challenges: true,
+        category: { select: { slug: true, name: true } },
+        region: { select: { slug: true, name: true } },
+        tags: { include: { tag: { select: { slug: true, name: true } } } },
+      },
+    });
+  }
+
+  async getPoiById(poiId: string) {
+    const poi = await this.prisma.pOI.findFirst({
+      where: { id: poiId, status: PublishStatus.PUBLISHED },
+      select: {
+        id: true,
+        title: true,
+        subtitle: true,
+        shortDesc: true,
+        description: true,
+        bestTime: true,
+        durationMin: true,
+        warnings: true,
+        equipment: true,
+        priceLevel: true,
+        lat: true,
+        lng: true,
+        images: true,
+        rating: true,
+        district: true,
+        scams: true,
+        highlights: true,
+        tips: true,
+        duration: true,
+        price: true,
+        location: true,
+        highlighted: true,
+        hotels: true,
+        restaurants: true,
+        transportNotes: true,
+        challenges: true,
+        region: { select: { id: true, slug: true, name: true } },
+        category: { select: { slug: true, name: true } },
+        nearbyServices: {
+          orderBy: { type: "asc" },
           select: {
             id: true,
-            slug: true,
-            name: true
-          }
+            type: true,
+            name: true,
+            phone: true,
+            distance: true,
+            address: true,
+            lat: true,
+            lng: true,
+          },
         },
-        category: {
-          select: {
-            slug: true,
-            name: true
-          }
-        }
-      }
+      },
     });
 
     if (!poi) {
@@ -211,5 +275,22 @@ export class ContentService {
     }
 
     return region;
+  }
+
+  async listNearbyServices(poiId: string) {
+    return this.prisma.nearbyService.findMany({
+      where: { poiId },
+      orderBy: { type: "asc" },
+      select: {
+        id: true,
+        type: true,
+        name: true,
+        phone: true,
+        distance: true,
+        address: true,
+        lat: true,
+        lng: true,
+      },
+    });
   }
 }

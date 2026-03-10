@@ -16,10 +16,25 @@ type ApiError = {
 
 type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
+// Mutex for token refresh — prevents concurrent refresh calls from revoking each other
+let refreshPromise: Promise<string | null> | null = null;
+
 // Token refresh function
 async function refreshAccessToken(): Promise<string | null> {
   if (typeof window === "undefined") return null;
 
+  // If a refresh is already in flight, reuse its promise
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = doRefresh();
+  try {
+    return await refreshPromise;
+  } finally {
+    refreshPromise = null;
+  }
+}
+
+async function doRefresh(): Promise<string | null> {
   const refreshToken = localStorage.getItem("refreshToken");
   if (!refreshToken) return null;
 
