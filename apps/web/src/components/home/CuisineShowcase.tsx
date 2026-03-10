@@ -36,21 +36,34 @@ export const CuisineShowcase = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.4 }}
-                            className="group bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow duration-200 border border-base-200/50 card-hover-lift"
+                            className="group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                         >
-                            <div className="relative h-[200px] overflow-hidden">
-                                <ImageWithFallback
-                                    src={dish.image}
-                                    alt={dish.title}
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
+                            {/* Image container */}
+                            <ImageWithFallback
+                                src={dish.image}
+                                alt={dish.title}
+                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            />
+
+                            {/* Fading Transparent Glass Overlay */}
+                            <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                                WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                            }} />
+
+                            {/* Spice Level Badge */}
+                            <div className="absolute top-4 left-4 bg-black/30 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-md z-10 flex items-center gap-1.5">
+                                <Flame className="w-3 h-3 text-error" />
+                                {dish.spiceLevel}
                             </div>
-                            <div className="p-5">
-                                <h3 className="text-lg font-bold text-base-content mb-1 group-hover:text-primary transition-colors font-display">
+
+                            {/* Content inside Frosted Glass */}
+                            <div className="absolute bottom-0 left-0 right-0 p-5 z-10 text-white flex flex-col">
+                                <h3 className="text-xl font-bold mb-1 font-display line-clamp-2">
                                     {dish.title}
                                 </h3>
-                                <p className="text-xs text-accent font-medium mb-2">{dish.region}</p>
-                                <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3">
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-secondary mb-2">{dish.region}</p>
+                                <p className="text-xs text-white/80 leading-relaxed line-clamp-3">
                                     {dish.shortDescription}
                                 </p>
                             </div>

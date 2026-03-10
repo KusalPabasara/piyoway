@@ -316,7 +316,7 @@ export default function EssentialsPage() {
             <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 min-h-[700px] lg:min-h-[800px]">
                 {/* Subtle gradient background adapting to theme */}
                 <div className="absolute inset-0 bg-gradient-to-br from-base-200 via-base-100 to-base-300 z-0" />
-
+                
                 {/* GLOBE AS BACKGROUND — positioned absolutely, camera-offset shifts it right */}
                 <div className="absolute inset-0 z-[1] flex items-center justify-center overflow-visible pointer-events-none">
                     <motion.div

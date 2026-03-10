@@ -35,32 +35,41 @@ export const CulturalEvents = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1, duration: 0.5 }}
-                            className="group relative bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow duration-200 h-full border border-base-200/50 flex flex-col card-hover-lift"
+                            className="group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                         >
-                            <div className="relative h-48 shrink-0 overflow-hidden">
-                                <ImageWithFallback
-                                    src={event.image}
-                                    alt={event.title}
-                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                />
-                                <div className="absolute top-4 left-4 bg-secondary text-white px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md">
-                                    {event.date}
-                                </div>
+                            {/* Image container */}
+                            <ImageWithFallback
+                                src={event.image}
+                                alt={event.title}
+                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            />
+
+                            {/* Fading Transparent Glass Overlay */}
+                            <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)',
+                                WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)'
+                            }} />
+
+                            {/* Date Badge */}
+                            <div className="absolute top-4 left-4 bg-black/30 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-md z-10">
+                                {event.date}
                             </div>
-                            <div className="p-5 flex flex-col grow">
-                                <div className="flex items-center gap-2 text-base-content/50 text-xs mb-2">
+
+                            {/* Content inside Frosted Glass */}
+                            <div className="absolute bottom-0 left-0 right-0 p-5 z-10 text-white flex flex-col">
+                                <div className="flex items-center gap-2 text-secondary font-bold text-[10px] uppercase tracking-widest mb-2">
                                     <MapPin className="w-3 h-3" />
                                     <span>{event.location}</span>
                                 </div>
-                                <h3 className="text-lg font-bold text-base-content mb-2 group-hover:text-primary transition-colors font-display line-clamp-1">
+                                <h3 className="text-xl font-bold mb-1.5 font-display line-clamp-2">
                                     {event.title}
                                 </h3>
-                                <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3 mb-4 grow">
+                                <p className="text-xs text-white/80 leading-relaxed line-clamp-2 mb-4">
                                     {event.shortDescription}
                                 </p>
-                                <div className="flex flex-wrap gap-1.5 mt-auto">
-                                    {(event.highlights || []).map((h) => (
-                                        <span key={h} className="text-[10px] bg-primary/5 text-primary px-2.5 py-1 rounded-full font-medium">
+                                <div className="flex flex-wrap gap-1.5">
+                                    {(event.highlights || []).slice(0, 2).map((h) => (
+                                        <span key={h} className="text-[9px] bg-white/10 border border-white/20 text-white px-2 py-1 rounded-md font-medium">
                                             {h}
                                         </span>
                                     ))}
