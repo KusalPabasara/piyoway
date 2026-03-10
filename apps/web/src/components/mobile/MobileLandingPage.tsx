@@ -61,22 +61,28 @@ const fadeInUp = {
 export const MobileLandingPage = () => {
     return (
         <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans">
-            {/* ─── Premium App Bar ─── */}
-            <div className="sticky top-0 z-40 bg-white/70 backdrop-blur-2xl px-5 py-3.5 flex items-center justify-between border-b border-white shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
-                <div className="flex flex-col">
-                    <h1 className="text-2xl font-black text-primary font-display tracking-tight leading-none">Piyoway.</h1>
-                    <p className="text-[9px] text-base-content/40 uppercase tracking-widest font-bold mt-0.5">Explore Sri Lanka</p>
-                </div>
-                <div className="flex items-center gap-3">
-                    <button className="w-9 h-9 rounded-full bg-white shadow-soft flex items-center justify-center text-base-content/70 hover:text-primary transition-colors border border-base-200/50">
-                        <Search className="w-4 h-4" />
-                    </button>
-                    <Link href="/profile" className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary p-[2px] shadow-soft">
-                        <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
-                            <span className="text-primary text-xs font-bold font-display">G</span>
+            {/* ─── Frosted App Bar ─── */}
+            <div className="sticky top-0 z-40 bg-white/50 backdrop-blur-3xl">
+                <div className="px-5 pt-4 pb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md shadow-primary/20">
+                            <MapPin className="w-5 h-5 text-white" strokeWidth={2.5} />
                         </div>
-                    </Link>
+                        <div className="flex flex-col">
+                            <h1 className="text-lg font-black text-base-content font-display tracking-tight leading-none">Piyoway</h1>
+                            <p className="text-[10px] text-base-content/40 font-semibold mt-0.5">Sri Lanka</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                        <button className="w-10 h-10 rounded-2xl bg-white/80 backdrop-blur flex items-center justify-center text-base-content/60 hover:text-primary transition-colors shadow-sm border border-white/60">
+                            <Search className="w-[18px] h-[18px]" />
+                        </button>
+                        <Link href="/profile" className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10 shadow-sm">
+                            <span className="text-primary text-sm font-black font-display">G</span>
+                        </Link>
+                    </div>
                 </div>
+                <div className="h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.06] to-transparent" />
             </div>
 
             <main className="px-5 py-6 space-y-10">
@@ -87,7 +93,7 @@ export const MobileLandingPage = () => {
                         <h2 className="text-2xl font-black text-base-content font-display tracking-tight">{getGreeting()}!</h2>
                         <p className="text-sm text-base-content/50 mt-1">Where to next?</p>
                     </div>
-                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 scrollbar-hide">
                         {QUICK_ACTIONS.map((action) => {
                             const Icon = action.icon;
                             return (
@@ -146,7 +152,7 @@ export const MobileLandingPage = () => {
                         </div>
                         <Link href="/explore" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {REGIONS.map((region, i) => (
                             <motion.div
                                 key={region.id}
@@ -173,7 +179,7 @@ export const MobileLandingPage = () => {
 
                 {/* ─── 5. Stats Banner ─── */}
                 <motion.section {...fadeInUp}>
-                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 scrollbar-hide">
                         {STATS.map((stat, i) => (
                             <motion.div
                                 key={stat.id}
@@ -257,7 +263,7 @@ export const MobileLandingPage = () => {
                             <p className="text-xs text-base-content/50 mt-0.5">Celebrate with Sri Lanka</p>
                         </div>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {CULTURAL_EVENTS.map((event, i) => (
                             <motion.div
                                 key={event.id}
@@ -299,7 +305,7 @@ export const MobileLandingPage = () => {
                         </div>
                         <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {UNIQUE_EXPERIENCES.map((exp, i) => (
                             <motion.div
                                 key={exp.id}
@@ -335,7 +341,7 @@ export const MobileLandingPage = () => {
                             <p className="text-xs text-base-content/50 mt-0.5">Sri Lankan Cuisine</p>
                         </div>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {SRI_LANKAN_CUISINE.slice(0, 6).map((dish, i) => (
                             <motion.div
                                 key={dish.id}
@@ -372,7 +378,7 @@ export const MobileLandingPage = () => {
                         <h2 className="text-xl font-black text-base-content font-display tracking-tight">Faces of Sri Lanka</h2>
                         <p className="text-xs text-base-content/50 mt-0.5">People of the island</p>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {LOCALS.map((local, i) => (
                             <motion.div
                                 key={local.id}
@@ -404,7 +410,7 @@ export const MobileLandingPage = () => {
                             <p className="text-xs text-base-content/50 mt-0.5">Seasonal highlights</p>
                         </div>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {SEASONAL_HIGHLIGHTS.map((season, i) => (
                             <motion.div
                                 key={season.id}
@@ -469,7 +475,7 @@ export const MobileLandingPage = () => {
                             <p className="text-xs text-base-content/50 mt-0.5">Real stories, real adventures</p>
                         </div>
                     </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {TESTIMONIALS.map((review, i) => (
                             <motion.div
                                 key={review.id}

@@ -88,41 +88,50 @@ export const MobileExplorePage = () => {
 
     return (
         <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans">
-            {/* ─── App Bar ─── */}
-            <div className="sticky top-0 z-40 bg-white/70 backdrop-blur-2xl px-5 py-3 border-b border-white shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
-                <div className="flex items-center justify-between mb-3">
-                    <h1 className="text-xl font-black text-base-content font-display tracking-tight">Explore</h1>
-                    <div className="flex items-center gap-2">
-                        {hasFilters && (
-                            <button onClick={clearFilters} className="text-[10px] text-error font-bold px-2 py-1 rounded-full bg-error/5">
-                                Clear
+            {/* ─── Frosted App Bar ─── */}
+            <div className="sticky top-0 z-40 bg-white/50 backdrop-blur-3xl">
+                <div className="px-5 pt-4 pb-3">
+                    <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md shadow-primary/20">
+                                <Compass className="w-5 h-5 text-white" strokeWidth={2.5} />
+                            </div>
+                            <div className="flex flex-col">
+                                <h1 className="text-lg font-black text-base-content font-display tracking-tight leading-none">Explore</h1>
+                                <p className="text-[10px] text-base-content/40 font-semibold mt-0.5">Discover Sri Lanka</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                            {hasFilters && (
+                                <button onClick={clearFilters} className="text-[10px] text-error font-bold px-3 py-1.5 rounded-xl bg-error/5">
+                                    Clear
+                                </button>
+                            )}
+                            <button
+                                onClick={() => setShowFilters(!showFilters)}
+                                className={`w-10 h-10 rounded-2xl flex items-center justify-center border transition-colors ${showFilters ? 'bg-primary text-white border-primary shadow-md shadow-primary/20' : 'bg-white/80 backdrop-blur text-base-content/60 border-white/60 shadow-sm'}`}
+                            >
+                                <SlidersHorizontal className="w-[18px] h-[18px]" />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Search */}
+                    <div className="relative">
+                        <input
+                            type="text"
+                            placeholder="Search destinations, attractions..."
+                            className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-white/60 bg-white/80 backdrop-blur text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 w-4 h-4" />
+                        {searchQuery && (
+                            <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40">
+                                <X className="w-4 h-4" />
                             </button>
                         )}
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${showFilters ? 'bg-primary text-white border-primary' : 'bg-white text-base-content/70 border-base-200/50 shadow-soft'}`}
-                        >
-                            <SlidersHorizontal className="w-4 h-4" />
-                        </button>
                     </div>
-                </div>
-
-                {/* Search */}
-                <div className="relative">
-                    <input
-                        type="text"
-                        placeholder="Search destinations, attractions..."
-                        className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-base-200/50 bg-white/80 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 w-4 h-4" />
-                    {searchQuery && (
-                        <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40">
-                            <X className="w-4 h-4" />
-                        </button>
-                    )}
-                </div>
 
                 {/* Expandable Filters */}
                 <AnimatePresence>
@@ -179,6 +188,8 @@ export const MobileExplorePage = () => {
                         </motion.div>
                     )}
                 </AnimatePresence>
+                </div>
+                <div className="h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.06] to-transparent" />
             </div>
 
             <main className="px-5 py-5">
