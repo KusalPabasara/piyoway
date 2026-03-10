@@ -1,56 +1,221 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { ShieldCheck, LayoutDashboard, ChevronLeft } from 'lucide-react';
+import {
+  ShieldCheck, Plus, Trash2, LayoutDashboard,
+  MousePointerClick, X, CheckSquare,
+} from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AdminPoiEditModal } from './AdminPoiEditModal';
+import { deleteAdminPoi } from '../../services/admin.service';
 
-export function AdminToolbar() {
+interface AdminToolbarProps {
+  onRefresh?: () => void;
+  selectedIds?: string[];
+  onToggleSelect?: () => void;
+  isSelectMode?: boolean;
+  onClearSelection?: () => void;
+}
+
+export function AdminToolbar({
+  onRefresh,
+  selectedIds = [],
+  onToggleSelect,
+  isSelectMode = false,
+  onClearSelection,
+}: AdminToolbarProps) {
   const { user } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const handleBulkDelete = useCallback(async () => {
+    if (!selectedIds.length) return;
+    setIsDeleting(true);
+    try {
+      for (const id of selectedIds) {
+        await deleteAdminPoi(id);
+      }
+      onClearSelection?.();
+      onRefresh?.();
+    } catch (e: any) {
+      alert(e.message || 'Failed to delete');
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  }, [selectedIds, onClearSelection, onRefresh]);
 
   if (!user || user.role !== 'ADMIN') return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="fixed top-[88px] left-4 z-[55]"
-      >
-        {collapsed ? (
-          <button
-            onClick={() => setCollapsed(false)}
-            className="flex items-center justify-center w-9 h-9 rounded-full bg-neutral/90 backdrop-blur-sm text-white shadow-lg hover:bg-neutral transition-all"
-            title="Admin Mode"
+    <>
+      {/* Inline horizontal toolbar — sits next to trip cart */}
+      <div className="flex items-center gap-0.5 bg-neutral/90 backdrop-blur-md rounded-full p-1 shadow-lg border border-white/[0.06] shrink-0">
+        {/* Admin badge */}
+        <div className="flex items-center justify-center w-8 h-8 rounded-full" title="Admin Mode">
+          <ShieldCheck className="w-4 h-4 text-amber-400" />
+        </div>
+
+        {/* Add new place */}
+        <button
+          onClick={() => setIsCreateModalOpen(true)}
+          className="flex items-center justify-center w-8 h-8 rounded-full text-green-400 hover:bg-green-500/20 hover:text-green-300 transition-all"
+          title="Add New Place"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+
+        {/* Select mode toggle */}
+        <button
+          onClick={onToggleSelect}
+          className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${
+            isSelectMode
+              ? 'bg-blue-500/20 text-blue-400'
+              : 'text-white/60 hover:bg-white/10 hover:text-white'
+          }`}
+          title={isSelectMode ? 'Exit Select Mode' : 'Select Places'}
+        >
+          {isSelectMode ? <CheckSquare className="w-4 h-4" /> : <MousePointerClick className="w-4 h-4" />}
+        </button>
+
+        {/* Delete — only when items selected */}
+        <AnimatePresence>
+          {isSelectMode && selectedIds.length > 0 && (
+            <motion.button
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 32, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              onClick={() => setShowDeleteConfirm(true)}
+              className="flex items-center justify-center w-8 h-8 rounded-full text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-all overflow-hidden"
+              title={`Delete ${selectedIds.length} selected`}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <Trash2 className="w-4 h-4 shrink-0" />
+              )}
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        {/* Separator */}
+        <div className="w-px h-4 bg-white/15 mx-0.5" />
+
+        {/* Dashboard */}
+        <Link
+          href="/admin"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/60 hover:bg-white/10 hover:text-white transition-all"
+          title="Dashboard"
+        >
+          <LayoutDashboard className="w-4 h-4" />
+        </Link>
+      </div>
+
+      {/* Selection count bar — fixed at bottom */}
+      <AnimatePresence>
+        {isSelectMode && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 bg-neutral/95 backdrop-blur-md text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl border border-white/[0.08]"
           >
-            <ShieldCheck className="w-4 h-4" />
-          </button>
-        ) : (
-          <div className="flex items-center gap-1 bg-neutral/90 backdrop-blur-sm text-white text-xs font-bold px-1 py-1 rounded-full shadow-lg">
-            <div className="flex items-center gap-1.5 pl-2.5 pr-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-white/90">Admin</span>
-            </div>
-            <div className="w-px h-4 bg-white/20" />
-            <Link
-              href="/admin"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-white/10 transition-all"
-            >
-              <LayoutDashboard className="w-3 h-3" />
-              <span>Dashboard</span>
-            </Link>
+            <CheckSquare className="w-4 h-4 text-blue-400" />
+            <span>{selectedIds.length} selected</span>
+            {selectedIds.length > 0 && (
+              <>
+                <div className="w-px h-4 bg-white/15" />
+                <button
+                  onClick={() => setShowDeleteConfirm(true)}
+                  disabled={isDeleting}
+                  className="flex items-center gap-1.5 text-red-400 hover:text-red-300 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
+              </>
+            )}
+            <div className="w-px h-4 bg-white/15" />
             <button
-              onClick={() => setCollapsed(true)}
-              className="flex items-center justify-center w-6 h-6 rounded-full hover:bg-white/10 transition-all"
-              title="Collapse"
+              onClick={onToggleSelect}
+              className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors"
             >
-              <ChevronLeft className="w-3 h-3" />
+              <X className="w-3.5 h-3.5" />
+              Cancel
             </button>
-          </div>
+          </motion.div>
         )}
-      </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+
+      {/* Delete Confirmation Modal */}
+      <AnimatePresence>
+        {showDeleteConfirm && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[300] bg-black/50 backdrop-blur-[2px]"
+              onClick={() => setShowDeleteConfirm(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="fixed inset-0 z-[301] flex items-center justify-center p-4 pointer-events-none"
+            >
+              <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center">
+                    <Trash2 className="w-5 h-5 text-red-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-[15px] font-bold text-base-content">Delete {selectedIds.length} place{selectedIds.length > 1 ? 's' : ''}?</h3>
+                    <p className="text-xs text-base-content/50">This action cannot be undone.</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowDeleteConfirm(false)}
+                    className="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-base-content/60 hover:bg-base-200/50 transition-all"
+                    disabled={isDeleting}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleBulkDelete}
+                    disabled={isDeleting}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-all disabled:opacity-50"
+                  >
+                    {isDeleting ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : (
+                      <Trash2 className="w-4 h-4" />
+                    )}
+                    {isDeleting ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Create Modal */}
+      <AdminPoiEditModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        poiId={null}
+        onSaveSuccess={() => {
+          onRefresh?.();
+          setIsCreateModalOpen(false);
+        }}
+      />
+    </>
   );
 }

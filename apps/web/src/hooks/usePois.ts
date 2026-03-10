@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { fetchAllPois, fetchPoiById, PoiItem } from "../services/content.service";
 import { POIS } from "../data/attractions";
 
@@ -11,6 +11,9 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
   const [pois, setPois] = useState<PoiItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refetchCount, setRefetchCount] = useState(0);
+
+  const refetch = useCallback(() => setRefetchCount((c) => c + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,9 +45,9 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
 
     load();
     return () => { cancelled = true; };
-  }, [params?.category, params?.highlighted]);
+  }, [params?.category, params?.highlighted, refetchCount]);
 
-  return { pois, loading, error };
+  return { pois, loading, error, refetch };
 }
 
 /**
@@ -55,6 +58,9 @@ export function usePoi(id: string | null) {
   const [nearbyServices, setNearbyServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refetchCount, setRefetchCount] = useState(0);
+
+  const refetch = useCallback(() => setRefetchCount((c) => c + 1), []);
 
   useEffect(() => {
     if (!id) {
@@ -88,7 +94,7 @@ export function usePoi(id: string | null) {
 
     load();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, refetchCount]);
 
-  return { poi, nearbyServices, loading, error };
+  return { poi, nearbyServices, loading, error, refetch };
 }

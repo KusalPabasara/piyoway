@@ -43,7 +43,7 @@ export function AdminPoiActions({ poiId, poiTitle, onRefresh, variant = 'card' }
       <AdminPoiEditModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        poiId={poiId}
+        poiId={poiId || null}
         onSaveSuccess={() => onRefresh?.()}
       />
     </>

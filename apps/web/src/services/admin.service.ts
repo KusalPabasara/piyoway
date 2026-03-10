@@ -107,7 +107,11 @@ export async function createAdminPoi(data: any) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to create POI');
+    if (!res.ok) {
+        const errorJson = await res.json().catch(() => null);
+        const msg = errorJson?.error?.message || errorJson?.message || 'Failed to create POI';
+        throw new Error(msg);
+    }
     const json = await res.json();
     return json.data;
 }
@@ -118,7 +122,11 @@ export async function updateAdminPoi(id: string, data: any) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to update POI');
+    if (!res.ok) {
+        const errorJson = await res.json().catch(() => null);
+        const msg = errorJson?.error?.message || errorJson?.message || 'Failed to update POI';
+        throw new Error(msg);
+    }
     const json = await res.json();
     return json.data;
 }
@@ -248,7 +256,11 @@ export async function uploadImage(file: File, folder = 'piyoway/pois'): Promise<
         method: 'POST',
         body: formData,
     });
-    if (!res.ok) throw new Error('Failed to upload image');
+    if (!res.ok) {
+        const errorJson = await res.json().catch(() => null);
+        const msg = errorJson?.error?.message || errorJson?.message || 'Failed to upload image';
+        throw new Error(msg);
+    }
     const json = await res.json();
     return json.data;
 }

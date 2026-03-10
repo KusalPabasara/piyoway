@@ -16,6 +16,8 @@ import {
     Phone, Building2, ShoppingBag, Siren, Banknote, Navigation,
     Check, Info
 } from "lucide-react";
+import { AdminPoiActions } from "../../../components/admin/AdminPoiActions";
+import { AdminQuickActions } from "../../../components/admin/AdminQuickActions";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -65,7 +67,7 @@ export default function PoiDetailPage() {
     const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
 
     const poiId = typeof id === 'string' ? id : null;
-    const { poi, nearbyServices, loading: poiLoading } = usePoi(poiId);
+    const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId);
 
     // Check if this POI is already in any trip
     const isInAnyTrip = poi ? trips.some(t => t.items.some(i => i.id === poi.id)) : false;
@@ -202,15 +204,18 @@ export default function PoiDetailPage() {
                         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                         Back
                     </motion.button>
-                    <motion.button
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        onClick={handleShare}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
-                    >
-                        <Share2 className="w-4 h-4" />
-                        Share
-                    </motion.button>
+                    <div className="flex items-center gap-2">
+                        <AdminPoiActions poiId={poiId!} poiTitle={poi?.title || ''} onRefresh={refetchPoi} variant="detail" />
+                        <motion.button
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            onClick={handleShare}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
+                        >
+                            <Share2 className="w-4 h-4" />
+                            Share
+                        </motion.button>
+                    </div>
                 </div>
 
                 {/* Title overlay at bottom of hero */}
@@ -522,6 +527,8 @@ export default function PoiDetailPage() {
                     {/* ── RIGHT COLUMN: Sidebar ── */}
                     <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
 
+                        <AdminQuickActions poiId={poiId!} poiTitle={poi?.title || ''} onRefresh={refetchPoi} />
+
                         {/* Quick Info Card */}
                         <motion.div
                             initial={{ opacity: 0, y: 15 }}
@@ -627,11 +634,10 @@ export default function PoiDetailPage() {
             {/* Toast Notification */}
             {toast && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] animate-in fade-in slide-in-from-bottom-4 duration-300">
-                    <div className={`flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border ${
-                        toast.type === 'success'
+                    <div className={`flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border ${toast.type === 'success'
                             ? 'bg-primary text-white border-primary'
                             : 'bg-base-100 text-base-content border-base-300'
-                    }`}>
+                        }`}>
                         {toast.type === 'success' ? (
                             <Check className="w-5 h-5 shrink-0" />
                         ) : (
@@ -640,9 +646,8 @@ export default function PoiDetailPage() {
                         <p className="text-sm font-medium">{toast.message}</p>
                         <button
                             onClick={() => setToast(null)}
-                            className={`text-xs font-bold ml-2 shrink-0 ${
-                                toast.type === 'success' ? 'text-white/70 hover:text-white' : 'text-base-content/50 hover:text-base-content'
-                            }`}
+                            className={`text-xs font-bold ml-2 shrink-0 ${toast.type === 'success' ? 'text-white/70 hover:text-white' : 'text-base-content/50 hover:text-base-content'
+                                }`}
                         >
                             Dismiss
                         </button>
