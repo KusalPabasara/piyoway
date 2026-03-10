@@ -14,7 +14,7 @@ import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
     Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
     Phone, Building2, ShoppingBag, Siren, Banknote, Navigation,
-    Check, Info
+    Check, Info, Bus, Train, Plane, Car, AlertCircle
 } from "lucide-react";
 import { AdminPoiActions } from "../../../components/admin/AdminPoiActions";
 import { AdminQuickActions } from "../../../components/admin/AdminQuickActions";
@@ -42,6 +42,10 @@ const SERVICE_ICON: Record<NearbyServiceType, React.ReactNode> = {
     pharmacy: <ShoppingBag className="w-4 h-4" />,
     atm: <Banknote className="w-4 h-4" />,
     fire_station: <Siren className="w-4 h-4" />,
+    bus_station: <Bus className="w-4 h-4" />,
+    train_station: <Train className="w-4 h-4" />,
+    taxi_stand: <Car className="w-4 h-4" />,
+    airport: <Plane className="w-4 h-4" />,
 };
 
 const SERVICE_LABEL: Record<NearbyServiceType, string> = {
@@ -51,6 +55,10 @@ const SERVICE_LABEL: Record<NearbyServiceType, string> = {
     pharmacy: 'Pharmacy',
     atm: 'ATM',
     fire_station: 'Fire Station',
+    bus_station: 'Bus Station',
+    train_station: 'Train Station',
+    taxi_stand: 'Taxi Stand',
+    airport: 'Airport',
 };
 
 const stagger = (i: number) => ({ delay: 0.1 + i * 0.05 });
@@ -375,6 +383,48 @@ export default function PoiDetailPage() {
                                         <p className="text-sm text-base-content/65">{poi.scams}</p>
                                     </div>
                                 )}
+                            </motion.div>
+                        )}
+
+                        {/* Getting There - Transport Notes */}
+                        {poi.transportNotes && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(4.5)}
+                                className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-500/5 dark:to-indigo-500/10 border border-blue-200/30 dark:border-blue-500/10 p-6 rounded-2xl"
+                            >
+                                <h3 className="font-bold text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-3 flex items-center gap-2">
+                                    <Bus className="w-4 h-4" />
+                                    Getting There
+                                </h3>
+                                <p className="text-sm text-base-content/65 whitespace-pre-line">{poi.transportNotes}</p>
+                            </motion.div>
+                        )}
+
+                        {/* Challenges */}
+                        {poi.challenges && poi.challenges.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(4.7)}
+                                className="bg-gradient-to-br from-orange-50 to-yellow-50 dark:from-orange-500/5 dark:to-yellow-500/10 border border-orange-200/30 dark:border-orange-500/10 p-6 rounded-2xl"
+                            >
+                                <h3 className="font-bold text-xs uppercase tracking-widest text-orange-600 dark:text-orange-400 mb-4 flex items-center gap-2">
+                                    <AlertCircle className="w-4 h-4" />
+                                    Challenges You May Face
+                                </h3>
+                                <div className="space-y-2">
+                                    {poi.challenges.map((challenge: string) => (
+                                        <div
+                                            key={challenge}
+                                            className="flex items-start gap-2.5 text-sm text-base-content/65"
+                                        >
+                                            <AlertTriangle className="w-3.5 h-3.5 mt-0.5 text-orange-500 shrink-0" />
+                                            <span>{challenge}</span>
+                                        </div>
+                                    ))}
+                                </div>
                             </motion.div>
                         )}
 

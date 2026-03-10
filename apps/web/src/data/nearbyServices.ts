@@ -18,7 +18,11 @@ export type NearbyServiceType =
     | 'pharmacy'
     | 'atm'
     | 'tourist_police'
-    | 'fire_station';
+    | 'fire_station'
+    | 'bus_station'
+    | 'train_station'
+    | 'taxi_stand'
+    | 'airport';
 
 export interface NearbyService {
     type: NearbyServiceType;

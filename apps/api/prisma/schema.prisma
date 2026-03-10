@@ -172,6 +172,9 @@ model POI {
   highlighted     Boolean          @default(false)
   hotels          Json?
   restaurants     Json?
+  // Transport & challenges
+  transportNotes  String?
+  challenges      String[]         @default([])
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   tags            POITag[]
@@ -196,7 +199,7 @@ model NearbyService {
   id        String   @id @default(cuid())
   poiId     String
   poi       POI      @relation(fields: [poiId], references: [id], onDelete: Cascade)
-  type      String   // police, hospital, pharmacy, atm, tourist_police, fire_station
+  type      String   // police, hospital, pharmacy, atm, tourist_police, fire_station, bus_station, train_station, taxi_stand, airport
   name      String
   phone     String?
   distance  String?

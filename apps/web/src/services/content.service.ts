@@ -28,6 +28,8 @@ interface ApiPoi {
   highlighted?: boolean;
   hotels?: { name: string; price: string; rating: number; image: string }[];
   restaurants?: { name: string; cuisine: string; rating: number }[];
+  transportNotes?: string;
+  challenges?: string[];
   category: { slug: string; name: string };
   region?: { slug: string; name: string };
   tags?: { tag: { slug: string; name: string } }[];
@@ -51,6 +53,8 @@ export interface PoiItem extends DiscoverItem {
   whatToCarry?: string[];
   safety?: string;
   scams?: string;
+  transportNotes?: string;
+  challenges?: string[];
 }
 
 /* ── Transform API shape → frontend shape ── */
@@ -84,6 +88,8 @@ function transformPoi(api: ApiPoi): PoiItem {
     whatToCarry: api.equipment?.length ? api.equipment : undefined,
     safety: api.warnings?.join(". ") || undefined,
     scams: api.scams,
+    transportNotes: api.transportNotes,
+    challenges: api.challenges?.length ? api.challenges : undefined,
   };
 }
 

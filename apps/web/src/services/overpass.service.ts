@@ -29,12 +29,23 @@ export interface HotelResult {
   price: string;
   rating: string;
   image: string;
+  lat: string;
+  lng: string;
+  distance: string;
+  address: string;
+  website: string;
 }
 
 export interface RestaurantResult {
   name: string;
   cuisine: string;
   rating: string;
+  lat: string;
+  lng: string;
+  distance: string;
+  address: string;
+  phone: string;
+  website: string;
 }
 
 function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -55,6 +66,32 @@ function buildAddress(tags: Record<string, string>): string {
     tags['addr:city'] || tags['addr:town'] || tags['addr:village'],
   ].filter(Boolean);
   return parts.join(', ');
+}
+
+/** Booking platform brand keywords to filter out — we want the hotel's own website.
+ *  Uses brand names (not full domains) to catch all localized TLDs
+ *  e.g. airbnb.com, airbnb.co.uk, airbnb.co.in all matched by 'airbnb.' */
+const BOOKING_BRANDS = [
+  'airbnb.', 'booking.com', 'agoda.', 'expedia.', 'hotels.com',
+  'trivago.', 'hostelworld.', 'trip.com', 'makemytrip.', 'goibibo.',
+  'tripadvisor.', 'kayak.', 'priceline.', 'vrbo.', 'traveloka.',
+  'yatra.', 'despegar.', 'orbitz.', 'hotwire.', 'lastminute.',
+];
+
+/** Returns the hotel/restaurant's own private website, filtering out booking platforms */
+function getPrivateWebsite(tags: Record<string, string>): string {
+  const candidates = [
+    tags.website,
+    tags['contact:website'],
+    tags.url,
+  ].filter(Boolean) as string[];
+
+  for (const url of candidates) {
+    const lower = url.toLowerCase();
+    const isBookingPlatform = BOOKING_BRANDS.some(brand => lower.includes(brand));
+    if (!isBookingPlatform) return url;
+  }
+  return '';
 }
 
 async function queryOverpass(query: string): Promise<OverpassElement[]> {
@@ -107,7 +144,7 @@ export async function fetchNearbyServices(
 
   const elements = await queryOverpass(query);
 
-  return elements
+  const sorted = elements
     .filter((el) => el.tags?.name)
     .map((el) => {
       const elLat = el.lat || el.center?.lat || 0;
@@ -138,8 +175,15 @@ export async function fetchNearbyServices(
       const dA = parseFloat(a.distance);
       const dB = parseFloat(b.distance);
       return dA - dB;
-    })
-    .slice(0, 20); // Limit results
+    });
+
+  // Limit to closest 3 per service type for manageable results
+  const grouped: Record<string, NearbyResult[]> = {};
+  for (const item of sorted) {
+    if (!grouped[item.type]) grouped[item.type] = [];
+    if (grouped[item.type].length < 3) grouped[item.type].push(item);
+  }
+  return Object.values(grouped).flat();
 }
 
 /**
@@ -168,16 +212,24 @@ export async function fetchNearbyHotels(
     .filter((el) => el.tags?.name)
     .map((el) => {
       const tags = el.tags || {};
-      // Stars tag is sometimes available
+      const elLat = el.lat || el.center?.lat || 0;
+      const elLng = el.lon || el.center?.lon || 0;
+      const dist = haversineDistance(lat, lng, elLat, elLng);
       const stars = tags.stars || '';
       return {
         name: tags.name,
         price: '',
         rating: stars || '',
         image: '',
+        lat: elLat.toString(),
+        lng: elLng.toString(),
+        distance: dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`,
+        address: buildAddress(tags),
+        website: getPrivateWebsite(tags),
       };
     })
-    .slice(0, 15);
+    .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance))
+    .slice(0, 8);
 }
 
 /**
@@ -205,11 +257,83 @@ export async function fetchNearbyRestaurants(
     .filter((el) => el.tags?.name)
     .map((el) => {
       const tags = el.tags || {};
+      const elLat = el.lat || el.center?.lat || 0;
+      const elLng = el.lon || el.center?.lon || 0;
+      const dist = haversineDistance(lat, lng, elLat, elLng);
       return {
         name: tags.name,
         cuisine: tags.cuisine || '',
         rating: '',
+        lat: elLat.toString(),
+        lng: elLng.toString(),
+        distance: dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`,
+        address: buildAddress(tags),
+        phone: tags.phone || tags['contact:phone'] || '',
+        website: getPrivateWebsite(tags),
       };
     })
-    .slice(0, 15);
+    .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance))
+    .slice(0, 8);
+}
+
+/**
+ * Fetch nearby transport hubs (bus stations, train stations, taxi stands, airports)
+ * within a given radius (default 15km).
+ */
+export async function fetchNearbyTransport(
+  lat: number,
+  lng: number,
+  radiusMeters = 15000
+): Promise<NearbyResult[]> {
+  const query = `
+    [out:json][timeout:15];
+    (
+      node["amenity"="bus_station"](around:${radiusMeters},${lat},${lng});
+      node["public_transport"="station"](around:${radiusMeters},${lat},${lng});
+      node["railway"="station"](around:${radiusMeters},${lat},${lng});
+      node["railway"="halt"](around:${radiusMeters},${lat},${lng});
+      node["amenity"="taxi"](around:${radiusMeters},${lat},${lng});
+      node["aeroway"="aerodrome"](around:${radiusMeters},${lat},${lng});
+      way["aeroway"="aerodrome"](around:${radiusMeters},${lat},${lng});
+      way["railway"="station"](around:${radiusMeters},${lat},${lng});
+      way["amenity"="bus_station"](around:${radiusMeters},${lat},${lng});
+    );
+    out center body;
+  `;
+
+  const elements = await queryOverpass(query);
+
+  const sorted = elements
+    .filter((el) => el.tags?.name)
+    .map((el) => {
+      const tags = el.tags || {};
+      const elLat = el.lat || el.center?.lat || 0;
+      const elLng = el.lon || el.center?.lon || 0;
+      const dist = haversineDistance(lat, lng, elLat, elLng);
+
+      let transportType = 'bus_station';
+      if (tags.aeroway === 'aerodrome') transportType = 'airport';
+      else if (tags.railway === 'station' || tags.railway === 'halt') transportType = 'train_station';
+      else if (tags.amenity === 'taxi') transportType = 'taxi_stand';
+      else if (tags.amenity === 'bus_station' || tags.public_transport === 'station') transportType = 'bus_station';
+
+      return {
+        name: tags.name,
+        type: transportType,
+        lat: elLat.toString(),
+        lng: elLng.toString(),
+        phone: tags.phone || tags['contact:phone'] || '',
+        address: buildAddress(tags),
+        distance: dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`,
+      };
+    })
+    .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
+
+  // Limit: closest 3 per transport type
+  const grouped: Record<string, NearbyResult[]> = {};
+  for (const item of sorted) {
+    if (!grouped[item.type]) grouped[item.type] = [];
+    if (grouped[item.type].length < 3) grouped[item.type].push(item);
+  }
+  return Object.values(grouped).flat();
 }

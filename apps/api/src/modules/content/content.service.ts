@@ -128,6 +128,8 @@ export class ContentService {
         highlighted: true,
         hotels: true,
         restaurants: true,
+        transportNotes: true,
+        challenges: true,
         category: { select: { slug: true, name: true } },
         region: { select: { slug: true, name: true } },
         tags: { include: { tag: { select: { slug: true, name: true } } } },
@@ -163,6 +165,8 @@ export class ContentService {
         highlighted: true,
         hotels: true,
         restaurants: true,
+        transportNotes: true,
+        challenges: true,
         region: { select: { id: true, slug: true, name: true } },
         category: { select: { slug: true, name: true } },
         nearbyServices: {
