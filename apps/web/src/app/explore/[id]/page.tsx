@@ -14,7 +14,7 @@ import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
     Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
     Phone, Building2, ShoppingBag, Siren, Banknote, Navigation,
-    Check, Info, Bus, Train, Plane, Car, AlertCircle
+    Check, Info, Bus, Train, Plane, Car, AlertCircle, Search
 } from "lucide-react";
 import { AdminPoiActions } from "../../../components/admin/AdminPoiActions";
 import { AdminQuickActions } from "../../../components/admin/AdminQuickActions";
@@ -61,6 +61,13 @@ const SERVICE_LABEL: Record<NearbyServiceType, string> = {
     airport: 'Airport',
 };
 
+const SERVICE_CATEGORIES: { key: string; label: string; icon: React.ReactNode; types: NearbyServiceType[] }[] = [
+    { key: 'emergency', label: 'Emergency', icon: <Siren className="w-3.5 h-3.5" />, types: ['police', 'tourist_police', 'fire_station'] },
+    { key: 'medical', label: 'Medical', icon: <Building2 className="w-3.5 h-3.5" />, types: ['hospital', 'pharmacy'] },
+    { key: 'transport', label: 'Transport', icon: <Bus className="w-3.5 h-3.5" />, types: ['bus_station', 'train_station', 'taxi_stand', 'airport'] },
+    { key: 'financial', label: 'Financial', icon: <Banknote className="w-3.5 h-3.5" />, types: ['atm'] },
+];
+
 const stagger = (i: number) => ({ delay: 0.1 + i * 0.05 });
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -73,6 +80,8 @@ export default function PoiDetailPage() {
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
+    const [serviceFilter, setServiceFilter] = useState<string>('all');
+    const [serviceSearch, setServiceSearch] = useState('');
 
     const poiId = typeof id === 'string' ? id : null;
     const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId);
@@ -429,61 +438,135 @@ export default function PoiDetailPage() {
                         )}
 
                         {/* Nearby Essential Services */}
-                        {nearbyServices.length > 0 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={stagger(5)}
-                            >
-                                <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
-                                    <div className="p-2 bg-primary/10 rounded-xl">
-                                        <Building2 className="w-5 h-5 text-primary" />
-                                    </div>
-                                    Nearby Essential Services
-                                </h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {nearbyServices.map((service, index) => (
-                                        <div
-                                            key={`${service.type}-${index}`}
-                                            className="flex items-start gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
-                                        >
-                                            <div className="p-2.5 bg-primary/10 rounded-xl shrink-0">
-                                                {SERVICE_ICON[service.type as NearbyServiceType]}
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-bold text-sm truncate">{service.name}</p>
-                                                <p className="text-[11px] text-base-content/50 mt-0.5">{SERVICE_LABEL[service.type as NearbyServiceType]}</p>
-                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-base-content/60">
-                                                    {service.distance && (
-                                                        <span className="flex items-center gap-1">
-                                                            <MapPin className="w-3 h-3" /> {service.distance}
-                                                        </span>
-                                                    )}
-                                                    {service.phone && (
-                                                        <a
-                                                            href={`tel:${service.phone}`}
-                                                            className="flex items-center gap-1 text-primary font-bold hover:underline"
-                                                        >
-                                                            <Phone className="w-3 h-3" /> {service.phone}
-                                                        </a>
-                                                    )}
-                                                    {service.lat && service.lng && (
-                                                        <a
-                                                            href={`https://www.google.com/maps/dir/?api=1&destination=${service.lat},${service.lng}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="flex items-center gap-1 text-accent font-bold hover:underline"
-                                                        >
-                                                            <Navigation className="w-3 h-3" /> Directions
-                                                        </a>
-                                                    )}
-                                                </div>
-                                            </div>
+                        {nearbyServices.length > 0 && (() => {
+                            // Compute filtered services
+                            const activeCat = SERVICE_CATEGORIES.find(c => c.key === serviceFilter);
+                            const typeFiltered = activeCat
+                                ? nearbyServices.filter(s => activeCat.types.includes(s.type as NearbyServiceType))
+                                : nearbyServices;
+                            const filtered = serviceSearch.trim()
+                                ? typeFiltered.filter(s => s.name.toLowerCase().includes(serviceSearch.toLowerCase()))
+                                : typeFiltered;
+
+                            // Compute category counts (only categories with items)
+                            const catsWithCounts = SERVICE_CATEGORIES
+                                .map(cat => ({ ...cat, count: nearbyServices.filter(s => cat.types.includes(s.type as NearbyServiceType)).length }))
+                                .filter(cat => cat.count > 0);
+
+                            return (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={stagger(5)}
+                                >
+                                    <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
+                                        <div className="p-2 bg-primary/10 rounded-xl">
+                                            <Building2 className="w-5 h-5 text-primary" />
                                         </div>
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
+                                        Nearby Essential Services
+                                    </h2>
+
+                                    {/* Filter chips */}
+                                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                                        <button
+                                            onClick={() => { setServiceFilter('all'); setServiceSearch(''); }}
+                                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
+                                                ${serviceFilter === 'all'
+                                                    ? 'bg-primary text-white border-primary shadow-sm'
+                                                    : 'bg-base-100 text-base-content/60 border-base-300/50 hover:bg-base-200/70 hover:text-base-content/80'
+                                                }`}
+                                        >
+                                            All ({nearbyServices.length})
+                                        </button>
+                                        {catsWithCounts.map(cat => (
+                                            <button
+                                                key={cat.key}
+                                                onClick={() => { setServiceFilter(cat.key); setServiceSearch(''); }}
+                                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
+                                                    ${serviceFilter === cat.key
+                                                        ? 'bg-primary text-white border-primary shadow-sm'
+                                                        : 'bg-base-100 text-base-content/60 border-base-300/50 hover:bg-base-200/70 hover:text-base-content/80'
+                                                    }`}
+                                            >
+                                                {cat.icon}
+                                                {cat.label} ({cat.count})
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* Search bar (shown when 6+ services) */}
+                                    {nearbyServices.length >= 6 && (
+                                        <div className="relative mb-4">
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/30" />
+                                            <input
+                                                type="text"
+                                                value={serviceSearch}
+                                                onChange={(e) => setServiceSearch(e.target.value)}
+                                                placeholder="Search services..."
+                                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-base-300/50 bg-base-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
+                                            />
+                                            {serviceSearch && (
+                                                <button
+                                                    onClick={() => setServiceSearch('')}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/30 hover:text-base-content/60"
+                                                >
+                                                    <ArrowLeft className="w-4 h-4 rotate-45" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Service cards */}
+                                    {filtered.length > 0 ? (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            {filtered.map((service, index) => (
+                                                <div
+                                                    key={`${service.type}-${index}`}
+                                                    className="flex items-start gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
+                                                >
+                                                    <div className="p-2.5 bg-primary/10 rounded-xl shrink-0">
+                                                        {SERVICE_ICON[service.type as NearbyServiceType]}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="font-bold text-sm truncate">{service.name}</p>
+                                                        <p className="text-[11px] text-base-content/50 mt-0.5">{SERVICE_LABEL[service.type as NearbyServiceType]}</p>
+                                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-base-content/60">
+                                                            {service.distance && (
+                                                                <span className="flex items-center gap-1">
+                                                                    <MapPin className="w-3 h-3" /> {service.distance}
+                                                                </span>
+                                                            )}
+                                                            {service.phone && (
+                                                                <a
+                                                                    href={`tel:${service.phone}`}
+                                                                    className="flex items-center gap-1 text-primary font-bold hover:underline"
+                                                                >
+                                                                    <Phone className="w-3 h-3" /> {service.phone}
+                                                                </a>
+                                                            )}
+                                                            {service.lat && service.lng && (
+                                                                <a
+                                                                    href={`https://www.google.com/maps/dir/?api=1&destination=${service.lat},${service.lng}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="flex items-center gap-1 text-accent font-bold hover:underline"
+                                                                >
+                                                                    <Navigation className="w-3 h-3" /> Directions
+                                                                </a>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className="text-center py-8 text-sm text-base-content/40">
+                                            No services found{serviceSearch ? ` for "${serviceSearch}"` : ' in this category'}
+                                        </div>
+                                    )}
+                                </motion.div>
+                            );
+                        })()}
 
                         {/* Hotels */}
                         {hotels.length > 0 && (
