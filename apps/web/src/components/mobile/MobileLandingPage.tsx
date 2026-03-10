@@ -388,7 +388,7 @@ export const MobileLandingPage = () => {
                                 transition={{ duration: 0.4, delay: i * 0.08 }}
                                 className="snap-start shrink-0 w-[240px] bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-base-200/30 text-center"
                             >
-                                <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-3 border-2 border-primary/20">
+                                <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-3 border-2 border-primary/20 relative">
                                     <ImageWithFallback src={local.image} alt={local.name} className="w-full h-full object-cover" />
                                 </div>
                                 <Quote className="w-5 h-5 text-primary/20 mx-auto mb-2 rotate-180" />
