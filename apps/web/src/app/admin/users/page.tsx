@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { getAdminUsers, updateUserRole, deleteAdminUser } from '../../../services/admin.service';
+import { useAuth } from '../../../context/AuthContext';
 
 interface AdminUser {
   id: string;
@@ -19,9 +20,10 @@ interface AdminUser {
   };
 }
 
-const ROLES = ['TOURIST', 'MODERATOR', 'ADMIN'];
+const ROLES = ['TOURIST', 'MODERATOR', 'ADMIN', 'SUPERADMIN'];
 
 const ROLE_STYLES: Record<string, string> = {
+  SUPERADMIN: 'bg-amber-100 text-amber-700 border border-amber-200',
   ADMIN: 'bg-primary/10 text-primary',
   MODERATOR: 'bg-accent/10 text-accent',
   TOURIST: 'bg-base-200/80 text-base-content/50',
@@ -36,6 +38,7 @@ const AVATAR_COLORS = [
 ];
 
 export default function AdminUsersPage() {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -45,6 +48,19 @@ export default function AdminUsersPage() {
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const limit = 20;
+
+  // Role permission helpers
+  const canModifyUser = (targetUserRole: string) => {
+    if (currentUser?.role === 'SUPERADMIN') return true;
+    // ADMIN cannot modify ADMIN or SUPERADMIN users
+    return targetUserRole !== 'ADMIN' && targetUserRole !== 'SUPERADMIN';
+  };
+
+  const getAvailableRoles = () => {
+    if (currentUser?.role === 'SUPERADMIN') return ROLES;
+    // ADMIN can only assign TOURIST or MODERATOR
+    return ['TOURIST', 'MODERATOR'];
+  };
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -189,14 +205,18 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-4 py-3.5">
                       <select
-                        className={`rounded-lg border-0 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                          ROLE_STYLES[u.role] || 'bg-base-200 text-base-content/50'
-                        } ${actionLoading === u.id ? 'opacity-50' : ''}`}
+                        className={`rounded-lg border-0 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 ${ROLE_STYLES[u.role] || 'bg-base-200 text-base-content/50'
+                          } ${actionLoading === u.id || !canModifyUser(u.role) ? 'opacity-50 cursor-not-allowed' : ''}`}
                         value={u.role}
-                        disabled={actionLoading === u.id}
+                        disabled={actionLoading === u.id || !canModifyUser(u.role)}
                         onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                        title={!canModifyUser(u.role) ? 'Only SUPERADMIN can modify this user' : undefined}
                       >
-                        {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                        {canModifyUser(u.role) ? (
+                          getAvailableRoles().map((r) => <option key={r} value={r}>{r}</option>)
+                        ) : (
+                          <option value={u.role}>{u.role}</option>
+                        )}
                       </select>
                     </td>
                     <td className="px-4 py-3.5 hidden md:table-cell">
@@ -219,10 +239,11 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <button
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-base-content/30 hover:bg-red-50 hover:text-red-500 transition-all"
-                        disabled={actionLoading === u.id}
+                        className={`inline-flex items-center justify-center w-8 h-8 rounded-lg text-base-content/30 transition-all ${canModifyUser(u.role) ? 'hover:bg-red-50 hover:text-red-500' : 'opacity-30 cursor-not-allowed'
+                          }`}
+                        disabled={actionLoading === u.id || !canModifyUser(u.role)}
                         onClick={() => handleDelete(u)}
-                        title="Delete user"
+                        title={!canModifyUser(u.role) ? 'Only SUPERADMIN can delete this user' : 'Delete user'}
                       >
                         {actionLoading === u.id ? (
                           <span className="loading loading-spinner loading-xs" />
@@ -263,11 +284,10 @@ export default function AdminUsersPage() {
               return (
                 <button
                   key={p}
-                  className={`flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${
-                    p === page
+                  className={`flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page
                       ? 'bg-primary text-white shadow-sm'
                       : 'text-base-content/50 hover:bg-white hover:text-base-content hover:shadow-soft'
-                  }`}
+                    }`}
                   onClick={() => setPage(p)}
                 >
                   {p}

@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Patch, Delete, Param, Query, Body, UseGuards, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile } from "@nestjs/common";
+import { Controller, Get, Post, Patch, Delete, Param, Query, Body, UseGuards, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile, Request } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { UserRole } from "@prisma/client";
 import { Roles } from "../../common/decorators/roles.decorator";
+import { CacheControl } from "../../common/decorators/cache-control.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { AdminService } from "./admin.service";
@@ -9,7 +10,8 @@ import { UploadService } from "./upload.service";
 
 @Controller("admin")
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+@CacheControl("private, no-cache, no-store")
 export class AdminController {
   constructor(
     private readonly adminService: AdminService,
@@ -54,13 +56,13 @@ export class AdminController {
   }
 
   @Patch("users/:id/role")
-  updateUserRole(@Param("id") id: string, @Body("role") role: UserRole) {
-    return this.adminService.updateUserRole(id, role);
+  updateUserRole(@Param("id") id: string, @Body("role") role: UserRole, @Request() req: any) {
+    return this.adminService.updateUserRole(id, role, req.user);
   }
 
   @Delete("users/:id")
-  deleteUser(@Param("id") id: string) {
-    return this.adminService.deleteUser(id);
+  deleteUser(@Param("id") id: string, @Request() req: any) {
+    return this.adminService.deleteUser(id, req.user);
   }
 
   // ─── POIs ───

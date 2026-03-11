@@ -74,9 +74,9 @@ function LoginForm() {
         return;
       }
 
-      // Admin users get a choice modal; tourists go to home
-      if (response.data.user.role === "ADMIN") {
-        setSuccess("Welcome back, Admin!");
+      // Admin and Superadmin users get a choice modal; tourists go to home
+      if (response.data.user.role === "ADMIN" || response.data.user.role === "SUPERADMIN") {
+        setSuccess(`Welcome back, ${response.data.user.role === "SUPERADMIN" ? "Super Admin" : "Admin"}!`);
         setShowRoleModal(true);
       } else {
         setTimeout(() => { window.location.href = "/"; }, 600);

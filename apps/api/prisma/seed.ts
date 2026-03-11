@@ -3,8 +3,10 @@ import {
   PriceLevel,
   PrismaClient,
   PublishStatus,
-  TipType
+  TipType,
+  UserRole
 } from "@prisma/client";
+import * as bcrypt from "bcrypt";
 
 const prisma = new PrismaClient();
 
@@ -837,6 +839,40 @@ const nearbyServiceSeeds: SeedNearbyService[] = [
 ];
 
 async function main() {
+  // ═══════ SEED SUPERADMIN ═══════
+  const superAdminEmail = "admin@gmail.com";
+  const superAdminPassword = "admin123";
+
+  const existingAdmin = await prisma.user.findUnique({
+    where: { email: superAdminEmail }
+  });
+
+  if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(superAdminPassword, 10);
+    await prisma.user.create({
+      data: {
+        email: superAdminEmail,
+        passwordHash,
+        role: UserRole.SUPERADMIN,
+        profile: {
+          create: {
+            fullName: "Super Admin",
+          }
+        }
+      }
+    });
+    console.log(`✅ Created SUPERADMIN: ${superAdminEmail}`);
+  } else if (existingAdmin.role !== UserRole.SUPERADMIN) {
+    await prisma.user.update({
+      where: { email: superAdminEmail },
+      data: { role: UserRole.SUPERADMIN }
+    });
+    console.log(`✅ Updated ${superAdminEmail} to SUPERADMIN`);
+  } else {
+    console.log(`ℹ️  SUPERADMIN ${superAdminEmail} already exists`);
+  }
+
+  // ═══════ SEED REGIONS ═══════
   const region = await prisma.region.upsert({
     where: { slug: "galle" },
     update: {},

@@ -11,6 +11,7 @@ interface SystemStatsData {
 }
 
 const ROLE_COLORS: Record<string, { bar: string; bg: string; text: string }> = {
+  SUPERADMIN: { bar: 'from-amber-500 to-amber-400', bg: 'bg-amber-50', text: 'text-amber-600' },
   ADMIN: { bar: 'from-primary to-primary/70', bg: 'bg-primary/[0.06]', text: 'text-primary' },
   MODERATOR: { bar: 'from-accent to-accent/70', bg: 'bg-accent/[0.06]', text: 'text-accent' },
   TOURIST: { bar: 'from-secondary to-secondary/70', bg: 'bg-secondary/[0.06]', text: 'text-secondary' },

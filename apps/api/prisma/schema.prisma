@@ -4,14 +4,16 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum UserRole {
   TOURIST
-  ADMIN
   MODERATOR
+  ADMIN
+  SUPERADMIN
 }
 
 enum PublishStatus {
@@ -184,6 +186,8 @@ model POI {
   @@index([regionId, categoryId])
   @@index([regionId])
   @@index([regionId, status, createdAt])
+  @@index([status, title])
+  @@index([status, highlighted])
 }
 
 model POITag {
@@ -282,6 +286,8 @@ model Listing {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   itineraries  Itinerary[]   // Guides can be assigned to itineraries
+
+  @@index([regionId, status, type])
 }
 
 model Review {

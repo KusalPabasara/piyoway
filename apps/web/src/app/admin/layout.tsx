@@ -25,16 +25,6 @@ const NAV_ITEMS = [
     ),
   },
   {
-    href: '/admin/places',
-    label: 'Places',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-      </svg>
-    ),
-  },
-  {
     href: '/admin/reviews',
     label: 'Reviews',
     icon: (
@@ -64,6 +54,8 @@ const NAV_ITEMS = [
   },
 ];
 
+const isAdminOrSuperAdmin = (role: string) => role === 'ADMIN' || role === 'SUPERADMIN';
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -71,7 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && (!user || user.role !== 'ADMIN')) {
+    if (!loading && (!user || !isAdminOrSuperAdmin(user.role))) {
       router.push('/');
     }
   }, [user, loading, router]);
@@ -87,7 +79,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!user || user.role !== 'ADMIN') return null;
+  if (!user || !isAdminOrSuperAdmin(user.role)) return null;
 
   const currentPage = NAV_ITEMS.find((item) =>
     item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href)
@@ -147,11 +139,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     }
                   `}
                 >
-                  <span className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                    isActive
+                  <span className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${isActive
                       ? 'bg-secondary/80 text-white shadow-sm'
                       : 'bg-white/[0.05] text-white/40 group-hover:bg-white/[0.08] group-hover:text-white/70'
-                  }`}>
+                    }`}>
                     {item.icon}
                   </span>
                   <span className="flex-1">{item.label}</span>
@@ -172,7 +163,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
             <div className="flex-1 min-w-0">
               <p className="truncate text-[13px] font-medium text-white/85">{user.email.split('@')[0]}</p>
-              <p className="text-[11px] text-white/35">Administrator</p>
+              <p className="text-[11px] text-white/35">
+                {user.role === 'SUPERADMIN' ? 'Super Admin' : 'Administrator'}
+              </p>
             </div>
           </div>
           <Link

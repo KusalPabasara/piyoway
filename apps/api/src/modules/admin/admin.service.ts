@@ -1,10 +1,19 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
+import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PublishStatus, UserRole } from "@prisma/client";
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private readonly cache: Cache,
+  ) { }
+
+  private async invalidateContentCache(): Promise<void> {
+    await this.cache.clear();
+  }
 
   // ─── Dashboard Stats ───
 
@@ -109,19 +118,54 @@ export class AdminService {
       },
     });
     if (!user) throw new NotFoundException('User not found');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { passwordHash: _, ...result } = user;
     return result;
   }
 
-  async updateUserRole(userId: string, role: UserRole) {
+  async updateUserRole(userId: string, newRole: UserRole, currentUser: { id: string; role: UserRole }) {
+    const targetUser = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!targetUser) throw new NotFoundException('User not found');
+
+    // Prevent self-demotion for SUPERADMIN
+    if (userId === currentUser.id && currentUser.role === UserRole.SUPERADMIN) {
+      throw new ForbiddenException('SUPERADMIN cannot change their own role');
+    }
+
+    // Only SUPERADMIN can assign ADMIN or SUPERADMIN roles
+    if ((newRole === UserRole.ADMIN || newRole === UserRole.SUPERADMIN) &&
+      currentUser.role !== UserRole.SUPERADMIN) {
+      throw new ForbiddenException('Only SUPERADMIN can assign ADMIN role');
+    }
+
+    // Only SUPERADMIN can modify ADMIN or SUPERADMIN users
+    if ((targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.SUPERADMIN) &&
+      currentUser.role !== UserRole.SUPERADMIN) {
+      throw new ForbiddenException('Only SUPERADMIN can modify ADMIN users');
+    }
+
     return this.prisma.user.update({
       where: { id: userId },
-      data: { role },
+      data: { role: newRole },
       select: { id: true, email: true, role: true },
     });
   }
 
-  async deleteUser(userId: string) {
+  async deleteUser(userId: string, currentUser: { id: string; role: UserRole }) {
+    const targetUser = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!targetUser) throw new NotFoundException('User not found');
+
+    // Prevent self-deletion
+    if (userId === currentUser.id) {
+      throw new ForbiddenException('Cannot delete your own account');
+    }
+
+    // Only SUPERADMIN can delete ADMIN or SUPERADMIN users
+    if ((targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.SUPERADMIN) &&
+      currentUser.role !== UserRole.SUPERADMIN) {
+      throw new ForbiddenException('Only SUPERADMIN can delete ADMIN users');
+    }
+
     await this.prisma.user.delete({ where: { id: userId } });
     return { deleted: true };
   }
@@ -172,7 +216,8 @@ export class AdminService {
   }
 
   async createPoi(data: any) {
-    const { tags: tagSlugs, categorySlug, regionSlug, categoryId: directCategoryId, slug, difficulty, name, ...poiData } = data;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { tags: tagSlugs, categorySlug, regionSlug, categoryId: directCategoryId, slug: _slug, difficulty: _difficulty, name: _name, ...poiData } = data;
 
     let categoryId = directCategoryId;
     if (!categoryId && categorySlug) {
@@ -196,7 +241,7 @@ export class AdminService {
       if (firstRegion) regionId = firstRegion.id;
     }
 
-    return this.prisma.pOI.create({
+    const result = await this.prisma.pOI.create({
       data: {
         ...poiData,
         categoryId,
@@ -216,13 +261,16 @@ export class AdminService {
       },
       include: { category: true, tags: { include: { tag: true } } },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async updatePoi(poiId: string, data: any) {
     const existing = await this.prisma.pOI.findUnique({ where: { id: poiId } });
     if (!existing) throw new NotFoundException('POI not found');
 
-    const { tags: tagSlugs, categorySlug, regionSlug, categoryId, slug, difficulty, name, ...poiData } = data;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { tags: tagSlugs, categorySlug, regionSlug, categoryId, slug: _slug, difficulty: _difficulty, name: _name, ...poiData } = data;
 
     if (categoryId) {
       poiData.categoryId = categoryId;
@@ -254,11 +302,13 @@ export class AdminService {
       }
     }
 
-    return this.prisma.pOI.update({
+    const result = await this.prisma.pOI.update({
       where: { id: poiId },
       data: poiData,
       include: { category: true, region: true, tags: { include: { tag: true } } },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async deletePoi(poiId: string) {
@@ -266,6 +316,7 @@ export class AdminService {
     await this.prisma.pOITag.deleteMany({ where: { poiId } });
     await this.prisma.review.deleteMany({ where: { targetId: poiId } });
     await this.prisma.pOI.delete({ where: { id: poiId } });
+    await this.invalidateContentCache();
     return { deleted: true };
   }
 
@@ -273,11 +324,13 @@ export class AdminService {
     const poi = await this.prisma.pOI.findUnique({ where: { id: poiId } });
     if (!poi) throw new NotFoundException('POI not found');
     const newStatus = poi.status === PublishStatus.PUBLISHED ? PublishStatus.DRAFT : PublishStatus.PUBLISHED;
-    return this.prisma.pOI.update({
+    const result = await this.prisma.pOI.update({
       where: { id: poiId },
       data: { status: newStatus },
       select: { id: true, title: true, status: true },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   // ─── Nearby Services ───
@@ -294,9 +347,11 @@ export class AdminService {
     if (!poi) throw new NotFoundException('POI not found');
 
     const { type, name, phone, distance, address, lat, lng } = data;
-    return this.prisma.nearbyService.create({
+    const result = await this.prisma.nearbyService.create({
       data: { poiId, type, name, phone, distance, address, lat, lng },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async updateNearbyService(id: string, data: any) {
@@ -304,14 +359,17 @@ export class AdminService {
     if (!existing) throw new NotFoundException('Nearby service not found');
 
     const { type, name, phone, distance, address, lat, lng } = data;
-    return this.prisma.nearbyService.update({
+    const result = await this.prisma.nearbyService.update({
       where: { id },
       data: { type, name, phone, distance, address, lat, lng },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async deleteNearbyService(id: string) {
     await this.prisma.nearbyService.delete({ where: { id } });
+    await this.invalidateContentCache();
     return { deleted: true };
   }
 
@@ -338,15 +396,18 @@ export class AdminService {
   }
 
   async moderateReview(reviewId: string, action: 'VISIBLE' | 'HIDDEN') {
-    return this.prisma.review.update({
+    const result = await this.prisma.review.update({
       where: { id: reviewId },
       data: { status: action },
       include: { user: { select: { email: true } } },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async deleteReview(reviewId: string) {
     await this.prisma.review.delete({ where: { id: reviewId } });
+    await this.invalidateContentCache();
     return { deleted: true };
   }
 

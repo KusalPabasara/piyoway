@@ -8,7 +8,7 @@ import {
     Umbrella, Landmark, TreePine, Compass, ChevronDown
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
-import { POIS } from '../../data/attractions';
+import { usePois } from '../../hooks/usePois';
 import { REGIONS } from '../../data/regions';
 import { CATEGORIES } from '../../data/categories';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -36,8 +36,10 @@ export const MobileExplorePage = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [showFilters, setShowFilters] = useState(false);
 
+    const { pois, loading: poisLoading } = usePois();
+
     const filteredContent = useMemo(() => {
-        return POIS.filter(item => {
+        return pois.filter(item => {
             let matchRegion = true;
             if (selectedRegion) {
                 const regionMetadata = REGIONS.find(r => r.id === selectedRegion);
@@ -73,7 +75,7 @@ export const MobileExplorePage = () => {
 
             return matchRegion && matchCategory && matchSearch;
         });
-    }, [selectedRegion, selectedCategory, searchQuery]);
+    }, [pois, selectedRegion, selectedCategory, searchQuery]);
 
     const hasFilters = selectedRegion || selectedCategory;
 
