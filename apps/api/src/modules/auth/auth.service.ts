@@ -45,7 +45,7 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
-  async registerAdmin(dto: RegisterDto) {
+  async registerAdmin(dto: RegisterDto, creatorId?: string) {
     const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (existingUser) {
       throw new ConflictException("Email is already registered");
@@ -66,6 +66,8 @@ export class AuthService {
         }
       }
     });
+
+    console.log(`[Auth] ADMIN created: ${dto.email} by SUPERADMIN: ${creatorId}`);
 
     return this.createAuthResponse(user);
   }

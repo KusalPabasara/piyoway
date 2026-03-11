@@ -5,9 +5,9 @@ export function middleware(request: NextRequest) {
   const role = request.cookies.get("role")?.value;
   const { pathname } = request.nextUrl;
 
-  // Admin routes — require ADMIN role
+  // Admin routes — require ADMIN or SUPERADMIN role
   if (pathname.startsWith("/admin")) {
-    if (role !== "ADMIN") {
+    if (role !== "ADMIN" && role !== "SUPERADMIN") {
       return NextResponse.redirect(new URL("/", request.url));
     }
   }

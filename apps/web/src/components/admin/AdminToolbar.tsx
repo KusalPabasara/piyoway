@@ -48,7 +48,7 @@ export function AdminToolbar({
     }
   }, [selectedIds, onClearSelection, onRefresh]);
 
-  if (!user || user.role !== 'ADMIN') return null;
+  if (!user || (user.role !== 'ADMIN' && user.role !== 'SUPERADMIN')) return null;
 
   return (
     <>
@@ -71,11 +71,10 @@ export function AdminToolbar({
         {/* Select mode toggle */}
         <button
           onClick={onToggleSelect}
-          className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${
-            isSelectMode
+          className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${isSelectMode
               ? 'bg-blue-500/20 text-blue-400'
               : 'text-white/60 hover:bg-white/10 hover:text-white'
-          }`}
+            }`}
           title={isSelectMode ? 'Exit Select Mode' : 'Select Places'}
         >
           {isSelectMode ? <CheckSquare className="w-4 h-4" /> : <MousePointerClick className="w-4 h-4" />}

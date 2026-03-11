@@ -118,9 +118,33 @@ npm run dev
 
 ## Admin Access Setup
 
-Newly registered users are `TOURIST` by default.
+### Default Super Admin Account
 
-To access `/admin`, promote a user manually:
+After running the seed script, a SUPERADMIN account is automatically created:
+
+- **Email:** `admin@gmail.com`
+- **Password:** `admin123`
+
+> **Important:** Change the default password immediately in production!
+
+### User Roles
+
+| Role | Description |
+|------|-------------|
+| TOURIST | Default role for new users. Can create itineraries and reviews. |
+| MODERATOR | Can moderate reviews. |
+| ADMIN | Access to admin dashboard. Can manage users (TOURIST/MODERATOR only). |
+| SUPERADMIN | Full access. Can create/manage ADMIN users. |
+
+### Creating Admin Users
+
+Only SUPERADMIN can create new ADMIN accounts:
+
+1. Login as SUPERADMIN (`admin@gmail.com`)
+2. Go to `/admin/users`
+3. Users can be promoted to ADMIN via the role dropdown
+
+### Promoting Users Manually (Development)
 
 ```bash
 cd Piyoway/apps/api
@@ -128,14 +152,13 @@ npx prisma studio
 ```
 
 In `User` table:
-1. Find your user (example: `admin@piyoway.com`)
-2. Change `role` from `TOURIST` to `ADMIN`
-3. Save
-4. Logout and login again
+1. Find the user
+2. Change `role` to `ADMIN` or `SUPERADMIN`
+3. Save and re-login
 
 Notes:
-- `/admin` route protection currently checks `role` cookie in middleware.
-- Login/Register sets this cookie after successful auth.
+- `/admin` routes require `ADMIN` or `SUPERADMIN` role
+- Login sets the role cookie used by middleware
 
 ## Current Web Routes
 - `/`
@@ -146,7 +169,7 @@ Notes:
 - `/listings`
 - `/listings/[id]`
 - `/itinerary` (currently skeleton UI)
-- `/admin` (ADMIN only)
+- `/admin` (ADMIN or SUPERADMIN only)
 
 ## Required Commands
 

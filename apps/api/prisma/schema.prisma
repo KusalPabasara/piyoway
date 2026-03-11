@@ -11,8 +11,9 @@ datasource db {
 
 enum UserRole {
   TOURIST
-  ADMIN
   MODERATOR
+  ADMIN
+  SUPERADMIN
 }
 
 enum PublishStatus {

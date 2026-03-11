@@ -20,7 +20,7 @@ export function AdminQuickActions({ poiId, poiTitle, onRefresh }: AdminQuickActi
   const [toggling, setToggling] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  if (!user || user.role !== 'ADMIN') return null;
+  if (!user || (user.role !== 'ADMIN' && user.role !== 'SUPERADMIN')) return null;
 
   const handleToggle = async () => {
     setToggling(true);

@@ -16,7 +16,7 @@ export function AdminPoiActions({ poiId, poiTitle, onRefresh, variant = 'card' }
   const { user } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  if (!user || user.role !== 'ADMIN') return null;
+  if (!user || (user.role !== 'ADMIN' && user.role !== 'SUPERADMIN')) return null;
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PublishStatus, UserRole } from "@prisma/client";
 
@@ -113,15 +113,49 @@ export class AdminService {
     return result;
   }
 
-  async updateUserRole(userId: string, role: UserRole) {
+  async updateUserRole(userId: string, newRole: UserRole, currentUser: { id: string; role: UserRole }) {
+    const targetUser = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!targetUser) throw new NotFoundException('User not found');
+
+    // Prevent self-demotion for SUPERADMIN
+    if (userId === currentUser.id && currentUser.role === UserRole.SUPERADMIN) {
+      throw new ForbiddenException('SUPERADMIN cannot change their own role');
+    }
+
+    // Only SUPERADMIN can assign ADMIN or SUPERADMIN roles
+    if ((newRole === UserRole.ADMIN || newRole === UserRole.SUPERADMIN) &&
+      currentUser.role !== UserRole.SUPERADMIN) {
+      throw new ForbiddenException('Only SUPERADMIN can assign ADMIN role');
+    }
+
+    // Only SUPERADMIN can modify ADMIN or SUPERADMIN users
+    if ((targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.SUPERADMIN) &&
+      currentUser.role !== UserRole.SUPERADMIN) {
+      throw new ForbiddenException('Only SUPERADMIN can modify ADMIN users');
+    }
+
     return this.prisma.user.update({
       where: { id: userId },
-      data: { role },
+      data: { role: newRole },
       select: { id: true, email: true, role: true },
     });
   }
 
-  async deleteUser(userId: string) {
+  async deleteUser(userId: string, currentUser: { id: string; role: UserRole }) {
+    const targetUser = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!targetUser) throw new NotFoundException('User not found');
+
+    // Prevent self-deletion
+    if (userId === currentUser.id) {
+      throw new ForbiddenException('Cannot delete your own account');
+    }
+
+    // Only SUPERADMIN can delete ADMIN or SUPERADMIN users
+    if ((targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.SUPERADMIN) &&
+      currentUser.role !== UserRole.SUPERADMIN) {
+      throw new ForbiddenException('Only SUPERADMIN can delete ADMIN users');
+    }
+
     await this.prisma.user.delete({ where: { id: userId } });
     return { deleted: true };
   }

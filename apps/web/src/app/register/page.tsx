@@ -82,7 +82,7 @@ function RegisterForm() {
         if (redirectUrl) {
           window.location.href = redirectUrl;
         } else {
-          window.location.href = response.data.user.role === "ADMIN" ? "/admin" : "/profile";
+          window.location.href = (response.data.user.role === "ADMIN" || response.data.user.role === "SUPERADMIN") ? "/admin" : "/profile";
         }
       }, 800);
 

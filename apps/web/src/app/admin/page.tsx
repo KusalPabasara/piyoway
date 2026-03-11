@@ -55,7 +55,7 @@ const STAT_CARDS = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
       </svg>
     ),
-    href: '/admin/places',
+    href: '/explore',
   },
   {
     key: 'totalItineraries',
@@ -305,8 +305,8 @@ export default function AdminDashboard() {
               <h3 className="text-[15px] font-display font-bold text-base-content">Top Places</h3>
               <p className="text-[11px] text-base-content/40 mt-0.5">Most used in trip itineraries</p>
             </div>
-            <Link href="/admin/places" className="text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
-              All places &rarr;
+            <Link href="/explore" className="text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
+              View all &rarr;
             </Link>
           </div>
           <div className="overflow-x-auto">
@@ -337,9 +337,8 @@ export default function AdminDashboard() {
                       </span>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                        p.status === 'PUBLISHED' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-                      }`}>
+                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${p.status === 'PUBLISHED' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                        }`}>
                         <span className={`w-1 h-1 rounded-full ${p.status === 'PUBLISHED' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                         {p.status}
                       </span>

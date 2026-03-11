@@ -5,7 +5,7 @@ import { ROLES_KEY } from "../decorators/roles.decorator";
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(private readonly reflector: Reflector) { }
 
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(ROLES_KEY, [
@@ -20,6 +20,15 @@ export class RolesGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.user as { role?: UserRole } | undefined;
 
-    return !!user?.role && requiredRoles.includes(user.role);
+    if (!user?.role) {
+      return false;
+    }
+
+    // SUPERADMIN has access to all protected routes
+    if (user.role === UserRole.SUPERADMIN) {
+      return true;
+    }
+
+    return requiredRoles.includes(user.role);
   }
 }
