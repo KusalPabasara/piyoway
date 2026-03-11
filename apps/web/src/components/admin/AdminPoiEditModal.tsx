@@ -5,10 +5,10 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import {
-  X, ImageIcon, MapPin, Star, Tag, Hotel, UtensilsCrossed,
+  X, ImageIcon, MapPin, Star, Hotel, UtensilsCrossed,
   Sparkles, Info, Shield, Plus, Landmark, Phone, Navigation,
-  Trash2, Loader2, Zap, ChevronLeft, ChevronRight, Check,
-  ExternalLink, ChevronDown, Bus, Train, Plane, AlertCircle,
+  Zap, ChevronLeft, ChevronRight, Check,
+  ExternalLink, ChevronDown, Bus, Train, Plane,
 } from 'lucide-react';
 import {
   getAdminPoi, updateAdminPoi, createAdminPoi,
@@ -17,8 +17,8 @@ import {
   updateNearbyService, deleteNearbyService,
 } from '../../services/admin.service';
 import {
-  fetchNearbyServices, fetchNearbyHotels, fetchNearbyRestaurants, fetchNearbyTransport,
-  type NearbyResult, type HotelResult, type RestaurantResult,
+  fetchNearbyServices, fetchNearbyStaysDining, fetchNearbyTransport,
+  type NearbyResult, type StayDiningResult,
 } from '../../services/overpass.service';
 
 const LocationPicker = dynamic(() => import('./LocationPicker'), {
@@ -45,10 +45,21 @@ const SERVICE_TYPES = [
   { value: 'pharmacy', label: 'Pharmacy' },
   { value: 'atm', label: 'ATM' },
   { value: 'fire_station', label: 'Fire Station' },
+];
+
+const TRANSPORT_TYPES = [
   { value: 'bus_station', label: 'Bus Station' },
   { value: 'train_station', label: 'Train Station' },
   { value: 'taxi_stand', label: 'Taxi Stand' },
   { value: 'airport', label: 'Airport' },
+];
+
+const STAY_DINING_TYPES = [
+  { value: 'hotel', label: 'Hotel' },
+  { value: 'guest_house', label: 'Guest House' },
+  { value: 'hostel', label: 'Hostel' },
+  { value: 'restaurant', label: 'Restaurant' },
+  { value: 'cafe', label: 'Cafe' },
 ];
 
 const STEPS = [
@@ -81,13 +92,13 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [form, setForm] = useState({ ...EMPTY_FORM });
-  const [formHotels, setFormHotels] = useState<{ name: string; price: string; rating: string; image: string }[]>([]);
-  const [formRestaurants, setFormRestaurants] = useState<{ name: string; cuisine: string; rating: string }[]>([]);
+  const [formStaysDining, setFormStaysDining] = useState<{ name: string; type: string; price: string; rating: string; image: string; cuisine: string }[]>([]);
   const [nearbyServices, setNearbyServices] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
+  const [transportHubs, setTransportHubs] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [autoFilling, setAutoFilling] = useState<'services' | 'hotels' | 'restaurants' | 'transport' | null>(null);
+  const [autoFilling, setAutoFilling] = useState<'services' | 'staysdining' | 'transport' | null>(null);
   const [picker, setPicker] = useState<{
-    type: 'services' | 'hotels' | 'restaurants' | 'transport';
+    type: 'services' | 'staysdining' | 'transport';
     items: any[];
     selected: Set<number>;
   } | null>(null);
@@ -125,14 +136,19 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             equipment: poi.equipment?.join(', ') || '', warnings: poi.warnings?.join(', ') || '',
             transportNotes: poi.transportNotes || '', challenges: poi.challenges?.join(', ') || '',
           });
-          setFormHotels((poi.hotels as any[])?.map((h: any) => ({ name: h.name || '', price: h.price || '', rating: h.rating?.toString() || '', image: h.image || '' })) || []);
-          setFormRestaurants((poi.restaurants as any[])?.map((r: any) => ({ name: r.name || '', cuisine: r.cuisine || '', rating: r.rating?.toString() || '' })) || []);
-          setNearbyServices((services || []).map((s: any) => ({ id: s.id, type: s.type || '', name: s.name || '', phone: s.phone || '', distance: s.distance || '', address: s.address || '', lat: s.lat?.toString() || '', lng: s.lng?.toString() || '' })));
+          setFormStaysDining([
+            ...((poi.hotels as any[])?.map((h: any) => ({ name: h.name || '', type: 'hotel', price: h.price || '', rating: h.rating?.toString() || '', image: h.image || '', cuisine: '' })) || []),
+            ...((poi.restaurants as any[])?.map((r: any) => ({ name: r.name || '', type: 'restaurant', price: '', rating: r.rating?.toString() || '', image: '', cuisine: r.cuisine || '' })) || []),
+          ]);
+          const allServices = (services || []).map((s: any) => ({ id: s.id, type: s.type || '', name: s.name || '', phone: s.phone || '', distance: s.distance || '', address: s.address || '', lat: s.lat?.toString() || '', lng: s.lng?.toString() || '' }));
+          const transportTypes = ['bus_station', 'train_station', 'taxi_stand', 'airport'];
+          setNearbyServices(allServices.filter((s: any) => !transportTypes.includes(s.type)));
+          setTransportHubs(allServices.filter((s: any) => transportTypes.includes(s.type)));
         } else {
           setForm({ ...EMPTY_FORM });
-          setFormHotels([]);
-          setFormRestaurants([]);
+          setFormStaysDining([]);
           setNearbyServices([]);
+          setTransportHubs([]);
         }
       } catch (err: any) {
         setErrorMsg(err.message || 'Failed to load data');
@@ -169,18 +185,19 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
         equipment: splitList(form.equipment), warnings: splitList(form.warnings),
         transportNotes: form.transportNotes || undefined,
         challenges: splitList(form.challenges),
-        hotels: formHotels.filter(h => h.name).map(h => ({ name: h.name, price: h.price, rating: h.rating ? parseFloat(h.rating) : 0, image: h.image })),
-        restaurants: formRestaurants.filter(r => r.name).map(r => ({ name: r.name, cuisine: r.cuisine, rating: r.rating ? parseFloat(r.rating) : 0 })),
+        hotels: formStaysDining.filter(h => h.name && ['hotel', 'guest_house', 'hostel'].includes(h.type)).map(h => ({ name: h.name, price: h.price, rating: h.rating ? parseFloat(h.rating) : 0, image: h.image })),
+        restaurants: formStaysDining.filter(r => r.name && ['restaurant', 'cafe'].includes(r.type)).map(r => ({ name: r.name, cuisine: r.cuisine, rating: r.rating ? parseFloat(r.rating) : 0 })),
       };
       let savedPoiId = poiId;
       if (isCreateMode) { const created = await createAdminPoi(payload); savedPoiId = created.id; }
       else { await updateAdminPoi(poiId, payload); }
       if (savedPoiId) {
-        for (const s of nearbyServices.filter(s => s._deleted && s.id)) await deleteNearbyService(s.id!);
-        for (const s of nearbyServices.filter(s => s._new && !s._deleted && s.name)) {
+        const allNearby = [...nearbyServices, ...transportHubs];
+        for (const s of allNearby.filter(s => s._deleted && s.id)) await deleteNearbyService(s.id!);
+        for (const s of allNearby.filter(s => s._new && !s._deleted && s.name)) {
           await createPoiNearbyService(savedPoiId, { type: s.type, name: s.name, phone: s.phone || undefined, distance: s.distance || undefined, address: s.address || undefined, lat: s.lat ? parseFloat(s.lat) : undefined, lng: s.lng ? parseFloat(s.lng) : undefined });
         }
-        for (const s of nearbyServices.filter(s => !s._new && !s._deleted && s.id)) {
+        for (const s of allNearby.filter(s => !s._new && !s._deleted && s.id)) {
           await updateNearbyService(s.id!, { type: s.type, name: s.name, phone: s.phone || undefined, distance: s.distance || undefined, address: s.address || undefined, lat: s.lat ? parseFloat(s.lat) : undefined, lng: s.lng ? parseFloat(s.lng) : undefined });
         }
       }
@@ -213,27 +230,15 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
     finally { setAutoFilling(null); }
   };
 
-  const handleAutoFillHotels = async () => {
+  const handleAutoFillStaysDining = async () => {
     if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
-    setAutoFilling('hotels');
+    setAutoFilling('staysdining');
     setErrorMsg(null);
     try {
-      const results = await fetchNearbyHotels(parseFloat(form.latitude), parseFloat(form.longitude));
-      if (results.length === 0) { setErrorMsg('No nearby hotels found in this area'); return; }
-      setPicker({ type: 'hotels', items: results, selected: new Set(results.map((_, i) => i)) });
-    } catch { setErrorMsg('Failed to fetch nearby hotels. Try again.'); }
-    finally { setAutoFilling(null); }
-  };
-
-  const handleAutoFillRestaurants = async () => {
-    if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
-    setAutoFilling('restaurants');
-    setErrorMsg(null);
-    try {
-      const results = await fetchNearbyRestaurants(parseFloat(form.latitude), parseFloat(form.longitude));
-      if (results.length === 0) { setErrorMsg('No nearby restaurants found in this area'); return; }
-      setPicker({ type: 'restaurants', items: results, selected: new Set(results.map((_, i) => i)) });
-    } catch { setErrorMsg('Failed to fetch nearby restaurants. Try again.'); }
+      const results = await fetchNearbyStaysDining(parseFloat(form.latitude), parseFloat(form.longitude));
+      if (results.length === 0) { setErrorMsg('No nearby hotels or restaurants found in this area'); return; }
+      setPicker({ type: 'staysdining', items: results, selected: new Set(results.map((_, i) => i)) });
+    } catch { setErrorMsg('Failed to fetch nearby hotels & restaurants. Try again.'); }
     finally { setAutoFilling(null); }
   };
 
@@ -258,17 +263,25 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
 
   const handlePickerConfirm = () => {
     if (!picker) return;
-    const selectedItems = picker.items.filter((_, i) => picker.selected.has(i));
-    if (picker.type === 'services' || picker.type === 'transport') {
+    const selectedItems = picker.items.filter((_: any, i: number) => picker.selected.has(i));
+    if (picker.type === 'services') {
       const newServices = (selectedItems as NearbyResult[]).map(r => ({
         type: r.type, name: r.name, phone: r.phone, distance: r.distance,
         address: r.address, lat: r.lat, lng: r.lng, _new: true as const,
       }));
       setNearbyServices(prev => [...prev.filter(s => !s._new), ...newServices]);
-    } else if (picker.type === 'hotels') {
-      setFormHotels(prev => [...prev, ...(selectedItems as HotelResult[])]);
-    } else if (picker.type === 'restaurants') {
-      setFormRestaurants(prev => [...prev, ...(selectedItems as RestaurantResult[])]);
+    } else if (picker.type === 'transport') {
+      const newTransport = (selectedItems as NearbyResult[]).map(r => ({
+        type: r.type, name: r.name, phone: r.phone, distance: r.distance,
+        address: r.address, lat: r.lat, lng: r.lng, _new: true as const,
+      }));
+      setTransportHubs(prev => [...prev.filter(s => !s._new), ...newTransport]);
+    } else if (picker.type === 'staysdining') {
+      const newItems = (selectedItems as StayDiningResult[]).map(r => ({
+        name: r.name, type: r.type, price: r.price || '', rating: r.rating || '',
+        image: '', cuisine: r.cuisine || '',
+      }));
+      setFormStaysDining(prev => [...prev, ...newItems]);
     }
     setPicker(null);
   };
@@ -509,177 +522,167 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
 
   const renderStep3 = () => (
     <div className="space-y-5">
-      {/* Hotels */}
+      {/* Stays & Dining */}
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Hotel className="w-4 h-4 text-primary/70" />
-          <span className="text-[13px] font-semibold text-base-content">Hotels ({formHotels.length})</span>
+          <span className="text-[13px] font-semibold text-base-content">Stays & Dining ({formStaysDining.length})</span>
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-3 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillHotels} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'hotels' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-          {autoFilling === 'hotels' ? 'Fetching nearby hotels...' : 'Auto-fill from OpenStreetMap'}
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillStaysDining} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'staysdining' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
+          <span className="truncate">{autoFilling === 'staysdining' ? 'Fetching hotels & restaurants...' : 'Auto-fill Hotels & Restaurants from OpenStreetMap'}</span>
         </button>
-        {formHotels.map((hotel, idx) => {
-          const cardKey = `hotel-${idx}`;
-          const isExpanded = expandedCards.has(cardKey);
-          return (
-            <div key={idx} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
-              <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
-                <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-                <div className="flex-1 min-w-0 flex items-center gap-2">
-                  <span className="text-sm font-medium text-base-content truncate">{hotel.name || 'Untitled Hotel'}</span>
-                  {hotel.rating && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{hotel.rating} stars</span>}
-                  {hotel.price && <span className="text-[10px] text-base-content/40 shrink-0">{hotel.price}</span>}
-                </div>
-                <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => { e.stopPropagation(); setFormHotels(formHotels.filter((_, i) => i !== idx)); }}>Remove</span>
-              </button>
-              {isExpanded && (
-                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
-                  <input type="text" className={inputClass} value={hotel.name} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], name: e.target.value }; setFormHotels(h); }} placeholder="Hotel name" />
-                  <div className="grid grid-cols-3 gap-2">
-                    <input type="text" className={inputClass} value={hotel.price} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], price: e.target.value }; setFormHotels(h); }} placeholder="$$$$" />
-                    <input type="number" step="0.1" min="0" max="5" className={inputClass} value={hotel.rating || ''} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], rating: e.target.value }; setFormHotels(h); }} placeholder="Rating" />
-                    <input type="text" className={inputClass} value={hotel.image} onChange={e => { const h = [...formHotels]; h[idx] = { ...h[idx], image: e.target.value }; setFormHotels(h); }} placeholder="Image URL" />
+        {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
+        <div className="mt-3">
+          {formStaysDining.map((item, idx) => {
+            const cardKey = `sd-${idx}`;
+            const isExpanded = expandedCards.has(cardKey);
+            const typeLabel = STAY_DINING_TYPES.find(t => t.value === item.type)?.label || item.type;
+            const isStay = ['hotel', 'guest_house', 'hostel'].includes(item.type);
+            return (
+              <div key={idx} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+                <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                  <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  <div className="flex-1 min-w-0 flex items-center gap-2">
+                    {isStay ? <Hotel className="w-3 h-3 text-base-content/30 shrink-0" /> : <UtensilsCrossed className="w-3 h-3 text-base-content/30 shrink-0" />}
+                    <span className="text-sm font-medium text-base-content truncate">{item.name || 'Untitled'}</span>
+                    {typeLabel && <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${isStay ? 'text-blue-600/60 bg-blue-500/[0.08]' : 'text-orange-600/60 bg-orange-500/[0.08]'}`}>{typeLabel}</span>}
+                    {item.rating && <span className="text-[10px] text-base-content/40 shrink-0">{item.rating} stars</span>}
                   </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormHotels([...formHotels, { name: '', price: '', rating: '', image: '' }])}>
-          + Add Hotel
+                  <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => { e.stopPropagation(); setFormStaysDining(formStaysDining.filter((_, i) => i !== idx)); }}>Remove</span>
+                </button>
+                {isExpanded && (
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Name *</label>
+                        <input type="text" className={inputClass} value={item.name} onChange={e => { const u = [...formStaysDining]; u[idx] = { ...u[idx], name: e.target.value }; setFormStaysDining(u); }} placeholder="Name" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Type</label>
+                        <select className={`${inputClass} cursor-pointer`} value={item.type} onChange={e => { const u = [...formStaysDining]; u[idx] = { ...u[idx], type: e.target.value }; setFormStaysDining(u); }}>
+                          <option value="">Select type...</option>
+                          {STAY_DINING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className={labelClass}>Price</label>
+                        <input type="text" className={inputClass} value={item.price} onChange={e => { const u = [...formStaysDining]; u[idx] = { ...u[idx], price: e.target.value }; setFormStaysDining(u); }} placeholder="$$$$" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Rating</label>
+                        <input type="number" step="0.1" min="0" max="5" className={inputClass} value={item.rating || ''} onChange={e => { const u = [...formStaysDining]; u[idx] = { ...u[idx], rating: e.target.value }; setFormStaysDining(u); }} placeholder="4.5" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>{isStay ? 'Image URL' : 'Cuisine'}</label>
+                        {isStay ? (
+                          <input type="text" className={inputClass} value={item.image} onChange={e => { const u = [...formStaysDining]; u[idx] = { ...u[idx], image: e.target.value }; setFormStaysDining(u); }} placeholder="Image URL" />
+                        ) : (
+                          <input type="text" className={inputClass} value={item.cuisine} onChange={e => { const u = [...formStaysDining]; u[idx] = { ...u[idx], cuisine: e.target.value }; setFormStaysDining(u); }} placeholder="Sri Lankan" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormStaysDining([...formStaysDining, { name: '', type: 'hotel', price: '', rating: '', image: '', cuisine: '' }])}>
+          + Add Hotel / Restaurant
         </button>
       </div>
 
       {/* Divider */}
       <div className="border-t border-black/[0.06]" />
 
-      {/* Restaurants */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <UtensilsCrossed className="w-4 h-4 text-primary/70" />
-          <span className="text-[13px] font-semibold text-base-content">Restaurants ({formRestaurants.length})</span>
-        </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-3 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillRestaurants} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'restaurants' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-          {autoFilling === 'restaurants' ? 'Fetching nearby restaurants...' : 'Auto-fill from OpenStreetMap'}
-        </button>
-        {formRestaurants.map((rest, idx) => {
-          const cardKey = `rest-${idx}`;
-          const isExpanded = expandedCards.has(cardKey);
-          return (
-            <div key={idx} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
-              <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
-                <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-                <div className="flex-1 min-w-0 flex items-center gap-2">
-                  <span className="text-sm font-medium text-base-content truncate">{rest.name || 'Untitled Restaurant'}</span>
-                  {rest.cuisine && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{rest.cuisine}</span>}
-                  {rest.rating && <span className="text-[10px] text-base-content/40 shrink-0">{rest.rating} stars</span>}
-                </div>
-                <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => { e.stopPropagation(); setFormRestaurants(formRestaurants.filter((_, i) => i !== idx)); }}>Remove</span>
-              </button>
-              {isExpanded && (
-                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
-                  <input type="text" className={inputClass} value={rest.name} onChange={e => { const r = [...formRestaurants]; r[idx] = { ...r[idx], name: e.target.value }; setFormRestaurants(r); }} placeholder="Restaurant name" />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input type="text" className={inputClass} value={rest.cuisine} onChange={e => { const r = [...formRestaurants]; r[idx] = { ...r[idx], cuisine: e.target.value }; setFormRestaurants(r); }} placeholder="Cuisine type" />
-                    <input type="number" step="0.1" min="0" max="5" className={inputClass} value={rest.rating || ''} onChange={e => { const r = [...formRestaurants]; r[idx] = { ...r[idx], rating: e.target.value }; setFormRestaurants(r); }} placeholder="Rating" />
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormRestaurants([...formRestaurants, { name: '', cuisine: '', rating: '' }])}>
-          + Add Restaurant
-        </button>
-      </div>
-
-      {/* Divider */}
-      <div className="border-t border-black/[0.06]" />
-
-      {/* Nearby Services */}
+      {/* Nearby Services (Emergency / Essential only) */}
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Landmark className="w-4 h-4 text-primary/70" />
           <span className="text-[13px] font-semibold text-base-content">Nearby Services ({nearbyServices.filter(s => !s._deleted).length})</span>
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-3 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillServices} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'services' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-          {autoFilling === 'services' ? 'Fetching nearby services...' : 'Auto-fill from OpenStreetMap'}
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillServices} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'services' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
+          <span className="truncate">{autoFilling === 'services' ? 'Fetching nearby services...' : 'Auto-fill from OpenStreetMap'}</span>
         </button>
-        {nearbyServices.filter(s => !s._deleted).map((svc, idx) => {
-          const realIdx = nearbyServices.indexOf(svc);
-          const cardKey = `svc-${svc.id || idx}`;
-          const isExpanded = expandedCards.has(cardKey);
-          const typeLabel = SERVICE_TYPES.find(t => t.value === svc.type)?.label || svc.type;
-          return (
-            <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
-              <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
-                <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-                <div className="flex-1 min-w-0 flex items-center gap-2">
-                  <span className="text-sm font-medium text-base-content truncate">{svc.name || 'Untitled Service'}</span>
-                  {typeLabel && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{typeLabel}</span>}
-                  {svc.distance && <span className="text-[10px] text-base-content/40 shrink-0">{svc.distance}</span>}
-                </div>
-                <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => {
-                  e.stopPropagation();
-                  const updated = [...nearbyServices];
-                  if (svc.id) { updated[realIdx] = { ...updated[realIdx], _deleted: true }; }
-                  else { updated.splice(realIdx, 1); }
-                  setNearbyServices(updated);
-                }}>Remove</span>
-              </button>
-              {isExpanded && (
-                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className={labelClass}>Type</label>
-                      <select className={`${inputClass} cursor-pointer`} value={svc.type} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], type: e.target.value }; setNearbyServices(u); }}>
-                        <option value="">Select type...</option>
-                        {SERVICE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className={labelClass}>Name *</label>
-                      <input type="text" className={inputClass} value={svc.name} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], name: e.target.value }; setNearbyServices(u); }} placeholder="e.g. Galle Hospital" />
-                    </div>
+        {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
+        <div className="mt-3">
+          {nearbyServices.filter(s => !s._deleted).map((svc, idx) => {
+            const realIdx = nearbyServices.indexOf(svc);
+            const cardKey = `svc-${svc.id || idx}`;
+            const isExpanded = expandedCards.has(cardKey);
+            const typeLabel = SERVICE_TYPES.find(t => t.value === svc.type)?.label || svc.type;
+            return (
+              <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+                <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                  <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  <div className="flex-1 min-w-0 flex items-center gap-2">
+                    <span className="text-sm font-medium text-base-content truncate">{svc.name || 'Untitled Service'}</span>
+                    {typeLabel && <span className="text-[10px] text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">{typeLabel}</span>}
+                    {svc.distance && <span className="text-[10px] text-base-content/40 shrink-0">{svc.distance}</span>}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className={labelClass}>Phone</label>
-                      <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
-                        <input type="text" className={`${inputClass} pl-8`} value={svc.phone} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], phone: e.target.value }; setNearbyServices(u); }} placeholder="+94 91 2234567" />
+                  <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => {
+                    e.stopPropagation();
+                    const updated = [...nearbyServices];
+                    if (svc.id) { updated[realIdx] = { ...updated[realIdx], _deleted: true }; }
+                    else { updated.splice(realIdx, 1); }
+                    setNearbyServices(updated);
+                  }}>Remove</span>
+                </button>
+                {isExpanded && (
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Type</label>
+                        <select className={`${inputClass} cursor-pointer`} value={svc.type} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], type: e.target.value }; setNearbyServices(u); }}>
+                          <option value="">Select type...</option>
+                          {SERVICE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelClass}>Name *</label>
+                        <input type="text" className={inputClass} value={svc.name} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], name: e.target.value }; setNearbyServices(u); }} placeholder="e.g. Galle Hospital" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Phone</label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                          <input type="text" className={`${inputClass} pl-8`} value={svc.phone} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], phone: e.target.value }; setNearbyServices(u); }} placeholder="+94 91 2234567" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={labelClass}>Distance</label>
+                        <div className="relative">
+                          <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                          <input type="text" className={`${inputClass} pl-8`} value={svc.distance} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], distance: e.target.value }; setNearbyServices(u); }} placeholder="2.5 km" />
+                        </div>
                       </div>
                     </div>
                     <div>
-                      <label className={labelClass}>Distance</label>
-                      <div className="relative">
-                        <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
-                        <input type="text" className={`${inputClass} pl-8`} value={svc.distance} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], distance: e.target.value }; setNearbyServices(u); }} placeholder="2.5 km" />
+                      <label className={labelClass}>Address</label>
+                      <input type="text" className={inputClass} value={svc.address} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setNearbyServices(u); }} placeholder="123 Main Street, Galle" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Latitude</label>
+                        <input type="number" step="any" className={inputClass} value={svc.lat} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setNearbyServices(u); }} placeholder="6.0535" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Longitude</label>
+                        <input type="number" step="any" className={inputClass} value={svc.lng} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setNearbyServices(u); }} placeholder="80.2210" />
                       </div>
                     </div>
                   </div>
-                  <div>
-                    <label className={labelClass}>Address</label>
-                    <input type="text" className={inputClass} value={svc.address} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setNearbyServices(u); }} placeholder="123 Main Street, Galle" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className={labelClass}>Latitude</label>
-                      <input type="number" step="any" className={inputClass} value={svc.lat} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setNearbyServices(u); }} placeholder="6.0535" />
-                    </div>
-                    <div>
-                      <label className={labelClass}>Longitude</label>
-                      <input type="number" step="any" className={inputClass} value={svc.lng} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setNearbyServices(u); }} placeholder="80.2210" />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                )}
+              </div>
+            );
+          })}
+        </div>
         <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyServices([...nearbyServices, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
           + Add Service
         </button>
@@ -688,17 +691,96 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       {/* Divider */}
       <div className="border-t border-black/[0.06]" />
 
-      {/* Transport Hubs */}
+      {/* Transport Hubs — own section with own list */}
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Bus className="w-4 h-4 text-primary/70" />
-          <span className="text-[13px] font-semibold text-base-content">Transport Hubs</span>
+          <span className="text-[13px] font-semibold text-base-content">Transport Hubs ({transportHubs.filter(s => !s._deleted).length})</span>
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 mb-1 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-all disabled:opacity-50" onClick={handleAutoFillTransport} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'transport' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-          {autoFilling === 'transport' ? 'Fetching transport hubs...' : 'Auto-fill Bus/Train/Airport from OpenStreetMap'}
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillTransport} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'transport' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
+          <span className="truncate">{autoFilling === 'transport' ? 'Fetching transport hubs...' : 'Auto-fill Bus / Train / Airport from OpenStreetMap'}</span>
         </button>
-        <p className="text-[10px] text-base-content/35 mb-2">Transport hubs are added to Nearby Services above with their type set automatically.</p>
+        {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
+        <div className="mt-3">
+          {transportHubs.filter(s => !s._deleted).map((hub, idx) => {
+            const realIdx = transportHubs.indexOf(hub);
+            const cardKey = `th-${hub.id || idx}`;
+            const isExpanded = expandedCards.has(cardKey);
+            const typeLabel = TRANSPORT_TYPES.find(t => t.value === hub.type)?.label || hub.type;
+            const TypeIcon = hub.type === 'train_station' ? Train : hub.type === 'airport' ? Plane : Bus;
+            return (
+              <div key={hub.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+                <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                  <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  <div className="flex-1 min-w-0 flex items-center gap-2">
+                    <TypeIcon className="w-3 h-3 text-base-content/30 shrink-0" />
+                    <span className="text-sm font-medium text-base-content truncate">{hub.name || 'Untitled Hub'}</span>
+                    {typeLabel && <span className="text-[10px] text-green-600/60 bg-green-500/[0.08] font-medium px-1.5 py-0.5 rounded shrink-0">{typeLabel}</span>}
+                    {hub.distance && <span className="text-[10px] text-base-content/40 shrink-0">{hub.distance}</span>}
+                  </div>
+                  <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => {
+                    e.stopPropagation();
+                    const updated = [...transportHubs];
+                    if (hub.id) { updated[realIdx] = { ...updated[realIdx], _deleted: true }; }
+                    else { updated.splice(realIdx, 1); }
+                    setTransportHubs(updated);
+                  }}>Remove</span>
+                </button>
+                {isExpanded && (
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Type</label>
+                        <select className={`${inputClass} cursor-pointer`} value={hub.type} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], type: e.target.value }; setTransportHubs(u); }}>
+                          <option value="">Select type...</option>
+                          {TRANSPORT_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelClass}>Name *</label>
+                        <input type="text" className={inputClass} value={hub.name} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], name: e.target.value }; setTransportHubs(u); }} placeholder="e.g. Galle Bus Station" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Phone</label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                          <input type="text" className={`${inputClass} pl-8`} value={hub.phone} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], phone: e.target.value }; setTransportHubs(u); }} placeholder="+94 91 2234567" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={labelClass}>Distance</label>
+                        <div className="relative">
+                          <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                          <input type="text" className={`${inputClass} pl-8`} value={hub.distance} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], distance: e.target.value }; setTransportHubs(u); }} placeholder="2.5 km" />
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Address</label>
+                      <input type="text" className={inputClass} value={hub.address} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setTransportHubs(u); }} placeholder="Main Road, Galle" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Latitude</label>
+                        <input type="number" step="any" className={inputClass} value={hub.lat} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setTransportHubs(u); }} placeholder="6.0535" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Longitude</label>
+                        <input type="number" step="any" className={inputClass} value={hub.lng} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setTransportHubs(u); }} placeholder="80.2210" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setTransportHubs([...transportHubs, { type: 'bus_station', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
+          + Add Transport Hub
+        </button>
       </div>
     </div>
   );
@@ -802,7 +884,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                     <div className="flex items-center justify-between mb-4">
                       <div>
                         <h4 className="text-sm font-semibold text-base-content">
-                          Select {picker.type === 'services' ? 'Nearby Services' : picker.type === 'hotels' ? 'Hotels' : picker.type === 'transport' ? 'Transport Hubs' : 'Restaurants'}
+                          Select {picker.type === 'services' ? 'Nearby Services' : picker.type === 'staysdining' ? 'Hotels & Restaurants' : 'Transport Hubs'}
                         </h4>
                         <p className="text-[11px] text-base-content/40 mt-0.5">
                           {picker.selected.size} of {picker.items.length} selected
@@ -825,20 +907,18 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                         return (
                           <div
                             key={idx}
-                            className={`rounded-xl border transition-all ${
-                              isChecked
+                            className={`rounded-xl border transition-all ${isChecked
                                 ? 'bg-primary/[0.03] border-primary/20'
                                 : 'bg-white border-black/[0.06]'
-                            }`}
+                              }`}
                           >
                             <button
                               type="button"
                               onClick={() => handlePickerToggle(idx)}
                               className="w-full flex items-start gap-3 px-3.5 py-3 text-left"
                             >
-                              <div className={`w-[18px] h-[18px] mt-0.5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${
-                                isChecked ? 'bg-primary border-primary' : 'border-base-content/20'
-                              }`}>
+                              <div className={`w-[18px] h-[18px] mt-0.5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${isChecked ? 'bg-primary border-primary' : 'border-base-content/20'
+                                }`}>
                                 {isChecked && <Check className="w-3 h-3 text-white" />}
                               </div>
                               <div className="flex-1 min-w-0">
@@ -847,7 +927,13 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                                   <span className="text-sm font-medium text-base-content truncate">{item.name}</span>
                                   {(picker.type === 'services' || picker.type === 'transport') && (
                                     <span className="text-[10px] font-medium text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">
-                                      {SERVICE_TYPES.find(t => t.value === item.type)?.label || item.type}
+                                      {SERVICE_TYPES.find(t => t.value === item.type)?.label || TRANSPORT_TYPES.find(t => t.value === item.type)?.label || item.type}
+                                    </span>
+                                  )}
+                                  {picker.type === 'staysdining' && (
+                                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${['hotel', 'guest_house', 'hostel'].includes(item.type) ? 'text-blue-600/60 bg-blue-500/[0.08]' : 'text-orange-600/60 bg-orange-500/[0.08]'
+                                      }`}>
+                                      {STAY_DINING_TYPES.find((t: any) => t.value === item.type)?.label || item.type}
                                     </span>
                                   )}
                                 </div>
@@ -872,16 +958,16 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                                     </div>
                                   )}
 
-                                  {/* Cuisine (restaurants) */}
-                                  {picker.type === 'restaurants' && item.cuisine && (
+                                  {/* Cuisine (stays & dining) */}
+                                  {picker.type === 'staysdining' && item.cuisine && (
                                     <div className="flex items-center gap-1.5 text-[11px] text-base-content/50">
                                       <UtensilsCrossed className="w-3 h-3 shrink-0" />
                                       <span>{item.cuisine}</span>
                                     </div>
                                   )}
 
-                                  {/* Rating (hotels) */}
-                                  {picker.type === 'hotels' && item.rating && (
+                                  {/* Rating (stays & dining) */}
+                                  {picker.type === 'staysdining' && item.rating && (
                                     <div className="flex items-center gap-1.5 text-[11px] text-base-content/50">
                                       <Star className="w-3 h-3 shrink-0" />
                                       <span>{item.rating} stars</span>

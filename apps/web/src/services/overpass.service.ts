@@ -1,9 +1,14 @@
 /**
  * Overpass API utility for fetching nearby amenities from OpenStreetMap.
  * Fully free — no API key required.
+ * Uses multiple fallback endpoints and retry logic for reliability.
  */
 
-const OVERPASS_API = 'https://overpass-api.de/api/interpreter';
+const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
 
 interface OverpassElement {
   type: string;
@@ -40,6 +45,21 @@ export interface RestaurantResult {
   name: string;
   cuisine: string;
   rating: string;
+  lat: string;
+  lng: string;
+  distance: string;
+  address: string;
+  phone: string;
+  website: string;
+}
+
+export interface StayDiningResult {
+  name: string;
+  type: 'hotel' | 'guest_house' | 'hostel' | 'restaurant' | 'cafe';
+  price: string;
+  rating: string;
+  image: string;
+  cuisine: string;
   lat: string;
   lng: string;
   distance: string;
@@ -94,15 +114,55 @@ function getPrivateWebsite(tags: Record<string, string>): string {
   return '';
 }
 
+function delay(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 async function queryOverpass(query: string): Promise<OverpassElement[]> {
-  const res = await fetch(OVERPASS_API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `data=${encodeURIComponent(query)}`,
-  });
-  if (!res.ok) throw new Error('Overpass API request failed');
-  const data = await res.json();
-  return data.elements || [];
+  let lastError: Error | null = null;
+
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `data=${encodeURIComponent(query)}`,
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+
+        if (res.status === 429) {
+          // Rate limited — wait then retry on next endpoint
+          if (attempt === 0) { await delay(2000); continue; }
+          break; // move to next endpoint
+        }
+
+        if (res.status === 504 || res.status === 503) {
+          // Gateway timeout / service unavailable — try next endpoint
+          break;
+        }
+
+        if (!res.ok) {
+          lastError = new Error(`Overpass API returned ${res.status}`);
+          break;
+        }
+
+        const data = await res.json();
+        return data.elements || [];
+      } catch (err: any) {
+        lastError = err;
+        if (err.name === 'AbortError') break; // timeout, try next endpoint
+        if (attempt === 0) { await delay(1000); continue; }
+        break;
+      }
+    }
+  }
+
+  throw lastError || new Error('All Overpass API endpoints failed');
 }
 
 // Map of our service types to OSM amenity tags
@@ -135,7 +195,7 @@ export async function fetchNearbyServices(
     .join('\n');
 
   const query = `
-    [out:json][timeout:15];
+    [out:json][timeout:25];
     (
       ${amenityFilters}
     );
@@ -195,7 +255,7 @@ export async function fetchNearbyHotels(
   radiusMeters = 10000
 ): Promise<HotelResult[]> {
   const query = `
-    [out:json][timeout:15];
+    [out:json][timeout:25];
     (
       node["tourism"="hotel"](around:${radiusMeters},${lat},${lng});
       node["tourism"="guest_house"](around:${radiusMeters},${lat},${lng});
@@ -241,7 +301,7 @@ export async function fetchNearbyRestaurants(
   radiusMeters = 10000
 ): Promise<RestaurantResult[]> {
   const query = `
-    [out:json][timeout:15];
+    [out:json][timeout:25];
     (
       node["amenity"="restaurant"](around:${radiusMeters},${lat},${lng});
       node["amenity"="cafe"](around:${radiusMeters},${lat},${lng});
@@ -277,6 +337,66 @@ export async function fetchNearbyRestaurants(
 }
 
 /**
+ * Fetch both hotels and restaurants in a single combined call.
+ * Returns a unified StayDiningResult[] sorted by distance.
+ */
+export async function fetchNearbyStaysDining(
+  lat: number,
+  lng: number,
+  radiusMeters = 10000
+): Promise<StayDiningResult[]> {
+  const query = `
+    [out:json][timeout:25];
+    (
+      node["tourism"="hotel"](around:${radiusMeters},${lat},${lng});
+      node["tourism"="guest_house"](around:${radiusMeters},${lat},${lng});
+      node["tourism"="hostel"](around:${radiusMeters},${lat},${lng});
+      way["tourism"="hotel"](around:${radiusMeters},${lat},${lng});
+      way["tourism"="guest_house"](around:${radiusMeters},${lat},${lng});
+      node["amenity"="restaurant"](around:${radiusMeters},${lat},${lng});
+      node["amenity"="cafe"](around:${radiusMeters},${lat},${lng});
+      node["amenity"="fast_food"](around:${radiusMeters},${lat},${lng});
+      way["amenity"="restaurant"](around:${radiusMeters},${lat},${lng});
+    );
+    out center body;
+  `;
+
+  const elements = await queryOverpass(query);
+
+  return elements
+    .filter((el) => el.tags?.name)
+    .map((el) => {
+      const tags = el.tags || {};
+      const elLat = el.lat || el.center?.lat || 0;
+      const elLng = el.lon || el.center?.lon || 0;
+      const dist = haversineDistance(lat, lng, elLat, elLng);
+
+      let itemType: StayDiningResult['type'] = 'restaurant';
+      if (tags.tourism === 'hotel') itemType = 'hotel';
+      else if (tags.tourism === 'guest_house') itemType = 'guest_house';
+      else if (tags.tourism === 'hostel') itemType = 'hostel';
+      else if (tags.amenity === 'cafe' || tags.amenity === 'fast_food') itemType = 'cafe';
+
+      return {
+        name: tags.name,
+        type: itemType,
+        price: '',
+        rating: tags.stars || '',
+        image: '',
+        cuisine: tags.cuisine || '',
+        lat: elLat.toString(),
+        lng: elLng.toString(),
+        distance: dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`,
+        address: buildAddress(tags),
+        phone: tags.phone || tags['contact:phone'] || '',
+        website: getPrivateWebsite(tags),
+      };
+    })
+    .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance))
+    .slice(0, 16);
+}
+
+/**
  * Fetch nearby transport hubs (bus stations, train stations, taxi stands, airports)
  * within a given radius (default 15km).
  */
@@ -286,7 +406,7 @@ export async function fetchNearbyTransport(
   radiusMeters = 15000
 ): Promise<NearbyResult[]> {
   const query = `
-    [out:json][timeout:15];
+    [out:json][timeout:25];
     (
       node["amenity"="bus_station"](around:${radiusMeters},${lat},${lng});
       node["public_transport"="station"](around:${radiusMeters},${lat},${lng});
