@@ -1,10 +1,19 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
+import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PublishStatus, UserRole } from "@prisma/client";
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private readonly cache: Cache,
+  ) { }
+
+  private async invalidateContentCache(): Promise<void> {
+    await this.cache.clear();
+  }
 
   // ─── Dashboard Stats ───
 
@@ -109,6 +118,7 @@ export class AdminService {
       },
     });
     if (!user) throw new NotFoundException('User not found');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { passwordHash: _, ...result } = user;
     return result;
   }
@@ -206,7 +216,8 @@ export class AdminService {
   }
 
   async createPoi(data: any) {
-    const { tags: tagSlugs, categorySlug, regionSlug, categoryId: directCategoryId, slug, difficulty, name, ...poiData } = data;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { tags: tagSlugs, categorySlug, regionSlug, categoryId: directCategoryId, slug: _slug, difficulty: _difficulty, name: _name, ...poiData } = data;
 
     let categoryId = directCategoryId;
     if (!categoryId && categorySlug) {
@@ -230,7 +241,7 @@ export class AdminService {
       if (firstRegion) regionId = firstRegion.id;
     }
 
-    return this.prisma.pOI.create({
+    const result = await this.prisma.pOI.create({
       data: {
         ...poiData,
         categoryId,
@@ -250,13 +261,16 @@ export class AdminService {
       },
       include: { category: true, tags: { include: { tag: true } } },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async updatePoi(poiId: string, data: any) {
     const existing = await this.prisma.pOI.findUnique({ where: { id: poiId } });
     if (!existing) throw new NotFoundException('POI not found');
 
-    const { tags: tagSlugs, categorySlug, regionSlug, categoryId, slug, difficulty, name, ...poiData } = data;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { tags: tagSlugs, categorySlug, regionSlug, categoryId, slug: _slug, difficulty: _difficulty, name: _name, ...poiData } = data;
 
     if (categoryId) {
       poiData.categoryId = categoryId;
@@ -288,11 +302,13 @@ export class AdminService {
       }
     }
 
-    return this.prisma.pOI.update({
+    const result = await this.prisma.pOI.update({
       where: { id: poiId },
       data: poiData,
       include: { category: true, region: true, tags: { include: { tag: true } } },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async deletePoi(poiId: string) {
@@ -300,6 +316,7 @@ export class AdminService {
     await this.prisma.pOITag.deleteMany({ where: { poiId } });
     await this.prisma.review.deleteMany({ where: { targetId: poiId } });
     await this.prisma.pOI.delete({ where: { id: poiId } });
+    await this.invalidateContentCache();
     return { deleted: true };
   }
 
@@ -307,11 +324,13 @@ export class AdminService {
     const poi = await this.prisma.pOI.findUnique({ where: { id: poiId } });
     if (!poi) throw new NotFoundException('POI not found');
     const newStatus = poi.status === PublishStatus.PUBLISHED ? PublishStatus.DRAFT : PublishStatus.PUBLISHED;
-    return this.prisma.pOI.update({
+    const result = await this.prisma.pOI.update({
       where: { id: poiId },
       data: { status: newStatus },
       select: { id: true, title: true, status: true },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   // ─── Nearby Services ───
@@ -328,9 +347,11 @@ export class AdminService {
     if (!poi) throw new NotFoundException('POI not found');
 
     const { type, name, phone, distance, address, lat, lng } = data;
-    return this.prisma.nearbyService.create({
+    const result = await this.prisma.nearbyService.create({
       data: { poiId, type, name, phone, distance, address, lat, lng },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async updateNearbyService(id: string, data: any) {
@@ -338,14 +359,17 @@ export class AdminService {
     if (!existing) throw new NotFoundException('Nearby service not found');
 
     const { type, name, phone, distance, address, lat, lng } = data;
-    return this.prisma.nearbyService.update({
+    const result = await this.prisma.nearbyService.update({
       where: { id },
       data: { type, name, phone, distance, address, lat, lng },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async deleteNearbyService(id: string) {
     await this.prisma.nearbyService.delete({ where: { id } });
+    await this.invalidateContentCache();
     return { deleted: true };
   }
 
@@ -372,15 +396,18 @@ export class AdminService {
   }
 
   async moderateReview(reviewId: string, action: 'VISIBLE' | 'HIDDEN') {
-    return this.prisma.review.update({
+    const result = await this.prisma.review.update({
       where: { id: reviewId },
       data: { status: action },
       include: { user: { select: { email: true } } },
     });
+    await this.invalidateContentCache();
+    return result;
   }
 
   async deleteReview(reviewId: string) {
     await this.prisma.review.delete({ where: { id: reviewId } });
+    await this.invalidateContentCache();
     return { deleted: true };
   }
 

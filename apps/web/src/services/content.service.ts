@@ -104,8 +104,8 @@ export async function fetchAllPois(params?: {
   if (params?.highlighted) query.set("highlighted", "true");
   const qs = query.toString();
 
-  const { data } = await apiGet<ApiPoi[]>(`/pois${qs ? `?${qs}` : ""}`);
-  return data.map(transformPoi);
+  const { data } = await apiGet<{ items: ApiPoi[]; page: number; limit: number; total: number }>(`/pois${qs ? `?${qs}` : ""}`);
+  return data.items.map(transformPoi);
 }
 
 export async function fetchPoiById(id: string): Promise<PoiItem & { nearbyServices?: ApiPoi["nearbyServices"] }> {

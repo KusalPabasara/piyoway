@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Delete, Param, Query, Body, UseGuards, Pa
 import { FileInterceptor } from "@nestjs/platform-express";
 import { UserRole } from "@prisma/client";
 import { Roles } from "../../common/decorators/roles.decorator";
+import { CacheControl } from "../../common/decorators/cache-control.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { AdminService } from "./admin.service";
@@ -10,6 +11,7 @@ import { UploadService } from "./upload.service";
 @Controller("admin")
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+@CacheControl("private, no-cache, no-store")
 export class AdminController {
   constructor(
     private readonly adminService: AdminService,

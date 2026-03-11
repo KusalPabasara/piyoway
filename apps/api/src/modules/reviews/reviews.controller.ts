@@ -1,5 +1,7 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, UseInterceptors } from "@nestjs/common";
+import { CacheInterceptor, CacheTTL } from "@nestjs/cache-manager";
 import { UserRole } from "@prisma/client";
+import { CacheControl } from "../../common/decorators/cache-control.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Roles } from "../../common/decorators/roles.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
@@ -12,7 +14,7 @@ import { ReviewsService } from "./reviews.service";
 
 @Controller()
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) {}
+  constructor(private readonly reviewsService: ReviewsService) { }
 
   @Post("reviews")
   @UseGuards(JwtAuthGuard)
@@ -21,6 +23,9 @@ export class ReviewsController {
   }
 
   @Get("reviews")
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(60_000) // 1 min — user-generated content
+  @CacheControl("public, max-age=30, stale-while-revalidate=60")
   listReviews(@Query() query: ListReviewsDto) {
     return this.reviewsService.list(query);
   }

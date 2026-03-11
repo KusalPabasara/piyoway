@@ -89,7 +89,11 @@ export class ContentService {
     };
   }
 
-  async listAllPois(query?: { category?: string; highlighted?: boolean }) {
+  async listAllPois(query?: { category?: string; highlighted?: boolean; page?: number; limit?: number }) {
+    const page = query?.page ?? 1;
+    const limit = Math.min(query?.limit ?? 50, 100);
+    const skip = (page - 1) * limit;
+
     const where: Prisma.POIWhereInput = {
       status: PublishStatus.PUBLISHED,
     };
@@ -100,41 +104,48 @@ export class ContentService {
       where.highlighted = true;
     }
 
-    return this.prisma.pOI.findMany({
-      where,
-      orderBy: { title: "asc" },
-      select: {
-        id: true,
-        title: true,
-        subtitle: true,
-        shortDesc: true,
-        description: true,
-        bestTime: true,
-        durationMin: true,
-        warnings: true,
-        equipment: true,
-        priceLevel: true,
-        lat: true,
-        lng: true,
-        images: true,
-        rating: true,
-        district: true,
-        scams: true,
-        highlights: true,
-        tips: true,
-        duration: true,
-        price: true,
-        location: true,
-        highlighted: true,
-        hotels: true,
-        restaurants: true,
-        transportNotes: true,
-        challenges: true,
-        category: { select: { slug: true, name: true } },
-        region: { select: { slug: true, name: true } },
-        tags: { include: { tag: { select: { slug: true, name: true } } } },
-      },
-    });
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.pOI.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { title: "asc" },
+        select: {
+          id: true,
+          title: true,
+          subtitle: true,
+          shortDesc: true,
+          description: true,
+          bestTime: true,
+          durationMin: true,
+          warnings: true,
+          equipment: true,
+          priceLevel: true,
+          lat: true,
+          lng: true,
+          images: true,
+          rating: true,
+          district: true,
+          scams: true,
+          highlights: true,
+          tips: true,
+          duration: true,
+          price: true,
+          location: true,
+          highlighted: true,
+          hotels: true,
+          restaurants: true,
+          transportNotes: true,
+          challenges: true,
+          category: { select: { slug: true, name: true } },
+          region: { select: { slug: true, name: true } },
+          tags: { include: { tag: { select: { slug: true, name: true } } } },
+        },
+      }),
+      this.prisma.pOI.count({ where }),
+    ]);
+
+    return { items, page, limit, total };
   }
 
   async getPoiById(poiId: string) {

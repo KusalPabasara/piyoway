@@ -1,9 +1,11 @@
 import { Body, Controller, Get, Patch, UseGuards, Request } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
+import { CacheControl } from "../../common/decorators/cache-control.decorator";
 import { UsersService } from "./users.service";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
 
 @Controller("users")
+@CacheControl("private, no-cache, no-store")
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
