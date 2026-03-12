@@ -1,11 +1,13 @@
 import { ConflictException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { User, UserRole } from "@prisma/client";
+import { User, UserRole, OAuthProvider } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
 import { PrismaService } from "../../prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
+import { GoogleProfile } from "./strategies/google.strategy";
+import { FacebookProfile } from "./strategies/facebook.strategy";
 
 type JwtPayload = {
   sub: string;
@@ -13,6 +15,8 @@ type JwtPayload = {
   role: UserRole;
   country?: string;
 };
+
+type OAuthProfileInput = GoogleProfile | FacebookProfile;
 
 @Injectable()
 export class AuthService {
@@ -82,10 +86,105 @@ export class AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
+    // Check if user has a password (might be OAuth-only user)
+    if (!user.passwordHash) {
+      throw new UnauthorizedException("Please login with Google or Facebook");
+    }
+
     const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!isPasswordValid) {
       throw new UnauthorizedException("Invalid email or password");
     }
+
+    return this.createAuthResponse(user);
+  }
+
+  /**
+   * OAuth authentication - creates or links user account
+   */
+  async oauthLogin(profile: OAuthProfileInput) {
+    const provider = profile.provider === "google" ? OAuthProvider.GOOGLE : OAuthProvider.FACEBOOK;
+
+    // Check if OAuth account already exists
+    const existingOAuthAccount = await this.prisma.oAuthAccount.findUnique({
+      where: {
+        provider_providerId: {
+          provider,
+          providerId: profile.providerId,
+        },
+      },
+      include: {
+        user: {
+          include: { profile: true }
+        }
+      }
+    });
+
+    if (existingOAuthAccount) {
+      // User already has this OAuth account linked - update tokens and login
+      await this.prisma.oAuthAccount.update({
+        where: { id: existingOAuthAccount.id },
+        data: {
+          accessToken: profile.accessToken || null,
+          refreshToken: "refreshToken" in profile ? profile.refreshToken || null : null,
+          updatedAt: new Date(),
+        }
+      });
+
+      return this.createAuthResponse(existingOAuthAccount.user);
+    }
+
+    // Check if a user exists with the same email
+    const existingUser = profile.email
+      ? await this.prisma.user.findUnique({
+        where: { email: profile.email },
+        include: { profile: true }
+      })
+      : null;
+
+    if (existingUser) {
+      // Link OAuth account to existing user
+      await this.prisma.oAuthAccount.create({
+        data: {
+          userId: existingUser.id,
+          provider,
+          providerId: profile.providerId,
+          email: profile.email,
+          name: profile.name,
+          avatarUrl: profile.avatarUrl || null,
+          accessToken: profile.accessToken || null,
+          refreshToken: "refreshToken" in profile ? profile.refreshToken || null : null,
+        }
+      });
+
+      return this.createAuthResponse(existingUser);
+    }
+
+    // Create new user with OAuth account
+    const user = await this.prisma.user.create({
+      data: {
+        email: profile.email,
+        passwordHash: null, // OAuth users don't have password
+        profile: {
+          create: {
+            fullName: profile.name,
+            country: null,
+          }
+        },
+        oauthAccounts: {
+          create: {
+            provider,
+            providerId: profile.providerId,
+            email: profile.email,
+            name: profile.name,
+            avatarUrl: profile.avatarUrl || null,
+            accessToken: profile.accessToken || null,
+            refreshToken: "refreshToken" in profile ? profile.refreshToken || null : null,
+          }
+        }
+      },
+      include: { profile: true }
+    });
 
     return this.createAuthResponse(user);
   }

@@ -14,19 +14,15 @@ import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
     Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
     Phone, Building2, ShoppingBag, Siren, Banknote, Navigation,
-    Check, Info, Bus, Train, Plane, Car, AlertCircle, Search
+    Check, Info, Bus, Train, Plane, Car, AlertCircle, Search,
+    Expand, X
 } from "lucide-react";
 import { AdminPoiActions } from "../../../components/admin/AdminPoiActions";
 import { AdminQuickActions } from "../../../components/admin/AdminQuickActions";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const CATEGORY_GRADIENT: Record<string, string> = {
-    heritage: 'from-sky-500/30 to-blue-600/30',
-    nature: 'from-lime-500/30 to-green-600/30',
-    experience: 'from-emerald-500/30 to-teal-600/30',
-    beach: 'from-cyan-500/30 to-sky-600/30',
-};
+
 
 const CATEGORY_ACCENT: Record<string, string> = {
     heritage: 'bg-sky-500',
@@ -79,6 +75,7 @@ export default function PoiDetailPage() {
     const trips = useTripCartStore(s => s.trips);
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
     const [serviceFilter, setServiceFilter] = useState<string>('all');
     const [serviceSearch, setServiceSearch] = useState('');
@@ -182,7 +179,7 @@ export default function PoiDetailPage() {
 
     const hotels = (poi.hotels || []) as { name: string; price: string; rating: number; image: string }[];
     const restaurants = (poi.restaurants || []) as { name: string; cuisine: string; rating: number }[];
-    const gradient = CATEGORY_GRADIENT[poi.category] || CATEGORY_GRADIENT.heritage;
+
     const accent = CATEGORY_ACCENT[poi.category] || CATEGORY_ACCENT.heritage;
 
     // ── Render ─────────────────────────────────────────────────────────────────
@@ -194,7 +191,7 @@ export default function PoiDetailPage() {
             {/* ═══════════════════════════════════════════════ */}
             {/* HERO BANNER                                     */}
             {/* ═══════════════════════════════════════════════ */}
-            <section className="relative h-[35vh] md:h-[60vh] overflow-hidden">
+            <section className="relative h-[55vh] md:h-[75vh] overflow-hidden cursor-pointer" onClick={() => setIsLightboxOpen(true)}>
                 <motion.div
                     initial={{ scale: 1.08 }}
                     animate={{ scale: 1 }}
@@ -207,8 +204,8 @@ export default function PoiDetailPage() {
                         className="w-full h-full object-cover"
                     />
                 </motion.div>
-                <div className={`absolute inset-0 bg-gradient-to-t ${gradient}`} />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 h-[45%] backdrop-blur-[2px]" style={{ maskImage: 'linear-gradient(to top, black 40%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to top, black 40%, transparent 100%)' }} />
 
                 {/* Back + Share buttons */}
                 <div className="absolute top-24 left-0 right-0 z-10 max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
@@ -226,7 +223,16 @@ export default function PoiDetailPage() {
                         <motion.button
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            onClick={handleShare}
+                            onClick={(e) => { e.stopPropagation(); setIsLightboxOpen(true); }}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
+                        >
+                            <Expand className="w-4 h-4" />
+                            View
+                        </motion.button>
+                        <motion.button
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            onClick={(e) => { e.stopPropagation(); handleShare(); }}
                             className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
                         >
                             <Share2 className="w-4 h-4" />
@@ -786,6 +792,41 @@ export default function PoiDetailPage() {
                         </button>
                     </div>
                 </div>
+            )}
+
+            {/* Fullscreen Image Lightbox */}
+            {isLightboxOpen && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-md flex items-center justify-center"
+                    onClick={() => setIsLightboxOpen(false)}
+                >
+                    <button
+                        onClick={() => setIsLightboxOpen(false)}
+                        className="absolute top-6 right-6 z-10 flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
+                    >
+                        <X className="w-5 h-5" />
+                        Close
+                    </button>
+                    <motion.div
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.3, ease: 'easeOut' }}
+                        className="w-full h-full p-4 md:p-10 flex items-center justify-center"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <ImageWithFallback
+                            src={poi.image}
+                            alt={poi.title}
+                            className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
+                        />
+                    </motion.div>
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/60 text-sm font-medium">
+                        Click anywhere or press Close to exit
+                    </div>
+                </motion.div>
             )}
         </div>
     );

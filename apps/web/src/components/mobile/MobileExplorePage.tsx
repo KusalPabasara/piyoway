@@ -312,7 +312,7 @@ export const MobileExplorePage = () => {
                                         className="w-full relative h-[140px] rounded-2xl overflow-hidden shadow-soft active:scale-95 transition-transform"
                                     >
                                         <ImageWithFallback src={region.image} alt={region.name} className="w-full h-full object-cover" />
-                                        <div className="absolute inset-0 bg-black/40 z-[1]" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent z-[1]" />
                                         <div className="absolute bottom-0 left-0 right-0 p-3 text-white z-10 text-left">
                                             <h3 className="font-black font-display text-sm tracking-tight">{region.name}</h3>
                                             <p className="text-[9px] text-white/70 font-medium">{region.subRegions.length} places</p>

@@ -53,7 +53,7 @@ export default function DiscoverPage() {
             <Header />
 
             {/* HERO SECTION */}
-            <section className="relative h-[35vh] md:h-[50vh] min-h-[260px] md:min-h-[400px] flex items-center justify-center overflow-hidden">
+            <section className="relative h-[55vh] md:h-[70vh] min-h-[320px] md:min-h-[480px] flex items-center justify-center overflow-hidden">
                 <AnimatePresence>
                     <motion.div
                         key={currentHero}
@@ -70,7 +70,7 @@ export default function DiscoverPage() {
                         />
                     </motion.div>
                 </AnimatePresence>
-                <div className="absolute inset-0 bg-black/40 z-0" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent z-0" />
 
                 <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto mt-10">
                     <h1 className="text-3xl md:text-6xl font-bold font-display mb-3 md:mb-4 animate-fade-in-up">

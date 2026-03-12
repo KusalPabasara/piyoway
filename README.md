@@ -80,17 +80,17 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-Set these values:
+Set these values in your environment files:
 - `apps/api/.env`
   - `DATABASE_URL=postgresql://postgres:postgres@localhost:55434/piyoway_db?schema=public`
   - `PORT=4000`
-  - `CLOUDINARY_CLOUD_NAME=dfpz2s0rk`
-  - `CLOUDINARY_API_KEY=594267929632271`
-  - `CLOUDINARY_API_SECRET=mLQF_tG2Nj37CQs988fetPgcPX8`
+  - `CLOUDINARY_CLOUD_NAME=your_cloud_name`
+  - `CLOUDINARY_API_KEY=your_api_key`
+  - `CLOUDINARY_API_SECRET=your_api_secret`
 - `apps/web/.env.local`
   - `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1`
 
-> **Note:** The Cloudinary credentials are required for the admin image upload feature. Without them, uploading images from the admin panel will fail.
+> **Note:** Cloudinary credentials are required for image upload functionality. Create a free account at [cloudinary.com](https://cloudinary.com) and get your credentials from the dashboard.
 
 ### 4. Run migrations and seed
 ```bash
@@ -120,12 +120,7 @@ npm run dev
 
 ### Default Super Admin Account
 
-After running the seed script, a SUPERADMIN account is automatically created:
-
-- **Email:** `admin@gmail.com`
-- **Password:** `admin123`
-
-> **Important:** Change the default password immediately in production!
+After running the seed script, a SUPERADMIN account is automatically created. Check the seed script output for the generated admin credentials, or create your own admin user through the database.
 
 ### User Roles
 
@@ -140,7 +135,7 @@ After running the seed script, a SUPERADMIN account is automatically created:
 
 Only SUPERADMIN can create new ADMIN accounts:
 
-1. Login as SUPERADMIN (`admin@gmail.com`)
+1. Login as SUPERADMIN
 2. Go to `/admin/users`
 3. Users can be promoted to ADMIN via the role dropdown
 
@@ -193,7 +188,8 @@ npm run build
 ## Troubleshooting
 - If `@nestjs/throttler` missing: run `npm install -w @piyoway/api @nestjs/throttler@5.2.0`
 - If DB connection fails: verify Docker DB is running and `DATABASE_URL` uses port `55434`
-- If `/admin` redirects to `/`: user is not `ADMIN` or cookie is stale; login again after role update
+- If `/admin` redirects to `/`: user is not `ADMIN` or cookie is stale; check user role in database and login again
+- If image uploads fail: verify Cloudinary credentials in `.env` file
 
 ## Documentation Index
 - API: `docs/API.md`

@@ -1,12 +1,12 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
     ArrowLeft, MapPin, Calendar, Clock, Star, Flame,
     Sparkles, Info, ChevronRight, Heart, Shield, AlertTriangle,
-    Backpack, UtensilsCrossed, Hotel, Share2
+    Backpack, UtensilsCrossed, Hotel, Share2, Expand, X
 } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
 import { ImageWithFallback } from '../../../components/common/ImageWithFallback';
@@ -21,14 +21,7 @@ const SPICE_COLORS: Record<string, string> = {
     'None': 'text-base-content/40',
 };
 
-const CATEGORY_GRADIENT: Record<string, string> = {
-    culture: 'from-indigo-500/30 to-purple-600/30',
-    experience: 'from-emerald-500/30 to-teal-600/30',
-    cuisine: 'from-amber-500/30 to-orange-600/30',
-    event: 'from-rose-500/30 to-pink-600/30',
-    heritage: 'from-sky-500/30 to-blue-600/30',
-    nature: 'from-lime-500/30 to-green-600/30',
-};
+
 
 const CATEGORY_ACCENT: Record<string, string> = {
     culture: 'bg-indigo-500',
@@ -65,7 +58,6 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
         );
     }
 
-    const gradient = CATEGORY_GRADIENT[item.category] || CATEGORY_GRADIENT.culture;
     const accent = CATEGORY_ACCENT[item.category] || CATEGORY_ACCENT.culture;
 
     const handleShare = async () => {
@@ -80,6 +72,8 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
         }
     };
 
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
     return (
         <div className="min-h-screen bg-base-100 font-sans text-base-content">
             <Header />
@@ -87,7 +81,7 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
             {/* ═══════════════════════════════════════════════ */}
             {/* HERO BANNER                                     */}
             {/* ═══════════════════════════════════════════════ */}
-            <section className="relative h-[35vh] md:h-[60vh] overflow-hidden">
+            <section className="relative h-[55vh] md:h-[75vh] overflow-hidden cursor-pointer" onClick={() => setIsLightboxOpen(true)}>
                 <motion.div
                     initial={{ scale: 1.08 }}
                     animate={{ scale: 1 }}
@@ -100,8 +94,8 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
                         className="w-full h-full object-cover"
                     />
                 </motion.div>
-                <div className={`absolute inset-0 bg-gradient-to-t ${gradient}`} />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 h-[45%] backdrop-blur-[2px]" style={{ maskImage: 'linear-gradient(to top, black 40%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to top, black 40%, transparent 100%)' }} />
 
                 {/* Back + Share buttons */}
                 <div className="absolute top-24 left-0 right-0 z-10 max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
@@ -114,15 +108,26 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
                         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                         Back
                     </motion.button>
-                    <motion.button
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        onClick={handleShare}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
-                    >
-                        <Share2 className="w-4 h-4" />
-                        Share
-                    </motion.button>
+                    <div className="flex items-center gap-2">
+                        <motion.button
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            onClick={(e) => { e.stopPropagation(); setIsLightboxOpen(true); }}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
+                        >
+                            <Expand className="w-4 h-4" />
+                            View
+                        </motion.button>
+                        <motion.button
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            onClick={(e) => { e.stopPropagation(); handleShare(); }}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
+                        >
+                            <Share2 className="w-4 h-4" />
+                            Share
+                        </motion.button>
+                    </div>
                 </div>
 
                 {/* Title overlay at bottom of hero */}
@@ -471,6 +476,41 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
 
             <Footer />
             <Chatbot currentPage="discover" />
+
+            {/* Fullscreen Image Lightbox */}
+            {isLightboxOpen && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-md flex items-center justify-center"
+                    onClick={() => setIsLightboxOpen(false)}
+                >
+                    <button
+                        onClick={() => setIsLightboxOpen(false)}
+                        className="absolute top-6 right-6 z-10 flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
+                    >
+                        <X className="w-5 h-5" />
+                        Close
+                    </button>
+                    <motion.div
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.3, ease: 'easeOut' }}
+                        className="w-full h-full p-4 md:p-10 flex items-center justify-center"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <ImageWithFallback
+                            src={item.image}
+                            alt={item.title}
+                            className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
+                        />
+                    </motion.div>
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/60 text-sm font-medium">
+                        Click anywhere or press Close to exit
+                    </div>
+                </motion.div>
+            )}
         </div>
     );
 }
