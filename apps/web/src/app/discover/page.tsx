@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
-import { getDiscoverContent } from '../../lib/api/discover';
+import { getAdminDiscoverContent, getDiscoverContent } from '../../lib/api/discover';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { ArrowRight, CheckSquare, MapPin, Star, Clock, Flame, Calendar } from 'lucide-react';
@@ -43,7 +43,7 @@ const cardStagger = (i: number) => ({ delay: 0.05 * i });
 // ── Component ────────────────────────────────────────────────────────
 
 export default function DiscoverPage() {
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
     const [activeTab, setActiveTab] = useState('all');
     const [currentHero, setCurrentHero] = useState(0);
     const [discoverContent, setDiscoverContent] = useState<DiscoverItem[]>([]);
@@ -74,10 +74,13 @@ export default function DiscoverPage() {
 
     // Fetch discover content from API
     const fetchContent = useCallback(async () => {
+        if (authLoading) return;
         setLoading(true);
         setError(null);
         try {
-            const data = await getDiscoverContent(activeTab);
+            const data = isAdmin
+                ? await getAdminDiscoverContent(activeTab)
+                : await getDiscoverContent(activeTab);
             setDiscoverContent(data);
         } catch (err) {
             console.error('[Discover Page] Failed to fetch from API, using mock data', err);
@@ -89,11 +92,12 @@ export default function DiscoverPage() {
         } finally {
             setLoading(false);
         }
-    }, [activeTab]);
+    }, [activeTab, authLoading, isAdmin]);
 
     useEffect(() => {
+        if (authLoading) return;
         fetchContent();
-    }, [fetchContent]);
+    }, [authLoading, fetchContent]);
 
     // Initial tab from URL hash
     useEffect(() => {
@@ -260,7 +264,11 @@ export default function DiscoverPage() {
                                     {/* Admin select checkbox */}
                                     {isSelectMode && (
                                         <button
-                                            onClick={(e) => { e.preventDefault(); handleSelectItem(item.id); }}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                handleSelectItem(item.id);
+                                            }}
                                             className={`absolute top-3 right-3 z-10 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 ${selectedIds.includes(item.id)
                                                 ? 'bg-blue-500 text-white shadow-lg'
                                                 : 'bg-white/80 text-base-content/40 hover:bg-white hover:text-base-content'
@@ -282,6 +290,102 @@ export default function DiscoverPage() {
                                         </div>
                                     )}
 
+                                    {isSelectMode ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSelectItem(item.id)}
+                                            className={`w-full text-left bg-base-100 rounded-2xl overflow-hidden shadow-sm transition-all duration-300 border h-full flex flex-col ${selectedIds.includes(item.id)
+                                                ? 'border-blue-500 ring-2 ring-blue-500/30'
+                                                : 'border-base-200/80 hover:border-base-300'
+                                                }`}
+                                        >
+                                            {/* Image */}
+                                            <div className="aspect-[16/10] overflow-hidden relative">
+                                                <ImageWithFallback
+                                                    src={item.image}
+                                                    alt={item.title}
+                                                    className="w-full h-full object-cover transition-transform duration-700"
+                                                />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+
+                                                {/* Category badge */}
+                                                <div className="absolute top-3 left-3">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`${accent.bg} text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg`}>
+                                                            {item.category}
+                                                        </span>
+                                                        {isAdmin && item.status === 'DRAFT' && (
+                                                            <span className="bg-amber-500 text-white px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg">
+                                                                Draft
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* Bottom-left meta on image */}
+                                                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                                                    {item.location && (
+                                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-black/40 backdrop-blur-md text-white text-[11px] font-semibold rounded-lg border border-white/10">
+                                                            <MapPin className="w-3 h-3" />
+                                                            {item.location}
+                                                        </span>
+                                                    )}
+                                                    {item.rating && (
+                                                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-black/40 backdrop-blur-md text-white text-[11px] font-bold rounded-lg border border-white/10">
+                                                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                                            {item.rating}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* Content */}
+                                            <div className="p-5 flex flex-col grow">
+                                                <h3 className="text-lg font-bold font-display mb-1.5 line-clamp-1">
+                                                    {item.title}
+                                                </h3>
+                                                {item.subtitle && (
+                                                    <p className="text-xs font-medium text-base-content/50 mb-2 line-clamp-1">{item.subtitle}</p>
+                                                )}
+                                                <p className="text-sm text-base-content/60 leading-relaxed line-clamp-2 mb-4">
+                                                    {item.shortDescription}
+                                                </p>
+
+                                                {/* Meta pills */}
+                                                <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                                                    {item.duration && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/50 bg-base-200/60 px-2 py-1 rounded-md">
+                                                            <Clock className="w-3 h-3" />
+                                                            {item.duration}
+                                                        </span>
+                                                    )}
+                                                    {item.bestTime && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/50 bg-base-200/60 px-2 py-1 rounded-md">
+                                                            <Calendar className="w-3 h-3" />
+                                                            {item.bestTime}
+                                                        </span>
+                                                    )}
+                                                    {item.spiceLevel && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/50 bg-base-200/60 px-2 py-1 rounded-md">
+                                                            <Flame className="w-3 h-3" />
+                                                            {item.spiceLevel}
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {/* Footer */}
+                                                <div className="mt-auto flex items-center justify-between pt-3 border-t border-base-200/60">
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {item.tags.slice(0, 2).map((tag, i) => (
+                                                            <span key={i} className="text-[10px] font-bold text-primary/60 bg-primary/5 border border-primary/10 px-2 py-0.5 rounded-md">
+                                                                #{tag}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    ) : (
                                     <Link
                                         href={`/discover/${item.id}`}
                                         className={`bg-base-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border h-full flex flex-col ${selectedIds.includes(item.id)
@@ -300,9 +404,16 @@ export default function DiscoverPage() {
 
                                             {/* Category badge */}
                                             <div className="absolute top-3 left-3">
-                                                <span className={`${accent.bg} text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg`}>
-                                                    {item.category}
-                                                </span>
+                                                <div className="flex items-center gap-2">
+                                                    <span className={`${accent.bg} text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg`}>
+                                                        {item.category}
+                                                    </span>
+                                                    {isAdmin && item.status === 'DRAFT' && (
+                                                        <span className="bg-amber-500 text-white px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg">
+                                                            Draft
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             {/* Bottom-left meta on image */}
@@ -372,6 +483,7 @@ export default function DiscoverPage() {
                                             </div>
                                         </div>
                                     </Link>
+                                    )}
                                 </motion.div>
                             );
                         })}

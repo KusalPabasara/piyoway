@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import { AdminDiscoverEditModal } from './AdminDiscoverEditModal';
 import { deleteDiscoverItem } from '../../lib/api/discover';
 
@@ -116,40 +117,36 @@ export function AdminDiscoverToolbar({
       </div>
 
       {/* Selection count bar */}
-      <AnimatePresence>
-        {isSelectMode && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 bg-neutral/95 backdrop-blur-md text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl border border-white/[0.08]"
-          >
-            <CheckSquare className="w-4 h-4 text-blue-400" />
-            <span>{selectedIds.length} selected</span>
+      {isSelectMode && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-x-0 bottom-6 z-[220] flex justify-center px-4 pointer-events-none">
+          <div className="pointer-events-auto inline-flex max-w-full items-center gap-3 bg-neutral/95 backdrop-blur-md text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl border border-white/[0.08]">
+            <CheckSquare className="w-4 h-4 text-blue-400 shrink-0" />
+            <span className="whitespace-nowrap">{selectedIds.length} selected</span>
             {selectedIds.length > 0 && (
               <>
-                <div className="w-px h-4 bg-white/15" />
+                <div className="w-px h-4 bg-white/15 shrink-0" />
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
                   disabled={isDeleting}
-                  className="flex items-center gap-1.5 text-red-400 hover:text-red-300 transition-colors"
+                  className="flex items-center gap-1.5 text-red-400 hover:text-red-300 transition-colors whitespace-nowrap"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   Delete
                 </button>
               </>
             )}
-            <div className="w-px h-4 bg-white/15" />
+            <div className="w-px h-4 bg-white/15 shrink-0" />
             <button
               onClick={onToggleSelect}
-              className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors"
+              className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors whitespace-nowrap"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5 shrink-0" />
               Cancel
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>,
+        document.body,
+      )}
 
       {/* Delete Confirmation Modal */}
       <AnimatePresence>

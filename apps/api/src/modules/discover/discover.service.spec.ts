@@ -8,6 +8,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DiscoverService } from './discover.service';
+import { CloudinaryAssetsService } from '../../common/services/cloudinary-assets.service';
 
 describe('DiscoverService', () => {
   const prisma = {
@@ -39,14 +40,19 @@ describe('DiscoverService', () => {
     $transaction: jest.fn(),
   } as unknown as PrismaService;
 
-  const service = new DiscoverService(prisma);
+  const cloudinaryAssets = {
+    deleteRemovedImages: jest.fn(),
+    deleteByUrls: jest.fn(),
+  } as unknown as CloudinaryAssetsService;
+
+  const service = new DiscoverService(prisma, cloudinaryAssets);
 
   beforeEach(() => {
     jest.clearAllMocks();
     (prisma.$transaction as jest.Mock).mockImplementation(async (callback: any) => callback(prisma));
   });
 
-  it('returns admin draft items with normalized transport and recommendations', async () => {
+  it('hides transport details for cuisine items while keeping recommendations', async () => {
     (prisma.discoverContent.findUnique as jest.Mock).mockResolvedValue({
       id: 'disc-1',
       category: DiscoverContentCategory.CUISINE,
@@ -100,10 +106,40 @@ describe('DiscoverService', () => {
     const item = await service.findOneAdmin('disc-1');
 
     expect(item.status).toBe('DRAFT');
-    expect(item.transportOptions?.pickMe).toBe(true);
-    expect(item.transportOptions?.train).toBe(false);
+    expect(item.transportModes).toEqual([]);
+    expect(item.transportOptions).toBeUndefined();
+    expect(item.gettingThere).toBeUndefined();
     expect(item.recommendations).toHaveLength(1);
     expect(item.recommendations?.[0].kind).toBe('WHERE_TO_TRY');
+  });
+
+  it('returns draft discover items to admins in list view', async () => {
+    (prisma.discoverContent.findMany as jest.Mock).mockResolvedValue([
+      {
+        id: 'disc-draft',
+        category: DiscoverContentCategory.EVENT,
+        title: 'Vesak',
+        description: 'Festival',
+        shortDescription: 'Festival',
+        longDescription: 'Festival',
+        primaryImage: '/vesak.jpg',
+        images: ['/vesak.jpg'],
+        tags: [],
+        region: { name: 'Colombo & Western' },
+        recommendations: [],
+        nearbyPlaces: [],
+        status: PublishStatus.DRAFT,
+      },
+    ]);
+
+    const items = await service.findAllAdmin('event');
+
+    expect(prisma.discoverContent.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { category: DiscoverContentCategory.EVENT },
+      }),
+    );
+    expect(items[0]?.status).toBe('DRAFT');
   });
 
   it('rejects invalid recommendation kinds for cuisine', async () => {

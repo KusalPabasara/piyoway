@@ -11,6 +11,13 @@ import { CreateDiscoverItemDto, UpdateDiscoverItemDto } from './dto/discover-ite
 export class DiscoverController {
   constructor(private readonly discoverService: DiscoverService) {}
 
+  @Get('admin')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+  async findAllAdmin(@Query() query: DiscoverQueryDto) {
+    return this.discoverService.findAllAdmin(query.category);
+  }
+
   @Get('admin/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)

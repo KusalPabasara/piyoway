@@ -3,11 +3,13 @@ import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PublishStatus, UserRole } from "@prisma/client";
+import { CloudinaryAssetsService } from "../../common/services/cloudinary-assets.service";
 
 @Injectable()
 export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly cloudinaryAssets: CloudinaryAssetsService,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) { }
 
@@ -309,17 +311,30 @@ export class AdminService {
       data: poiData,
       include: { category: true, region: true, tags: { include: { tag: true } } },
     });
+
+    const previousImages = this.collectImageUrls(existing.primaryImage, existing.images);
+    const nextImages = this.collectImageUrls(result.primaryImage, result.images);
+    await this.cloudinaryAssets.deleteRemovedImages(previousImages, nextImages);
+
     await this.invalidateContentCache();
     return result;
   }
 
   async deletePoi(poiId: string) {
+    const existing = await this.prisma.pOI.findUnique({ where: { id: poiId } });
+    if (!existing) throw new NotFoundException('POI not found');
+
     await this.prisma.nearbyService.deleteMany({ where: { poiId } });
     await this.prisma.pOITag.deleteMany({ where: { poiId } });
     await this.prisma.review.deleteMany({ where: { targetId: poiId } });
     await this.prisma.pOI.delete({ where: { id: poiId } });
+    await this.cloudinaryAssets.deleteByUrls(this.collectImageUrls(existing.primaryImage, existing.images));
     await this.invalidateContentCache();
     return { deleted: true };
+  }
+
+  private collectImageUrls(primaryImage?: string | null, images: string[] = []): string[] {
+    return [...new Set([primaryImage, ...images].filter((value): value is string => Boolean(value)))];
   }
 
   async togglePoiStatus(poiId: string) {

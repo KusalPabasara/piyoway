@@ -9,6 +9,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateDiscoverItemDto, UpdateDiscoverItemDto } from './dto/discover-item.dto';
+import { CloudinaryAssetsService } from '../../common/services/cloudinary-assets.service';
 
 interface DiscoverRecommendationResponse {
   id: string;
@@ -94,7 +95,10 @@ const CATEGORY_RECOMMENDATION_RULES: Record<DiscoverContentCategory, DiscoverRec
 
 @Injectable()
 export class DiscoverService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly cloudinaryAssets: CloudinaryAssetsService,
+  ) {}
 
   async findAll(category?: string): Promise<DiscoverItemResponse[]> {
     const where: Prisma.DiscoverContentWhereInput = { status: PublishStatus.PUBLISHED };
@@ -108,6 +112,23 @@ export class DiscoverService {
       where,
       include: this.baseInclude(),
       orderBy: [{ highlighted: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    return items.map((item) => this.mapToDiscoverItem(item));
+  }
+
+  async findAllAdmin(category?: string): Promise<DiscoverItemResponse[]> {
+    const where: Prisma.DiscoverContentWhereInput = {};
+
+    const normalizedCategory = this.normalizeCategory(category);
+    if (normalizedCategory) {
+      where.category = normalizedCategory;
+    }
+
+    const items = await this.prisma.discoverContent.findMany({
+      where,
+      include: this.baseInclude(),
+      orderBy: [{ status: 'asc' }, { highlighted: 'desc' }, { createdAt: 'desc' }],
     });
 
     return items.map((item) => this.mapToDiscoverItem(item));
@@ -252,6 +273,13 @@ export class DiscoverService {
       }
     });
 
+    const nextPrimaryImage = dto.primaryImage !== undefined ? dto.primaryImage : existing.primaryImage;
+    const nextImages = dto.images !== undefined ? dto.images : existing.images;
+    await this.cloudinaryAssets.deleteRemovedImages(
+      this.collectImageUrls(existing.primaryImage, existing.images),
+      this.collectImageUrls(nextPrimaryImage, nextImages),
+    );
+
     return this.findOneAdmin(id);
   }
 
@@ -262,6 +290,7 @@ export class DiscoverService {
     }
 
     await this.prisma.discoverContent.delete({ where: { id } });
+    await this.cloudinaryAssets.deleteByUrls(this.collectImageUrls(existing.primaryImage, existing.images));
     return { message: `Discover item ${id} deleted successfully` };
   }
 
@@ -315,6 +344,11 @@ export class DiscoverService {
     }));
 
     const transportModes = item.transportModes || [];
+    const transportTips = item.transportTips || [];
+    const hasTransportInfo =
+      item.category !== DiscoverContentCategory.CUISINE &&
+      (transportModes.length > 0 || transportTips.length > 0 || Boolean(item.gettingThere?.trim()));
+
     return {
       id: item.id,
       category: item.category?.toLowerCase() || 'experience',
@@ -341,16 +375,16 @@ export class DiscoverService {
       rating: item.rating,
       duration: item.duration,
       highlighted: item.highlighted,
-      transportModes,
-      transportTips: item.transportTips || [],
-      transportOptions: {
+      transportModes: hasTransportInfo ? transportModes : [],
+      transportTips: hasTransportInfo ? transportTips : [],
+      transportOptions: hasTransportInfo ? {
         pickMe: transportModes.includes(DiscoverTransportMode.PICKME),
         uber: transportModes.includes(DiscoverTransportMode.UBER),
         localBus: transportModes.includes(DiscoverTransportMode.LOCAL_BUS),
         train: transportModes.includes(DiscoverTransportMode.TRAIN),
-        tips: item.transportTips || [],
-      },
-      gettingThere: item.gettingThere,
+        tips: transportTips,
+      } : undefined,
+      gettingThere: hasTransportInfo ? item.gettingThere : undefined,
       recommendations,
       stayRecommendations: recommendations,
       nearbyPlaces,
@@ -459,5 +493,9 @@ export class DiscoverService {
     }
 
     return tagIds;
+  }
+
+  private collectImageUrls(primaryImage?: string | null, images: string[] = []): string[] {
+    return [...new Set([primaryImage, ...images].filter((value): value is string => Boolean(value)))];
   }
 }

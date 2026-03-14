@@ -223,6 +223,28 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
   const [newWarning, setNewWarning] = useState('');
   const [newTransportTip, setNewTransportTip] = useState('');
   const [selectedCuisineLocationIndex, setSelectedCuisineLocationIndex] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+
+    const { body, documentElement } = document;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyPaddingRight = body.style.paddingRight;
+    const previousHtmlOverflow = documentElement.style.overflow;
+    const scrollbarWidth = window.innerWidth - documentElement.clientWidth;
+
+    body.style.overflow = 'hidden';
+    documentElement.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      body.style.overflow = previousBodyOverflow;
+      body.style.paddingRight = previousBodyPaddingRight;
+      documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [isOpen]);
   const [expandedRecommendationIndexes, setExpandedRecommendationIndexes] = useState<number[]>([0]);
 
   const group: CategoryGroup = CATEGORY_TO_GROUP[form.discoverCategory] || 'experience';
@@ -383,9 +405,9 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
         status: form.published ? 'PUBLISHED' : 'DRAFT',
         regionId: form.regionId || undefined,
         tagNames: form.tagIds.map(id => tags.find(t => t.id === id)?.name).filter(Boolean),
-        transportModes: form.transportModes,
-        transportTips: form.transportTips,
-        gettingThere: form.gettingThere || undefined,
+        transportModes: group === 'cuisine' ? [] : form.transportModes,
+        transportTips: group === 'cuisine' ? [] : form.transportTips,
+        gettingThere: group === 'cuisine' ? undefined : (form.gettingThere || undefined),
         recommendations: form.recommendations.filter(s => s.name).map(s => ({
           ...s,
           kind: recommendationKind,
@@ -590,16 +612,41 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
       {/* Cover Image */}
       <Section title="Cover Image" defaultOpen>
         <div
-          className={`relative h-32 rounded-lg border border-dashed transition-all overflow-hidden cursor-pointer group ${
+          className={`relative h-32 rounded-lg border border-dashed transition-all overflow-hidden group ${
             form.primaryImage ? 'border-primary/30' : 'border-base-300/60 hover:border-primary/30'
+          } ${uploadingImage ? 'cursor-wait' : 'cursor-pointer'}
           }`}
-          onClick={() => { const el = document.createElement('input'); el.type = 'file'; el.accept = 'image/*'; el.onchange = () => { if (el.files?.[0]) handleImageUpload(el.files[0]); }; el.click(); }}
+          onClick={() => {
+            if (uploadingImage) return;
+            const el = document.createElement('input');
+            el.type = 'file';
+            el.accept = 'image/*';
+            el.onchange = () => { if (el.files?.[0]) handleImageUpload(el.files[0]); };
+            el.click();
+          }}
         >
           {form.primaryImage ? (
             <>
-              <img src={form.primaryImage} alt="" className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <span className="text-white text-xs font-semibold">Change Image</span>
+              <img
+                src={form.primaryImage}
+                alt=""
+                className={`w-full h-full object-cover transition-transform duration-300 ${
+                  uploadingImage ? 'scale-[1.02] blur-[1.5px]' : 'group-hover:scale-[1.01]'
+                }`}
+              />
+              <div
+                className={`absolute inset-0 flex items-center justify-center transition-opacity ${
+                  uploadingImage ? 'bg-black/55 opacity-100' : 'bg-black/40 opacity-0 group-hover:opacity-100'
+                }`}
+              >
+                {uploadingImage ? (
+                  <div className="flex flex-col items-center gap-2 text-white">
+                    <span className="loading loading-spinner loading-md" />
+                    <span className="text-xs font-semibold tracking-wide">Uploading image...</span>
+                  </div>
+                ) : (
+                  <span className="text-white text-xs font-semibold">Change Image</span>
+                )}
               </div>
             </>
           ) : (

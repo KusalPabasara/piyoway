@@ -26,6 +26,7 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/discover/:id`
 
 ### Discover Admin
+- `GET /api/v1/discover/admin?category=`
 - `GET /api/v1/discover/admin/:id`
 - `POST /api/v1/discover`
 - `PATCH /api/v1/discover/:id`

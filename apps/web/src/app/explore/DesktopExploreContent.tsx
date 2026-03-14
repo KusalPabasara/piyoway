@@ -41,13 +41,14 @@ export default function DesktopExploreContent() {
     const [isAutoCreating, setIsAutoCreating] = useState(false);
     const tripCartRef = useRef<TripCartDropdownRef>(null);
 
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
     const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois();
 
     // Admin selection state
     const [isSelectMode, setIsSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     const handleToggleSelect = useCallback(() => {
         setIsSelectMode(prev => !prev);
@@ -392,11 +393,23 @@ export default function DesktopExploreContent() {
 
                 {/* Hero Section */}
                 <section className="bg-gradient-to-br from-primary/5 via-base-100 to-secondary/5 pb-6">
-                    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8 sm:pt-10">
+                    <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 sm:pt-10">
                         <PageHeader
                             title="Explore Sri Lanka"
                             subtitle="Discover ancient wonders, pristine beaches, and vibrant culture."
                         />
+
+                        {isAdmin && (
+                            <div className="absolute right-4 top-8 z-20 sm:right-6 sm:top-10">
+                                <AdminToolbar
+                                    onRefresh={refetchPois}
+                                    selectedIds={selectedIds}
+                                    onToggleSelect={handleToggleSelect}
+                                    isSelectMode={isSelectMode}
+                                    onClearSelection={handleClearSelection}
+                                />
+                            </div>
+                        )}
 
                         {/* Search + Trip Cart + Admin */}
                         <div className="flex items-center gap-3 max-w-3xl mx-auto mt-2 mb-5">
@@ -416,13 +429,6 @@ export default function DesktopExploreContent() {
                                 )}
                             </div>
                             <TripCartDropdown ref={tripCartRef} />
-                            <AdminToolbar
-                                onRefresh={refetchPois}
-                                selectedIds={selectedIds}
-                                onToggleSelect={handleToggleSelect}
-                                isSelectMode={isSelectMode}
-                                onClearSelection={handleClearSelection}
-                            />
                         </div>
 
                         {/* Compact Filters */}
