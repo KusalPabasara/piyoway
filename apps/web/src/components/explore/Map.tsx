@@ -7,7 +7,7 @@ import PROVINCES from '../../data/geo/provinces.json';
 import DISTRICTS from '../../data/geo/districts.json';
 import { DISTRICTS_BY_PROVINCE } from '../../data/geo/provinceDistricts';
 import L from 'leaflet';
-import { DiscoverItem } from '../../data/types';
+import { PoiItem } from '../../services/content.service';
 import Link from 'next/link';
 import { Maximize2, Minimize2, Landmark, TreePine, Sparkles, Utensils, PartyPopper, MapPin } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -69,8 +69,8 @@ interface MapProps {
     selectedProvince: string | null;
     selectedRegion?: string | null;
     onProvinceSelect: (provinceName: string | null) => void;
-    pois?: DiscoverItem[];
-    onAddToTrip?: (poi: DiscoverItem) => void;
+    pois?: PoiItem[];
+    onAddToTrip?: (poi: PoiItem) => void;
     onDistrictSelect?: (districtName: string | null) => void;
 }
 

@@ -24,6 +24,7 @@ export class AdminService {
       totalItineraries,
       totalReviews,
       activeTrips,
+      totalDiscoverContent,
       recentUsers,
       topPois,
       reviewsByStatus,
@@ -33,6 +34,7 @@ export class AdminService {
       this.prisma.itinerary.count(),
       this.prisma.review.count(),
       this.prisma.itinerary.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.discoverContent.count(),
       this.prisma.user.findMany({
         take: 5,
         orderBy: { createdAt: 'desc' },
@@ -63,7 +65,7 @@ export class AdminService {
     });
 
     return {
-      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips },
+      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips, totalDiscoverContent },
       recentUsers,
       topPois,
       reviewsByStatus: reviewsByStatus.map(r => ({ status: r.status, count: r._count.id })),
@@ -411,10 +413,17 @@ export class AdminService {
     return { deleted: true };
   }
 
-  // ─── Categories & Tags ───
+  // ─── Categories, Tags & Regions ───
 
   async listCategories() {
     return this.prisma.category.findMany({
+      include: { _count: { select: { pois: true } } },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listRegions() {
+    return this.prisma.region.findMany({
       include: { _count: { select: { pois: true } } },
       orderBy: { name: 'asc' },
     });
@@ -463,6 +472,7 @@ export class AdminService {
         this.prisma.listing.count().then(c => ({ table: 'Listings', count: c })),
         this.prisma.tip.count().then(c => ({ table: 'Tips', count: c })),
         this.prisma.profile.count().then(c => ({ table: 'Profiles', count: c })),
+        this.prisma.discoverContent.count().then(c => ({ table: 'Discover Content', count: c })),
       ]),
       // POIs by category
       this.prisma.pOI.groupBy({ by: ['categoryId'], _count: { id: true } }),

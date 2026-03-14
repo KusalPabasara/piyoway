@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Plus, MapPin, Calendar, Check, AlertCircle, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { DiscoverItem } from "../../data/types";
+import { PoiItem } from "../../services/content.service";
 import { useTripCartStore, StoreTripData } from "../../store/tripCartStore";
 import { CartItemType } from "../planner/tripCartTypes";
 import { useAuth } from "../../context/AuthContext";
@@ -10,7 +10,7 @@ import { getUserItineraries, createItinerary, addItineraryItem } from "../../ser
 interface AddToTripModalProps {
     isOpen: boolean;
     onClose: () => void;
-    poi: DiscoverItem | null;
+    poi: PoiItem | null;
 }
 
 export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) => {

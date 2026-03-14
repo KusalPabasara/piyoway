@@ -7,6 +7,7 @@ import {
   UserRole
 } from "@prisma/client";
 import * as bcrypt from "bcrypt";
+import { seedDiscoverContent } from "./seeds/discover-content.seed";
 
 const prisma = new PrismaClient();
 
@@ -1075,6 +1076,8 @@ async function main() {
     listings: listingSeeds.length,
     nearbyServices: nearbyServiceSeeds.length
   });
+
+  await seedDiscoverContent(prisma);
 }
 
 main()

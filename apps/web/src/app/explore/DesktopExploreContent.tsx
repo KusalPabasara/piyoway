@@ -10,7 +10,7 @@ import { REGIONS, CATEGORIES } from "../../data";
 import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
-import { DiscoverItem } from "../../data/types";
+import { PoiItem } from "../../services/content.service";
 import { useAuth } from "../../context/AuthContext";
 import { AdminToolbar } from "../../components/admin/AdminToolbar";
 import { addItineraryItem, createItinerary, getUserItineraries } from "../../services/trip.service";
@@ -36,7 +36,7 @@ export default function DesktopExploreContent() {
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastType, setToastType] = useState<'success' | 'warning' | 'info'>('success');
     const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
-    const [pendingItem, setPendingItem] = useState<DiscoverItem | null>(null);
+    const [pendingItem, setPendingItem] = useState<PoiItem | null>(null);
     const [dontAskAgain, setDontAskAgain] = useState(false);
     const [isAutoCreating, setIsAutoCreating] = useState(false);
     const tripCartRef = useRef<TripCartDropdownRef>(null);
@@ -93,7 +93,11 @@ export default function DesktopExploreContent() {
     }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
 
     const filteredContent = useMemo(() => {
+        // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
+        const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
         return POIS.filter(item => {
+            if (EXCLUDED_CATEGORIES.includes(item.category)) return false;
+
             let matchRegion = true;
             if (selectedRegion) {
                 const regionMetadata = REGIONS.find(r => r.id === selectedRegion);
@@ -174,7 +178,7 @@ export default function DesktopExploreContent() {
         setTimeout(() => setToastMessage(null), 4000);
     };
 
-    const autoCreateTripAndAdd = async (item: DiscoverItem) => {
+    const autoCreateTripAndAdd = async (item: PoiItem) => {
         setIsAutoCreating(true);
         try {
             const newItin = await createItinerary({
@@ -236,7 +240,7 @@ export default function DesktopExploreContent() {
         }
     };
 
-    const handleAddToTrip = async (item: DiscoverItem) => {
+    const handleAddToTrip = async (item: PoiItem) => {
         if (!isAuthenticated) {
             if (typeof window !== 'undefined') {
                 sessionStorage.setItem('redirectAfterLogin', window.location.pathname);

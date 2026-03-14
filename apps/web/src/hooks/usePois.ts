@@ -27,8 +27,11 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
         }
       } catch (err) {
         if (!cancelled) {
-          // Fallback to hardcoded data
-          let fallback: PoiItem[] = POIS as unknown as PoiItem[];
+          // Fallback to hardcoded data — exclude non-visitable categories
+          const EXCLUDED = ['cuisine', 'culture', 'event'];
+          let fallback: PoiItem[] = (POIS as unknown as PoiItem[]).filter(
+            (p) => !EXCLUDED.includes(p.category)
+          );
           if (params?.category) {
             fallback = fallback.filter((p) => p.category === params.category);
           }

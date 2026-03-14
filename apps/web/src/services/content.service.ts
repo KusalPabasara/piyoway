@@ -47,7 +47,8 @@ interface ApiPoi {
 
 /* ── Frontend-compatible POI shape ── */
 
-export interface PoiItem extends DiscoverItem {
+export interface PoiItem extends Omit<DiscoverItem, 'category'> {
+  category: string;
   hotels?: { name: string; price: string; rating: number; image: string }[];
   restaurants?: { name: string; cuisine: string; rating: number }[];
   whatToCarry?: string[];
@@ -62,7 +63,7 @@ export interface PoiItem extends DiscoverItem {
 function transformPoi(api: ApiPoi): PoiItem {
   return {
     id: api.id,
-    category: api.category.slug as DiscoverItem["category"],
+    category: api.category.slug,
     title: api.title,
     subtitle: api.subtitle,
     image: api.images?.[0] || "/images/placeholder.svg",

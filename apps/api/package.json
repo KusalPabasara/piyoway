@@ -5,13 +5,23 @@
   "scripts": {
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
+    "start:dev:local": "node scripts/with-env.mjs .env.local -- nest start --watch",
+    "start:dev:supabase": "node scripts/with-env.mjs .env.supabase -- nest start --watch",
     "build": "nest build",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "prisma:generate:local": "node scripts/with-env.mjs .env.local -- prisma generate",
+    "prisma:generate:supabase": "node scripts/with-env.mjs .env.supabase -- prisma generate",
+    "prisma:migrate:local": "node scripts/with-env.mjs .env.local -- prisma migrate dev",
+    "prisma:migrate:supabase": "node scripts/with-env.mjs .env.supabase -- prisma migrate deploy",
+    "prisma:seed:local": "node scripts/with-env.mjs .env.local -- prisma db seed",
+    "prisma:seed:supabase": "node scripts/with-env.mjs .env.supabase -- prisma db seed",
+    "env:run:local": "node scripts/with-env.mjs .env.local --",
+    "env:run:supabase": "node scripts/with-env.mjs .env.supabase --"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

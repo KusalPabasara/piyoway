@@ -39,7 +39,11 @@ export const MobileExplorePage = () => {
     const { pois, loading: poisLoading } = usePois();
 
     const filteredContent = useMemo(() => {
+        // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
+        const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
         return pois.filter(item => {
+            if (EXCLUDED_CATEGORIES.includes(item.category)) return false;
+
             let matchRegion = true;
             if (selectedRegion) {
                 const regionMetadata = REGIONS.find(r => r.id === selectedRegion);

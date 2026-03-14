@@ -96,6 +96,8 @@ export class ContentService {
 
     const where: Prisma.POIWhereInput = {
       status: PublishStatus.PUBLISHED,
+      // Exclude discover content items — they belong to the Discover page, not Explore
+      discoverCategory: null,
     };
     if (query?.category) {
       where.category = { slug: query.category };

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import { Strategy, Profile } from "passport-facebook";
 
@@ -12,15 +12,39 @@ export type FacebookProfile = {
 };
 
 @Injectable()
-export class FacebookStrategy extends PassportStrategy(Strategy, "facebook") {
+export class FacebookStrategy extends PassportStrategy(Strategy, "facebook") implements OnModuleInit {
+  private readonly logger = new Logger(FacebookStrategy.name);
+
   constructor() {
+    const clientID = process.env.FACEBOOK_APP_ID || "disabled-facebook-app-id";
+    const clientSecret = process.env.FACEBOOK_APP_SECRET || "disabled-facebook-app-secret";
+    const callbackURL = process.env.FACEBOOK_CALLBACK_URL || "http://localhost:4000/api/v1/auth/facebook/callback";
+
     super({
-      clientID: process.env.FACEBOOK_APP_ID || "",
-      clientSecret: process.env.FACEBOOK_APP_SECRET || "",
-      callbackURL: process.env.FACEBOOK_CALLBACK_URL || "http://localhost:4000/api/v1/auth/facebook/callback",
+      clientID,
+      clientSecret,
+      callbackURL,
       scope: ["email"],
       profileFields: ["id", "emails", "name", "displayName", "photos"],
     });
+  }
+
+  onModuleInit() {
+    const missingVars: string[] = [];
+
+    if (!process.env.FACEBOOK_APP_ID) {
+      missingVars.push("FACEBOOK_APP_ID");
+    }
+    if (!process.env.FACEBOOK_APP_SECRET) {
+      missingVars.push("FACEBOOK_APP_SECRET");
+    }
+
+    if (missingVars.length > 0) {
+      this.logger.warn(`⚠️  Missing Facebook OAuth environment variables: ${missingVars.join(", ")}`);
+      this.logger.warn("   Facebook OAuth routes will not be usable until real credentials are configured");
+    } else {
+      this.logger.log("✅ Facebook OAuth configured successfully");
+    }
   }
 
   async validate(
