@@ -11,6 +11,72 @@ Monorepo scaffold for:
 - `infra`
 - `docs`
 
+## Environment Files
+
+Real env files are ignored by git across the whole monorepo.
+Only example files should be committed.
+
+Use these templates when setting up a machine for the first time:
+
+```bash
+cp apps/api/.env.local.example apps/api/.env.local
+cp apps/api/.env.supabase.example apps/api/.env.supabase
+cp apps/web/.env.example apps/web/.env.local
+```
+
+Tracked example files:
+- [apps/api/.env.local.example](/Users/oneionei/MyProjects/Piyoway/apps/api/.env.local.example)
+- [apps/api/.env.supabase.example](/Users/oneionei/MyProjects/Piyoway/apps/api/.env.supabase.example)
+- [apps/web/.env.example](/Users/oneionei/MyProjects/Piyoway/apps/web/.env.example)
+
+Ignored real env files:
+- `apps/api/.env.local`
+- `apps/api/.env.supabase`
+- `apps/web/.env.local`
+- any other `.env` or `.env.*` file, except `*.example`
+
+## New Member Setup
+
+For a new machine, use this order:
+
+### 1. Clone and install
+
+```bash
+git clone <repository>
+cd Piyoway
+npm install
+```
+
+### 2. Create env files
+
+```bash
+cp apps/api/.env.local.example apps/api/.env.local
+cp apps/api/.env.supabase.example apps/api/.env.supabase
+cp apps/web/.env.example apps/web/.env.local
+```
+
+### 3. Fill in required values
+
+In `apps/web/.env.local`:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1
+```
+
+In the API env profile you plan to use, set at least:
+
+```env
+PORT=4000
+FRONTEND_URL=http://localhost:3000
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+JWT_SECRET=replace_me
+JWT_REFRESH_SECRET=replace_me_too
+```
+
+Then choose one database profile below.
+
 ## Local Setup (Fastest Way via Docker)
 
 You can run the entire frontend, backend, and database with a single Docker command.
@@ -134,6 +200,28 @@ cd apps/api
 npm run start:dev:local
 ```
 
+Full local run flow for a new member:
+
+```bash
+cd Piyoway
+npm install
+cp apps/api/.env.local.example apps/api/.env.local
+cp apps/web/.env.example apps/web/.env.local
+docker compose -f infra/docker-compose.dev.yml up -d db
+cd apps/api
+npm run prisma:generate:local
+npm run prisma:migrate:local
+npm run prisma:seed:local
+npm run start:dev:local
+```
+
+In another terminal:
+
+```bash
+cd Piyoway/apps/web
+npm run dev
+```
+
 #### Option B: Supabase PostgreSQL
 
 Use these rules in `apps/api/.env.supabase`:
@@ -164,6 +252,27 @@ Run the API with Supabase:
 ```bash
 cd apps/api
 npm run start:dev:supabase
+```
+
+Full Supabase run flow for a new member:
+
+```bash
+cd Piyoway
+npm install
+cp apps/api/.env.supabase.example apps/api/.env.supabase
+cp apps/web/.env.example apps/web/.env.local
+cd apps/api
+npm run prisma:generate:supabase
+npm run prisma:migrate:supabase
+npm run prisma:seed:supabase
+npm run start:dev:supabase
+```
+
+In another terminal:
+
+```bash
+cd Piyoway/apps/web
+npm run dev
 ```
 
 ### 4. Run the frontend
@@ -227,6 +336,47 @@ npm run prisma:seed:supabase
 ```
 
 This keeps schema and seed data aligned with the latest repo state.
+
+## Quick Start Summary
+
+### Local PostgreSQL
+
+```bash
+cd Piyoway
+npm install
+cp apps/api/.env.local.example apps/api/.env.local
+cp apps/web/.env.example apps/web/.env.local
+docker compose -f infra/docker-compose.dev.yml up -d db
+cd apps/api
+npm run prisma:generate:local
+npm run prisma:migrate:local
+npm run prisma:seed:local
+npm run start:dev:local
+```
+
+```bash
+cd Piyoway/apps/web
+npm run dev
+```
+
+### Supabase
+
+```bash
+cd Piyoway
+npm install
+cp apps/api/.env.supabase.example apps/api/.env.supabase
+cp apps/web/.env.example apps/web/.env.local
+cd apps/api
+npm run prisma:generate:supabase
+npm run prisma:migrate:supabase
+npm run prisma:seed:supabase
+npm run start:dev:supabase
+```
+
+```bash
+cd Piyoway/apps/web
+npm run dev
+```
 
 ## Admin Access Setup
 

@@ -125,8 +125,8 @@ export default function DiscoverDetailPage() {
         if (!itemId || authLoading) return;
         try {
             const data = isAdmin
-                ? await getAdminDiscoverItem(itemId)
-                : await getDiscoverItem(itemId);
+                ? await getAdminDiscoverItem(itemId, { forceRefresh: true })
+                : await getDiscoverItem(itemId, { forceRefresh: true });
             setItem(data);
         } catch { /* silent */ }
     }, [authLoading, itemId, isAdmin]);
