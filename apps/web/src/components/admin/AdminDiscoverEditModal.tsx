@@ -97,6 +97,7 @@ const TRANSPORT_MODE_OPTIONS = [
   { key: 'LOCAL_BUS', label: 'Local Bus', icon: Bus },
   { key: 'TRAIN', label: 'Train', icon: Train },
 ] as const;
+type TransportMode = typeof TRANSPORT_MODE_OPTIONS[number]['key'];
 
 const STEPS = [
   { id: 'basics', label: 'Basics', icon: FileText },
@@ -152,12 +153,16 @@ const EMPTY_FORM = {
   endDate: '',
   regionId: '',
   tagIds: [] as string[],
-  transportModes: [] as string[],
+  transportModes: [] as TransportMode[],
   transportTips: [] as string[],
   gettingThere: '',
   recommendations: [] as { kind: string; name: string; type: string; priceLevel: string; distance: string; notes: string; lat: string; lng: string; location: string; district: string }[],
   nearbyPlaces: [] as { name: string; type: string; distance: string; description: string; lat: string; lng: string }[],
 };
+
+const PRICE_LEVEL_SET = new Set(PRICE_RANGES);
+const SPICE_LEVEL_SET = new Set(SPICE_LEVELS.map((s) => s.value));
+const TRANSPORT_MODE_SET = new Set<TransportMode>(TRANSPORT_MODE_OPTIONS.map((m) => m.key));
 
 // ── Collapsible Section Component ──────────────────────────────────────
 
@@ -223,6 +228,23 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
   const [newWarning, setNewWarning] = useState('');
   const [newTransportTip, setNewTransportTip] = useState('');
   const [selectedCuisineLocationIndex, setSelectedCuisineLocationIndex] = useState(0);
+
+  const toNumber = (value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    const num = Number.parseFloat(trimmed);
+    return Number.isFinite(num) ? num : undefined;
+  };
+
+  const sanitizeStringArray = (items: string[]) => items.map((item) => item.trim()).filter(Boolean);
+
+  const sanitizePriceLevel = (value: string) => (PRICE_LEVEL_SET.has(value) ? value : undefined);
+
+  const sanitizeSpiceLevel = (value: string) => (SPICE_LEVEL_SET.has(value) ? value : undefined);
+
+  const sanitizeTransportModes = (modes: string[]): TransportMode[] => (
+    modes.filter((mode): mode is TransportMode => TRANSPORT_MODE_SET.has(mode as TransportMode))
+  );
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
@@ -330,7 +352,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
               }
               return t.tag?.id || t.tagId || t.id;
             }).filter(Boolean),
-            transportModes: item.transportModes || [],
+            transportModes: sanitizeTransportModes(item.transportModes || []),
             transportTips: item.transportTips || item.transportOptions?.tips || [],
             gettingThere: item.gettingThere || '',
             recommendations: (item.recommendations || item.stayRecommendations || []).map((s: any) => ({
@@ -378,7 +400,8 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
     setSaving(true);
     setErrorMsg(null);
     try {
-      const allImages = form.primaryImage ? [form.primaryImage, ...form.images] : [...form.images];
+      const allImages = (form.primaryImage ? [form.primaryImage, ...form.images] : [...form.images]).filter(Boolean);
+      const allowedRecommendationTypes = new Set(RECOMMENDATION_TYPES[group].map((type) => type.value));
       const payload: any = {
         title: form.title.trim(),
         subtitle: form.subtitle || undefined,
@@ -388,43 +411,52 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
         description: form.description || form.shortDescription || form.title,
         primaryImage: form.primaryImage || undefined,
         images: allImages,
-        lat: form.lat ? parseFloat(form.lat) : undefined,
-        lng: form.lng ? parseFloat(form.lng) : undefined,
+        lat: toNumber(form.lat),
+        lng: toNumber(form.lng),
         location: form.location || undefined,
         district: form.district || undefined,
         bestTime: form.bestTime || undefined,
         duration: form.duration || undefined,
         price: form.price || undefined,
-        priceLevel: form.priceLevel,
-        highlights: form.highlights,
-        tips: form.tips,
-        warnings: form.warnings,
+        priceLevel: sanitizePriceLevel(form.priceLevel),
+        highlights: sanitizeStringArray(form.highlights),
+        tips: sanitizeStringArray(form.tips),
+        warnings: sanitizeStringArray(form.warnings),
         safety: form.safety || undefined,
-        rating: form.rating ? parseFloat(form.rating) : undefined,
+        rating: toNumber(form.rating),
         highlighted: form.highlighted,
         status: form.published ? 'PUBLISHED' : 'DRAFT',
         regionId: form.regionId || undefined,
         tagNames: form.tagIds.map(id => tags.find(t => t.id === id)?.name).filter(Boolean),
-        transportModes: group === 'cuisine' ? [] : form.transportModes,
-        transportTips: group === 'cuisine' ? [] : form.transportTips,
+        transportModes: group === 'cuisine' ? [] : sanitizeTransportModes(form.transportModes),
+        transportTips: group === 'cuisine' ? [] : sanitizeStringArray(form.transportTips),
         gettingThere: group === 'cuisine' ? undefined : (form.gettingThere || undefined),
-        recommendations: form.recommendations.filter(s => s.name).map(s => ({
+        recommendations: form.recommendations.filter(s => s.name.trim()).map(s => ({
           ...s,
           kind: recommendationKind,
-          type: s.type,
-          priceLevel: s.priceLevel || undefined,
-          lat: s.lat ? parseFloat(s.lat) : undefined,
-          lng: s.lng ? parseFloat(s.lng) : undefined,
+          type: allowedRecommendationTypes.has(s.type) ? s.type : 'OTHER',
+          priceLevel: sanitizePriceLevel(s.priceLevel || ''),
+          lat: toNumber(s.lat),
+          lng: toNumber(s.lng),
+          name: s.name.trim(),
+          distance: s.distance?.trim() || undefined,
+          notes: s.notes?.trim() || undefined,
+          location: s.location?.trim() || undefined,
+          district: s.district?.trim() || undefined,
         })),
-        nearbyPlaces: form.nearbyPlaces.filter(p => p.name).map(p => ({
+        nearbyPlaces: form.nearbyPlaces.filter(p => p.name.trim()).map(p => ({
           ...p,
-          lat: p.lat ? parseFloat(p.lat) : undefined,
-          lng: p.lng ? parseFloat(p.lng) : undefined,
+          name: p.name.trim(),
+          type: p.type?.trim() || 'landmark',
+          distance: p.distance?.trim() || undefined,
+          description: p.description?.trim() || undefined,
+          lat: toNumber(p.lat),
+          lng: toNumber(p.lng),
         })),
       };
 
       if (group === 'cuisine') {
-        payload.spiceLevel = form.spiceLevel || undefined;
+        payload.spiceLevel = sanitizeSpiceLevel(form.spiceLevel || '');
       }
       if (group === 'event') {
         payload.eventMonth = form.eventMonth || undefined;
@@ -522,7 +554,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
     ));
   };
 
-  const toggleTransportMode = (mode: string) => {
+  const toggleTransportMode = (mode: TransportMode) => {
     setForm(prev => ({
       ...prev,
       transportModes: prev.transportModes.includes(mode)
