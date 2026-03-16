@@ -69,11 +69,35 @@ enum TipType {
   INSURANCE
 }
 
+enum OAuthProvider {
+  GOOGLE
+  FACEBOOK
+}
+
 enum PriceLevel {
   FREE
   LOW
   MEDIUM
   HIGH
+}
+
+enum SpiceLevel {
+  NONE
+  MILD
+  MEDIUM
+  MEDIUM_HOT
+  HOT
+  VARIES
+}
+
+enum DiscoverCategory {
+  CULTURE
+  CUISINE
+  EXPERIENCE
+  EVENT
+  HERITAGE
+  NATURE
+  BEACH
 }
 
 enum TimeBlock {
@@ -82,10 +106,43 @@ enum TimeBlock {
   EVENING
 }
 
+enum DiscoverContentCategory {
+  CULTURE
+  CUISINE
+  EXPERIENCE
+  EVENT
+}
+
+enum DiscoverRecommendationKind {
+  WHERE_TO_TRY
+  WHERE_TO_STAY
+  RELATED_PLACE
+}
+
+enum DiscoverRecommendationType {
+  HOTEL
+  GUESTHOUSE
+  HOSTEL
+  RESTAURANT
+  CAFE
+  FOOD_STALL
+  VENUE
+  LANDMARK
+  MUSEUM
+  OTHER
+}
+
+enum DiscoverTransportMode {
+  PICKME
+  UBER
+  LOCAL_BUS
+  TRAIN
+}
+
 model User {
   id            String         @id @default(cuid())
   email         String         @unique
-  passwordHash  String
+  passwordHash  String?        // Optional for OAuth-only users
   role          UserRole       @default(TOURIST)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -94,6 +151,26 @@ model User {
   reviewReports ReviewReport[]
   itineraries   Itinerary[]
   refreshTokens RefreshToken[]
+  oauthAccounts OAuthAccount[]
+}
+
+model OAuthAccount {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider      OAuthProvider
+  providerId    String        // The unique ID from the OAuth provider
+  email         String?       // Email from OAuth provider (may differ from user email)
+  name          String?       // Name from OAuth provider
+  avatarUrl     String?       // Profile picture from OAuth provider
+  accessToken   String?       // OAuth access token (for API calls if needed)
+  refreshToken  String?       // OAuth refresh token
+  expiresAt     DateTime?     // Token expiry
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([provider, providerId])
+  @@index([userId])
 }
 
 model Profile {
@@ -124,6 +201,7 @@ model Region {
   events      Event[]
   listings    Listing[]
   itineraries Itinerary[]
+  discoverContents DiscoverContent[]
 }
 
 model Category {
@@ -139,46 +217,99 @@ model Tag {
   slug      String   @unique
   name      String
   createdAt DateTime @default(now())
-  poiTags   POITag[]
-  foodTags  FoodTag[]
+  poiTags      POITag[]
+  foodTags     FoodTag[]
+  discoverTags DiscoverContentTag[]
 }
 
 model POI {
-  id              String           @id @default(cuid())
+  id              String            @id @default(cuid())
   regionId        String
   categoryId      String
-  region          Region           @relation(fields: [regionId], references: [id], onDelete: Restrict)
-  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  region          Region            @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  category        Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  // Core content fields
   title           String
-  shortDesc       String?
-  description     String
+  subtitle        String?
+  shortDesc       String?           // Keep original field
+  shortDescription String?          // New field for discover content
+  longDescription  String?          // Added for detailed content
+  description     String            // Keep for backward compatibility
+
+  // Media
+  images          String[]          @default([])
+  primaryImage    String?           // Main image for cards
+
+  // Location data
   lat             Float?
   lng             Float?
+  location        String?
+  district        String?
+
+  // Timing & Duration
   bestTime        String?
   durationMin     Int?
-  equipment       String[]         @default([])
-  warnings        String[]         @default([])
-  priceLevel      PriceLevel       @default(LOW)
-  status          PublishStatus    @default(PUBLISHED)
-  images          String[]         @default([])
-  // Display fields for frontend
-  subtitle        String?
+  duration        String?           // Human-readable duration
+
+  // Pricing
+  priceLevel      PriceLevel        @default(LOW)
+  price           String?           // Display price (e.g., "$$$", "Free")
+
+  // Content organization
+  discoverCategory DiscoverCategory? // New: culture, cuisine, experience, event, etc.
+  highlights      String[]          @default([])
+  tips            String[]          @default([])
+  equipment       String[]          @default([])
+  warnings        String[]          @default([])
+  challenges      String[]          @default([])
+
+  // Display metadata
   rating          Float?
-  district        String?
+  highlighted     Boolean           @default(false)
+  status          PublishStatus     @default(PUBLISHED)
+
+  // Category-specific fields
+  // Cuisine
+  spiceLevel      SpiceLevel?       // New: for food items
+
+  // Events
+  eventMonth      String?           // New: e.g., "July/August"
+  eventDate       String?           // New: e.g., "Jul — Aug (10 nights)"
+  startDate       DateTime?         // New: actual start date
+  endDate         DateTime?         // New: actual end date
+
+  // Safety & logistics
   scams           String?
-  highlights      String[]         @default([])
-  tips            String[]         @default([])
-  duration        String?
-  price           String?
-  location        String?
-  highlighted     Boolean          @default(false)
+  transportNotes  String?
+
+  // Transport availability (JSON)
+  // { pickMe: bool, uber: bool, localBus: bool, train: bool, tips: string[] }
+  transportOptions    Json?
+
+  // Getting there instructions
+  gettingThere        String?
+
+  // Stay/dining recommendations (JSON array)
+  // [{ name, type, priceRange, distance, notes }]
+  stayRecommendations Json?
+
+  // Important nearby places (JSON array)
+  // [{ name, type, distance, description }]
+  importantPlaces     Json?
+
+  // Safety info
+  safety              String?
+
+  // Related content (JSON for flexibility)
   hotels          Json?
   restaurants     Json?
-  // Transport & challenges
-  transportNotes  String?
-  challenges      String[]         @default([])
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+
+  // Timestamps
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // Relations
   tags            POITag[]
   itineraryItems  ItineraryItem[]
   nearbyServices  NearbyService[]
@@ -188,6 +319,7 @@ model POI {
   @@index([regionId, status, createdAt])
   @@index([status, title])
   @@index([status, highlighted])
+  @@index([discoverCategory, status])
 }
 
 model POITag {
@@ -376,4 +508,123 @@ model RefreshToken {
   createdAt DateTime @default(now())
 
   @@index([userId, expiresAt])
+}
+
+model DiscoverContent {
+  id                String                  @id @default(cuid())
+  regionId          String
+  region            Region                  @relation(fields: [regionId], references: [id], onDelete: Restrict)
+
+  // Core content
+  title             String
+  subtitle          String?
+  description       String
+  shortDescription  String?
+  longDescription   String?
+
+  // Media
+  primaryImage      String?
+  images            String[]                @default([])
+
+  // Location (optional — informational, not a place to visit)
+  lat               Float?
+  lng               Float?
+  location          String?
+  district          String?
+
+  // Category
+  category          DiscoverContentCategory
+
+  // Timing & Duration
+  bestTime          String?
+  duration          String?
+
+  // Pricing
+  price             String?
+  priceLevel        PriceLevel              @default(LOW)
+
+  // Content arrays
+  highlights        String[]                @default([])
+  tips              String[]                @default([])
+  warnings          String[]                @default([])
+
+  // Display metadata
+  rating            Float?
+  highlighted       Boolean                 @default(false)
+  status            PublishStatus           @default(PUBLISHED)
+
+  // Cuisine-specific
+  spiceLevel        SpiceLevel?
+
+  // Event-specific
+  eventMonth        String?
+  eventDate         String?
+  startDate         DateTime?
+  endDate           DateTime?
+
+  // Logistics
+  transportModes    DiscoverTransportMode[] @default([])
+  transportTips     String[]                @default([])
+  gettingThere      String?
+  safety            String?
+
+  // Timestamps
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  // Relations
+  tags              DiscoverContentTag[]
+  recommendations   DiscoverRecommendation[]
+  nearbyPlaces      DiscoverNearbyPlace[]
+
+  @@index([regionId, category, status])
+  @@index([category, status])
+  @@index([status, highlighted])
+}
+
+model DiscoverContentTag {
+  discoverContentId String
+  tagId             String
+  discoverContent   DiscoverContent @relation(fields: [discoverContentId], references: [id], onDelete: Cascade)
+  tag               Tag             @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([discoverContentId, tagId])
+}
+
+model DiscoverRecommendation {
+  id                String                    @id @default(cuid())
+  discoverContentId String
+  discoverContent   DiscoverContent           @relation(fields: [discoverContentId], references: [id], onDelete: Cascade)
+  kind              DiscoverRecommendationKind
+  type              DiscoverRecommendationType @default(OTHER)
+  name              String
+  priceLevel        PriceLevel?
+  distance          String?
+  notes             String?
+  lat               Float?
+  lng               Float?
+  location          String?
+  district          String?
+  sortOrder         Int                       @default(0)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  @@index([discoverContentId, kind, sortOrder])
+}
+
+model DiscoverNearbyPlace {
+  id                String          @id @default(cuid())
+  discoverContentId String
+  discoverContent   DiscoverContent @relation(fields: [discoverContentId], references: [id], onDelete: Cascade)
+  name              String
+  type              String
+  distance          String?
+  description       String?
+  lat               Float?
+  lng               Float?
+  sortOrder         Int             @default(0)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([discoverContentId, sortOrder])
 }

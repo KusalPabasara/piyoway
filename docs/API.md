@@ -22,6 +22,15 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/tips?page=&limit=`
 - `GET /api/v1/regions/:slug/foods?page=&limit=`
 - `GET /api/v1/regions/:slug/events?page=&limit=`
+- `GET /api/v1/discover?category=`
+- `GET /api/v1/discover/:id`
+
+### Discover Admin
+- `GET /api/v1/discover/admin?category=`
+- `GET /api/v1/discover/admin/:id`
+- `POST /api/v1/discover`
+- `PATCH /api/v1/discover/:id`
+- `DELETE /api/v1/discover/:id`
 
 ### Listings (Day 4)
 - `GET /api/v1/regions/:slug/listings?page=&limit=&type=`
@@ -63,3 +72,8 @@ This file tracks API changes introduced during implementation and links to full 
 - Global response wrapper is enforced.
 - DTO validation is enforced on all endpoints.
 - Baseline global rate limiting is enabled.
+- Discover content now stores category-specific repeated records in typed child tables:
+  - `DiscoverRecommendation`
+  - `DiscoverNearbyPlace`
+- Local development should use `DATABASE_URL` and `DIRECT_URL` against the local PostgreSQL container.
+- Supabase deployment should keep `DATABASE_URL` on the pooled connection and `DIRECT_URL` on the direct connection, then run `npx prisma migrate deploy` during deployment.

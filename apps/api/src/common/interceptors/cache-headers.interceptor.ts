@@ -17,7 +17,10 @@ export class CacheHeadersInterceptor implements NestInterceptor {
 
         if (cacheControl) {
           const res = context.switchToHttp().getResponse();
-          res.setHeader("Cache-Control", cacheControl);
+          // Skip if headers were already sent (e.g., after a redirect)
+          if (!res.headersSent) {
+            res.setHeader("Cache-Control", cacheControl);
+          }
         }
       }),
     );

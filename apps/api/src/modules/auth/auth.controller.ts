@@ -1,4 +1,5 @@
-import { Body, Controller, Post, Request, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Request, Response, UseGuards, UseFilters, Logger } from "@nestjs/common";
+import { Response as ExpressResponse, Request as ExpressRequest } from "express";
 import { UserRole } from "@prisma/client";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
@@ -8,10 +9,17 @@ import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { RefreshDto } from "./dto/refresh.dto";
 import { RegisterDto } from "./dto/register.dto";
+import { GoogleAuthGuard } from "./guards/google-auth.guard";
+import { FacebookAuthGuard } from "./guards/facebook-auth.guard";
+import { OAuthExceptionFilter } from "./filters/oauth-exception.filter";
+import { GoogleProfile } from "./strategies/google.strategy";
+import { FacebookProfile } from "./strategies/facebook.strategy";
 
 @Controller("auth")
 @CacheControl("private, no-cache, no-store")
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(private readonly authService: AuthService) { }
 
   @Post("register")
@@ -32,7 +40,130 @@ export class AuthController {
   @Post("register-admin")
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SUPERADMIN)
-  registerAdmin(@Body() dto: RegisterDto, @Request() req: any) {
+  registerAdmin(@Body() dto: RegisterDto, @Request() req: ExpressRequest & { user?: { id: string } }) {
     return this.authService.registerAdmin(dto, req.user?.id);
+  }
+
+  // ============================================================================
+  // OAuth Debug Endpoint
+  // ============================================================================
+
+  @Get("oauth/debug")
+  oauthDebug() {
+    const googleClientId = process.env.GOOGLE_CLIENT_ID;
+    const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const googleCallbackUrl = process.env.GOOGLE_CALLBACK_URL || "http://localhost:4000/api/v1/auth/google/callback";
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+
+    return {
+      google: {
+        clientId: googleClientId ? `${googleClientId.substring(0, 20)}...` : "NOT SET",
+        clientSecret: googleClientSecret ? "SET" : "NOT SET",
+        callbackUrl: googleCallbackUrl,
+        configured: !!(googleClientId && googleClientSecret),
+      },
+      frontendUrl,
+    };
+  }
+
+  // ============================================================================
+  // Google OAuth - Initiate
+  // ============================================================================
+
+  @Get("google")
+  @UseGuards(GoogleAuthGuard)
+  googleAuth() {
+    this.logger.log("[Google OAuth] Redirecting to Google...");
+  }
+
+  // ============================================================================
+  // Google OAuth - Callback (uses guard to get user, then handles response)
+  // ============================================================================
+
+  @Get("google/callback")
+  @UseGuards(GoogleAuthGuard)
+  @UseFilters(OAuthExceptionFilter)
+  @CacheControl("no-store") // Disable caching for OAuth callbacks
+  async googleAuthCallback(
+    @Request() req: ExpressRequest & { user?: GoogleProfile },
+    @Response({ passthrough: false }) res: ExpressResponse
+  ): Promise<void> {
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+
+    this.logger.log("[Google OAuth] Callback received");
+
+    // Guard should have attached user to request
+    if (!req.user) {
+      this.logger.error("[Google OAuth] No user in request after guard");
+      res.redirect(`${frontendUrl}/login?error=oauth_failed&message=${encodeURIComponent("Authentication failed")}`);
+      return;
+    }
+
+    this.logger.log(`[Google OAuth] User from guard: ${req.user.email}`);
+
+    try {
+      const authResponse = await this.authService.oauthLogin(req.user);
+      this.logger.log(`[Google OAuth] Login successful: ${authResponse.user.email}`);
+
+      const params = new URLSearchParams({
+        accessToken: authResponse.accessToken,
+        refreshToken: authResponse.refreshToken,
+        user: JSON.stringify(authResponse.user),
+      });
+
+      res.redirect(`${frontendUrl}/oauth/callback?${params.toString()}`);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Login failed";
+      this.logger.error(`[Google OAuth] Error: ${errorMessage}`);
+      res.redirect(`${frontendUrl}/login?error=oauth_failed&message=${encodeURIComponent(errorMessage)}`);
+    }
+  }
+
+  // ============================================================================
+  // Facebook OAuth
+  // ============================================================================
+
+  @Get("facebook")
+  @UseGuards(FacebookAuthGuard)
+  facebookAuth() {
+    this.logger.log("[Facebook OAuth] Redirecting to Facebook...");
+  }
+
+  @Get("facebook/callback")
+  @UseGuards(FacebookAuthGuard)
+  @UseFilters(OAuthExceptionFilter)
+  @CacheControl("no-store") // Disable caching for OAuth callbacks
+  async facebookAuthCallback(
+    @Request() req: ExpressRequest & { user?: FacebookProfile },
+    @Response({ passthrough: false }) res: ExpressResponse
+  ): Promise<void> {
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+
+    this.logger.log("[Facebook OAuth] Callback received");
+
+    if (!req.user) {
+      this.logger.error("[Facebook OAuth] No user in request after guard");
+      res.redirect(`${frontendUrl}/login?error=oauth_failed&message=${encodeURIComponent("Authentication failed")}`);
+      return;
+    }
+
+    this.logger.log(`[Facebook OAuth] User from guard: ${req.user.email}`);
+
+    try {
+      const authResponse = await this.authService.oauthLogin(req.user);
+      this.logger.log(`[Facebook OAuth] Login successful: ${authResponse.user.email}`);
+
+      const params = new URLSearchParams({
+        accessToken: authResponse.accessToken,
+        refreshToken: authResponse.refreshToken,
+        user: JSON.stringify(authResponse.user),
+      });
+
+      res.redirect(`${frontendUrl}/oauth/callback?${params.toString()}`);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Login failed";
+      this.logger.error(`[Facebook OAuth] Error: ${errorMessage}`);
+      res.redirect(`${frontendUrl}/login?error=oauth_failed&message=${encodeURIComponent(errorMessage)}`);
+    }
   }
 }

@@ -5,10 +5,11 @@ import { AdminController } from "./admin.controller";
 import { AdminService } from "./admin.service";
 import { UploadService } from "./upload.service";
 import { PrismaModule } from "../../prisma/prisma.module";
+import { CloudinaryAssetsService } from "../../common/services/cloudinary-assets.service";
 
 @Module({
   imports: [PrismaModule],
   controllers: [AdminController],
-  providers: [AdminService, UploadService, JwtAuthGuard, RolesGuard]
+  providers: [AdminService, UploadService, CloudinaryAssetsService, JwtAuthGuard, RolesGuard]
 })
 export class AdminModule {}

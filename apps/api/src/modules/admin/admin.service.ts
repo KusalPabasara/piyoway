@@ -3,11 +3,13 @@ import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PublishStatus, UserRole } from "@prisma/client";
+import { CloudinaryAssetsService } from "../../common/services/cloudinary-assets.service";
 
 @Injectable()
 export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly cloudinaryAssets: CloudinaryAssetsService,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) { }
 
@@ -24,6 +26,7 @@ export class AdminService {
       totalItineraries,
       totalReviews,
       activeTrips,
+      totalDiscoverContent,
       recentUsers,
       topPois,
       reviewsByStatus,
@@ -33,6 +36,7 @@ export class AdminService {
       this.prisma.itinerary.count(),
       this.prisma.review.count(),
       this.prisma.itinerary.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.discoverContent.count(),
       this.prisma.user.findMany({
         take: 5,
         orderBy: { createdAt: 'desc' },
@@ -63,7 +67,7 @@ export class AdminService {
     });
 
     return {
-      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips },
+      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips, totalDiscoverContent },
       recentUsers,
       topPois,
       reviewsByStatus: reviewsByStatus.map(r => ({ status: r.status, count: r._count.id })),
@@ -307,17 +311,30 @@ export class AdminService {
       data: poiData,
       include: { category: true, region: true, tags: { include: { tag: true } } },
     });
+
+    const previousImages = this.collectImageUrls(existing.primaryImage, existing.images);
+    const nextImages = this.collectImageUrls(result.primaryImage, result.images);
+    await this.cloudinaryAssets.deleteRemovedImages(previousImages, nextImages);
+
     await this.invalidateContentCache();
     return result;
   }
 
   async deletePoi(poiId: string) {
+    const existing = await this.prisma.pOI.findUnique({ where: { id: poiId } });
+    if (!existing) throw new NotFoundException('POI not found');
+
     await this.prisma.nearbyService.deleteMany({ where: { poiId } });
     await this.prisma.pOITag.deleteMany({ where: { poiId } });
     await this.prisma.review.deleteMany({ where: { targetId: poiId } });
     await this.prisma.pOI.delete({ where: { id: poiId } });
+    await this.cloudinaryAssets.deleteByUrls(this.collectImageUrls(existing.primaryImage, existing.images));
     await this.invalidateContentCache();
     return { deleted: true };
+  }
+
+  private collectImageUrls(primaryImage?: string | null, images: string[] = []): string[] {
+    return [...new Set([primaryImage, ...images].filter((value): value is string => Boolean(value)))];
   }
 
   async togglePoiStatus(poiId: string) {
@@ -411,10 +428,17 @@ export class AdminService {
     return { deleted: true };
   }
 
-  // ─── Categories & Tags ───
+  // ─── Categories, Tags & Regions ───
 
   async listCategories() {
     return this.prisma.category.findMany({
+      include: { _count: { select: { pois: true } } },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listRegions() {
+    return this.prisma.region.findMany({
       include: { _count: { select: { pois: true } } },
       orderBy: { name: 'asc' },
     });
@@ -463,6 +487,7 @@ export class AdminService {
         this.prisma.listing.count().then(c => ({ table: 'Listings', count: c })),
         this.prisma.tip.count().then(c => ({ table: 'Tips', count: c })),
         this.prisma.profile.count().then(c => ({ table: 'Profiles', count: c })),
+        this.prisma.discoverContent.count().then(c => ({ table: 'Discover Content', count: c })),
       ]),
       // POIs by category
       this.prisma.pOI.groupBy({ by: ['categoryId'], _count: { id: true } }),

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState, Suspense } from "react";
+import { FormEvent, useState, Suspense, useEffect } from "react";
 import { apiPost } from "../../lib/api-client";
 import { Compass, Mail, Lock, Eye, EyeOff, User, ArrowRight, X, Globe } from "lucide-react";
 import Image from "next/image";
@@ -36,9 +36,36 @@ function RegisterForm() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<"google" | "facebook" | null>(null);
 
   // Use a different scenic image for registration (e.g., Train or Tea)
   const bgImage = HERO_SLIDES[1]; // Index 1 is the Train image
+
+  // Get API URL for OAuth (without /api/v1 prefix)
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+  // Check for OAuth error in URL params
+  useEffect(() => {
+    const errorParam = searchParamsHook.get("error");
+    if (errorParam === "oauth_failed") {
+      setError("OAuth registration failed. Please try again or use email/password.");
+    }
+  }, [searchParamsHook]);
+
+  // Handle OAuth registration (same flow as login - backend handles new user creation)
+  const handleOAuthRegister = (provider: "google" | "facebook") => {
+    setOauthLoading(provider);
+    setError("");
+
+    // Store current redirect URL if any
+    const redirectUrl = searchParamsHook.get("redirect");
+    if (redirectUrl) {
+      sessionStorage.setItem("redirectAfterLogin", redirectUrl);
+    }
+
+    // Redirect to backend OAuth endpoint
+    window.location.href = `${apiUrl}/api/v1/auth/${provider}`;
+  };
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -295,12 +322,30 @@ function RegisterForm() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <button type="button" className="btn btn-outline border-base-200 hover:bg-base-50 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23.7663 12.2759C23.7663 11.4597 23.6997 10.6725 23.5607 9.91406H12.2402V14.4323H18.7214C18.4329 15.9189 17.5358 17.1824 16.1837 18.0699V21.1345H20.063C22.3331 19.06 23.7663 15.9818 23.7663 12.2759Z" fill="#4285F4" /><path d="M12.24 24.0008C15.4764 24.0008 18.2057 22.9382 20.1944 21.1345L16.1835 18.0699C15.1039 18.7997 13.7533 19.206 12.24 19.206C9.09635 19.206 6.43577 17.1121 5.48398 14.2886H1.47266V17.361C3.49852 21.3259 7.64166 24.0008 12.24 24.0008Z" fill="#34A853" /><path d="M5.48375 14.2891C5.23769 13.5654 5.09919 12.793 5.09919 12.0005C5.09919 11.208 5.23769 10.4357 5.48375 9.71189V6.63945H1.47242C0.665977 8.24355 0.207031 10.068 0.207031 12.0005C0.207031 13.9329 0.665977 15.7574 1.47242 17.3615L5.48375 14.2891Z" fill="#FBBC05" /><path d="M12.24 4.79373C14.0041 4.79373 15.5866 5.39704 16.8378 6.57467L20.2662 3.14629C18.2017 1.22941 15.4725 0 12.24 0C7.64166 0 3.49852 2.67484 1.47266 6.63945L5.48398 9.71189C6.43577 6.88844 9.09635 4.79373 12.24 4.79373Z" fill="#EA4335" /></svg>
+              <button
+                type="button"
+                onClick={() => handleOAuthRegister("google")}
+                disabled={oauthLoading !== null || loading}
+                className="btn bg-white border border-base-200 hover:bg-base-100 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
+              >
+                {oauthLoading === "google" ? (
+                  <span className="loading loading-spinner loading-sm"></span>
+                ) : (
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23.7663 12.2759C23.7663 11.4597 23.6997 10.6725 23.5607 9.91406H12.2402V14.4323H18.7214C18.4329 15.9189 17.5358 17.1824 16.1837 18.0699V21.1345H20.063C22.3331 19.06 23.7663 15.9818 23.7663 12.2759Z" fill="#4285F4" /><path d="M12.24 24.0008C15.4764 24.0008 18.2057 22.9382 20.1944 21.1345L16.1835 18.0699C15.1039 18.7997 13.7533 19.206 12.24 19.206C9.09635 19.206 6.43577 17.1121 5.48398 14.2886H1.47266V17.361C3.49852 21.3259 7.64166 24.0008 12.24 24.0008Z" fill="#34A853" /><path d="M5.48375 14.2891C5.23769 13.5654 5.09919 12.793 5.09919 12.0005C5.09919 11.208 5.23769 10.4357 5.48375 9.71189V6.63945H1.47242C0.665977 8.24355 0.207031 10.068 0.207031 12.0005C0.207031 13.9329 0.665977 15.7574 1.47242 17.3615L5.48375 14.2891Z" fill="#FBBC05" /><path d="M12.24 4.79373C14.0041 4.79373 15.5866 5.39704 16.8378 6.57467L20.2662 3.14629C18.2017 1.22941 15.4725 0 12.24 0C7.64166 0 3.49852 2.67484 1.47266 6.63945L5.48398 9.71189C6.43577 6.88844 9.09635 4.79373 12.24 4.79373Z" fill="#EA4335" /></svg>
+                )}
                 Google
               </button>
-              <button type="button" className="btn btn-outline border-base-200 hover:bg-base-50 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content">
-                <svg className="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.791-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+              <button
+                type="button"
+                onClick={() => handleOAuthRegister("facebook")}
+                disabled={oauthLoading !== null || loading}
+                className="btn bg-white border border-base-200 hover:bg-base-100 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
+              >
+                {oauthLoading === "facebook" ? (
+                  <span className="loading loading-spinner loading-sm"></span>
+                ) : (
+                  <svg className="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.791-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+                )}
                 Facebook
               </button>
             </div>

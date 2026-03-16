@@ -143,10 +143,15 @@ export class AdminController {
     return this.adminService.deleteReview(id);
   }
 
-  // ─── Categories & Tags ───
+  // ─── Categories, Tags & Regions ───
   @Get("categories")
   listCategories() {
     return this.adminService.listCategories();
+  }
+
+  @Get("regions")
+  listRegions() {
+    return this.adminService.listRegions();
   }
 
   @Get("tags")

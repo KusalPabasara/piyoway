@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import {
   X, ImageIcon, MapPin, Star, Hotel, UtensilsCrossed,
   Sparkles, Info, Shield, Plus, Landmark, Phone, Navigation,
-  Zap, ChevronLeft, ChevronRight, Check,
+  Zap, ChevronLeft, ChevronRight, Check, Car,
   ExternalLink, ChevronDown, Bus, Train, Plane,
 } from 'lucide-react';
 import {
@@ -54,6 +54,13 @@ const TRANSPORT_TYPES = [
   { value: 'airport', label: 'Airport' },
 ];
 
+const TRANSPORT_MODE_OPTIONS = [
+  { key: 'PICKME', label: 'PickMe', icon: Car },
+  { key: 'UBER', label: 'Uber', icon: Car },
+  { key: 'LOCAL_BUS', label: 'Local Bus', icon: Bus },
+  { key: 'TRAIN', label: 'Train', icon: Train },
+] as const;
+
 const STAY_DINING_TYPES = [
   { value: 'hotel', label: 'Hotel' },
   { value: 'guest_house', label: 'Guest House' },
@@ -80,8 +87,91 @@ const EMPTY_FORM = {
   district: '', scams: '', duration: '', price: '', location: '',
   highlighted: false as boolean,
   highlights: '', tips: '', equipment: '', warnings: '',
-  transportNotes: '', challenges: '',
+  transportModes: [] as string[], transportNotes: '', challenges: '',
 };
+
+function Section({
+  title,
+  defaultOpen = false,
+  children,
+  count,
+  icon,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+  count?: number;
+  icon?: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="border border-black/[0.06] rounded-xl overflow-hidden bg-white">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-base-200/30 transition-colors"
+      >
+        <span className="flex items-center gap-2 text-[11px] font-bold text-base-content/60 uppercase tracking-wider">
+          {icon}
+          {title}
+          {count !== undefined && <span className="text-base-content/30 normal-case tracking-normal">({count})</span>}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-base-content/30 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="px-4 pb-4 pt-1 border-t border-black/[0.05]">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function parseTransportNotes(notes?: string | null) {
+  if (!notes) {
+    return { transportModes: [] as string[], transportNotes: '' };
+  }
+
+  const lines = notes.split('\n');
+  const transportLineIndex = lines.findIndex((line) => line.toLowerCase().startsWith('available transport:'));
+  const inlineText = transportLineIndex >= 0 ? lines[transportLineIndex].replace(/^available transport:\s*/i, '') : notes;
+  const source = inlineText.toLowerCase();
+  const transportModes = [
+    source.includes('pickme') ? 'PICKME' : null,
+    source.includes('uber') ? 'UBER' : null,
+    source.includes('local bus') || /\bbus\b/.test(source) ? 'LOCAL_BUS' : null,
+    source.includes('train') ? 'TRAIN' : null,
+  ].filter((value): value is string => Boolean(value));
+
+  const transportNotes = transportLineIndex >= 0
+    ? lines.filter((_, index) => index !== transportLineIndex).join('\n').trim()
+    : notes;
+
+  return { transportModes, transportNotes };
+}
+
+function buildTransportNotes(transportModes: string[], transportNotes: string) {
+  const labels = TRANSPORT_MODE_OPTIONS
+    .filter((option) => transportModes.includes(option.key))
+    .map((option) => option.label);
+  const parts = [
+    labels.length > 0 ? `Available transport: ${labels.join(', ')}` : '',
+    transportNotes.trim(),
+  ].filter(Boolean);
+
+  return parts.length > 0 ? parts.join('\n') : undefined;
+}
 
 export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: AdminPoiEditModalProps) {
   const isCreateMode = !poiId;
@@ -103,10 +193,61 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
     selected: Set<number>;
   } | null>(null);
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
+  const [newHighlight, setNewHighlight] = useState('');
+  const [newTip, setNewTip] = useState('');
+  const [newEquipment, setNewEquipment] = useState('');
+  const [newWarning, setNewWarning] = useState('');
+  const [newChallenge, setNewChallenge] = useState('');
+
+  const updateCommaList = (field: 'highlights' | 'tips' | 'equipment' | 'warnings' | 'challenges', nextItems: string[]) => {
+    updateField(field, nextItems.join(', '));
+  };
+
+  const getCommaList = (field: 'highlights' | 'tips' | 'equipment' | 'warnings' | 'challenges') =>
+    form[field].split(',').map((item) => item.trim()).filter(Boolean);
+
+  const addCommaListItem = (
+    field: 'highlights' | 'tips' | 'equipment' | 'warnings' | 'challenges',
+    value: string,
+    clear: (value: string) => void,
+  ) => {
+    if (!value.trim()) return;
+    updateCommaList(field, [...getCommaList(field), value.trim()]);
+    clear('');
+  };
+
+  const removeCommaListItem = (
+    field: 'highlights' | 'tips' | 'equipment' | 'warnings' | 'challenges',
+    index: number,
+  ) => {
+    updateCommaList(field, getCommaList(field).filter((_, itemIndex) => itemIndex !== index));
+  };
 
   // Reset step when modal opens
   useEffect(() => {
     if (isOpen) setStep(0);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+
+    const { body, documentElement } = document;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyPaddingRight = body.style.paddingRight;
+    const previousHtmlOverflow = documentElement.style.overflow;
+    const scrollbarWidth = window.innerWidth - documentElement.clientWidth;
+
+    body.style.overflow = 'hidden';
+    documentElement.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      body.style.overflow = previousBodyOverflow;
+      body.style.paddingRight = previousBodyPaddingRight;
+      documentElement.style.overflow = previousHtmlOverflow;
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -120,6 +261,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
         setTags(tgs);
         if (poiId) {
           const [poi, services] = await Promise.all([getAdminPoi(poiId), getPoiNearbyServices(poiId)]);
+          const parsedTransport = parseTransportNotes(poi.transportNotes);
           setForm({
             title: poi.title, description: poi.description || '',
             latitude: poi.lat?.toString() || '', longitude: poi.lng?.toString() || '',
@@ -134,7 +276,9 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             location: poi.location || '', highlighted: poi.highlighted || false,
             highlights: poi.highlights?.join(', ') || '', tips: poi.tips?.join(', ') || '',
             equipment: poi.equipment?.join(', ') || '', warnings: poi.warnings?.join(', ') || '',
-            transportNotes: poi.transportNotes || '', challenges: poi.challenges?.join(', ') || '',
+            transportModes: parsedTransport.transportModes,
+            transportNotes: parsedTransport.transportNotes,
+            challenges: poi.challenges?.join(', ') || '',
           });
           setFormStaysDining([
             ...((poi.hotels as any[])?.map((h: any) => ({ name: h.name || '', type: 'hotel', price: h.price || '', rating: h.rating?.toString() || '', image: h.image || '', cuisine: '' })) || []),
@@ -158,7 +302,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       }
     };
     loadData();
-  }, [isOpen, poiId]);
+  }, [isOpen, poiId, onClose]);
 
   const handleSave = async () => {
     if (!form.title.trim()) { setErrorMsg('Title is required'); setStep(0); return; }
@@ -183,7 +327,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
         location: form.location || undefined, highlighted: form.highlighted,
         highlights: splitList(form.highlights), tips: splitList(form.tips),
         equipment: splitList(form.equipment), warnings: splitList(form.warnings),
-        transportNotes: form.transportNotes || undefined,
+        transportNotes: buildTransportNotes(form.transportModes, form.transportNotes),
         challenges: splitList(form.challenges),
         hotels: formStaysDining.filter(h => h.name && ['hotel', 'guest_house', 'hostel'].includes(h.type)).map(h => ({ name: h.name, price: h.price, rating: h.rating ? parseFloat(h.rating) : 0, image: h.image })),
         restaurants: formStaysDining.filter(r => r.name && ['restaurant', 'cafe'].includes(r.type)).map(r => ({ name: r.name, cuisine: r.cuisine, rating: r.rating ? parseFloat(r.rating) : 0 })),
@@ -209,6 +353,14 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
 
   const updateField = (field: string, value: any) => setForm(prev => ({ ...prev, [field]: value }));
   const hasCoords = !!(parseFloat(form.latitude) && parseFloat(form.longitude));
+  const toggleTransportMode = (mode: string) => {
+    setForm(prev => ({
+      ...prev,
+      transportModes: prev.transportModes.includes(mode)
+        ? prev.transportModes.filter((item) => item !== mode)
+        : [...prev.transportModes, mode],
+    }));
+  };
 
   const toggleCard = (key: string) => {
     setExpandedCards(prev => {
@@ -297,6 +449,59 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
   };
 
   if (typeof document === 'undefined') return null;
+
+  const renderListInput = (
+    field: 'highlights' | 'tips' | 'equipment' | 'warnings' | 'challenges',
+    inputValue: string,
+    setInputValue: (value: string) => void,
+    placeholder: string,
+  ) => {
+    const items = getCommaList(field);
+
+    return (
+      <div className="space-y-1.5 pt-1">
+        {items.length > 0 && (
+          <div className="space-y-1">
+            {items.map((item, idx) => (
+              <div key={`${field}-${idx}`} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-base-200/40 border border-black/[0.05] group/item">
+                <span className="text-[10px] font-bold text-base-content/25 w-4 shrink-0">{idx + 1}.</span>
+                <span className="flex-1 text-sm text-base-content/70 truncate">{item}</span>
+                <button
+                  type="button"
+                  onClick={() => removeCommaListItem(field, idx)}
+                  className="text-base-content/20 hover:text-red-500 transition-colors shrink-0 opacity-0 group-hover/item:opacity-100"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <input
+            type="text"
+            className={inputClass}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder={placeholder}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addCommaListItem(field, inputValue, setInputValue);
+              }
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => addCommaListItem(field, inputValue, setInputValue)}
+            className="shrink-0 w-10 h-10 rounded-xl border border-black/[0.08] bg-white text-base-content/40 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary transition-all"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   // ─── Step content renderers ────────────────────────────────
 
@@ -394,93 +599,111 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
 
   const renderStep1 = () => (
     <div className="space-y-4">
-      {/* Subtitle */}
-      <div>
-        <label className={labelClass}>Subtitle</label>
-        <input type="text" className={inputClass} value={form.subtitle} onChange={(e) => updateField('subtitle', e.target.value)} placeholder="e.g. Ancient Wonder" />
-      </div>
-      {/* Full Description */}
-      <div>
-        <label className={labelClass}>Full Description</label>
-        <textarea className={`${inputClass} resize-none`} rows={4} value={form.description} onChange={(e) => updateField('description', e.target.value)} placeholder="Detailed description of this place..." />
-      </div>
-      {/* Best Time */}
-      <div>
-        <label className={labelClass}>Best Time to Visit</label>
-        <input type="text" className={inputClass} value={form.bestTime} onChange={(e) => updateField('bestTime', e.target.value)} placeholder="e.g. Morning, Dec - Apr" />
-      </div>
-
-      {/* Tags */}
-      <div>
-        <label className={labelClass}>Tags (comma-separated)</label>
-        <input type="text" className={inputClass} placeholder="beach, nature, historic" value={form.tagNames} onChange={(e) => updateField('tagNames', e.target.value)} />
-        {tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {tags.map((t) => (
-              <button key={t.id} type="button" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/[0.05] text-primary/70 text-[11px] font-medium hover:bg-primary/[0.12] hover:text-primary transition-all" onClick={() => {
-                const current = form.tagNames.split(',').map((s) => s.trim()).filter(Boolean);
-                if (!current.includes(t.name)) updateField('tagNames', [...current, t.name].join(', '));
-              }}>
-                + {t.name}
-              </button>
-            ))}
+      <Section title="Content Details" defaultOpen icon={<Sparkles className="w-3.5 h-3.5" />}>
+        <div className="space-y-3 pt-1">
+          <div>
+            <label className={labelClass}>Subtitle</label>
+            <input type="text" className={inputClass} value={form.subtitle} onChange={(e) => updateField('subtitle', e.target.value)} placeholder="e.g. Ancient Wonder" />
           </div>
-        )}
-      </div>
-
-      {/* Divider */}
-      <div className="border-t border-black/[0.04] pt-4">
-        <p className="text-[11px] font-semibold text-base-content/40 uppercase tracking-wider mb-3 flex items-center gap-2">
-          <Shield className="w-3.5 h-3.5" /> Visitor Information
-        </p>
-      </div>
-
-      {/* Highlights + Tips */}
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className={labelClass}>Highlights</label>
-          <input type="text" className={inputClass} value={form.highlights} onChange={(e) => updateField('highlights', e.target.value)} placeholder="item1, item2" />
+          <div>
+            <label className={labelClass}>Full Description</label>
+            <textarea className={`${inputClass} resize-none`} rows={4} value={form.description} onChange={(e) => updateField('description', e.target.value)} placeholder="Detailed description of this place..." />
+          </div>
+          <div>
+            <label className={labelClass}>Best Time to Visit</label>
+            <input type="text" className={inputClass} value={form.bestTime} onChange={(e) => updateField('bestTime', e.target.value)} placeholder="e.g. Morning, Dec - Apr" />
+          </div>
+          <div>
+            <label className={labelClass}>Tags (comma-separated)</label>
+            <input type="text" className={inputClass} placeholder="beach, nature, historic" value={form.tagNames} onChange={(e) => updateField('tagNames', e.target.value)} />
+            {tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {tags.map((t) => (
+                  <button key={t.id} type="button" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/[0.05] text-primary/70 text-[11px] font-medium hover:bg-primary/[0.12] hover:text-primary transition-all" onClick={() => {
+                    const current = form.tagNames.split(',').map((s) => s.trim()).filter(Boolean);
+                    if (!current.includes(t.name)) updateField('tagNames', [...current, t.name].join(', '));
+                  }}>
+                    + {t.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-        <div>
-          <label className={labelClass}>Tips</label>
-          <input type="text" className={inputClass} value={form.tips} onChange={(e) => updateField('tips', e.target.value)} placeholder="tip1, tip2" />
-        </div>
-      </div>
-      {/* Equipment + Warnings */}
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className={labelClass}>What to Carry</label>
-          <input type="text" className={inputClass} value={form.equipment} onChange={(e) => updateField('equipment', e.target.value)} placeholder="sunscreen, water" />
-        </div>
-        <div>
-          <label className={labelClass}>Warnings</label>
-          <input type="text" className={inputClass} value={form.warnings} onChange={(e) => updateField('warnings', e.target.value)} placeholder="warning1, warning2" />
-        </div>
-      </div>
-      {/* Scams */}
-      <div>
-        <label className={labelClass}>Scams / Watch Out</label>
-        <textarea className={`${inputClass} resize-none`} rows={2} value={form.scams} onChange={(e) => updateField('scams', e.target.value)} placeholder="Common scams to watch for..." />
-      </div>
+      </Section>
 
-      {/* Divider */}
-      <div className="border-t border-black/[0.04] pt-4">
-        <p className="text-[11px] font-semibold text-base-content/40 uppercase tracking-wider mb-3 flex items-center gap-2">
-          <Bus className="w-3.5 h-3.5" /> Transport &amp; Challenges
-        </p>
-      </div>
+      <Section title="Highlights" count={getCommaList('highlights').length} icon={<Sparkles className="w-3.5 h-3.5" />}>
+        {renderListInput('highlights', newHighlight, setNewHighlight, 'Add a highlight...')}
+      </Section>
 
-      {/* Transport Notes */}
-      <div>
-        <label className={labelClass}>Transport / Getting There</label>
-        <textarea className={`${inputClass} resize-none`} rows={3} value={form.transportNotes} onChange={(e) => updateField('transportNotes', e.target.value)} placeholder="e.g. PickMe and Uber available. Tuk-tuks at entrance. Nearest bus from Galle..." />
-      </div>
+      <Section title="Tips" count={getCommaList('tips').length} icon={<Info className="w-3.5 h-3.5" />}>
+        {renderListInput('tips', newTip, setNewTip, 'Add a visitor tip...')}
+      </Section>
 
-      {/* Challenges */}
-      <div>
-        <label className={labelClass}>Challenges (comma-separated)</label>
-        <input type="text" className={inputClass} value={form.challenges} onChange={(e) => updateField('challenges', e.target.value)} placeholder="No phone signal, Unpaved road, Floods in monsoon" />
-      </div>
+      <Section title="What to Carry" count={getCommaList('equipment').length} icon={<Shield className="w-3.5 h-3.5" />}>
+        {renderListInput('equipment', newEquipment, setNewEquipment, 'Add an item visitors should carry...')}
+      </Section>
+
+      <Section title="Warnings" count={getCommaList('warnings').length} icon={<Shield className="w-3.5 h-3.5" />}>
+        {renderListInput('warnings', newWarning, setNewWarning, 'Add a warning...')}
+      </Section>
+
+      <Section title="Scams / Watch Out" icon={<Shield className="w-3.5 h-3.5" />}>
+        <div className="pt-1">
+          <textarea className={`${inputClass} resize-none`} rows={2} value={form.scams} onChange={(e) => updateField('scams', e.target.value)} placeholder="Common scams to watch for..." />
+        </div>
+      </Section>
+
+      <Section title="Transport & Challenges" defaultOpen icon={<Bus className="w-3.5 h-3.5" />}>
+        <div className="space-y-4 pt-1">
+          <div>
+            <label className={labelClass}>Transport Availability</label>
+            <div className="grid grid-cols-2 gap-2">
+              {TRANSPORT_MODE_OPTIONS.map((option) => {
+                const active = form.transportModes.includes(option.key);
+                return (
+                  <label
+                    key={option.key}
+                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${
+                      active ? 'bg-green-50 border-green-200/60' : 'bg-white border-black/[0.08]'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all ${
+                      active ? 'bg-green-500 border-green-500' : 'border-base-content/20'
+                    }`}>
+                      {active && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
+                    <input
+                      type="checkbox"
+                      className="hidden"
+                      checked={active}
+                      onChange={() => toggleTransportMode(option.key)}
+                    />
+                    <option.icon className={`w-3.5 h-3.5 ${active ? 'text-green-600' : 'text-base-content/35'}`} />
+                    <span className={`text-xs font-semibold ${active ? 'text-green-700' : 'text-base-content/50'}`}>{option.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Transport Notes</label>
+            <textarea
+              className={`${inputClass} resize-none`}
+              rows={3}
+              value={form.transportNotes}
+              onChange={(e) => updateField('transportNotes', e.target.value)}
+              placeholder="Add extra transport details, meeting points, nearest stop, or arrival advice..."
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>Challenges</label>
+            {renderListInput('challenges', newChallenge, setNewChallenge, 'Add a travel challenge...')}
+          </div>
+        </div>
+      </Section>
     </div>
   );
 
@@ -808,66 +1031,60 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
             className="fixed inset-0 z-[201] flex items-center justify-center p-4 pointer-events-none"
           >
             <div
-              className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl h-[85vh] flex flex-col pointer-events-auto"
+              className="relative w-full max-w-2xl bg-base-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col pointer-events-auto"
+              style={{ height: '82vh', maxHeight: '82vh' }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
-              <div className="flex items-center gap-3 px-6 py-4 border-b border-black/[0.06] shrink-0">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/[0.08]">
-                  {isCreateMode ? <Plus className="w-5 h-5 text-primary" /> : <Sparkles className="w-5 h-5 text-primary" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-[15px] font-bold text-base-content truncate">
+              <div className="flex items-center justify-between px-6 py-3.5 bg-base-100 border-b border-base-300/40 shrink-0">
+                <div>
+                  <h2 className="text-sm font-bold text-base-content">
                     {loading ? 'Loading...' : isCreateMode ? 'Add New Place' : (form.title || 'Edit Place')}
-                  </h3>
-                  <p className="text-[11px] text-base-content/40">
-                    Step {step + 1} of {STEPS.length} — {STEPS[step].label}
+                  </h2>
+                  <p className="text-[10px] text-base-content/40 mt-0.5">
+                    Step {step + 1} of {STEPS.length}
                   </p>
                 </div>
-                <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-base-content/30 hover:bg-base-200/60 hover:text-base-content/60 transition-all">
-                  <X className="w-5 h-5" />
+                <button onClick={onClose} className="w-7 h-7 rounded-lg bg-base-200/80 flex items-center justify-center hover:bg-base-300 transition-colors">
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {/* Step indicator */}
               {!loading && (
-                <div className="px-6 pt-4 pb-2 shrink-0">
-                  <div className="flex items-center gap-1">
+                <div className="px-6 py-2.5 bg-base-100/80 border-b border-base-300/30 shrink-0">
+                  <div className="flex gap-0.5">
                     {STEPS.map((s, idx) => {
-                      const StepIcon = s.icon;
+                      const isDone = idx < step;
                       const isActive = idx === step;
-                      const isCompleted = idx < step;
                       return (
                         <button
                           key={s.id}
                           type="button"
                           onClick={() => setStep(idx)}
-                          className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all
-                            ${isActive
-                              ? 'bg-primary/[0.08] text-primary ring-1 ring-primary/20'
-                              : isCompleted
-                                ? 'bg-primary/[0.05] text-primary/70 hover:bg-primary/[0.1]'
-                                : 'bg-base-100 text-base-content/40 hover:bg-base-200/60 hover:text-base-content/60'
-                            }`}
-                        >
-                          <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0
-                            ${isActive
+                          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[11px] font-bold transition-all ${
+                            isActive
                               ? 'bg-primary text-white'
-                              : isCompleted
-                                ? 'bg-primary/70 text-white'
-                                : 'bg-base-content/10 text-base-content/30'
-                            }`}
-                          >
-                            {isCompleted ? <Check className="w-3 h-3" /> : <StepIcon className="w-3 h-3" />}
-                          </div>
-                          <span className="hidden sm:inline">{s.label}</span>
+                              : isDone
+                                ? 'text-primary/60 hover:bg-primary/5'
+                                : 'text-base-content/30 hover:text-base-content/50 hover:bg-base-200/60'
+                          }`}
+                        >
+                          {isDone && <Check className="w-3 h-3" />}
+                          <span>{s.label}</span>
                         </button>
                       );
                     })}
+                  </div>
+                  <div className="h-0.5 bg-base-300/30 rounded-full mt-1.5 overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-300"
+                      style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+                    />
                   </div>
                 </div>
               )}
