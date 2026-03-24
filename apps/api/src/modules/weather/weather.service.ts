@@ -22,6 +22,18 @@ export type WeatherResponse = {
     windKph: number;
     uv: number;
     lastUpdated: string;
+    isDay: boolean;
+  };
+  forecast: {
+    days: {
+      date: string;
+      maxTempC: number;
+      minTempC: number;
+      conditionText: string;
+      conditionIcon: string;
+      chanceOfRain: number;
+      chanceOfSnow: number;
+    }[];
   };
   attribution: string;
   cached: boolean;
@@ -31,8 +43,9 @@ export type WeatherResponse = {
 export class WeatherService {
   constructor(@Inject(CACHE_MANAGER) private readonly cache: Cache) {}
 
-  async getCurrentWeather(lat: number, lng: number): Promise<WeatherResponse> {
-    const cacheKey = `weather:${lat.toFixed(4)}:${lng.toFixed(4)}`;
+  async getCurrentWeather(lat: number, lng: number, days = 3): Promise<WeatherResponse> {
+    const normalizedDays = Math.min(Math.max(days, 1), 3);
+    const cacheKey = `weather:${lat.toFixed(4)}:${lng.toFixed(4)}:${normalizedDays}`;
     const cached = await this.cache.get<WeatherResponse>(cacheKey);
     if (cached) {
       return { ...cached, cached: true };
@@ -43,10 +56,12 @@ export class WeatherService {
       throw new ServiceUnavailableException("Weather service is not configured");
     }
 
-    const url = new URL("https://api.weatherapi.com/v1/current.json");
+    const url = new URL("https://api.weatherapi.com/v1/forecast.json");
     url.searchParams.set("key", apiKey);
     url.searchParams.set("q", `${lat},${lng}`);
     url.searchParams.set("aqi", "no");
+    url.searchParams.set("alerts", "no");
+    url.searchParams.set("days", normalizedDays.toString());
 
     const response = await fetch(url.toString());
     if (!response.ok) {
@@ -75,6 +90,22 @@ export class WeatherService {
         windKph: payload.current?.wind_kph ?? 0,
         uv: payload.current?.uv ?? 0,
         lastUpdated: payload.current?.last_updated ?? "",
+        isDay: payload.current?.is_day === 1,
+      },
+      forecast: {
+        days: (payload.forecast?.forecastday ?? []).map((day: any) => {
+          const dayIconPath = day?.day?.condition?.icon ?? "";
+          const dayIconUrl = dayIconPath.startsWith("//") ? `https:${dayIconPath}` : dayIconPath;
+          return {
+            date: day?.date ?? "",
+            maxTempC: day?.day?.maxtemp_c ?? 0,
+            minTempC: day?.day?.mintemp_c ?? 0,
+            conditionText: day?.day?.condition?.text ?? "",
+            conditionIcon: dayIconUrl,
+            chanceOfRain: Number(day?.day?.daily_chance_of_rain ?? 0),
+            chanceOfSnow: Number(day?.day?.daily_chance_of_snow ?? 0),
+          };
+        }),
       },
       attribution: "Weather data by WeatherAPI.com",
       cached: false,

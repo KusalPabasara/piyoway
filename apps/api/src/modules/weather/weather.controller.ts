@@ -8,6 +8,6 @@ export class WeatherController {
 
   @Get()
   async getWeather(@Query() query: WeatherQueryDto) {
-    return this.weatherService.getCurrentWeather(query.lat, query.lng);
+    return this.weatherService.getCurrentWeather(query.lat, query.lng, query.days);
   }
 }
