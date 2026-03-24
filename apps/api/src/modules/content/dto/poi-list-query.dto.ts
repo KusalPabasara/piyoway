@@ -8,5 +8,9 @@ export class PoiListQueryDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsString()
+  district?: string;
+
+  @IsOptional()
+  @IsString()
   q?: string;
 }
