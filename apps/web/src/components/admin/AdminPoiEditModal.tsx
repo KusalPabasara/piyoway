@@ -8,7 +8,7 @@ import {
   X, ImageIcon, MapPin, Star, Hotel, UtensilsCrossed,
   Sparkles, Info, Shield, Plus, Landmark, Phone, Navigation,
   Zap, ChevronLeft, ChevronRight, Check, Car,
-  ExternalLink, ChevronDown, Bus, Train, Plane,
+  ExternalLink, ChevronDown, Bus, Train, Plane, ShoppingBag,
 } from 'lucide-react';
 import {
   getAdminPoi, updateAdminPoi, createAdminPoi,
@@ -17,7 +17,7 @@ import {
   updateNearbyService, deleteNearbyService,
 } from '../../services/admin.service';
 import {
-  fetchNearbyServices, fetchNearbyStaysDining, fetchNearbyTransport,
+  fetchNearbyServices, fetchNearbyStaysDining, fetchNearbyTransport, fetchNearbyShopping,
   type NearbyResult, type StayDiningResult,
 } from '../../services/overpass.service';
 
@@ -45,6 +45,9 @@ const SERVICE_TYPES = [
   { value: 'pharmacy', label: 'Pharmacy' },
   { value: 'atm', label: 'ATM' },
   { value: 'fire_station', label: 'Fire Station' },
+];
+
+const SHOPPING_TYPES = [
   { value: 'shopping_mall', label: 'Shopping Mall' },
   { value: 'market', label: 'Market' },
   { value: 'souvenir', label: 'Souvenir Shop' },
@@ -189,11 +192,12 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formStaysDining, setFormStaysDining] = useState<{ name: string; type: string; price: string; rating: string; image: string; cuisine: string }[]>([]);
   const [nearbyServices, setNearbyServices] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
+  const [nearbyShopping, setNearbyShopping] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
   const [transportHubs, setTransportHubs] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [autoFilling, setAutoFilling] = useState<'services' | 'staysdining' | 'transport' | null>(null);
+  const [autoFilling, setAutoFilling] = useState<'services' | 'shopping' | 'staysdining' | 'transport' | null>(null);
   const [picker, setPicker] = useState<{
-    type: 'services' | 'staysdining' | 'transport';
+    type: 'services' | 'shopping' | 'staysdining' | 'transport';
     items: any[];
     selected: Set<number>;
   } | null>(null);
@@ -291,12 +295,15 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
           ]);
           const allServices = (services || []).map((s: any) => ({ id: s.id, type: s.type || '', name: s.name || '', phone: s.phone || '', distance: s.distance || '', address: s.address || '', lat: s.lat?.toString() || '', lng: s.lng?.toString() || '' }));
           const transportTypes = ['bus_station', 'train_station', 'taxi_stand', 'airport'];
-          setNearbyServices(allServices.filter((s: any) => !transportTypes.includes(s.type)));
+          const shoppingTypes = SHOPPING_TYPES.map((t) => t.value);
+          setNearbyServices(allServices.filter((s: any) => !transportTypes.includes(s.type) && !shoppingTypes.includes(s.type)));
+          setNearbyShopping(allServices.filter((s: any) => shoppingTypes.includes(s.type)));
           setTransportHubs(allServices.filter((s: any) => transportTypes.includes(s.type)));
         } else {
           setForm({ ...EMPTY_FORM });
           setFormStaysDining([]);
           setNearbyServices([]);
+          setNearbyShopping([]);
           setTransportHubs([]);
         }
       } catch (err: any) {
@@ -341,7 +348,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       if (isCreateMode) { const created = await createAdminPoi(payload); savedPoiId = created.id; }
       else { await updateAdminPoi(poiId, payload); }
       if (savedPoiId) {
-        const allNearby = [...nearbyServices, ...transportHubs];
+        const allNearby = [...nearbyServices, ...nearbyShopping, ...transportHubs];
         for (const s of allNearby.filter(s => s._deleted && s.id)) await deleteNearbyService(s.id!);
         for (const s of allNearby.filter(s => s._new && !s._deleted && s.name)) {
           await createPoiNearbyService(savedPoiId, { type: s.type, name: s.name, phone: s.phone || undefined, distance: s.distance || undefined, address: s.address || undefined, lat: s.lat ? parseFloat(s.lat) : undefined, lng: s.lng ? parseFloat(s.lng) : undefined });
@@ -381,9 +388,23 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
     setErrorMsg(null);
     try {
       const results = await fetchNearbyServices(parseFloat(form.latitude), parseFloat(form.longitude));
-      if (results.length === 0) { setErrorMsg('No nearby services found in this area'); return; }
-      setPicker({ type: 'services', items: results, selected: new Set(results.map((_, i) => i)) });
+      const serviceTypes = new Set(SERVICE_TYPES.map((t) => t.value));
+      const filtered = results.filter((r) => serviceTypes.has(r.type));
+      if (filtered.length === 0) { setErrorMsg('No nearby services found in this area'); return; }
+      setPicker({ type: 'services', items: filtered, selected: new Set(filtered.map((_, i) => i)) });
     } catch { setErrorMsg('Failed to fetch nearby services. Try again.'); }
+    finally { setAutoFilling(null); }
+  };
+
+  const handleAutoFillShopping = async () => {
+    if (!hasCoords) { setErrorMsg('Set location coordinates first (go to Location step)'); return; }
+    setAutoFilling('shopping');
+    setErrorMsg(null);
+    try {
+      const results = await fetchNearbyShopping(parseFloat(form.latitude), parseFloat(form.longitude));
+      if (results.length === 0) { setErrorMsg('No nearby shopping places found in this area'); return; }
+      setPicker({ type: 'shopping', items: results, selected: new Set(results.map((_, i) => i)) });
+    } catch { setErrorMsg('Failed to fetch nearby shopping places. Try again.'); }
     finally { setAutoFilling(null); }
   };
 
@@ -427,6 +448,12 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
         address: r.address, lat: r.lat, lng: r.lng, _new: true as const,
       }));
       setNearbyServices(prev => [...prev.filter(s => !s._new), ...newServices]);
+    } else if (picker.type === 'shopping') {
+      const newShopping = (selectedItems as NearbyResult[]).map(r => ({
+        type: r.type, name: r.name, phone: r.phone, distance: r.distance,
+        address: r.address, lat: r.lat, lng: r.lng, _new: true as const,
+      }));
+      setNearbyShopping(prev => [...prev.filter(s => !s._new), ...newShopping]);
     } else if (picker.type === 'transport') {
       const newTransport = (selectedItems as NearbyResult[]).map(r => ({
         type: r.type, name: r.name, phone: r.phone, distance: r.distance,
@@ -919,6 +946,97 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       {/* Divider */}
       <div className="border-t border-black/[0.06]" />
 
+      {/* Nearby Shopping */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <ShoppingBag className="w-4 h-4 text-primary/70" />
+          <span className="text-[13px] font-semibold text-base-content">Nearby Shopping ({nearbyShopping.filter(s => !s._deleted).length})</span>
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillShopping} disabled={autoFilling !== null || !hasCoords}>
+          {autoFilling === 'shopping' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
+          <span className="truncate">{autoFilling === 'shopping' ? 'Fetching nearby shopping...' : 'Auto-fill Shopping from OpenStreetMap'}</span>
+        </button>
+        {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
+        <div className="mt-3">
+          {nearbyShopping.filter(s => !s._deleted).map((svc, idx) => {
+            const realIdx = nearbyShopping.indexOf(svc);
+            const cardKey = `shop-${svc.id || idx}`;
+            const isExpanded = expandedCards.has(cardKey);
+            const typeLabel = SHOPPING_TYPES.find(t => t.value === svc.type)?.label || svc.type;
+            return (
+              <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+                <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
+                  <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  <div className="flex-1 min-w-0 flex items-center gap-2">
+                    <Landmark className="w-3 h-3 text-base-content/30 shrink-0" />
+                    <span className="text-sm font-medium text-base-content truncate">{svc.name || 'Untitled Place'}</span>
+                    {typeLabel && <span className="text-[10px] text-green-600/60 bg-green-500/[0.08] font-medium px-1.5 py-0.5 rounded shrink-0">{typeLabel}</span>}
+                    {svc.distance && <span className="text-[10px] text-base-content/40 shrink-0">{svc.distance}</span>}
+                  </div>
+                  <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => {
+                    e.stopPropagation();
+                    const updated = [...nearbyShopping];
+                    if (svc.id) { updated[realIdx] = { ...updated[realIdx], _deleted: true }; }
+                    else { updated.splice(realIdx, 1); }
+                    setNearbyShopping(updated);
+                  }}>Remove</span>
+                </button>
+                {isExpanded && (
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Type</label>
+                        <select className={`${inputClass} cursor-pointer`} value={svc.type} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], type: e.target.value }; setNearbyShopping(u); }}>
+                          <option value="">Select type...</option>
+                          {SHOPPING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelClass}>Name *</label>
+                        <input type="text" className={inputClass} value={svc.name} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], name: e.target.value }; setNearbyShopping(u); }} placeholder="e.g. Laksala Gift Shop" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Phone</label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-base-content/30" />
+                          <input type="text" className={`${inputClass} pl-8`} value={svc.phone} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], phone: e.target.value }; setNearbyShopping(u); }} placeholder="+94 91 2234567" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={labelClass}>Distance</label>
+                        <input type="text" className={`${inputClass} pl-8`} value={svc.distance} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], distance: e.target.value }; setNearbyShopping(u); }} placeholder="2.5 km" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Address</label>
+                      <input type="text" className={inputClass} value={svc.address} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setNearbyShopping(u); }} placeholder="123 Main Street, Galle" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelClass}>Latitude</label>
+                        <input type="number" step="any" className={inputClass} value={svc.lat} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setNearbyShopping(u); }} placeholder="6.0535" />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Longitude</label>
+                        <input type="number" step="any" className={inputClass} value={svc.lng} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setNearbyShopping(u); }} placeholder="80.2210" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyShopping([...nearbyShopping, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
+          + Add Shopping Place
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-black/[0.06]" />
+
       {/* Transport Hubs — own section with own list */}
       <div>
         <div className="flex items-center gap-2 mb-3">
@@ -1106,7 +1224,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                     <div className="flex items-center justify-between mb-4">
                       <div>
                         <h4 className="text-sm font-semibold text-base-content">
-                          Select {picker.type === 'services' ? 'Nearby Services' : picker.type === 'staysdining' ? 'Hotels & Restaurants' : 'Transport Hubs'}
+                          Select {picker.type === 'services' ? 'Nearby Services' : picker.type === 'shopping' ? 'Shopping Places' : picker.type === 'staysdining' ? 'Hotels & Restaurants' : 'Transport Hubs'}
                         </h4>
                         <p className="text-[11px] text-base-content/40 mt-0.5">
                           {picker.selected.size} of {picker.items.length} selected
@@ -1147,9 +1265,9 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                                 {/* Name + type badge */}
                                 <div className="flex items-center gap-2">
                                   <span className="text-sm font-medium text-base-content truncate">{item.name}</span>
-                                  {(picker.type === 'services' || picker.type === 'transport') && (
+                                  {(picker.type === 'services' || picker.type === 'shopping' || picker.type === 'transport') && (
                                     <span className="text-[10px] font-medium text-base-content/40 bg-base-content/[0.06] px-1.5 py-0.5 rounded shrink-0">
-                                      {SERVICE_TYPES.find(t => t.value === item.type)?.label || TRANSPORT_TYPES.find(t => t.value === item.type)?.label || item.type}
+                                      {SERVICE_TYPES.find(t => t.value === item.type)?.label || SHOPPING_TYPES.find(t => t.value === item.type)?.label || TRANSPORT_TYPES.find(t => t.value === item.type)?.label || item.type}
                                     </span>
                                   )}
                                   {picker.type === 'staysdining' && (
