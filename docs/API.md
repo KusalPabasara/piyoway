@@ -22,6 +22,7 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/tips?page=&limit=`
 - `GET /api/v1/regions/:slug/foods?page=&limit=`
 - `GET /api/v1/regions/:slug/events?page=&limit=`
+- `GET /api/v1/weather?lat=&lng=`
 - `GET /api/v1/discover?category=`
 - `GET /api/v1/discover/:id`
 

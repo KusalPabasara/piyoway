@@ -22,7 +22,12 @@ export type NearbyServiceType =
     | 'bus_station'
     | 'train_station'
     | 'taxi_stand'
-    | 'airport';
+    | 'airport'
+    | 'shopping_mall'
+    | 'market'
+    | 'souvenir'
+    | 'handicraft'
+    | 'tea_spice_shop';
 
 export interface NearbyService {
     type: NearbyServiceType;

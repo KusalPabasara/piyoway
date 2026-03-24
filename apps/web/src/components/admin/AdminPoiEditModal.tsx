@@ -45,6 +45,11 @@ const SERVICE_TYPES = [
   { value: 'pharmacy', label: 'Pharmacy' },
   { value: 'atm', label: 'ATM' },
   { value: 'fire_station', label: 'Fire Station' },
+  { value: 'shopping_mall', label: 'Shopping Mall' },
+  { value: 'market', label: 'Market' },
+  { value: 'souvenir', label: 'Souvenir Shop' },
+  { value: 'handicraft', label: 'Handicraft Shop' },
+  { value: 'tea_spice_shop', label: 'Tea & Spice Shop' },
 ];
 
 const TRANSPORT_TYPES = [
