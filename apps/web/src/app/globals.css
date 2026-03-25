@@ -116,6 +116,27 @@ body {
   color: hsl(var(--bc) / 0.82);
 }
 
+/* Mobile landing page shell */
+.mobile-landing-shell {
+  background: hsl(var(--b2) / 0.35);
+}
+
+[data-theme='sltour-dark'] .mobile-landing-shell {
+  background:
+    radial-gradient(1200px 500px at 50% -180px, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(900px 420px at 100% 12%, rgba(56, 189, 248, 0.07), transparent 62%),
+    hsl(214 34% 10%);
+}
+
+[data-theme='sltour-dark'] .mobile-landing-header {
+  background: rgba(12, 22, 38, 0.84) !important;
+  border-bottom-color: rgba(120, 146, 175, 0.24) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-landing-divider {
+  background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent) !important;
+}
+
 [data-theme='sltour-dark'] .planner-footer-nav {
   background: rgba(10, 18, 30, 0.9);
   border-color: rgba(120, 146, 175, 0.32);
@@ -180,6 +201,27 @@ body {
 }
 
 [data-theme='sltour-dark'] .landing-cta-btn:hover {
+  background: hsl(30 68% 42%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-hero-card {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 24px 40px -24px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .mobile-hero-badge {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border-color: rgba(148, 163, 184, 0.34) !important;
+  color: hsl(210 20% 96%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-hero-cta {
+  background: hsl(30 70% 47%) !important;
+  color: hsl(210 22% 98%) !important;
+  box-shadow: 0 12px 24px -14px rgba(249, 115, 22, 0.65);
+}
+
+[data-theme='sltour-dark'] .mobile-hero-cta:hover {
   background: hsl(30 68% 42%) !important;
 }
 
