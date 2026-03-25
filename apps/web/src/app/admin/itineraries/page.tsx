@@ -63,7 +63,7 @@ export default function AdminItinerariesPage() {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-itineraries-page">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -78,7 +78,7 @@ export default function AdminItinerariesPage() {
       )}
 
       {/* Table */}
-      <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+      <div className="admin-itineraries-table-shell rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -112,7 +112,7 @@ export default function AdminItinerariesPage() {
                   const style = STATUS_STYLES[it.status] || STATUS_STYLES.DRAFT;
                   const avatarColor = AVATAR_COLORS[hashEmail(it.user.email) % AVATAR_COLORS.length];
                   return (
-                    <tr key={it.id} className={`hover:bg-primary/[0.015] transition-colors ${i < itineraries.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
+                    <tr key={it.id} className={`admin-itineraries-row hover:bg-primary/[0.015] transition-colors ${i < itineraries.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
                       <td className="px-6 py-3.5">
                         <div>
                           <p className="text-[13px] font-semibold text-base-content">{it.title || 'Untitled Trip'}</p>
@@ -131,16 +131,16 @@ export default function AdminItinerariesPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${style.bg} ${style.text}`}>
+                        <span className={`admin-itineraries-status inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${style.bg} ${style.text}`}>
                           <span className={`w-1 h-1 rounded-full ${style.dot}`} />
                           {it.status}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-center hidden sm:table-cell">
-                        <span className="inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-full bg-primary/[0.06] text-primary text-[11px] font-bold">{it.totalDays}</span>
+                        <span className="admin-itineraries-days-pill inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-full bg-primary/[0.06] text-primary text-[11px] font-bold">{it.totalDays}</span>
                       </td>
                       <td className="px-4 py-3.5 text-center hidden sm:table-cell">
-                        <span className="inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-full bg-secondary/[0.08] text-secondary text-[11px] font-bold">{it.travelersCount}</span>
+                        <span className="admin-itineraries-travelers-pill inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-full bg-secondary/[0.08] text-secondary text-[11px] font-bold">{it.travelersCount}</span>
                       </td>
                       <td className="px-4 py-3.5 text-right hidden md:table-cell">
                         <span className="text-[11px] text-base-content/40">{new Date(it.createdAt).toLocaleDateString()}</span>
@@ -158,15 +158,15 @@ export default function AdminItinerariesPage() {
       {totalPages > 1 && (
         <div className="flex justify-center pt-2">
           <div className="flex items-center gap-1">
-            <button className="flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <button className="admin-itineraries-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
             </button>
             {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
               let p: number;
               if (totalPages <= 5) p = i + 1; else if (page <= 3) p = i + 1; else if (page >= totalPages - 2) p = totalPages - 4 + i; else p = page - 2 + i;
-              return <button key={p} className={`flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page ? 'bg-primary text-white shadow-sm' : 'text-base-content/50 hover:bg-white hover:shadow-soft'}`} onClick={() => setPage(p)}>{p}</button>;
+              return <button key={p} className={`admin-itineraries-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page ? 'bg-primary text-white shadow-sm' : 'text-base-content/50 hover:bg-white hover:shadow-soft'}`} onClick={() => setPage(p)}>{p}</button>;
             })}
-            <button className="flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+            <button className="admin-itineraries-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
             </button>
           </div>

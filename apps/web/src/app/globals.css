@@ -1262,3 +1262,54 @@ body {
   background: hsl(214 24% 14%) !important;
   color: hsl(210 20% 92%) !important;
 }
+
+/* Admin itineraries page dark mode */
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-table-shell {
+  background: hsl(214 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page thead tr,
+[data-theme='sltour-dark'] .admin-itineraries-page .border-black\/\[0\.03\],
+[data-theme='sltour-dark'] .admin-itineraries-page .border-black\/\[0\.04\] {
+  border-color: hsl(215 16% 28% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-row:hover {
+  background: hsl(198 38% 19% / 0.35) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-days-pill {
+  background: hsl(198 44% 18%) !important;
+  color: hsl(198 72% 74%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-travelers-pill {
+  background: hsl(167 36% 18%) !important;
+  color: hsl(167 60% 74%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-page-btn:hover {
+  background: hsl(214 24% 14%) !important;
+  color: hsl(210 20% 92%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-status.bg-emerald-50 {
+  background: hsl(159 38% 16%) !important;
+  color: hsl(153 44% 76%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-status.bg-blue-50 {
+  background: hsl(215 42% 17%) !important;
+  color: hsl(212 72% 80%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-status.bg-amber-50 {
+  background: hsl(35 42% 16%) !important;
+  color: hsl(38 80% 74%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-itineraries-page .admin-itineraries-status.bg-red-50 {
+  background: hsl(354 34% 16%) !important;
+  color: hsl(354 74% 74%) !important;
+}
