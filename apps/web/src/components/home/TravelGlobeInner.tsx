@@ -13,6 +13,7 @@ import { CountryGeoData, SRI_LANKA_GEO, calculateDistanceKm } from '../../lib/ge
 type TravelGlobeProps = {
     origin?: CountryGeoData;
     originName?: string;
+    alignRight?: boolean;
 };
 
 // Preload the GLB model once (module-level cache)
@@ -103,7 +104,7 @@ function buildArcCurve(
     return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
 }
 
-export default function TravelGlobeInner({ origin, originName }: TravelGlobeProps) {
+export default function TravelGlobeInner({ origin, originName, alignRight = true }: TravelGlobeProps) {
     const globeRef = useRef<any>(null);
     const [globeReady, setGlobeReady] = useState(false);
     const [isFlying, setIsFlying] = useState(false);
@@ -129,7 +130,7 @@ export default function TravelGlobeInner({ origin, originName }: TravelGlobeProp
             camera.fov = 85;
             // setViewOffset shifts what part of the scene the camera shows:
             // by offsetting X negatively, the globe appears shifted to the right
-            const offsetX = Math.round(globeSize * 0.2);
+            const offsetX = alignRight ? Math.round(globeSize * 0.2) : 0;
             const offsetY = Math.round(globeSize * -0.01);
             camera.setViewOffset(globeSize, globeSize, -offsetX, offsetY, globeSize, globeSize);
             camera.updateProjectionMatrix();
@@ -336,7 +337,7 @@ export default function TravelGlobeInner({ origin, originName }: TravelGlobeProp
                 trailLineRef.current = null;
             }
         };
-    }, [origin, globeReady]);
+    }, [origin, globeReady, alignRight]);
 
     // Pre-compute the Bezier curve that matches the arc's internal curve
     const arcCurve = useMemo(() => {

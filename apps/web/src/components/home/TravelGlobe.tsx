@@ -4,6 +4,7 @@ import { CountryGeoData } from '../../lib/geoData';
 type TravelGlobeProps = {
     origin?: CountryGeoData;
     originName?: string;
+    alignRight?: boolean;
 };
 
 // Next.js dynamic import with SSR disabled prevents hydration errors

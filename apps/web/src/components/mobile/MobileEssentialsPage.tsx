@@ -1,22 +1,27 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Banknote,
+  ChevronDown,
   CheckCircle2,
   Clock,
   FileText,
+  Globe,
   Languages,
   Loader2,
   MapPin,
   Navigation,
   Phone,
+  Search,
   ShieldCheck,
   Sun,
   Train,
   Wifi,
+  X,
 } from 'lucide-react';
 import { ThemeToggle } from '../ThemeToggle';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -24,7 +29,8 @@ import { TRAVEL_ESSENTIALS } from '../../data';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { Chatbot } from '../layout/Navigation';
-import { COUNTRY_COORDINATES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
+import TravelGlobe from '../home/TravelGlobe';
+import { COUNTRY_COORDINATES, COUNTRY_ISO_CODES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
 import { apiGet } from '../../lib/api-client';
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -37,6 +43,127 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 const COUNTRIES = Object.keys(COUNTRY_COORDINATES).sort();
+
+function getFlagUrl(countryName: string): string {
+  const code = COUNTRY_ISO_CODES[countryName];
+  if (!code) return '';
+  return `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+}
+
+function CountryDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const filtered = search
+    ? COUNTRIES.filter((c) => c.toLowerCase().includes(search.toLowerCase()))
+    : COUNTRIES;
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+        setSearch('');
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen && inputRef.current) inputRef.current.focus();
+  }, [isOpen]);
+
+  function selectCountry(countryName: string) {
+    onChange(countryName);
+    setIsOpen(false);
+    setSearch('');
+  }
+
+  return (
+    <div ref={dropdownRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="w-full rounded-2xl border border-base-content/15 bg-base-100/90 py-3.5 pl-12 pr-12 text-left text-base font-medium text-base-content transition-all hover:bg-base-100"
+      >
+        <MapPin className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" />
+        {value ? (
+          <>
+            <span>{value}</span>
+            <img
+              src={getFlagUrl(value)}
+              alt={`${value} flag`}
+              className="ml-auto h-5 w-7 border border-base-content/10 object-cover"
+            />
+          </>
+        ) : (
+          <span className="text-base-content/50">Select home country...</span>
+        )}
+        <ChevronDown className={`absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-base-content/50 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-base-content/15 bg-base-100 shadow-2xl"
+          >
+            <div className="border-b border-base-200 p-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/40" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search country..."
+                  className="w-full rounded-xl border border-base-content/10 bg-base-200/60 py-2.5 pl-9 pr-8 text-sm text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+                {search && (
+                  <button
+                    onClick={() => setSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content/70"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <ul className="max-h-[11rem] overflow-y-auto py-1">
+              {filtered.length === 0 ? (
+                <li className="px-4 py-5 text-center text-sm text-base-content/50">No countries found</li>
+              ) : (
+                filtered.map((countryName) => (
+                  <li key={countryName}>
+                    <button
+                      type="button"
+                      onClick={() => selectCountry(countryName)}
+                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium transition-colors hover:bg-primary/8 ${value === countryName ? 'bg-primary/10 text-primary' : 'text-base-content'}`}
+                    >
+                      <span>{countryName}</span>
+                      <img
+                        src={getFlagUrl(countryName)}
+                        alt={`${countryName} flag`}
+                        className="ml-auto h-5 w-7 shrink-0 border border-base-content/10 object-cover"
+                      />
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export function MobileEssentialsPage() {
   const { user, loading } = useAuth();
@@ -142,16 +269,7 @@ export function MobileEssentialsPage() {
           <p className="mt-1 text-sm text-base-content/60">Country-specific essentials with emergency contacts and language help.</p>
 
           <div className="mt-3">
-            <select
-              className="select select-bordered w-full rounded-2xl bg-base-100/90"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-            >
-              <option value="">Select home country...</option>
-              {COUNTRIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
+            <CountryDropdown value={country} onChange={setCountry} />
           </div>
 
           {country && (
@@ -170,6 +288,17 @@ export function MobileEssentialsPage() {
               </div>
             </div>
           )}
+        </section>
+
+        <section className="relative overflow-hidden rounded-3xl border border-base-200 bg-gradient-to-br from-base-100 to-base-200/70 p-4 shadow-sm">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-base-100/65 via-transparent to-transparent" />
+          <div className="relative z-10 mb-3 flex items-center gap-2">
+            <Globe className="h-4.5 w-4.5 text-primary" />
+            <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Route Preview</p>
+          </div>
+          <div className="relative z-10 flex h-[220px] items-center justify-center overflow-hidden rounded-2xl border border-base-content/10 bg-base-100/40">
+            <TravelGlobe origin={originGeo} originName={country || undefined} alignRight={false} />
+          </div>
         </section>
 
         {isLoading ? (
