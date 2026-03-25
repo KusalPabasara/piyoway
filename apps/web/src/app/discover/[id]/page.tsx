@@ -133,10 +133,23 @@ export default function DiscoverDetailPage() {
 
     const handleShare = async () => {
         try {
+            const isCuisine = item?.category === 'cuisine';
+            const locationText = (!isCuisine && item?.district) ? ` in ${item.district}` : '';
+            
+            // Interactive greeting format
+            const greeting = `Hey! I found this amazing place in Sri Lanka: ${item?.title}${locationText} 🇱🇰✨`;
+            const description = item?.shortDescription || item?.longDescription || '';
+            const shareText = `${greeting}\n\n${description}\n\nCheck it out here: `;
+
             if (navigator.share) {
-                await navigator.share({ title: item?.title, text: item?.shortDescription, url: window.location.href });
+                await navigator.share({
+                    title: item?.title,
+                    text: shareText,
+                    url: window.location.href
+                });
             } else {
-                await navigator.clipboard.writeText(window.location.href);
+                await navigator.clipboard.writeText(`${shareText}${window.location.href}`);
+                // We could show a toast here, but for now we rely on the user pasting it
             }
         } catch { /* cancelled */ }
     };

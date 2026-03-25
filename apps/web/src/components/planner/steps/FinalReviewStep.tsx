@@ -72,11 +72,14 @@ export default function FinalReviewStep({ result, onFinish }: Props) {
   };
 
   const handleShare = async () => {
-    const text = `Check out my ${itinerary.daysCount}-day trip: ${itinerary.title}\n${generationResult.summary}`;
+    // Interactive greeting format
+    const greeting = `Hey! Check out my trip plan: ${itinerary.title} 🇱🇰✨`;
+    const text = `${greeting}\n\n${generationResult.summary}\n\nCheck it out here: `;
+    
     if (navigator.share) {
-      await navigator.share({ title: itinerary.title, text });
+      await navigator.share({ title: itinerary.title, text, url: window.location.href });
     } else {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(`${text}${window.location.href}`);
       alert('Trip summary copied to clipboard!');
     }
   };

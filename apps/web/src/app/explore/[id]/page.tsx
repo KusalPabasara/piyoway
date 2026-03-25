@@ -125,14 +125,19 @@ export default function PoiDetailPage() {
 
     const handleShare = async () => {
         try {
+            // Interactive greeting format
+            const greeting = `Hey! I found this amazing place in Sri Lanka: ${poi?.title}${poi?.district ? ` in ${poi.district}` : ''} 🇱🇰✨`;
+            const description = poi?.shortDescription || poi?.longDescription || '';
+            const shareText = `${greeting}\n\n${description}\n\nCheck it out here: `;
+
             if (navigator.share) {
                 await navigator.share({
                     title: poi?.title,
-                    text: poi?.shortDescription,
+                    text: shareText,
                     url: window.location.href,
                 });
             } else {
-                await navigator.clipboard.writeText(window.location.href);
+                await navigator.clipboard.writeText(`${shareText}${window.location.href}`);
             }
         } catch {
             // User cancelled the share dialog — safe to ignore
