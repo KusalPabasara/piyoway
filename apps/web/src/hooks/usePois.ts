@@ -7,7 +7,7 @@ import { POIS } from "../data/attractions";
 /**
  * Hook to fetch all POIs from the API with hardcoded fallback.
  */
-export function usePois(params?: { category?: string; highlighted?: boolean }) {
+export function usePois(params?: { category?: string; district?: string; highlighted?: boolean }) {
   const [pois, setPois] = useState<PoiItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +35,9 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
           if (params?.category) {
             fallback = fallback.filter((p) => p.category === params.category);
           }
+          if (params?.district) {
+            fallback = fallback.filter((p) => (p.district || p.location || '').includes(params.district!));
+          }
           if (params?.highlighted) {
             fallback = fallback.filter((p) => p.highlighted);
           }
@@ -48,7 +51,7 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
 
     load();
     return () => { cancelled = true; };
-  }, [params?.category, params?.highlighted, refetchCount]);
+  }, [params?.category, params?.district, params?.highlighted, refetchCount]);
 
   return { pois, loading, error, refetch };
 }

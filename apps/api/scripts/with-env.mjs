@@ -47,6 +47,7 @@ const parsed = parseEnvFile(envFile);
 
 const child = spawn(command[0], command.slice(1), {
   stdio: 'inherit',
+  shell: true,
   cwd: process.cwd(),
   env: {
     ...process.env,
