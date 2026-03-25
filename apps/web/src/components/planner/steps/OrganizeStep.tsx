@@ -196,35 +196,37 @@ export function OrganizeStep() {
     }, [backendItineraryId]);
 
     // Convert to display format with POI metadata, enriching from local data if backend POI is missing
-    const items: (TripCartItem & { lat?: number; lng?: number; durationMin?: number; priceLevel?: string; bestTime?: string; sortOrder?: number })[] = backendItems.map(item => {
-        // Try backend POI data first, then fall back to local POIS data by title match
-        const localPoi = !item.poi ? findPoiByTitle(item.snapshotTitle || undefined) : null;
-        const coords = localPoi && 'coordinates' in localPoi && (localPoi as any).coordinates
-            ? (localPoi as any).coordinates
-            : null;
+    const items = useMemo(() => {
+        return backendItems.map(item => {
+            // Try backend POI data first, then fall back to local POIS data by title match
+            const localPoi = !item.poi ? findPoiByTitle(item.snapshotTitle || undefined) : null;
+            const coords = localPoi && 'coordinates' in localPoi && (localPoi as any).coordinates
+                ? (localPoi as any).coordinates
+                : null;
 
-        return {
-            id: item.id,
-            backendItemId: item.id,
-            type: (item.snapshotCategory === 'experience' ? 'experience' : 'destination') as any,
-            title: item.snapshotTitle || 'Untitled',
-            location: item.snapshotLocation || 'Sri Lanka',
-            image: item.snapshotImageUrl || localPoi?.image || undefined,
-            day: item.dayNumber > 0 ? item.dayNumber : undefined,
-            time: item.timeBlock || undefined,
-            sortOrder: item.sortOrder,
-            lat: item.poi?.lat ?? coords?.lat,
-            lng: item.poi?.lng ?? coords?.lng,
-            durationMin: item.poi?.durationMin ?? (localPoi && 'duration' in localPoi ? undefined : undefined),
-            priceLevel: item.poi?.priceLevel ?? (localPoi && 'price' in localPoi ? (localPoi as any).price : undefined),
-            bestTime: item.poi?.bestTime ?? (localPoi && 'bestTime' in localPoi ? (localPoi as any).bestTime : undefined),
-        };
-    });
+            return {
+                id: item.id,
+                backendItemId: item.id,
+                type: (item.snapshotCategory === 'experience' ? 'experience' : 'destination') as any,
+                title: item.snapshotTitle || 'Untitled',
+                location: item.snapshotLocation || 'Sri Lanka',
+                image: item.snapshotImageUrl || (localPoi as any)?.image || undefined,
+                day: item.dayNumber > 0 ? item.dayNumber : undefined,
+                time: item.timeBlock || undefined,
+                sortOrder: item.sortOrder,
+                lat: item.poi?.lat ?? coords?.lat,
+                lng: item.poi?.lng ?? coords?.lng,
+                durationMin: item.poi?.durationMin,
+                priceLevel: item.poi?.priceLevel,
+                bestTime: item.poi?.bestTime,
+            };
+        });
+    }, [backendItems, duration]);
 
-    const unscheduledItems = items.filter(i => !i.day || i.day === 0);
-    const scheduledCount = items.filter(i => i.day && i.day > 0).length;
+    const unscheduledItems = useMemo(() => items.filter(i => !i.day || i.day === 0), [items]);
+    const scheduledCount = useMemo(() => items.filter(i => i.day && i.day > 0).length, [items]);
 
-    const findContainer = (id: string) => {
+    const findContainer = React.useCallback((id: string) => {
         if (id === 'unscheduled') return 'unscheduled';
         if (id.startsWith('day-')) return id;
         if (unscheduledItems.some(i => i.id === id)) return 'unscheduled';
@@ -233,7 +235,7 @@ export function OrganizeStep() {
             if (dayItems.some(i => i.id === id)) return `day-${d}`;
         }
         return null;
-    };
+    }, [unscheduledItems, items, duration]);
 
     // Build meta from real POI data
     const getItemMeta = (item: typeof items[0]) => {
@@ -420,12 +422,13 @@ export function OrganizeStep() {
             return;
         }
 
+        const targetDay = overContainer.startsWith('day-') ? parseInt(overContainer.split('-')[1]) : 0;
+
         setBackendItems((prev) => {
             const activeItem = prev.find(i => i.id === activeId);
-            if (!activeItem) return prev;
+            if (!activeItem || activeItem.dayNumber === targetDay) return prev;
 
-            // Update local state temporarily for visual feedback
-            const targetDay = overContainer.startsWith('day-') ? parseInt(overContainer.split('-')[1]) : 0;
+            // Only update if targetDay is actually different
             return prev.map(i => i.id === activeId ? { ...i, dayNumber: targetDay } : i);
         });
     };
