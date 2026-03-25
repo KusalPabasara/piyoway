@@ -1,5 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { GuideApplicationStatus, GuideRequestStatus, GuideRequestType, ListingType, PublishStatus } from "@prisma/client";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { GuideApplicationStatus, GuideRequestStatus, GuideRequestType, ListingType, Prisma, PublishStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateGuideApplicationDto } from "./dto/create-guide-application.dto";
 import { ListGuideApplicationsDto } from "./dto/list-guide-applications.dto";
@@ -12,6 +12,8 @@ import { ReviewGuideRequestDto } from "./dto/review-guide-request.dto";
 
 @Injectable()
 export class GuidesService {
+  private readonly logger = new Logger(GuidesService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async submitApplication(dto: CreateGuideApplicationDto) {
@@ -65,16 +67,69 @@ export class GuidesService {
   async listApplications(query: ListGuideApplicationsDto) {
     const where = query.status ? { status: query.status } : {};
     const skip = (query.page - 1) * query.limit;
+    let items: any[] = [];
+    let total = 0;
 
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.guideApplication.findMany({
-        where,
-        skip,
-        take: query.limit,
-        orderBy: { createdAt: "desc" },
-      }),
-      this.prisma.guideApplication.count({ where }),
-    ]);
+    try {
+      [items, total] = await this.prisma.$transaction([
+        this.prisma.guideApplication.findMany({
+          where,
+          skip,
+          take: query.limit,
+          orderBy: { createdAt: "desc" },
+        }),
+        this.prisma.guideApplication.count({ where }),
+      ]);
+    } catch (error) {
+      if (!this.isLegacyGuideSchemaError(error)) throw error;
+      this.logger.warn("Guide application extended fields are unavailable; using legacy application query fallback");
+      try {
+        const [legacyItems, legacyTotal] = await this.prisma.$transaction([
+          this.prisma.guideApplication.findMany({
+            where,
+            skip,
+            take: query.limit,
+            orderBy: { createdAt: "desc" },
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              phone: true,
+              languages: true,
+              certifications: true,
+              coverageArea: true,
+              pricingInfo: true,
+              bio: true,
+              status: true,
+              adminNotes: true,
+              reviewedBy: true,
+              reviewedAt: true,
+              createdAt: true,
+            },
+          }),
+          this.prisma.guideApplication.count({ where }),
+        ]);
+        items = legacyItems.map((item) => ({
+          ...item,
+          whatsapp: undefined,
+          specializationAreas: [],
+          workingAreas: item.coverageArea || [],
+          islandWide: false,
+          experienceStartYear: undefined,
+          profileImage: undefined,
+          preferredContact: undefined,
+          pricingAmount: undefined,
+          pricingCurrency: "USD",
+          pricingUnit: "day",
+        }));
+        total = legacyTotal;
+      } catch (legacyError) {
+        if (!this.isLegacyGuideSchemaError(legacyError)) throw legacyError;
+        this.logger.warn("Guide application table is unavailable; returning empty application list");
+        items = [];
+        total = 0;
+      }
+    }
 
     return {
       items,
@@ -117,18 +172,65 @@ export class GuidesService {
       ...(query.regionSlug ? { region: { slug: query.regionSlug } } : {}),
     };
 
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.listing.findMany({
-        where,
-        skip,
-        take: query.limit,
-        orderBy: { createdAt: "desc" },
-        include: {
-          region: { select: { id: true, slug: true, name: true } },
-        },
-      }),
-      this.prisma.listing.count({ where }),
-    ]);
+    let items: any[] = [];
+    let total = 0;
+
+    try {
+      [items, total] = await this.prisma.$transaction([
+        this.prisma.listing.findMany({
+          where,
+          skip,
+          take: query.limit,
+          orderBy: { createdAt: "desc" },
+          include: {
+            region: { select: { id: true, slug: true, name: true } },
+          },
+        }),
+        this.prisma.listing.count({ where }),
+      ]);
+    } catch (error) {
+      if (!this.isLegacyGuideSchemaError(error)) throw error;
+      this.logger.warn("Guide listing extended fields are unavailable; using legacy listing query fallback");
+      const [legacyItems, legacyTotal] = await this.prisma.$transaction([
+        this.prisma.listing.findMany({
+          where,
+          skip,
+          take: query.limit,
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            image: true,
+            languages: true,
+            specialization: true,
+            experience: true,
+            rating: true,
+            contact: true,
+            pricingRange: true,
+            status: true,
+            region: { select: { id: true, slug: true, name: true } },
+          },
+        }),
+        this.prisma.listing.count({ where }),
+      ]);
+      items = legacyItems.map((item) => ({
+        ...item,
+        specializationAreas: item.specialization ? [item.specialization] : [],
+        workingAreas: [],
+        islandWide: false,
+        experienceStartYear: undefined,
+        email: undefined,
+        phone: undefined,
+        whatsapp: undefined,
+        contactPreference: undefined,
+        bio: item.description,
+        pricingAmount: undefined,
+        pricingCurrency: "USD",
+        pricingUnit: "day",
+      }));
+      total = legacyTotal;
+    }
 
     return {
       items,
@@ -331,19 +433,29 @@ export class GuidesService {
     };
     const skip = (query.page - 1) * query.limit;
 
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.guideManagementRequest.findMany({
-        where,
-        skip,
-        take: query.limit,
-        orderBy: { createdAt: "desc" },
-        include: {
-          user: { select: { id: true, email: true } },
-          guide: { select: { id: true, name: true, status: true } },
-        },
-      }),
-      this.prisma.guideManagementRequest.count({ where }),
-    ]);
+    let items: any[] = [];
+    let total = 0;
+
+    try {
+      [items, total] = await this.prisma.$transaction([
+        this.prisma.guideManagementRequest.findMany({
+          where,
+          skip,
+          take: query.limit,
+          orderBy: { createdAt: "desc" },
+          include: {
+            user: { select: { id: true, email: true } },
+            guide: { select: { id: true, name: true, status: true } },
+          },
+        }),
+        this.prisma.guideManagementRequest.count({ where }),
+      ]);
+    } catch (error) {
+      if (!this.isLegacyGuideSchemaError(error)) throw error;
+      this.logger.warn("Guide management request table is unavailable; returning empty request list");
+      items = [];
+      total = 0;
+    }
 
     return {
       items,
@@ -411,6 +523,16 @@ export class GuidesService {
   private formatPricing(amount?: number, currency?: string, unit?: string) {
     if (!amount) return undefined;
     return `${currency || "USD"} ${amount}/${unit || "day"}`;
+  }
+
+  private isLegacyGuideSchemaError(error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      return error.code === "P2021" || error.code === "P2022";
+    }
+    if (error instanceof Prisma.PrismaClientValidationError) {
+      return error.message.includes("Unknown field") || error.message.includes("does not exist");
+    }
+    return false;
   }
 
   private async getGuideContext(currentUser: { id: string; email: string }) {
