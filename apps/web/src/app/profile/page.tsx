@@ -154,7 +154,12 @@ export default function ProfilePage() {
         );
     }
 
-    const currentTrip = userData?.itineraries?.[0]; // Simplification for "Current"
+    // Logic to separate current trip from past trips
+    const currentTrip = userData?.itineraries?.find(t => t.status === 'ACTIVE' || t.status === 'PLANNING')
+        || userData?.itineraries?.[0]; // Fallback to first if none match
+
+    const pastTrips = userData?.itineraries?.filter(t => t.id !== currentTrip?.id) || [];
+
     const coverImage = HERO_SLIDES[2].image; // Using a scenic image for cover
 
     return (
@@ -376,9 +381,9 @@ export default function ProfilePage() {
                                         {/* Past Trips List */}
                                         <div className="mt-8">
                                             <h2 className="text-lg font-bold font-display mb-4">Past Trips</h2>
-                                            {userData.itineraries.length > 1 ? (
+                                            {pastTrips.length > 0 ? (
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                    {userData.itineraries.slice(1).map(trip => {
+                                                    {pastTrips.map(trip => {
                                                         const tIsActive = trip.status === 'ACTIVE';
                                                         const tIsCompleted = trip.status === 'COMPLETED';
                                                         const tIsPlanning = !tIsActive && !tIsCompleted;

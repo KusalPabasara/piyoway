@@ -217,7 +217,14 @@ function TripPlannerContent() {
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
         } else if (currentStep === 6) {
-            // Finish Trip — clear active state and navigate to profile
+            // Finish Trip — mark as completed, clear active state, and navigate to profile
+            if (activeTrip?.backendItineraryId) {
+                try {
+                    await updateTripStatus(activeTrip.backendItineraryId, 'COMPLETED');
+                } catch (err) {
+                    console.error('Failed to update trip status to COMPLETED:', err);
+                }
+            }
             setActiveTrip(null);
             router.push('/profile');
         } else if (currentStep < 6) {
