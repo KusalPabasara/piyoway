@@ -155,8 +155,7 @@ export default function ProfilePage() {
     }
 
     // Logic to separate current trip from past trips
-    const currentTrip = userData?.itineraries?.find(t => t.status === 'ACTIVE' || t.status === 'PLANNING')
-        || userData?.itineraries?.[0]; // Fallback to first if none match
+    const currentTrip = userData?.itineraries?.find(t => t.status === 'ACTIVE' || t.status === 'PLANNING') || null;
 
     const pastTrips = userData?.itineraries?.filter(t => t.id !== currentTrip?.id) || [];
 
