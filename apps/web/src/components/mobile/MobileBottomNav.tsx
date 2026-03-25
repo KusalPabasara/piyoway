@@ -13,17 +13,17 @@ const MIcon = ({ d, className }: { d: string; className?: string }) => (
 const ICON_PATHS = {
     home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
     explore: 'M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z',
-    search: 'M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
-    shield: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
-    person: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+    planner: 'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-2 5h-5v5h5v-5z',
+    guides: 'M12 1C7.03 1 3 5.03 3 10v7c0 1.1.9 2 2 2h2v-8H5v-1c0-3.86 3.14-7 7-7s7 3.14 7 7v1h-2v8h2c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9zm-1 12H8v5h3v-5zm5 0h-3v5h3v-5z',
+    essentials: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
 };
 
 const TABS = [
     { icon: 'home' as const, href: '/' },
     { icon: 'explore' as const, href: '/explore' },
-    { icon: 'search' as const, href: '/planner' },
-    { icon: 'shield' as const, href: '/essentials' },
-    { icon: 'person' as const, href: '/profile' },
+    { icon: 'planner' as const, href: '/planner' },
+    { icon: 'guides' as const, href: '/guides' },
+    { icon: 'essentials' as const, href: '/essentials' },
 ];
 
 const TAB_COUNT = TABS.length;
