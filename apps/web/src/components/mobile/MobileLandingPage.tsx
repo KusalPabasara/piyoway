@@ -45,14 +45,6 @@ function getGreeting(): string {
     return 'Good evening';
 }
 
-const QUICK_ACTIONS = [
-    { label: 'Beaches', icon: Waves, category: 'beaches' },
-    { label: 'Heritage', icon: Landmark, category: 'heritage' },
-    { label: 'Wildlife', icon: PawPrint, category: 'nature' },
-    { label: 'Mountains', icon: Mountain, category: 'nature' },
-    { label: 'Food', icon: UtensilsCrossed, category: 'experience' },
-];
-
 const fadeInUp = {
     initial: { opacity: 0, y: 24 },
     whileInView: { opacity: 1, y: 0 },
@@ -97,30 +89,7 @@ export const MobileLandingPage = () => {
 
             <main className="px-5 py-6 space-y-10">
 
-                {/* ─── 1. Greeting + Quick Actions ─── */}
-                <motion.section {...fadeInUp}>
-                    <div className="mb-5">
-                        <h2 className="text-2xl font-black text-base-content font-display tracking-tight">{getGreeting()}!</h2>
-                        <p className="text-sm text-base-content/50 mt-1">Where to next?</p>
-                    </div>
-                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 scrollbar-hide">
-                        {QUICK_ACTIONS.map((action) => {
-                            const Icon = action.icon;
-                            return (
-                                <Link
-                                    key={action.label}
-                                    href={`/explore?category=${action.category}`}
-                                    className="snap-start shrink-0 flex items-center gap-2 bg-base-100/85 backdrop-blur border border-base-300/60 rounded-2xl px-4 py-3 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.12)] active:scale-95 transition-transform"
-                                >
-                                    <Icon className="w-4 h-4 text-primary/70" />
-                                    <span className="text-sm font-bold text-base-content/70 whitespace-nowrap">{action.label}</span>
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </motion.section>
-
-                {/* ─── 2. Hero Card ─── */}
+                {/* ─── 1. Hero Card ─── */}
                 <motion.section {...fadeInUp} className="mobile-hero-card relative w-full h-[320px] rounded-[2rem] overflow-hidden shadow-card">
                     <ImageWithFallback src={HERO_SLIDES[0].image} alt={HERO_SLIDES[0].alt} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
