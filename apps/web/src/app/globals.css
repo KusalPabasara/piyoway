@@ -542,6 +542,39 @@ body {
   --rounded-btn: 0.75rem;
 }
 
+/* Keep mobile guides form geometry identical across themes. */
+.mobile-guides-page .input.input-bordered,
+.mobile-guides-page .select.select-bordered {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+
+.mobile-guides-page .textarea.textarea-bordered {
+  min-height: 5.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.mobile-guides-page .btn {
+  min-height: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.mobile-guides-page .checkbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 0.45rem;
+}
+
 [data-theme='sltour-dark'] .guides-filter-shell {
   background: hsl(215 24% 14% / 0.95) !important;
   border-bottom-color: hsl(215 15% 28% / 0.85) !important;
@@ -631,6 +664,37 @@ body {
 }
 
 [data-theme='sltour-dark'] .guides-page .checkbox:checked {
+  background-color: hsl(197 62% 32%) !important;
+  border-color: hsl(197 62% 40%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-guides-page .input.input-bordered,
+[data-theme='sltour-dark'] .mobile-guides-page .select.select-bordered,
+[data-theme='sltour-dark'] .mobile-guides-page .textarea.textarea-bordered {
+  background: hsl(215 24% 10%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  color: hsl(210 20% 94%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-guides-page .input::placeholder,
+[data-theme='sltour-dark'] .mobile-guides-page .textarea::placeholder {
+  color: hsl(210 12% 68%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-guides-page .input.input-bordered:focus,
+[data-theme='sltour-dark'] .mobile-guides-page .select.select-bordered:focus,
+[data-theme='sltour-dark'] .mobile-guides-page .textarea.textarea-bordered:focus {
+  outline: none;
+  border-color: hsl(190 55% 44% / 0.85) !important;
+  box-shadow: 0 0 0 3px hsl(190 55% 44% / 0.14);
+}
+
+[data-theme='sltour-dark'] .mobile-guides-page .checkbox {
+  border-color: hsl(215 16% 32% / 0.95) !important;
+  background: hsl(215 24% 10%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-guides-page .checkbox:checked {
   background-color: hsl(197 62% 32%) !important;
   border-color: hsl(197 62% 40%) !important;
 }
