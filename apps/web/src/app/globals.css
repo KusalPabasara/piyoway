@@ -301,6 +301,49 @@ body {
   color: hsl(210 20% 88%) !important;
 }
 
+/* Guides page dark mode alignment */
+[data-theme='sltour-dark'] .guides-page {
+  background: hsl(215 32% 8%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-filter-shell {
+  background: hsl(215 24% 14% / 0.95) !important;
+  border-bottom-color: hsl(215 15% 28% / 0.85) !important;
+  backdrop-filter: blur(10px);
+}
+
+[data-theme='sltour-dark'] .guides-filter-chip {
+  border: 1px solid hsl(215 15% 30% / 0.8);
+}
+
+[data-theme='sltour-dark'] .guides-card {
+  background: hsl(215 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  box-shadow: 0 20px 38px -24px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .guides-card:hover {
+  border-color: hsl(190 55% 44% / 0.7) !important;
+  box-shadow: 0 24px 42px -22px rgba(2, 6, 23, 0.92);
+}
+
+[data-theme='sltour-dark'] .guides-name {
+  color: hsl(210 20% 95%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-avatar-ring {
+  --tw-ring-color: hsl(190 62% 34% / 0.32) !important;
+}
+
+[data-theme='sltour-dark'] .guides-lang-pill {
+  background: hsl(190 62% 34% / 0.18) !important;
+  color: hsl(190 74% 66%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-meta {
+  color: hsl(210 16% 78%) !important;
+}
+
 [data-theme='sltour-dark'] .essentials-nav .text-primary,
 [data-theme='sltour-dark'] .essentials-page .text-primary {
   color: hsl(190 74% 58%) !important;

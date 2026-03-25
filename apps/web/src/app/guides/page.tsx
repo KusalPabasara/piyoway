@@ -12,7 +12,7 @@ export default function GuidesPage() {
     const filteredGuides = filter === 'All' ? GUIDES : GUIDES.filter(g => g.specialization === filter);
 
     return (
-        <div className="min-h-screen flex flex-col bg-base-100 font-sans">
+        <div className="guides-page min-h-screen flex flex-col bg-base-100 font-sans">
             <Header />
 
             {/* Hero */}
@@ -30,7 +30,7 @@ export default function GuidesPage() {
             </section>
 
             {/* Filter */}
-            <div className="bg-white border-b border-base-200 sticky top-20 z-30">
+            <div className="guides-filter-shell bg-white border-b border-base-200 sticky top-20 z-30">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex items-center gap-3">
                         <Filter className="w-4 h-4 text-base-content/40" />
@@ -38,7 +38,7 @@ export default function GuidesPage() {
                             <button
                                 key={spec}
                                 onClick={() => setFilter(spec)}
-                                className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${filter === spec
+                                className={`guides-filter-chip px-4 py-2 rounded-full text-sm font-bold transition-all ${filter === spec
                                     ? 'bg-primary text-white'
                                     : 'bg-base-200/50 text-base-content/60 hover:bg-base-200'
                                     }`}
@@ -61,17 +61,17 @@ export default function GuidesPage() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.1, duration: 0.4 }}
-                                className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-base-200"
+                                className="guides-card group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-base-200"
                             >
                                 <div className="p-8 text-center">
-                                    <div className="relative w-24 h-24 mx-auto rounded-full overflow-hidden mb-5 ring-4 ring-primary/10 group-hover:ring-secondary/30 transition-all">
+                                    <div className="guides-avatar-ring relative w-24 h-24 mx-auto rounded-full overflow-hidden mb-5 ring-4 ring-primary/10 group-hover:ring-secondary/30 transition-all">
                                         <ImageWithFallback
                                             src={guide.image}
                                             alt={guide.name}
                                             className="w-full h-full object-cover"
                                         />
                                     </div>
-                                    <h3 className="text-xl font-bold text-base-content mb-1 font-display">{guide.name}</h3>
+                                    <h3 className="guides-name text-xl font-bold text-base-content mb-1 font-display">{guide.name}</h3>
                                     <p className="text-accent text-sm font-bold mb-4">{guide.specialization} Specialist</p>
 
                                     <div className="flex justify-center gap-1 mb-4">
@@ -81,16 +81,16 @@ export default function GuidesPage() {
                                         <span className="text-sm text-base-content/50 ml-1">{guide.rating}</span>
                                     </div>
 
-                                    <div className="flex flex-wrap justify-center gap-2 mb-5">
+                                    <div className="guides-lang-wrap flex flex-wrap justify-center gap-2 mb-5">
                                         {guide.languages.map((lang) => (
-                                            <span key={lang} className="flex items-center gap-1 text-[10px] bg-primary/5 text-primary px-2.5 py-1 rounded-full font-bold">
+                                            <span key={lang} className="guides-lang-pill flex items-center gap-1 text-[10px] bg-primary/5 text-primary px-2.5 py-1 rounded-full font-bold">
                                                 <Globe className="w-3 h-3" />
                                                 {lang}
                                             </span>
                                         ))}
                                     </div>
 
-                                    <div className="flex items-center justify-center gap-4 text-sm text-base-content/50 mb-6">
+                                    <div className="guides-meta flex items-center justify-center gap-4 text-sm text-base-content/50 mb-6">
                                         <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{guide.experience}</span>
                                         <span className="font-bold text-secondary">{guide.price}</span>
                                     </div>
