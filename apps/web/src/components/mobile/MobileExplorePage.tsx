@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -29,6 +30,15 @@ const fadeInUp = {
     viewport: { once: true, margin: '-40px' as any },
     transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
 };
+
+const InteractiveMap = dynamic(() => import('../explore/Map').then(mod => mod.ExploreMap), {
+    ssr: false,
+    loading: () => (
+        <div className="w-full h-full bg-base-200 animate-pulse rounded-2xl flex items-center justify-center text-xs text-base-content/40">
+            Loading map...
+        </div>
+    ),
+});
 
 export const MobileExplorePage = () => {
     const router = useRouter();
@@ -86,6 +96,11 @@ export const MobileExplorePage = () => {
     }, [pois, selectedRegion, selectedCategory, searchQuery]);
 
     const hasFilters = selectedRegion || selectedCategory;
+
+    const mapPois = useMemo(
+        () => filteredContent.filter((item: any) => item?.coordinates?.lat && item?.coordinates?.lng),
+        [filteredContent]
+    );
 
     const clearFilters = () => {
         setSelectedRegion(null);
@@ -274,6 +289,18 @@ export const MobileExplorePage = () => {
                         </div>
                     )}
                 </div>
+
+                {mapPois.length > 0 && (
+                    <section className="mb-4 rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm">
+                        <div className="mb-2 flex items-center gap-2 px-1">
+                            <MapPin className="h-4 w-4 text-primary" />
+                            <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
+                        </div>
+                        <div className="h-[220px] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
+                            <InteractiveMap pois={mapPois as any} />
+                        </div>
+                    </section>
+                )}
 
                 {/* Destination Cards */}
                 {filteredContent.length > 0 ? (
