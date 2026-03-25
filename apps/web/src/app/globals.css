@@ -10,6 +10,64 @@ body {
   min-height: 100%;
 }
 
+.navbar-logo-light,
+.navbar-logo-dark {
+  transition: opacity 200ms ease;
+}
+
+.footer-logo-light,
+.footer-logo-dark {
+  transition: opacity 200ms ease;
+}
+
+.navbar-logo-light {
+  opacity: 1;
+}
+
+.navbar-logo-dark {
+  opacity: 0;
+}
+
+.footer-logo-light {
+  opacity: 1;
+}
+
+.footer-logo-dark {
+  opacity: 0;
+}
+
+[data-theme='sltour'] .navbar-logo-light {
+  opacity: 1;
+}
+
+[data-theme='sltour'] .navbar-logo-dark {
+  opacity: 0;
+}
+
+[data-theme='sltour'] .footer-logo-light {
+  opacity: 1;
+}
+
+[data-theme='sltour'] .footer-logo-dark {
+  opacity: 0;
+}
+
+[data-theme='sltour-dark'] .navbar-logo-light {
+  opacity: 0;
+}
+
+[data-theme='sltour-dark'] .navbar-logo-dark {
+  opacity: 1;
+}
+
+[data-theme='sltour-dark'] .footer-logo-light {
+  opacity: 0;
+}
+
+[data-theme='sltour-dark'] .footer-logo-dark {
+  opacity: 1;
+}
+
 /* ═══════════════════ MODERNIZATION UTILITIES ═══════════════════ */
 
 /* Card hover lift — subtle scale + shadow boost */

@@ -1,8 +1,9 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Compass, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
+import { Menu, X, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
@@ -33,6 +34,8 @@ export const Header = () => {
     ];
 
     const isTransparent = isHome && !isOpen;
+    const lightLogoSrc = isHome ? '/images/logo3.png' : '/images/logo1.png';
+    const darkLogoSrc = isHome ? '/images/logo3.png' : '/images/logo2.png';
 
     return (
         <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isEssentials ? 'essentials-nav' : ''} ${isTransparent
@@ -43,14 +46,21 @@ export const Header = () => {
             }`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-20">
-                    <Link href="/" className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${isTransparent ? 'bg-white/15 group-hover:bg-white/25' : 'bg-primary/10 group-hover:bg-primary'
-                            }`}>
-                            <Compass className={`w-6 h-6 transition-colors ${isTransparent ? 'text-white' : 'text-primary group-hover:text-white'
-                                }`} />
-                        </div>
-                        <span className={`text-2xl font-display font-bold tracking-tight transition-colors ${isTransparent ? 'text-white' : 'text-primary'
-                            }`}>Piyoway</span>
+                    <Link href="/" className="navbar-brand-logo relative block h-14 w-[250px] cursor-pointer">
+                        <Image
+                            src={lightLogoSrc}
+                            alt="Piyoway"
+                            fill
+                            className="navbar-logo-light object-contain object-left"
+                            priority
+                        />
+                        <Image
+                            src={darkLogoSrc}
+                            alt="Piyoway"
+                            fill
+                            className="navbar-logo-dark object-contain object-left"
+                            priority
+                        />
                     </Link>
 
                     {/* Desktop Nav */}
@@ -192,11 +202,13 @@ export const Footer = () => (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                 {/* Brand */}
                 <div className="lg:col-span-1">
-                    <div className="flex items-center gap-2 mb-5">
-                        <div className="w-9 h-9 bg-secondary rounded-xl flex items-center justify-center">
-                            <Compass className="text-white w-5 h-5" />
-                        </div>
-                        <span className="text-xl font-display font-bold text-white">Piyoway</span>
+                    <div className="relative h-14 w-[240px] mb-5">
+                        <Image
+                            src="/images/logo3.png"
+                            alt="Piyoway"
+                            fill
+                            className="object-contain object-left"
+                        />
                     </div>
                     <p className="text-white/60 text-sm leading-relaxed mb-6">
                         Your smart travel companion for Sri Lanka. Discover ancient kingdoms, pristine beaches, and vibrant culture across the Wonder of Asia.
