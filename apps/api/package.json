@@ -6,7 +6,7 @@
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
     "start:dev:local": "node scripts/with-env.mjs .env.local -- nest start --watch",
-    "start:dev:supabase": "node scripts/with-env.mjs .env.supabase -- npm exec nest start --watch",
+    "start:dev:supabase": "node scripts/with-env.mjs .env.supabase -- nest start --watch",
     "build": "nest build",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest",

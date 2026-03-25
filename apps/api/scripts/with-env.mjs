@@ -45,13 +45,32 @@ if (!fs.existsSync(envPath)) {
 const envFile = fs.readFileSync(envPath, 'utf8');
 const parsed = parseEnvFile(envFile);
 
+const mergedEnv = {
+  ...process.env,
+  ...parsed,
+};
+
+const pathKey = Object.keys(mergedEnv).find((key) => key.toLowerCase() === 'path') ?? 'Path';
+const existingPath = mergedEnv[pathKey] ?? '';
+const localBinPath = path.join(process.cwd(), 'node_modules', '.bin');
+const workspaceBinPath = path.resolve(process.cwd(), '..', '..', 'node_modules', '.bin');
+mergedEnv[pathKey] = [localBinPath, workspaceBinPath, existingPath].filter(Boolean).join(path.delimiter);
+
 const child = spawn(command[0], command.slice(1), {
   stdio: 'inherit',
   cwd: process.cwd(),
-  env: {
-    ...process.env,
-    ...parsed,
-  },
+  shell: process.platform === 'win32',
+  env: mergedEnv,
+});
+
+child.on('error', (err) => {
+  if (err && err.code === 'ENOENT') {
+    console.error(`Failed to execute command: ${command.join(' ')}`);
+    console.error('Executable was not found in PATH for this process.');
+  } else {
+    console.error('Failed to execute command with env profile.', err);
+  }
+  process.exit(1);
 });
 
 child.on('exit', (code, signal) => {

@@ -104,6 +104,44 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+/* Trip planner footer nav chip */
+.planner-footer-nav {
+  background: hsl(var(--b2) / 0.88);
+  border-color: hsl(var(--b3) / 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.planner-back-btn {
+  color: hsl(var(--bc) / 0.82);
+}
+
+[data-theme='sltour-dark'] .planner-footer-nav {
+  background: rgba(10, 18, 30, 0.9);
+  border-color: rgba(120, 146, 175, 0.32);
+  box-shadow: 0 12px 28px -16px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .planner-back-btn {
+  color: hsl(210 20% 90%) !important;
+}
+
+[data-theme='sltour-dark'] .planner-back-btn:hover {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: hsl(210 24% 97%) !important;
+}
+
+[data-theme='sltour-dark'] .planner-next-btn {
+  background: hsl(198 58% 30%) !important;
+  border-color: hsl(198 62% 38% / 0.92) !important;
+  color: hsl(210 24% 97%) !important;
+  box-shadow: 0 10px 24px -14px rgba(14, 116, 144, 0.75);
+}
+
+[data-theme='sltour-dark'] .planner-next-btn:hover {
+  background: hsl(198 62% 35%) !important;
+}
+
 /* Subtle ambient glow for key elements */
 .glow-accent {
   box-shadow: 0 0 30px rgba(42, 157, 143, 0.08), 0 0 60px rgba(42, 157, 143, 0.04);
