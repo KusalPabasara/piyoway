@@ -17,7 +17,7 @@ export const Header = () => {
     const pathname = usePathname();
     const { user, logout } = useAuth();
     const isHome = pathname === '/';
-    const isEssentials = pathname === '/essentials' || pathname.startsWith('/essentials/');
+
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -34,11 +34,14 @@ export const Header = () => {
     ];
 
     const isTransparent = isHome && !isOpen;
+    const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(path => 
+        pathname === path || pathname.startsWith(path + '/')
+    );
     const lightLogoSrc = isHome ? '/images/logo3.png' : '/images/logo1.png';
     const darkLogoSrc = isHome ? '/images/logo3.png' : '/images/logo2.png';
 
     return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isEssentials ? 'essentials-nav' : ''} ${isTransparent
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isStyledNav ? 'essentials-nav' : ''} ${isTransparent
             ? scrolled
                 ? 'home-nav-scrolled bg-white/10 backdrop-blur-md border-b border-white/20'
                 : 'bg-transparent border-b border-white/10'
@@ -73,7 +76,7 @@ export const Header = () => {
                                     href={item.href}
                                     className={`text-sm font-bold transition-colors relative py-1 group ${isActive
                                         ? isTransparent ? 'text-white' : 'text-primary'
-                                        : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
+                                        : isTransparent ? 'text-white/70 hover:text-white' : isStyledNav ? 'text-primary/75 hover:text-primary' : 'text-neutral/60 hover:text-primary'
                                         }`}
                                 >
                                     {item.name}
@@ -83,7 +86,7 @@ export const Header = () => {
                                             className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
                                         />
                                     ) : (
-                                        <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
+                                        <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : isStyledNav ? 'bg-primary/55' : 'bg-primary/40'}`} />
                                     )}
                                 </Link>
                             );
