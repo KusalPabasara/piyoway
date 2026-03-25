@@ -1346,3 +1346,78 @@ body {
   background: hsl(214 18% 16%) !important;
   border: 1px solid hsl(215 14% 30% / 0.65);
 }
+
+/* Admin system page dark mode */
+[data-theme='sltour-dark'] .admin-system-page .admin-system-panel {
+  background: hsl(214 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-panel-head,
+[data-theme='sltour-dark'] .admin-system-page .border-black\/\[0\.03\],
+[data-theme='sltour-dark'] .admin-system-page .border-black\/\[0\.04\] {
+  border-color: hsl(215 16% 28% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-row:hover {
+  background: hsl(198 38% 19% / 0.35) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-track {
+  background: hsl(214 18% 20%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile {
+  border-color: hsl(215 16% 30% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile.from-primary\/10 {
+  background: linear-gradient(135deg, hsl(202 42% 18%), hsl(214 24% 16%)) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile.from-secondary\/10 {
+  background: linear-gradient(135deg, hsl(31 42% 19%), hsl(214 24% 16%)) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile.from-accent\/10 {
+  background: linear-gradient(135deg, hsl(168 38% 18%), hsl(214 24% 16%)) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile.from-blue-50 {
+  background: linear-gradient(135deg, hsl(217 36% 20%), hsl(214 24% 16%)) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile.from-emerald-50 {
+  background: linear-gradient(135deg, hsl(158 34% 20%), hsl(214 24% 16%)) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile.from-purple-50 {
+  background: linear-gradient(135deg, hsl(264 28% 21%), hsl(214 24% 16%)) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-category-tile span:last-child {
+  color: hsl(210 14% 74%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-status-tile {
+  background: hsl(214 18% 18%) !important;
+  border-color: hsl(215 14% 30% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-role-badge.bg-amber-50 {
+  background: hsl(35 42% 16%) !important;
+  color: hsl(38 80% 74%) !important;
+  border: 1px solid hsl(35 44% 34% / 0.72);
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-role-badge.bg-secondary\/\[0\.06\] {
+  background: hsl(31 42% 16%) !important;
+  color: hsl(31 74% 64%) !important;
+  border: 1px solid hsl(31 38% 34% / 0.72);
+}
+
+[data-theme='sltour-dark'] .admin-system-page .admin-system-role-badge.bg-primary\/\[0\.06\] {
+  background: hsl(202 42% 16%) !important;
+  color: hsl(199 68% 66%) !important;
+  border: 1px solid hsl(201 38% 34% / 0.72);
+}

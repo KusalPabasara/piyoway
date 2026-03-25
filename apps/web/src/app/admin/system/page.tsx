@@ -19,6 +19,8 @@ const ROLE_COLORS: Record<string, { bar: string; bg: string; text: string }> = {
 
 const STATUS_COLORS: Record<string, { gradient: string; icon: string }> = {
   ACTIVE: { gradient: 'from-emerald-500 to-emerald-400', icon: 'text-emerald-600' },
+  PLANNING: { gradient: 'from-amber-500 to-amber-400', icon: 'text-amber-600' },
+  PENDING: { gradient: 'from-amber-500 to-amber-400', icon: 'text-amber-600' },
   COMPLETED: { gradient: 'from-blue-500 to-blue-400', icon: 'text-blue-600' },
   DRAFT: { gradient: 'from-amber-500 to-amber-400', icon: 'text-amber-600' },
   CANCELLED: { gradient: 'from-red-500 to-red-400', icon: 'text-red-600' },
@@ -57,7 +59,7 @@ export default function AdminSystemPage() {
   const totalUsers = data.userRoles.reduce((s, x) => s + x.count, 0) || 1;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-system-page">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-display font-bold text-base-content tracking-tight">System</h1>
@@ -103,8 +105,8 @@ export default function AdminSystemPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Database Tables */}
-        <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
+        <div className="admin-system-panel rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="admin-system-panel-head px-6 py-4 border-b border-black/[0.04]">
             <h3 className="text-[14px] font-display font-bold text-base-content">Database Tables</h3>
             <p className="text-[11px] text-base-content/40 mt-0.5">Row counts per table</p>
           </div>
@@ -121,7 +123,7 @@ export default function AdminSystemPage() {
                 {data.dbTables.map((t, i) => {
                   const pct = Math.round((t.count / maxTableCount) * 100);
                   return (
-                    <tr key={t.table} className={`hover:bg-primary/[0.015] transition-colors ${i < data.dbTables.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
+                    <tr key={t.table} className={`admin-system-row hover:bg-primary/[0.015] transition-colors ${i < data.dbTables.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
                       <td className="px-6 py-2.5">
                         <span className="text-[12px] font-mono font-medium text-base-content/80">{t.table}</span>
                       </td>
@@ -129,7 +131,7 @@ export default function AdminSystemPage() {
                         <span className="text-[12px] font-bold text-base-content tabular-nums">{t.count.toLocaleString()}</span>
                       </td>
                       <td className="px-6 py-2.5">
-                        <div className="h-2 rounded-full bg-black/[0.03] overflow-hidden">
+                        <div className="admin-system-track h-2 rounded-full bg-black/[0.03] overflow-hidden">
                           <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 transition-all" style={{ width: `${pct}%` }} />
                         </div>
                       </td>
@@ -142,8 +144,8 @@ export default function AdminSystemPage() {
         </div>
 
         {/* Users by Role */}
-        <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
+        <div className="admin-system-panel rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="admin-system-panel-head px-6 py-4 border-b border-black/[0.04]">
             <h3 className="text-[14px] font-display font-bold text-base-content">Users by Role</h3>
             <p className="text-[11px] text-base-content/40 mt-0.5">{totalUsers} total users</p>
           </div>
@@ -159,11 +161,11 @@ export default function AdminSystemPage() {
                     <div key={r.role} className="space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className={`inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${colors.bg} ${colors.text}`}>{r.role}</span>
+                          <span className={`admin-system-role-badge inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${colors.bg} ${colors.text}`}>{r.role}</span>
                         </div>
                         <span className="text-[12px] font-bold text-base-content tabular-nums">{r.count} <span className="text-base-content/30 font-medium">({pct}%)</span></span>
                       </div>
-                      <div className="h-2.5 rounded-full bg-black/[0.03] overflow-hidden">
+                        <div className="admin-system-track h-2.5 rounded-full bg-black/[0.03] overflow-hidden">
                         <div className={`h-full rounded-full bg-gradient-to-r ${colors.bar} transition-all`} style={{ width: `${pct}%` }} />
                       </div>
                     </div>
@@ -175,8 +177,8 @@ export default function AdminSystemPage() {
         </div>
 
         {/* Places by Category */}
-        <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
+        <div className="admin-system-panel rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="admin-system-panel-head px-6 py-4 border-b border-black/[0.04]">
             <h3 className="text-[14px] font-display font-bold text-base-content">Places by Category</h3>
             <p className="text-[11px] text-base-content/40 mt-0.5">POI distribution across categories</p>
           </div>
@@ -198,7 +200,7 @@ export default function AdminSystemPage() {
                   const grad = gradients[i % gradients.length];
                   const txt = textColors[i % textColors.length];
                   return (
-                    <div key={c.category} className={`flex flex-col items-center rounded-xl bg-gradient-to-br ${grad} border p-4`}>
+                    <div key={c.category} className={`admin-system-category-tile flex flex-col items-center rounded-xl bg-gradient-to-br ${grad} border p-4`}>
                       <span className={`text-2xl font-display font-bold ${txt}`}>{c.count}</span>
                       <span className="mt-1 text-[11px] font-medium text-base-content/50 text-center">{c.category}</span>
                     </div>
@@ -210,8 +212,8 @@ export default function AdminSystemPage() {
         </div>
 
         {/* Trips by Status */}
-        <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
+        <div className="admin-system-panel rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="admin-system-panel-head px-6 py-4 border-b border-black/[0.04]">
             <h3 className="text-[14px] font-display font-bold text-base-content">Trips by Status</h3>
             <p className="text-[11px] text-base-content/40 mt-0.5">Itinerary status breakdown</p>
           </div>
@@ -223,7 +225,7 @@ export default function AdminSystemPage() {
                 {data.tripStatuses.map((s) => {
                   const colors = STATUS_COLORS[s.status] || { gradient: 'from-gray-500 to-gray-400', icon: 'text-gray-600' };
                   return (
-                    <div key={s.status} className="rounded-xl border border-black/[0.04] bg-[#fafbfc] p-4 text-center hover:shadow-soft transition-shadow">
+                    <div key={s.status} className="admin-system-status-tile rounded-xl border border-black/[0.04] bg-[#fafbfc] p-4 text-center hover:shadow-soft transition-shadow">
                       <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${colors.gradient} mx-auto mb-2 flex items-center justify-center text-white`}>
                         <span className="text-[14px] font-bold">{s.count}</span>
                       </div>
