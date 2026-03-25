@@ -92,8 +92,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         `}
       >
         {/* Logo */}
-        <div className="admin-side-logo-wrap flex items-center px-6 py-5 border-b">
-          <div className="relative h-10 w-36">
+        <div className="admin-side-logo-wrap flex items-center px-6 py-6 border-b">
+          <div className="relative h-14 w-44">
             <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
             <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
           </div>
@@ -122,7 +122,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     }
                   `}
                 >
-                  <span className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${isActive
+                  <span className={`admin-side-icon-wrap flex items-center justify-center transition-all ${isActive
                       ? 'admin-side-icon-active shadow-sm'
                       : 'admin-side-icon-idle'
                     }`}>

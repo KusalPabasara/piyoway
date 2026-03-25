@@ -902,13 +902,16 @@ body {
 }
 
 .admin-side-icon-idle {
-  background: hsl(0 0% 100% / 0.42);
   color: hsl(201 20% 38%);
 }
 
 .admin-side-icon-active {
-  background: hsl(35 65% 52%);
-  color: hsl(210 24% 98%);
+  color: hsl(35 65% 48%);
+}
+
+.admin-side-icon-wrap {
+  width: 20px;
+  height: 20px;
 }
 
 .admin-side-google-icon {
@@ -980,13 +983,11 @@ body {
 }
 
 [data-theme='sltour-dark'] .admin-side-icon-idle {
-  background: rgba(255, 255, 255, 0.07);
   color: hsl(205 16% 68% / 0.92);
 }
 
 [data-theme='sltour-dark'] .admin-side-icon-active {
-  background: hsl(35 64% 50%);
-  color: hsl(210 24% 98%);
+  color: hsl(35 72% 62%);
 }
 
 [data-theme='sltour-dark'] .admin-side-user-card {
