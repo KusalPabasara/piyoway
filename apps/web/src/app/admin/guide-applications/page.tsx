@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getGuideApplications, reviewGuideApplication } from '../../../services/admin.service';
 
 type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -10,9 +10,19 @@ interface GuideApplication {
   fullName: string;
   email: string;
   phone?: string;
+  whatsapp?: string;
   languages: string[];
   certifications: string[];
+  specializationAreas: string[];
+  workingAreas: string[];
+  islandWide?: boolean;
   coverageArea: string[];
+  experienceStartYear?: number;
+  profileImage?: string;
+  preferredContact?: string;
+  pricingAmount: number;
+  pricingCurrency?: string;
+  pricingUnit?: string;
   pricingInfo?: string;
   bio?: string;
   status: ApplicationStatus;
@@ -31,7 +41,7 @@ export default function AdminGuideApplicationsPage() {
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | ''>('PENDING');
   const [reviewingId, setReviewingId] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -42,11 +52,11 @@ export default function AdminGuideApplicationsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
     load();
-  }, [statusFilter]);
+  }, [load]);
 
   const review = async (id: string, status: 'APPROVED' | 'REJECTED') => {
     const adminNotes = prompt(`Optional notes for ${status.toLowerCase()} decision:`) || undefined;
@@ -101,9 +111,15 @@ export default function AdminGuideApplicationsPage() {
 
               <div className="text-sm grid gap-1">
                 <p><span className="font-semibold">Languages:</span> {app.languages.join(', ') || '-'}</p>
-                <p><span className="font-semibold">Coverage:</span> {app.coverageArea.join(', ') || '-'}</p>
+                <p><span className="font-semibold">Specializations:</span> {app.specializationAreas?.join(', ') || '-'}</p>
+                <p><span className="font-semibold">Working areas:</span> {app.workingAreas?.join(', ') || app.coverageArea.join(', ') || '-'}</p>
+                <p><span className="font-semibold">Island wide:</span> {app.islandWide ? 'Yes' : 'No'}</p>
                 <p><span className="font-semibold">Certifications:</span> {app.certifications?.join(', ') || '-'}</p>
-                <p><span className="font-semibold">Pricing:</span> {app.pricingInfo || '-'}</p>
+                <p><span className="font-semibold">Experience start year:</span> {app.experienceStartYear || '-'}</p>
+                <p><span className="font-semibold">Preferred contact:</span> {app.preferredContact || '-'}</p>
+                <p><span className="font-semibold">Phone / WhatsApp:</span> {[app.phone, app.whatsapp].filter(Boolean).join(' • ') || '-'}</p>
+                <p><span className="font-semibold">Pricing:</span> {app.pricingAmount ? `${app.pricingCurrency || 'USD'} ${app.pricingAmount}/${app.pricingUnit || 'day'}` : app.pricingInfo || '-'}</p>
+                {app.profileImage && <p><span className="font-semibold">Profile image:</span> <a className="link" href={app.profileImage} target="_blank" rel="noreferrer">Open image</a></p>}
                 <p><span className="font-semibold">Bio:</span> {app.bio || '-'}</p>
                 {app.adminNotes && <p><span className="font-semibold">Admin notes:</span> {app.adminNotes}</p>}
               </div>

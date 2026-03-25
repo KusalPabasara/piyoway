@@ -38,6 +38,9 @@ This file tracks API changes introduced during implementation and links to full 
 
 ### Guides + Guide Applications
 - `POST /api/v1/guides/apply`
+- `GET /api/v1/guides/me`
+- `POST /api/v1/guides/me/requests`
+- `DELETE /api/v1/guides/me/requests/:id`
 - `GET /api/v1/admin/guides?page=&limit=&status=&regionSlug=`
 - `POST /api/v1/admin/guides`
 - `PATCH /api/v1/admin/guides/:id`
@@ -45,6 +48,8 @@ This file tracks API changes introduced during implementation and links to full 
 - `PATCH /api/v1/admin/guides/:id/status`
 - `GET /api/v1/admin/guide-applications?page=&limit=&status=`
 - `PATCH /api/v1/admin/guide-applications/:id`
+- `GET /api/v1/admin/guide-requests?page=&limit=&status=&type=`
+- `PATCH /api/v1/admin/guide-requests/:id`
 
 ### Reviews (Day 4)
 - `POST /api/v1/reviews`
@@ -91,6 +96,83 @@ This file tracks API changes introduced during implementation and links to full 
     "status": "PENDING",
     "createdAt": "2026-03-25T10:45:00.000Z"
   }
+}
+```
+
+## Example (Guide application request body)
+```json
+{
+  "fullName": "Nadeesha Perera",
+  "email": "nadeesha@example.com",
+  "phone": "+94 77 123 4567",
+  "whatsapp": "+94 77 123 4567",
+  "languages": ["English", "Sinhala"],
+  "certifications": ["SLTDA Licensed Guide"],
+  "specializationAreas": ["Heritage", "Food Tours"],
+  "workingAreas": ["Galle", "Matara"],
+  "islandWide": false,
+  "experienceStartYear": 2018,
+  "profileImage": "https://example.com/guide.jpg",
+  "preferredContact": "whatsapp",
+  "pricingAmount": 70,
+  "pricingCurrency": "USD",
+  "pricingUnit": "day",
+  "pricingInfo": "USD 70/day",
+  "bio": "Heritage and local culture guide based in Galle."
+}
+```
+
+## Example (Guide self-service profile payload)
+```json
+{
+  "success": true,
+  "data": {
+    "application": {
+      "id": "cmguideapp001",
+      "status": "APPROVED",
+      "workingAreas": ["Galle", "Matara"],
+      "specializationAreas": ["Heritage", "Food Tours"],
+      "pricingAmount": 70,
+      "pricingCurrency": "USD",
+      "pricingUnit": "day"
+    },
+    "guide": {
+      "id": "cmguide001",
+      "name": "Nadeesha Perera",
+      "bio": "Heritage and local culture guide based in Galle.",
+      "experienceStartYear": 2018,
+      "workingAreas": ["Galle", "Matara"],
+      "specializationAreas": ["Heritage", "Food Tours"],
+      "contactPreference": "whatsapp"
+    },
+    "requests": [
+      {
+        "id": "cmrequest001",
+        "type": "PROFILE_UPDATE",
+        "status": "PENDING",
+        "subject": "Guide profile update request",
+        "createdAt": "2026-03-25T17:10:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+## Example (Guide request submit)
+```json
+{
+  "type": "UNSIGN",
+  "subject": "Guide offboarding request",
+  "reason": "Unavailable for the next two months",
+  "message": "Please pause my public guide listing while I am unavailable."
+}
+```
+
+## Example (Admin guide request review)
+```json
+{
+  "status": "APPROVED",
+  "adminNotes": "Confirmed with guide and paused public listing."
 }
 ```
 
@@ -175,6 +257,9 @@ Notes:
 - `travelMonths` and `travelTimes` are derived from itinerary start dates and times.
 - `travelMonthSegments` splits monthly travel plans into local and foreign user groups.
 - `guidesByDistrict` is derived from approved guide application coverage areas.
+- Guide pricing is required for both applications and admin-managed guide listings.
+- Guide ratings are validated in the `0-5` range.
+- Guide self-service changes use an approval queue: profile updates, offboarding requests, and support/problem reports all go through `guide-requests`.
 - `reviewSentiment` uses ratings `>= 4` as positive and `<= 2` as negative.
 
 ## Notes

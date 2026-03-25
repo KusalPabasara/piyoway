@@ -352,10 +352,20 @@ export async function submitGuideApplication(data: {
     fullName: string;
     email: string;
     phone?: string;
+    whatsapp?: string;
     languages: string[];
     certifications?: string[];
+    specializationAreas: string[];
+    workingAreas: string[];
+    islandWide?: boolean;
     coverageArea: string[];
-    pricingInfo?: string;
+    experienceStartYear: number;
+    profileImage?: string;
+    preferredContact?: string;
+    pricingAmount: number;
+    pricingCurrency?: string;
+    pricingUnit?: string;
+    pricingInfo: string;
     bio?: string;
 }) {
     const res = await fetch(`${getApiBaseUrl()}/guides/apply`, {
@@ -367,6 +377,63 @@ export async function submitGuideApplication(data: {
     if (!res.ok || !json?.success) {
         throw new Error(json?.error?.message || 'Failed to submit guide application');
     }
+    return json.data;
+}
+
+export async function getMyGuideProfile() {
+    const res = await authenticatedFetch(`${getApiBaseUrl()}/guides/me`);
+    if (!res.ok) throw new Error('Failed to fetch guide profile');
+    const json = await res.json();
+    return json.data;
+}
+
+export async function submitGuideRequest(data: any) {
+    const res = await authenticatedFetch(`${getApiBaseUrl()}/guides/me/requests`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || 'Failed to submit guide request');
+    }
+    const json = await res.json();
+    return json.data;
+}
+
+export async function cancelGuideRequest(id: string) {
+    const res = await authenticatedFetch(`${getApiBaseUrl()}/guides/me/requests/${id}`, {
+        method: 'DELETE',
+    });
+    if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || 'Failed to cancel guide request');
+    }
+    const json = await res.json();
+    return json.data;
+}
+
+export async function getGuideRequests(page = 1, limit = 20, type?: string, status?: string) {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (type) params.set('type', type);
+    if (status) params.set('status', status);
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/guide-requests?${params}`);
+    if (!res.ok) throw new Error('Failed to fetch guide requests');
+    const json = await res.json();
+    return json.data;
+}
+
+export async function reviewGuideRequest(id: string, status: string, adminNotes?: string) {
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/guide-requests/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, adminNotes }),
+    });
+    if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || 'Failed to review guide request');
+    }
+    const json = await res.json();
     return json.data;
 }
 

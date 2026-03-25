@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsArray, IsEmail, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import { IsArray, IsBoolean, IsEmail, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from "class-validator";
 
 export class CreateGuideApplicationDto {
   @ApiProperty({ example: "Kasun Perera" })
@@ -18,6 +18,12 @@ export class CreateGuideApplicationDto {
   @MaxLength(40)
   phone?: string;
 
+  @ApiPropertyOptional({ example: "+94771234567" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  whatsapp?: string;
+
   @ApiProperty({ type: [String], example: ["English", "Sinhala"] })
   @IsArray()
   @IsString({ each: true })
@@ -29,16 +35,66 @@ export class CreateGuideApplicationDto {
   @IsString({ each: true })
   certifications?: string[];
 
+  @ApiProperty({ type: [String], example: ["Heritage", "Food Tours"] })
+  @IsArray()
+  @IsString({ each: true })
+  specializationAreas!: string[];
+
+  @ApiProperty({ type: [String], example: ["Galle", "Matara"] })
+  @IsArray()
+  @IsString({ each: true })
+  workingAreas!: string[];
+
+  @ApiPropertyOptional({ example: false, default: false })
+  @IsOptional()
+  @IsBoolean()
+  islandWide?: boolean;
+
   @ApiProperty({ type: [String], example: ["Galle Fort", "Unawatuna", "Mirissa"] })
   @IsArray()
   @IsString({ each: true })
   coverageArea!: string[];
 
-  @ApiPropertyOptional({ example: "USD 60/day" })
+  @ApiProperty({ example: 2019 })
+  @IsInt()
+  @Min(1980)
+  @Max(2100)
+  experienceStartYear!: number;
+
+  @ApiPropertyOptional({ example: "https://example.com/guide.jpg" })
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
+  profileImage?: string;
+
+  @ApiPropertyOptional({ example: "whatsapp" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  preferredContact?: string;
+
+  @ApiProperty({ example: 7 })
+  @IsInt()
+  @Min(1)
+  @Max(100000)
+  pricingAmount!: number;
+
+  @ApiPropertyOptional({ example: "USD", default: "USD" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(8)
+  pricingCurrency?: string;
+
+  @ApiPropertyOptional({ example: "day", default: "day" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  pricingUnit?: string;
+
+  @ApiProperty({ example: "USD 7/day" })
+  @IsString()
   @MaxLength(120)
-  pricingInfo?: string;
+  pricingInfo!: string;
 
   @ApiPropertyOptional({ example: "8 years of heritage and walking tour experience." })
   @IsOptional()

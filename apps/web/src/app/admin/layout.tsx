@@ -61,6 +61,15 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/guide-requests',
+    label: 'Guide Requests',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3h6m-7.5 8.25h12A2.25 2.25 0 0020.25 17.25V6.75A2.25 2.25 0 0018 4.5H6A2.25 2.25 0 003.75 6.75v10.5A2.25 2.25 0 006 19.5z" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/system',
     label: 'System',
     icon: (

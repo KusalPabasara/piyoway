@@ -153,6 +153,8 @@ export class AdminService {
           select: {
             region: { select: { name: true } },
             specialization: true,
+            specializationAreas: true,
+            workingAreas: true,
           },
         }),
         [],
@@ -162,6 +164,7 @@ export class AdminService {
         this.prisma.guideApplication.findMany({
           where: { status: GuideApplicationStatus.APPROVED },
           select: {
+            workingAreas: true,
             coverageArea: true,
           },
         }),
@@ -281,7 +284,8 @@ export class AdminService {
       .map(([province, count]) => ({ province, count }));
 
     const guideDistrictMap = approvedGuideApplications.reduce<Record<string, number>>((acc, application) => {
-      application.coverageArea.forEach((area) => {
+      const areas = application.workingAreas?.length ? application.workingAreas : application.coverageArea.length ? application.coverageArea : [];
+      areas.forEach((area) => {
         const key = area.trim();
         if (!key) return;
         acc[key] = (acc[key] || 0) + 1;
@@ -294,8 +298,11 @@ export class AdminService {
       .map(([district, count]) => ({ district, count }));
 
     const specializationMap = guidesWithRegions.reduce<Record<string, number>>((acc, guide) => {
-      const specialization = guide.specialization?.trim() || "General";
-      acc[specialization] = (acc[specialization] || 0) + 1;
+      const areas = guide.specializationAreas?.length ? guide.specializationAreas : [guide.specialization?.trim() || "General"];
+      areas.forEach((area) => {
+        const specialization = area?.trim() || "General";
+        acc[specialization] = (acc[specialization] || 0) + 1;
+      });
       return acc;
     }, {});
     const guideSpecialization = Object.entries(specializationMap)
