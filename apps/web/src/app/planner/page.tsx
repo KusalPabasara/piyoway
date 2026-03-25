@@ -217,7 +217,8 @@ function TripPlannerContent() {
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
         } else if (currentStep === 6) {
-            // Finish Trip — navigate to profile where user can start the trip
+            // Finish Trip — clear active state and navigate to profile
+            setActiveTrip(null);
             router.push('/profile');
         } else if (currentStep < 6) {
             console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
