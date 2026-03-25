@@ -98,10 +98,12 @@ function transformPoi(api: ApiPoi): PoiItem {
 
 export async function fetchAllPois(params?: {
   category?: string;
+  district?: string;
   highlighted?: boolean;
 }): Promise<PoiItem[]> {
   const query = new URLSearchParams();
   if (params?.category) query.set("category", params.category);
+  if (params?.district) query.set("district", params.district);
   if (params?.highlighted) query.set("highlighted", "true");
   const qs = query.toString();
 

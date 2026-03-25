@@ -43,7 +43,10 @@ export default function DesktopExploreContent() {
 
     const { isAuthenticated, user } = useAuth();
     const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
-    const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois();
+    const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois({
+        category: selectedCategory || undefined,
+        district: selectedDistrict || undefined
+    });
 
     // Admin selection state
     const [isSelectMode, setIsSelectMode] = useState(false);
@@ -544,9 +547,11 @@ export default function DesktopExploreContent() {
                                 <InteractiveMap
                                     selectedProvince={selectedProvince}
                                     selectedRegion={selectedRegion}
+                                    selectedDistrict={selectedDistrict}
                                     onProvinceSelect={(p: string | null) => {
                                         setSelectedProvince(p);
-                                        setSelectedDistrict(null);
+                                        // Keeping district nullified if province changes aligns with drill-down logic
+                                        if (p && p !== selectedProvince) setSelectedDistrict(null);
                                     }}
                                     onDistrictSelect={(d: string | null) => {
                                         setSelectedDistrict(d);
