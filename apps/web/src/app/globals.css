@@ -954,7 +954,7 @@ body {
 }
 
 [data-theme='sltour-dark'] .admin-layout-shell {
-  background: hsl(203 42% 20%);
+  background: #13191F;
 }
 
 [data-theme='sltour-dark'] .admin-side-shell {
@@ -985,9 +985,10 @@ body {
 }
 
 [data-theme='sltour-dark'] .admin-side-link-active {
-  background: rgba(255, 255, 255, 0.12);
-  color: hsl(210 24% 98%);
-  border-color: rgba(120, 146, 175, 0.26);
+  background: hsl(201 44% 33% / 0.62);
+  color: hsl(210 24% 97%);
+  border-color: hsl(199 58% 52% / 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 [data-theme='sltour-dark'] .admin-side-icon-idle {
@@ -995,7 +996,12 @@ body {
 }
 
 [data-theme='sltour-dark'] .admin-side-icon-active {
-  color: hsl(35 72% 62%);
+  color: hsl(35 76% 64%);
+}
+
+[data-theme='sltour-dark'] .admin-side-link-dot {
+  background: hsl(35 76% 62%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
 }
 
 [data-theme='sltour-dark'] .admin-side-user-card {
@@ -1017,4 +1023,121 @@ body {
 [data-theme='sltour-dark'] .admin-side-back-link:hover {
   background: rgba(255, 255, 255, 0.07);
   color: hsl(210 24% 96%);
+}
+
+.admin-topbar-glass {
+  border-bottom: 1px solid hsl(203 26% 72% / 0.45);
+  background: linear-gradient(
+    180deg,
+    hsl(0 0% 100% / 0.34) 0%,
+    hsl(203 38% 90% / 0.2) 100%
+  );
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 10px 28px -24px rgba(15, 23, 42, 0.4);
+}
+
+[data-theme='sltour-dark'] .admin-topbar-glass {
+  border-bottom-color: rgba(120, 146, 175, 0.18);
+  background: linear-gradient(
+    180deg,
+    rgba(10, 16, 24, 0.48) 0%,
+    rgba(15, 23, 34, 0.34) 100%
+  );
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  box-shadow: 0 12px 30px -24px rgba(2, 6, 23, 0.7);
+}
+
+/* Admin dashboard content dark mode */
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-white {
+  background: hsl(214 24% 14%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .border-slate-200 {
+  border-color: hsl(215 16% 28% / 0.9) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .border-slate-100 {
+  border-color: hsl(215 14% 24% / 0.8) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-slate-50,
+[data-theme='sltour-dark'] .admin-dashboard-page [class*='bg-slate-50/'] {
+  background: hsl(215 22% 16%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .text-slate-950,
+[data-theme='sltour-dark'] .admin-dashboard-page .text-slate-900,
+[data-theme='sltour-dark'] .admin-dashboard-page .text-slate-700,
+[data-theme='sltour-dark'] .admin-dashboard-page .text-slate-600 {
+  color: hsl(210 20% 92%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .text-slate-500,
+[data-theme='sltour-dark'] .admin-dashboard-page .text-slate-400 {
+  color: hsl(210 12% 70%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-slate-900 {
+  background: hsl(201 58% 30%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .hover\:bg-slate-800:hover {
+  background: hsl(201 60% 34%) !important;
+}
+
+/* KPI stat cards */
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-slate-50.text-slate-900 {
+  background: hsl(215 24% 16%) !important;
+  color: hsl(210 20% 92%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-emerald-50.text-emerald-900 {
+  background: hsl(159 38% 16%) !important;
+  color: hsl(153 40% 78%) !important;
+  border-color: hsl(158 30% 30% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-blue-50.text-blue-900 {
+  background: hsl(215 42% 17%) !important;
+  color: hsl(212 72% 80%) !important;
+  border-color: hsl(214 48% 34% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-amber-50.text-amber-900 {
+  background: hsl(35 42% 16%) !important;
+  color: hsl(38 80% 74%) !important;
+  border-color: hsl(34 45% 34% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-teal-50.text-teal-900 {
+  background: hsl(184 38% 16%) !important;
+  color: hsl(181 42% 78%) !important;
+  border-color: hsl(183 34% 31% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-orange-50.text-orange-900 {
+  background: hsl(25 42% 16%) !important;
+  color: hsl(29 78% 76%) !important;
+  border-color: hsl(26 44% 33% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-rose-50.text-rose-900 {
+  background: hsl(342 34% 16%) !important;
+  color: hsl(342 62% 80%) !important;
+  border-color: hsl(342 34% 33% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-violet-50.text-violet-900 {
+  background: hsl(258 30% 17%) !important;
+  color: hsl(258 74% 82%) !important;
+  border-color: hsl(258 32% 34% / 0.72) !important;
+}
+
+/* Sentiment mini cards */
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-emerald-50.p-4.text-center,
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-amber-50.p-4.text-center,
+[data-theme='sltour-dark'] .admin-dashboard-page .bg-rose-50.p-4.text-center {
+  border: 1px solid hsl(215 16% 28% / 0.85);
 }

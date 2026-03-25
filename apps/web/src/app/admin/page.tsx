@@ -499,7 +499,7 @@ export default function AdminDashboard() {
   if (!data) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="admin-dashboard-page space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display font-bold tracking-tight text-slate-950">Platform Dashboard</h1>

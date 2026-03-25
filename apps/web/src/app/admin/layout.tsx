@@ -165,9 +165,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
         {/* Top bar */}
-        <header className="flex h-[60px] items-center gap-4 border-b border-base-300/50 bg-base-100/75 backdrop-blur-xl px-4 lg:px-8 shrink-0">
+        <header className="admin-topbar-glass sticky top-0 z-20 flex h-[60px] items-center gap-4 px-4 lg:px-8 shrink-0">
           <button
             className="flex items-center justify-center w-9 h-9 rounded-xl bg-base-200/50 hover:bg-base-200 text-base-content/50 transition-colors lg:hidden"
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -194,7 +194,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1">
           <div className="max-w-[1440px] mx-auto p-5 lg:p-8">
             {children}
           </div>
