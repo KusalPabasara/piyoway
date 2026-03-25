@@ -106,8 +106,33 @@ This file tracks API changes introduced during implementation and links to full 
       "totalReviews": 58,
       "activeTrips": 9,
       "totalGuides": 6,
-      "totalVisitEvents": 214
+      "totalVisitEvents": 214,
+      "localUsers": 35,
+      "foreignUsers": 85
     },
+    "usersByCountry": [
+      { "country": "Sri Lanka", "count": 35 },
+      { "country": "Germany", "count": 11 }
+    ],
+    "deviceUsage": [
+      { "device": "Mobile", "count": 151 },
+      { "device": "Desktop", "count": 63 }
+    ],
+    "travelMonths": [
+      { "month": "Jan", "count": 3 },
+      { "month": "Feb", "count": 4 },
+      { "month": "Mar", "count": 8 }
+    ],
+    "travelMonthSegments": [
+      { "month": "Jan", "local": 1, "foreign": 2 },
+      { "month": "Feb", "local": 2, "foreign": 2 },
+      { "month": "Mar", "local": 3, "foreign": 5 }
+    ],
+    "travelTimes": [
+      { "label": "Morning", "count": 10 },
+      { "label": "Afternoon", "count": 7 },
+      { "label": "Evening", "count": 4 }
+    ],
     "mostAddedPlaces": [
       { "id": "poi_1", "title": "Galle Fort", "usageCount": 18 }
     ],
@@ -126,10 +151,31 @@ This file tracks API changes introduced during implementation and links to full 
       { "status": "PENDING", "count": 3 },
       { "status": "APPROVED", "count": 2 },
       { "status": "REJECTED", "count": 1 }
-    ]
+    ],
+    "guidesByProvince": [
+      { "province": "Southern Coast", "count": 4 }
+    ],
+    "guidesByDistrict": [
+      { "district": "Galle", "count": 3 }
+    ],
+    "guideSpecialization": [
+      { "specialization": "Heritage", "count": 2 }
+    ],
+    "reviewSentiment": {
+      "positive": 33,
+      "neutral": 14,
+      "negative": 11
+    }
   }
 }
 ```
+
+Notes:
+- `deviceUsage` and `uiUsage` are derived from recorded visit user-agents.
+- `travelMonths` and `travelTimes` are derived from itinerary start dates and times.
+- `travelMonthSegments` splits monthly travel plans into local and foreign user groups.
+- `guidesByDistrict` is derived from approved guide application coverage areas.
+- `reviewSentiment` uses ratings `>= 4` as positive and `<= 2` as negative.
 
 ## Notes
 - Global response wrapper is enforced.

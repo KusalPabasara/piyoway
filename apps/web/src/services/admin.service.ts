@@ -32,8 +32,11 @@ async function adminFetch(url: string, options: RequestInit = {}) {
 
 export async function getAdminDashboard() {
     const res = await adminFetch(`${ADMIN_BASE()}/dashboard`);
-    if (!res.ok) throw new Error('Failed to fetch dashboard');
-    const json = await res.json();
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+        const msg = json?.error?.message || json?.message || 'Failed to fetch dashboard';
+        throw new Error(msg);
+    }
     return json.data;
 }
 

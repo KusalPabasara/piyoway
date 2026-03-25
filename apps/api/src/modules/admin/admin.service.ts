@@ -1,4 +1,4 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -6,6 +6,8 @@ import { GuideApplicationStatus, ListingType, PublishStatus, UserRole } from "@p
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
@@ -18,6 +20,16 @@ export class AdminService {
   // ─── Dashboard Stats ───
 
   async getDashboardStats() {
+    const safe = async <T>(label: string, query: Promise<T>, fallback: T): Promise<T> => {
+      try {
+        return await query;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Unknown dashboard query error";
+        this.logger.warn(`Dashboard metric "${label}" failed: ${message}`);
+        return fallback;
+      }
+    };
+
     const [
       totalUsers,
       totalPois,
@@ -27,18 +39,6 @@ export class AdminService {
       totalGuides,
       recentUsers,
       topPois,
-      reviewsByStatus,
-      applicationByStatus,
-      totalVisitEvents,
-      visitStats,
-      cartUsage,
-      itinerariesWithItems,
-      profilesWithCountry,
-      allVisits,
-      itinerariesForSeasonality,
-      guidesWithRegions,
-      approvedGuideApplications,
-      reviewsForSentiment,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.pOI.count(),
@@ -56,62 +56,127 @@ export class AdminService {
         orderBy: { createdAt: 'desc' },
         select: { id: true, title: true, status: true, category: { select: { name: true } }, _count: { select: { itineraryItems: true } } },
       }),
-      this.prisma.review.groupBy({
-        by: ['status'],
-        _count: { id: true },
-      }),
-      this.prisma.guideApplication.groupBy({
-        by: ["status"],
-        _count: { id: true },
-      }),
-      this.prisma.userVisit.count(),
-      this.prisma.userVisit.groupBy({
-        by: ["path"],
-        _count: { id: true },
-        orderBy: { _count: { id: "desc" } },
-        take: 8,
-      }),
-      this.prisma.itinerary.groupBy({
-        by: ["status"],
-        _count: { id: true },
-      }),
-      this.prisma.itinerary.count({ where: { items: { some: {} } } }),
-      this.prisma.profile.findMany({
-        where: { country: { not: null } },
-        select: { country: true },
-      }),
-      this.prisma.userVisit.findMany({
-        select: {
-          path: true,
-          userAgent: true,
-        },
-      }),
-      this.prisma.itinerary.findMany({
-        select: {
-          startDate: true,
-          startTime: true,
-          status: true,
-        },
-      }),
-      this.prisma.listing.findMany({
-        where: { type: ListingType.GUIDE },
-        select: {
-          region: { select: { name: true } },
-          specialization: true,
-        },
-      }),
-      this.prisma.guideApplication.findMany({
-        where: { status: GuideApplicationStatus.APPROVED },
-        select: {
-          coverageArea: true,
-        },
-      }),
-      this.prisma.review.findMany({
-        select: {
-          rating: true,
-          createdAt: true,
-        },
-      }),
+    ]);
+
+    const [
+      reviewsByStatus,
+      applicationByStatus,
+      totalVisitEvents,
+      visitStats,
+      cartUsage,
+      itinerariesWithItems,
+      profilesWithCountry,
+      allVisits,
+      itinerariesForSeasonality,
+      guidesWithRegions,
+      approvedGuideApplications,
+      reviewsForSentiment,
+    ] = await Promise.all([
+      safe(
+        "reviewsByStatus",
+        this.prisma.review.groupBy({
+          by: ['status'],
+          _count: { id: true },
+        }),
+        [],
+      ),
+      safe(
+        "applicationByStatus",
+        this.prisma.guideApplication.groupBy({
+          by: ["status"],
+          _count: { id: true },
+        }),
+        [],
+      ),
+      safe("totalVisitEvents", this.prisma.userVisit.count(), 0),
+      safe(
+        "visitStats",
+        this.prisma.userVisit.groupBy({
+          by: ["path"],
+          _count: { id: true },
+          orderBy: { _count: { id: "desc" } },
+          take: 8,
+        }),
+        [],
+      ),
+      safe(
+        "cartUsage",
+        this.prisma.itinerary.groupBy({
+          by: ["status"],
+          _count: { id: true },
+        }),
+        [],
+      ),
+      safe("itinerariesWithItems", this.prisma.itinerary.count({ where: { items: { some: {} } } }), 0),
+      safe(
+        "profilesWithCountry",
+        this.prisma.profile.findMany({
+          where: { country: { not: null } },
+          select: { country: true },
+        }),
+        [],
+      ),
+      safe(
+        "allVisits",
+        this.prisma.userVisit.findMany({
+          select: {
+            path: true,
+            userAgent: true,
+          },
+        }),
+        [],
+      ),
+      safe(
+        "itinerariesForSeasonality",
+        this.prisma.itinerary.findMany({
+          select: {
+            startDate: true,
+            startTime: true,
+            status: true,
+            user: {
+              select: {
+                profile: {
+                  select: {
+                    country: true,
+                  },
+                },
+              },
+            },
+          },
+        }),
+        [],
+      ),
+      safe(
+        "guidesWithRegions",
+        this.prisma.listing.findMany({
+          where: { type: ListingType.GUIDE },
+          select: {
+            region: { select: { name: true } },
+            specialization: true,
+          },
+        }),
+        [],
+      ),
+      safe(
+        "approvedGuideApplications",
+        this.prisma.guideApplication.findMany({
+          where: { status: GuideApplicationStatus.APPROVED },
+          select: {
+            coverageArea: true,
+          },
+        }),
+        [],
+      ),
+      safe(
+        "reviewsForSentiment",
+        this.prisma.review.findMany({
+          select: {
+            rating: true,
+            createdAt: true,
+          },
+        }),
+        [],
+      ),
     ]);
 
     // User signups by month (last 6 months)
@@ -122,7 +187,13 @@ export class AdminService {
       select: { createdAt: true },
     });
     const signupsByMonth: Record<string, number> = {};
-    userSignups.forEach(u => {
+    for (let offset = 5; offset >= 0; offset -= 1) {
+      const date = new Date();
+      date.setMonth(date.getMonth() - offset);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      signupsByMonth[key] = 0;
+    }
+    userSignups.forEach((u) => {
       const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, '0')}`;
       signupsByMonth[key] = (signupsByMonth[key] || 0) + 1;
     });
@@ -166,6 +237,25 @@ export class AdminService {
     const travelMonths = this.monthLabels().map((month) => ({
       month,
       count: travelMonthsMap[month] || 0,
+    }));
+
+    const travelMonthSegmentsMap = itinerariesForSeasonality.reduce<Record<string, { local: number; foreign: number }>>((acc, itinerary) => {
+      if (!itinerary.startDate) return acc;
+      const month = itinerary.startDate.toLocaleString("en-US", { month: "short" });
+      const country = itinerary.user?.profile?.country?.trim().toLowerCase() || "";
+      const segment = country === "sri lanka" ? "local" : "foreign";
+
+      if (!acc[month]) {
+        acc[month] = { local: 0, foreign: 0 };
+      }
+
+      acc[month][segment] += 1;
+      return acc;
+    }, {});
+    const travelMonthSegments = this.monthLabels().map((month) => ({
+      month,
+      local: travelMonthSegmentsMap[month]?.local || 0,
+      foreign: travelMonthSegmentsMap[month]?.foreign || 0,
     }));
 
     const travelTimeMap = itinerariesForSeasonality.reduce<Record<string, number>>((acc, itinerary) => {
@@ -238,11 +328,17 @@ export class AdminService {
       byStatus: cartUsage.map((item) => ({ status: item.status, count: item._count.id })),
     };
 
+    const sortedTopPois = [...topPois].sort((a, b) => {
+      const usageDiff = (b._count?.itineraryItems ?? 0) - (a._count?.itineraryItems ?? 0);
+      if (usageDiff !== 0) return usageDiff;
+      return a.title.localeCompare(b.title);
+    });
+
     return {
       counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips, totalGuides, totalVisitEvents, localUsers, foreignUsers: Math.max(totalUsers - localUsers, 0) },
       recentUsers,
-      topPois,
-      mostAddedPlaces: topPois.map((poi) => ({
+      topPois: sortedTopPois,
+      mostAddedPlaces: sortedTopPois.map((poi) => ({
         id: poi.id,
         title: poi.title,
         usageCount: poi._count.itineraryItems,
@@ -262,6 +358,7 @@ export class AdminService {
         { device: "Desktop", count: uiUsageByPath.desktop || 0 },
       ],
       travelMonths,
+      travelMonthSegments,
       travelTimes,
       guidesByProvince,
       guidesByDistrict,

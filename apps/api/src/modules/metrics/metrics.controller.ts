@@ -1,13 +1,22 @@
 import { Body, Controller, Headers, Post } from "@nestjs/common";
 import { MetricsService } from "./metrics.service";
-import { TrackVisitDto } from "./dto/track-visit.dto";
 
 @Controller("metrics")
 export class MetricsController {
   constructor(private readonly metricsService: MetricsService) {}
 
   @Post("visits")
-  trackVisit(@Body() dto: TrackVisitDto, @Headers("user-agent") userAgent?: string) {
-    return this.metricsService.trackVisit(dto, userAgent);
+  trackVisit(@Body() body: { path?: unknown }, @Headers("user-agent") userAgent?: string) {
+    const path = typeof body?.path === "string" ? body.path.trim() : "";
+
+    if (!path) {
+      return {
+        id: null,
+        createdAt: new Date(),
+        skipped: true,
+      };
+    }
+
+    return this.metricsService.trackVisit({ path }, userAgent);
   }
 }

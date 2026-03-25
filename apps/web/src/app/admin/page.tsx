@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getAdminDashboard } from '../../services/admin.service';
 
@@ -13,6 +13,8 @@ interface DashboardData {
     activeTrips: number;
     totalGuides?: number;
     totalVisitEvents?: number;
+    localUsers?: number;
+    foreignUsers?: number;
     [key: string]: number | undefined;
   };
   recentUsers: Array<{
@@ -31,6 +33,15 @@ interface DashboardData {
   }>;
   signupsByMonth: Record<string, number>;
   reviewsByStatus: Array<{ status: string; count: number }>;
+  usersByCountry?: Array<{ country: string; count: number }>;
+  uiUsage?: Array<{ device: string; count: number }>;
+  travelMonths?: Array<{ month: string; count: number }>;
+  travelMonthSegments?: Array<{ month: string; local: number; foreign: number }>;
+  travelTimes?: Array<{ label: string; count: number }>;
+  guidesByProvince?: Array<{ province: string; count: number }>;
+  guidesByDistrict?: Array<{ district: string; count: number }>;
+  guideSpecialization?: Array<{ specialization: string; count: number }>;
+  reviewSentiment?: { positive: number; negative: number; neutral: number };
   popularPaths?: Array<{ path: string; count: number }>;
   guideApplications?: Array<{ status: string; count: number }>;
   tripCartUsage?: {
@@ -41,93 +52,379 @@ interface DashboardData {
   };
 }
 
+type ChartDatum = {
+  label: string;
+  value: number;
+  color?: string;
+};
+
+const CHART_COLORS = {
+  blue: '#0072B2',
+  green: '#009E73',
+  orange: '#E69F00',
+  vermillion: '#D55E00',
+  purple: '#CC79A7',
+  sky: '#56B4E9',
+  yellow: '#F0E442',
+  slate: '#475569',
+  muted: '#E8EEF3',
+  ink: '#0F172A',
+} as const;
+
 const STAT_CARDS = [
-  {
-    key: 'totalUsers',
-    label: 'Total Users',
-    gradient: 'from-primary to-primary/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-      </svg>
-    ),
-    href: '/admin/users',
-  },
-  {
-    key: 'totalPois',
-    label: 'Total Places',
-    gradient: 'from-accent to-accent/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-      </svg>
-    ),
-    href: '/explore',
-  },
-  {
-    key: 'totalItineraries',
-    label: 'Total Trips',
-    gradient: 'from-secondary to-secondary/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-      </svg>
-    ),
-    href: '/admin/itineraries',
-  },
-  {
-    key: 'totalReviews',
-    label: 'Reviews',
-    gradient: 'from-blue-500 to-blue-500/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-      </svg>
-    ),
-    href: '/admin/reviews',
-  },
-  {
-    key: 'activeTrips',
-    label: 'Active Trips',
-    gradient: 'from-emerald-500 to-emerald-500/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
-      </svg>
-    ),
-    href: '/admin/itineraries',
-  },
-  {
-    key: 'totalGuides',
-    label: 'Guides',
-    gradient: 'from-teal-500 to-teal-500/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275" />
-      </svg>
-    ),
-    href: '/admin/guides',
-  },
-  {
-    key: 'totalVisitEvents',
-    label: 'User Visits',
-    gradient: 'from-indigo-500 to-indigo-500/80',
-    iconBg: 'bg-white/20',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12m-12 0l2.25 2.25M6 16.5l2.25-2.25M20.25 3v11.25A2.25 2.25 0 0118 16.5h-6" />
-      </svg>
-    ),
-    href: '/admin/system',
-  },
-];
+  { key: 'totalUsers', label: 'Registered Users', href: '/admin/users', tint: 'bg-slate-50 text-slate-900 border-slate-200' },
+  { key: 'localUsers', label: 'Local Users', href: '/admin/users', tint: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+  { key: 'foreignUsers', label: 'Foreign Users', href: '/admin/users', tint: 'bg-blue-50 text-blue-900 border-blue-200' },
+  { key: 'totalGuides', label: 'Guides', href: '/admin/guides', tint: 'bg-amber-50 text-amber-900 border-amber-200' },
+  { key: 'totalItineraries', label: 'Trip Plans', href: '/admin/itineraries', tint: 'bg-teal-50 text-teal-900 border-teal-200' },
+  { key: 'activeTrips', label: 'Active Trips', href: '/admin/itineraries', tint: 'bg-orange-50 text-orange-900 border-orange-200' },
+  { key: 'totalReviews', label: 'Reviews', href: '/admin/reviews', tint: 'bg-rose-50 text-rose-900 border-rose-200' },
+  { key: 'totalVisitEvents', label: 'Visits', href: '/admin/system', tint: 'bg-violet-50 text-violet-900 border-violet-200' },
+] as const;
+
+function formatCompact(value: number) {
+  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+}
+
+function Section({
+  title,
+  subtitle,
+  actionHref,
+  actionLabel,
+  children,
+  className = '',
+}: {
+  title: string;
+  subtitle: string;
+  actionHref?: string;
+  actionLabel?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft ${className}`}>
+      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <h3 className="text-[15px] font-display font-bold text-slate-900">{title}</h3>
+          <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>
+        </div>
+        {actionHref && actionLabel && (
+          <Link href={actionHref} className="text-xs font-semibold text-slate-700 transition-colors hover:text-slate-950">
+            {actionLabel}
+          </Link>
+        )}
+      </div>
+      <div className="p-6">{children}</div>
+    </div>
+  );
+}
+
+function EmptyState({ label }: { label: string }) {
+  return <p className="py-12 text-center text-sm text-slate-400">{label}</p>;
+}
+
+function DonutChart({
+  segments,
+  size = 220,
+  strokeWidth = 20,
+  centerLabel,
+  centerValue,
+  centerSubtext,
+}: {
+  segments: ChartDatum[];
+  size?: number;
+  strokeWidth?: number;
+  centerLabel: string;
+  centerValue: string;
+  centerSubtext?: string;
+}) {
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+
+  return (
+    <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start">
+      <div className="relative shrink-0">
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={CHART_COLORS.muted}
+            strokeWidth={strokeWidth}
+          />
+          {segments.map((segment) => {
+            const segmentLength = total > 0 ? (segment.value / total) * circumference : 0;
+            const circle = (
+              <circle
+                key={segment.label}
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                fill="none"
+                stroke={segment.color || CHART_COLORS.blue}
+                strokeWidth={strokeWidth}
+                strokeLinecap="butt"
+                strokeDasharray={`${segmentLength} ${circumference - segmentLength}`}
+                strokeDashoffset={-offset}
+              />
+            );
+            offset += segmentLength;
+            return circle;
+          })}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{centerLabel}</p>
+          <p className="mt-1 text-3xl font-bold tracking-tight text-slate-950">{centerValue}</p>
+          {centerSubtext ? <p className="mt-1 text-xs text-slate-500">{centerSubtext}</p> : null}
+        </div>
+      </div>
+      <div className="w-full space-y-3">
+        {segments.map((segment) => {
+          const share = total > 0 ? Math.round((segment.value / total) * 100) : 0;
+          return (
+            <div key={segment.label} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <span className="h-3 w-3 rounded-full" style={{ backgroundColor: segment.color || CHART_COLORS.blue }} />
+                <span className="text-sm font-medium text-slate-700">{segment.label}</span>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-bold text-slate-900">{segment.value}</p>
+                <p className="text-[11px] text-slate-500">{share}%</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function HorizontalBarChart({
+  items,
+  emptyLabel,
+  color = CHART_COLORS.blue,
+}: {
+  items: ChartDatum[];
+  emptyLabel: string;
+  color?: string;
+}) {
+  const max = Math.max(...items.map((item) => item.value), 1);
+
+  if (!items.length) return <EmptyState label={emptyLabel} />;
+
+  return (
+    <div className="space-y-3">
+      {items.map((item) => (
+        <div key={item.label} className="grid grid-cols-[minmax(0,132px)_1fr_36px] items-center gap-3">
+          <span className="truncate text-sm font-medium text-slate-600">{item.label}</span>
+          <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${Math.max((item.value / max) * 100, item.value > 0 ? 4 : 0)}%`,
+                backgroundColor: item.color || color,
+              }}
+            />
+          </div>
+          <span className="text-right text-sm font-bold text-slate-700">{item.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function VerticalBarChart({
+  items,
+  emptyLabel,
+  color = CHART_COLORS.blue,
+  height = 220,
+}: {
+  items: ChartDatum[];
+  emptyLabel: string;
+  color?: string;
+  height?: number;
+}) {
+  const max = Math.max(...items.map((item) => item.value), 1);
+
+  if (!items.length) return <EmptyState label={emptyLabel} />;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex h-[220px] items-end gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 pb-4 pt-6">
+        {items.map((item) => (
+          <div key={item.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
+            <span className="text-xs font-semibold text-slate-700">{item.value}</span>
+            <div
+              className="w-full rounded-t-xl"
+              style={{
+                height: `${Math.max((item.value / max) * (height - 50), item.value > 0 ? 10 : 2)}px`,
+                backgroundColor: item.color || color,
+              }}
+            />
+            <span className="text-[11px] font-medium text-slate-500">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StackedBarChart({
+  items,
+  emptyLabel,
+}: {
+  items: Array<{ month: string; local: number; foreign: number }>;
+  emptyLabel: string;
+}) {
+  const max = Math.max(...items.map((item) => item.local + item.foreign), 1);
+
+  if (!items.length) return <EmptyState label={emptyLabel} />;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4 text-xs text-slate-500">
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: CHART_COLORS.blue }} />
+          <span>Foreign</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: CHART_COLORS.green }} />
+          <span>Local</span>
+        </div>
+      </div>
+      <div className="flex h-[240px] items-end gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 pb-4 pt-6">
+        {items.map((item) => {
+          const total = item.local + item.foreign;
+          const height = Math.max((total / max) * 168, total > 0 ? 10 : 2);
+          const foreignHeight = total > 0 ? (item.foreign / total) * height : 0;
+          const localHeight = total > 0 ? (item.local / total) * height : 0;
+
+          return (
+            <div key={item.month} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+              <span className="text-xs font-semibold text-slate-700">{total}</span>
+              <div className="flex w-full flex-col overflow-hidden rounded-t-xl">
+                <div style={{ height: `${Math.max(foreignHeight, item.foreign > 0 ? 6 : 0)}px`, backgroundColor: CHART_COLORS.blue }} />
+                <div style={{ height: `${Math.max(localHeight, item.local > 0 ? 6 : 0)}px`, backgroundColor: CHART_COLORS.green }} />
+              </div>
+              <span className="text-[11px] font-medium text-slate-500">{item.month}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function LineChart({
+  items,
+  emptyLabel,
+}: {
+  items: ChartDatum[];
+  emptyLabel: string;
+}) {
+  if (!items.length) return <EmptyState label={emptyLabel} />;
+
+  const max = Math.max(...items.map((item) => item.value), 1);
+  const chartWidth = 520;
+  const chartHeight = 220;
+  const paddingX = 24;
+  const paddingY = 20;
+  const innerWidth = chartWidth - paddingX * 2;
+  const innerHeight = chartHeight - paddingY * 2;
+  const stepX = items.length > 1 ? innerWidth / (items.length - 1) : 0;
+
+  const points = items.map((item, index) => {
+    const x = paddingX + index * stepX;
+    const y = paddingY + innerHeight - (item.value / max) * innerHeight;
+    return { ...item, x, y };
+  });
+
+  const polyline = points.map((point) => `${point.x},${point.y}`).join(' ');
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="h-[220px] w-full">
+          {[0, 0.25, 0.5, 0.75, 1].map((tick) => {
+            const y = paddingY + innerHeight - tick * innerHeight;
+            return (
+              <line
+                key={tick}
+                x1={paddingX}
+                y1={y}
+                x2={chartWidth - paddingX}
+                y2={y}
+                stroke="#E2E8F0"
+                strokeDasharray="4 4"
+              />
+            );
+          })}
+          <polyline fill="none" stroke={CHART_COLORS.orange} strokeWidth="3" points={polyline} />
+          {points.map((point) => (
+            <g key={point.label}>
+              <circle cx={point.x} cy={point.y} r="5" fill={CHART_COLORS.orange} />
+              <text x={point.x} y={point.y - 12} textAnchor="middle" fontSize="11" fill={CHART_COLORS.slate} fontWeight="600">
+                {point.value}
+              </text>
+            </g>
+          ))}
+          {points.map((point) => (
+            <text key={`${point.label}-axis`} x={point.x} y={chartHeight - 2} textAnchor="middle" fontSize="11" fill="#64748B">
+              {point.label}
+            </text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function TripPlanDonut({
+  tripCartUsage,
+}: {
+  tripCartUsage?: DashboardData['tripCartUsage'];
+}) {
+  const created = tripCartUsage?.totalTripsCreated ?? 0;
+  const withItems = tripCartUsage?.tripsWithItems ?? 0;
+  const remaining = Math.max(created - withItems, 0);
+  const completionRate = tripCartUsage?.completionRate ?? 0;
+
+  return (
+    <DonutChart
+      segments={[
+        { label: 'Trips with items', value: withItems, color: CHART_COLORS.green },
+        { label: 'Trips without items', value: remaining, color: CHART_COLORS.orange },
+      ]}
+      centerLabel="Completion"
+      centerValue={`${completionRate}%`}
+      centerSubtext={`${withItems}/${created} planned`}
+    />
+  );
+}
+
+function ReviewSentimentCards({ sentiment }: { sentiment?: DashboardData['reviewSentiment'] }) {
+  const data = sentiment || { positive: 0, neutral: 0, negative: 0 };
+
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <div className="rounded-xl bg-emerald-50 p-4 text-center text-emerald-900">
+        <p className="text-2xl font-bold">{data.positive}</p>
+        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider">Positive</p>
+      </div>
+      <div className="rounded-xl bg-amber-50 p-4 text-center text-amber-900">
+        <p className="text-2xl font-bold">{data.neutral}</p>
+        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider">Neutral</p>
+      </div>
+      <div className="rounded-xl bg-rose-50 p-4 text-center text-rose-900">
+        <p className="text-2xl font-bold">{data.negative}</p>
+        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider">Negative</p>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -141,12 +438,51 @@ export default function AdminDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
+  const signupSeries = useMemo(
+    () =>
+      Object.entries(data?.signupsByMonth || {}).map(([month, count]) => ({
+        label: month,
+        value: count,
+      })),
+    [data?.signupsByMonth],
+  );
+
+  const uiUsageSeries = useMemo(
+    () =>
+      (data?.uiUsage || []).map((item) => ({
+        label: item.device,
+        value: item.count,
+        color: item.device.toLowerCase() === 'mobile' ? CHART_COLORS.blue : CHART_COLORS.orange,
+      })),
+    [data?.uiUsage],
+  );
+
+  const countrySeries = useMemo(
+    () => (data?.usersByCountry || []).map((item) => ({ label: item.country, value: item.count })),
+    [data?.usersByCountry],
+  );
+
+  const timeSeries = useMemo(
+    () => (data?.travelTimes || []).map((item) => ({ label: item.label, value: item.count })),
+    [data?.travelTimes],
+  );
+
+  const placesSeries = useMemo(
+    () => data?.topPois.map((poi) => ({ label: poi.title, value: poi._count?.itineraryItems ?? 0 })) || [],
+    [data?.topPois],
+  );
+
+  const guideSpecializationSeries = useMemo(
+    () => (data?.guideSpecialization || []).map((item) => ({ label: item.specialization, value: item.count })),
+    [data?.guideSpecialization],
+  );
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-32">
         <div className="flex flex-col items-center gap-3">
           <span className="loading loading-spinner loading-lg text-primary" />
-          <p className="text-sm text-base-content/40">Loading dashboard...</p>
+          <p className="text-sm text-slate-500">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -154,304 +490,151 @@ export default function AdminDashboard() {
 
   if (error) {
     return (
-      <div className="rounded-2xl bg-red-50 border border-red-100 p-6 text-center">
-        <p className="text-red-600 font-medium">{error}</p>
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+        <p className="font-medium text-red-600">{error}</p>
       </div>
     );
   }
 
   if (!data) return null;
 
-  const reviewColorMap: Record<string, { bg: string; text: string; dot: string }> = {
-    VISIBLE: { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-    HIDDEN: { bg: 'bg-red-50', text: 'text-red-700', dot: 'bg-red-500' },
-    PENDING: { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
-  };
-
   return (
     <div className="space-y-8">
-      {/* Welcome */}
-      <div>
-        <h1 className="text-2xl font-display font-bold text-base-content tracking-tight">
-          Welcome back
-        </h1>
-        <p className="text-sm text-base-content/50 mt-1">
-          Here&apos;s what&apos;s happening with your platform today.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-display font-bold tracking-tight text-slate-950">Platform Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Consistent KPI charts for registrations, travel planning, guide coverage, and user behavior.
+          </p>
+        </div>
+        <Link href="/" className="inline-flex items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800">
+          Back to Website
+        </Link>
       </div>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-7">
-        {STAT_CARDS.map((card) => {
-          const value = data.counts[card.key] ?? 0;
-          return (
-            <Link
-              key={card.key}
-              href={card.href}
-              className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${card.gradient} p-5 text-white shadow-soft hover:shadow-card transition-all duration-300 hover:-translate-y-0.5`}
-            >
-              <div className="flex items-start justify-between">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {STAT_CARDS.map((card) => (
+          <Link
+            key={card.key}
+            href={card.href}
+            className={`rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5 ${card.tint}`}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-wider opacity-60">{card.label}</p>
+            <p className="mt-2 text-3xl font-bold tracking-tight">{formatCompact(data.counts[card.key] ?? 0)}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <Section title="Recent Users" subtitle="Newest registrations" actionHref="/admin/users" actionLabel="View all" className="xl:col-span-4">
+          <div className="space-y-3">
+            {data.recentUsers.map((user) => (
+              <div key={user.id} className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
                 <div>
-                  <p className="text-[11px] font-semibold text-white/60 uppercase tracking-wider">
-                    {card.label}
-                  </p>
-                  <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
+                  <p className="text-sm font-semibold text-slate-900">{user.profile?.fullName || user.email.split('@')[0]}</p>
+                  <p className="text-xs text-slate-500">{user.email}</p>
                 </div>
-                <div className={`${card.iconBg} rounded-xl p-2.5`}>
-                  {card.icon}
+                <div className="text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{user.role}</p>
+                  <p className="text-xs text-slate-400">{new Date(user.createdAt).toLocaleDateString()}</p>
                 </div>
-              </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 rounded-full bg-white/[0.06]" />
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Main content grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Recent Users — 7 cols */}
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-black/[0.04]">
-            <div>
-              <h3 className="text-[15px] font-display font-bold text-base-content">Recent Users</h3>
-              <p className="text-[11px] text-base-content/40 mt-0.5">Newest registrations</p>
-            </div>
-            <Link href="/admin/users" className="text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
-              View all &rarr;
-            </Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-black/[0.03]">
-                  <th className="px-6 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">User</th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">Role</th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recentUsers.map((u, i) => (
-                  <tr key={u.id} className={`hover:bg-primary/[0.02] transition-colors ${i < data.recentUsers.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
-                    <td className="px-6 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary text-xs font-bold">
-                          {u.email.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-[13px] font-semibold text-base-content">
-                            {u.profile?.fullName || u.email.split('@')[0]}
-                          </p>
-                          <p className="text-[11px] text-base-content/40">{u.email}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-base-200/60 text-[10px] font-bold uppercase tracking-wider text-base-content/60">
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-[12px] text-base-content/50">
-                      {new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Reviews by Status + Signups — 5 cols */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Reviews by Status */}
-          <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/[0.04]">
-              <div>
-                <h3 className="text-[15px] font-display font-bold text-base-content">Review Status</h3>
-                <p className="text-[11px] text-base-content/40 mt-0.5">Moderation overview</p>
-              </div>
-              <Link href="/admin/reviews" className="text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
-                Manage &rarr;
-              </Link>
-            </div>
-            <div className="p-6">
-              {data.reviewsByStatus.length === 0 ? (
-                <p className="text-sm text-base-content/40 text-center py-4">No reviews yet</p>
-              ) : (
-                <div className="grid grid-cols-3 gap-3">
-                  {data.reviewsByStatus.map((r) => {
-                    const colors = reviewColorMap[r.status] || { bg: 'bg-base-200', text: 'text-base-content', dot: 'bg-base-400' };
-                    return (
-                      <div key={r.status} className={`${colors.bg} rounded-xl p-4 text-center`}>
-                        <p className={`text-2xl font-bold ${colors.text}`}>{r.count}</p>
-                        <div className="flex items-center justify-center gap-1.5 mt-1.5">
-                          <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-                          <span className={`text-[10px] font-bold uppercase tracking-wider ${colors.text}/70`}>
-                            {r.status}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Signups by Month */}
-          <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-            <div className="px-6 py-4 border-b border-black/[0.04]">
-              <h3 className="text-[15px] font-display font-bold text-base-content">Signups Trend</h3>
-              <p className="text-[11px] text-base-content/40 mt-0.5">Last 6 months</p>
-            </div>
-            <div className="p-6">
-              {Object.keys(data.signupsByMonth).length === 0 ? (
-                <p className="text-sm text-base-content/40 text-center py-4">No signup data yet</p>
-              ) : (
-                <div className="space-y-3">
-                  {Object.entries(data.signupsByMonth).map(([month, count]) => {
-                    const max = Math.max(...Object.values(data.signupsByMonth), 1);
-                    const pct = Math.round((count / max) * 100);
-                    return (
-                      <div key={month} className="flex items-center gap-3">
-                        <span className="w-16 text-[11px] text-base-content/50 font-medium tabular-nums">{month}</span>
-                        <div className="flex-1">
-                          <div className="h-2.5 rounded-full bg-primary/[0.06] overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
-                              style={{ width: `${Math.max(pct, 4)}%` }}
-                            />
-                          </div>
-                        </div>
-                        <span className="w-8 text-right text-[12px] font-bold text-base-content/70 tabular-nums">{count}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Top Places */}
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-black/[0.04]">
-            <div>
-              <h3 className="text-[15px] font-display font-bold text-base-content">Top Places</h3>
-              <p className="text-[11px] text-base-content/40 mt-0.5">Most used in trip itineraries</p>
-            </div>
-            <Link href="/explore" className="text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
-              View all &rarr;
-            </Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-black/[0.03]">
-                  <th className="px-6 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">#</th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">Place Name</th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">Category</th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold text-base-content/40 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-right text-[10px] font-bold text-base-content/40 uppercase tracking-wider">Trip Usage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.topPois.map((p, i) => (
-                  <tr key={p.id} className={`hover:bg-primary/[0.02] transition-colors ${i < data.topPois.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
-                    <td className="px-6 py-3.5">
-                      <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-base-200/50 text-[11px] font-bold text-base-content/40">
-                        {i + 1}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <p className="text-[13px] font-semibold text-base-content">{p.title}</p>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="text-[12px] font-medium text-base-content/60">
-                        {p.category?.name || '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${p.status === 'PUBLISHED' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-                        }`}>
-                        <span className={`w-1 h-1 rounded-full ${p.status === 'PUBLISHED' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                        {p.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <span className="inline-flex items-center justify-center min-w-[32px] px-2 py-0.5 rounded-full bg-primary/[0.08] text-primary text-[12px] font-bold">
-                        {p._count?.itineraryItems ?? 0}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="lg:col-span-4 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
-            <h3 className="text-[15px] font-display font-bold text-base-content">Popular Paths</h3>
-            <p className="text-[11px] text-base-content/40 mt-0.5">Most visited routes in the app</p>
-          </div>
-          <div className="p-6 space-y-3">
-            {(data.popularPaths || []).length === 0 ? (
-              <p className="text-sm text-base-content/40 text-center py-4">No visit data yet</p>
-            ) : (
-              (data.popularPaths || []).map((item) => (
-                <div key={item.path} className="flex items-center gap-3">
-                  <span className="w-28 text-[11px] font-mono text-base-content/60 truncate">{item.path}</span>
-                  <div className="flex-1 h-2 rounded-full bg-primary/[0.08] overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-primary to-primary/70"
-                      style={{ width: `${Math.max(5, (item.count / Math.max(...(data.popularPaths || [{ count: 1 }]).map((x) => x.count), 1)) * 100)}%` }}
-                    />
-                  </div>
-                  <span className="w-8 text-right text-[12px] font-bold text-base-content/70">{item.count}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        <div className="lg:col-span-3 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
-            <h3 className="text-[15px] font-display font-bold text-base-content">Guide Pipeline</h3>
-            <p className="text-[11px] text-base-content/40 mt-0.5">Application review states</p>
-          </div>
-          <div className="p-6 space-y-3">
-            {(data.guideApplications || []).map((item) => (
-              <div key={item.status} className="flex items-center justify-between rounded-lg bg-base-200/40 px-3 py-2">
-                <span className="text-[12px] font-semibold text-base-content/70">{item.status}</span>
-                <span className="text-[13px] font-bold text-base-content">{item.count}</span>
               </div>
             ))}
-            <a href="/admin/guide-applications" className="inline-flex text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
-              Review applications &rarr;
-            </a>
           </div>
-        </div>
+        </Section>
 
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
-          <div className="px-6 py-4 border-b border-black/[0.04]">
-            <h3 className="text-[15px] font-display font-bold text-base-content">Trip Cart Usage</h3>
-            <p className="text-[11px] text-base-content/40 mt-0.5">Adoption and completion overview</p>
+        <Section title="UI Usage" subtitle="Donut split of mobile vs desktop usage" className="xl:col-span-4">
+          <DonutChart
+            segments={uiUsageSeries}
+            centerLabel="Sessions"
+            centerValue={String(uiUsageSeries.reduce((sum, item) => sum + item.value, 0))}
+            centerSubtext="mobile vs desktop"
+          />
+        </Section>
+
+        <Section title="Country Distribution" subtitle="Horizontal bars for registered users by country" actionHref="/admin/users" actionLabel="Users" className="xl:col-span-4">
+          <HorizontalBarChart items={countrySeries} emptyLabel="No country data yet" color={CHART_COLORS.blue} />
+        </Section>
+
+        <Section title="Registration Trend" subtitle="Line chart with connected monthly signup points" className="xl:col-span-6">
+          <LineChart items={signupSeries} emptyLabel="No signup data yet" />
+        </Section>
+
+        <Section title="Travel Calendar" subtitle="Stacked monthly travel plans with foreign users as the base layer" className="xl:col-span-6">
+          <StackedBarChart items={data.travelMonthSegments || []} emptyLabel="No travel month data yet" />
+        </Section>
+
+        <Section title="Trip Plan KPI" subtitle="Donut view of completion with the key metric in the center" actionHref="/admin/itineraries" actionLabel="Trips" className="xl:col-span-5">
+          <TripPlanDonut tripCartUsage={data.tripCartUsage} />
+        </Section>
+
+        <Section title="Travel Start Times" subtitle="Bar chart of preferred start time bands" className="xl:col-span-3">
+          <VerticalBarChart items={timeSeries} emptyLabel="No travel time data yet" color={CHART_COLORS.orange} />
+        </Section>
+
+        <Section title="Most Added Places" subtitle="Horizontal bar chart of itinerary usage by place" actionHref="/explore" actionLabel="Explore" className="xl:col-span-4">
+          <HorizontalBarChart items={placesSeries} emptyLabel="No itinerary usage yet" color={CHART_COLORS.green} />
+        </Section>
+
+        <Section title="Guide Specialization" subtitle="Bar chart of guide specialties" actionHref="/admin/guides" actionLabel="Manage" className="xl:col-span-4">
+          <HorizontalBarChart items={guideSpecializationSeries} emptyLabel="No specialization data yet" color={CHART_COLORS.purple} />
+        </Section>
+
+        <Section title="Guide Distribution" subtitle="Province and district coverage split" actionHref="/admin/guides" actionLabel="Guides" className="xl:col-span-4">
+          <div className="space-y-5">
+            <div>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">By Province / Region</p>
+              <HorizontalBarChart
+                items={(data.guidesByProvince || []).map((item) => ({ label: item.province, value: item.count }))}
+                emptyLabel="No guide region data yet"
+                color={CHART_COLORS.sky}
+              />
+            </div>
+            <div>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">By District / Coverage</p>
+              <HorizontalBarChart
+                items={(data.guidesByDistrict || []).map((item) => ({ label: item.district, value: item.count }))}
+                emptyLabel="No district data yet"
+                color={CHART_COLORS.yellow}
+              />
+            </div>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-primary/[0.05] p-4">
-              <p className="text-[11px] uppercase tracking-wider text-base-content/40 font-bold">Trips Created</p>
-              <p className="text-2xl font-bold text-base-content mt-1">{data.tripCartUsage?.totalTripsCreated ?? 0}</p>
-            </div>
-            <div className="rounded-xl bg-secondary/[0.08] p-4">
-              <p className="text-[11px] uppercase tracking-wider text-base-content/40 font-bold">Trips With Items</p>
-              <p className="text-2xl font-bold text-base-content mt-1">{data.tripCartUsage?.tripsWithItems ?? 0}</p>
-            </div>
-            <div className="rounded-xl bg-emerald-50 p-4">
-              <p className="text-[11px] uppercase tracking-wider text-base-content/40 font-bold">Completion Rate</p>
-              <p className="text-2xl font-bold text-base-content mt-1">{data.tripCartUsage?.completionRate ?? 0}%</p>
-            </div>
+        </Section>
+
+        <Section title="Guide Pipeline" subtitle="Applications pending, approved and rejected" actionHref="/admin/guide-applications" actionLabel="Review" className="xl:col-span-4">
+          <HorizontalBarChart
+            items={(data.guideApplications || []).map((item) => ({
+              label: item.status,
+              value: item.count,
+              color:
+                item.status === 'APPROVED'
+                  ? CHART_COLORS.green
+                  : item.status === 'REJECTED'
+                    ? CHART_COLORS.vermillion
+                    : CHART_COLORS.orange,
+            }))}
+            emptyLabel="No application data yet"
+          />
+        </Section>
+
+        <Section title="Review KPI" subtitle="Sentiment split and moderation counts" actionHref="/admin/reviews" actionLabel="Reviews" className="xl:col-span-4">
+          <ReviewSentimentCards sentiment={data.reviewSentiment} />
+          <div className="mt-5">
+            <HorizontalBarChart
+              items={(data.reviewsByStatus || []).map((item) => ({ label: item.status, value: item.count }))}
+              emptyLabel="No reviews yet"
+              color={CHART_COLORS.vermillion}
+            />
           </div>
-        </div>
+        </Section>
+
+        <Section title="Popular Paths" subtitle="Most visited routes across the website" className="xl:col-span-4">
+          <HorizontalBarChart
+            items={(data.popularPaths || []).map((item) => ({ label: item.path, value: item.count }))}
+            emptyLabel="No visit path data yet"
+            color={CHART_COLORS.slate}
+          />
+        </Section>
       </div>
     </div>
   );
