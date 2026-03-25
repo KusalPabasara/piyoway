@@ -51,9 +51,16 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
     const handleShare = async () => {
         if (!itinerary) return;
 
+        const region = REGIONS.find((r) => r.id === itinerary.regionId) || { name: "Sri Lanka", id: "" };
+        const description = `This is my ${itinerary.days}-day itinerary for ${region.name}, exploring places like ${itinerary.pois.slice(0, 3).map(p => p.title).join(', ')}${itinerary.pois.length > 3 ? ' and more' : ''}.`;
+        
+        // Interactive greeting format
+        const greeting = `Hey! Check out my trip plan for ${region.name} 🇱🇰✨`;
+        const shareText = `${greeting}\n\n${description}\n\nCheck it out here: `;
+
         const shareData = {
             title: `My Trip to ${region.name}`,
-            text: `Check out my ${itinerary.days}-day itinerary for ${region.name} on PiyoWay!`,
+            text: shareText,
             url: window.location.href,
         };
 
@@ -64,7 +71,7 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
                 console.log("Error sharing:", err);
             }
         } else {
-            navigator.clipboard.writeText(window.location.href);
+            navigator.clipboard.writeText(`${shareText}${window.location.href}`);
             toast.success("Link copied to clipboard!");
         }
     };

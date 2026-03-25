@@ -43,6 +43,15 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/guides',
+    label: 'Guides',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/system',
     label: 'System',
     icon: (

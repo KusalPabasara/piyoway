@@ -2,6 +2,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Flame, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { SRI_LANKAN_CUISINE } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
@@ -18,14 +19,20 @@ export const CuisineShowcase = () => {
     return (
         <section className="py-20 px-4">
             <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-14">
-                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Flavours of the Island</p>
-                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">
-                        Sri Lankan Cuisine
-                    </h2>
-                    <p className="text-white/60 mt-3 max-w-2xl mx-auto">
-                        A fiery, fragrant, and unforgettable culinary journey — from street-side kottu to royal Lamprais wrapped in banana leaf.
-                    </p>
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Flavours of the Island</p>
+                        <h2 className="text-3xl md:text-4xl font-bold text-white font-display">
+                            Sri Lankan Cuisine
+                        </h2>
+                        <p className="text-white/60 mt-3 max-w-lg">
+                            A fiery, fragrant, and unforgettable culinary journey — from street-side kottu to royal Lamprais wrapped in banana leaf.
+                        </p>
+                    </div>
+                     <Link href="/discover#cuisine" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
+                        Explore all cuisine
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </Link>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -38,6 +45,7 @@ export const CuisineShowcase = () => {
                             transition={{ delay: index * 0.08, duration: 0.4 }}
                             className="night-image-card group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                         >
+                            <Link href={`/discover/${dish.id}`} className="group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                             {/* Image container */}
                             <ImageWithFallback
                                 src={dish.image}
@@ -67,6 +75,7 @@ export const CuisineShowcase = () => {
                                     {dish.shortDescription}
                                 </p>
                             </div>
+                            </Link>
                         </motion.div>
                     ))}
                 </div>

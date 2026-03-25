@@ -22,12 +22,14 @@ export class ContentController {
   @CacheControl("public, max-age=120, stale-while-revalidate=300")
   listAllPois(
     @Query("category") category?: string,
+    @Query("district") district?: string,
     @Query("highlighted") highlighted?: string,
     @Query("page") page?: string,
     @Query("limit") limit?: string,
   ) {
     return this.contentService.listAllPois({
       category,
+      district,
       highlighted: highlighted === "true",
       page: page ? Number(page) : undefined,
       limit: limit ? Number(limit) : undefined,

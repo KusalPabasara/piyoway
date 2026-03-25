@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 import Groq from 'groq-sdk';
 
 // Conditional Gemini import — works even without the package
@@ -22,6 +23,8 @@ export interface TravelEssential {
 @Injectable()
 export class EssentialsService implements OnModuleInit {
     private readonly logger = new Logger(EssentialsService.name);
+
+    constructor(private readonly prisma: PrismaService) { }
 
     // Provider instances
     private groqClient: Groq | null = null;
@@ -130,5 +133,24 @@ Return ONLY the raw JSON array, with no markdown formatting like \`\`\`json.`;
         }
 
         throw new Error("No AI providers available or all providers failed. Check GEMINI_API_KEY and GROQ_API_KEY in .env");
+    }
+
+    async getEmergencyContacts() {
+        return this.prisma.emergencyContact.findMany({
+            orderBy: { name: 'asc' }
+        });
+    }
+
+    async getKeyLocations() {
+        return this.prisma.keyLocation.findMany({
+            orderBy: { category: 'asc' }
+        });
+    }
+
+    async getPhraseSets() {
+        return this.prisma.phraseSet.findMany({
+            include: { phrases: true },
+            orderBy: { name: 'asc' }
+        });
     }
 }

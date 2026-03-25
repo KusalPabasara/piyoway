@@ -58,6 +58,7 @@ mergedEnv[pathKey] = [localBinPath, workspaceBinPath, existingPath].filter(Boole
 
 const child = spawn(command[0], command.slice(1), {
   stdio: 'inherit',
+  shell: true,
   cwd: process.cwd(),
   shell: process.platform === 'win32',
   env: mergedEnv,

@@ -4,9 +4,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -21,10 +20,37 @@ enum PublishStatus {
   PUBLISHED
 }
 
+enum GuideApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GuideRequestType {
+  PROFILE_UPDATE
+  UNSIGN
+  SUPPORT
+}
+
+enum GuideRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  RESOLVED
+}
+
 enum ListingType {
   HOTEL
   GUIDE
   RENTAL
+}
+
+enum DiscoverCategory {
+  CULTURE
+  CUISINE
+  EXPERIENCE
+  EVENT
 }
 
 enum ReviewTargetType {
@@ -150,6 +176,9 @@ model User {
   reviews       Review[]
   reviewReports ReviewReport[]
   itineraries   Itinerary[]
+  guideApplications GuideApplication[]
+  guideRequests GuideManagementRequest[]
+  visits        UserVisit[]
   refreshTokens RefreshToken[]
   oauthAccounts OAuthAccount[]
 }
@@ -201,7 +230,7 @@ model Region {
   events      Event[]
   listings    Listing[]
   itineraries Itinerary[]
-  discoverContents DiscoverContent[]
+  discoverItems DiscoverItem[]
 }
 
 model Category {
@@ -400,6 +429,42 @@ model Event {
   @@index([regionId, status, startDate])
 }
 
+model DiscoverItem {
+  id               String           @id @default(cuid())
+  regionId         String?
+  region           Region?          @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  slug             String           @unique
+  category         DiscoverCategory
+  title            String
+  subtitle         String?
+  image            String
+  shortDescription String
+  longDescription  String
+  highlights       String[]         @default([])
+  tips             String[]         @default([])
+  location         String?
+  bestTime         String?
+  tags             String[]         @default([])
+  spiceLevel       String?
+  regionLabel      String?
+  dateLabel        String?
+  monthLabel       String?
+  lat              Float?
+  lng              Float?
+  district         String?
+  price            String?
+  rating           Float?
+  duration         String?
+  highlighted      Boolean          @default(false)
+  status           PublishStatus    @default(DRAFT)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status, category, highlighted])
+  @@index([category, createdAt])
+  @@index([regionId, status])
+}
+
 model Listing {
   id           String        @id @default(cuid())
   regionId     String
@@ -409,17 +474,100 @@ model Listing {
   image        String?
   languages    String[]      // For guides: ["English", "Sinhala"]
   specialization String?     // For guides: "Heritage", "Safari", etc.
+  specializationAreas String[] @default([])
+  workingAreas String[]      @default([])
+  islandWide   Boolean       @default(false)
   experience   String?       // For guides: "12 Years"
+  experienceStartYear Int?
   rating       Float?        // Average rating
+  email        String?
+  phone        String?
+  whatsapp     String?
+  contactPreference String?
   contact      String?
+  bio          String?
+  pricingAmount Int?
+  pricingCurrency String?    @default("USD")
+  pricingUnit  String?       @default("day")
   pricingRange String?
   description  String
   status       PublishStatus @default(PUBLISHED)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   itineraries  Itinerary[]   // Guides can be assigned to itineraries
+  guideRequests GuideManagementRequest[]
 
   @@index([regionId, status, type])
+}
+
+model GuideApplication {
+  id            String                 @id @default(cuid())
+  userId        String?
+  user          User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName      String
+  email         String
+  phone         String?
+  whatsapp      String?
+  languages     String[]
+  certifications String[]              @default([])
+  specializationAreas String[]         @default([])
+  workingAreas  String[]               @default([])
+  islandWide    Boolean                @default(false)
+  coverageArea  String[]
+  experienceStartYear Int?
+  profileImage  String?
+  preferredContact String?
+  pricingAmount Int
+  pricingCurrency String               @default("USD")
+  pricingUnit   String                 @default("day")
+  pricingInfo   String?
+  bio           String?
+  status        GuideApplicationStatus @default(PENDING)
+  adminNotes    String?
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([userId])
+}
+
+model GuideManagementRequest {
+  id            String             @id @default(cuid())
+  userId        String
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guideId       String?
+  guide         Listing?           @relation(fields: [guideId], references: [id], onDelete: SetNull)
+  type          GuideRequestType
+  status        GuideRequestStatus @default(PENDING)
+  subject       String
+  reason        String?
+  message       String?
+  payload       Json?
+  adminNotes    String?
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([userId, status, createdAt])
+  @@index([guideId, status, createdAt])
+  @@index([type, status, createdAt])
+}
+
+model UserVisit {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  path      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([userId])
 }
 
 model Review {
@@ -627,4 +775,46 @@ model DiscoverNearbyPlace {
   updatedAt         DateTime        @updatedAt
 
   @@index([discoverContentId, sortOrder])
+}
+
+model EmergencyContact {
+  id          String   @id @default(cuid())
+  name        String
+  number      String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model KeyLocation {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   // Hospital, Police, Pharmacy, etc.
+  address     String?
+  phone       String?
+  lat         Float?
+  lng         Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PhraseSet {
+  id        String   @id @default(cuid())
+  name      String   // Greeting, Emergency, Travel, etc.
+  phrases   Phrase[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Phrase {
+  id            String    @id @default(cuid())
+  english       String
+  sinhala       String
+  pronunciation String?
+  phraseSetId   String
+  phraseSet     PhraseSet @relation(fields: [phraseSetId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([phraseSetId])
 }

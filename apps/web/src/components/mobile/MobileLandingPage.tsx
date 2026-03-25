@@ -55,6 +55,8 @@ const fadeInUp = {
 
 export const MobileLandingPage = () => {
     const { user, loading } = useAuth();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     return (
         <div className="mobile-landing-shell min-h-screen bg-base-200/35 pb-28 font-sans">
@@ -108,6 +110,20 @@ export const MobileLandingPage = () => {
             </div>
 
             <main className="px-5 py-6 space-y-10">
+                {isAdmin && (
+                    <motion.section {...fadeInUp}>
+                        <Link
+                            href="/admin"
+                            className="flex items-center justify-between rounded-[1.75rem] border border-primary/10 bg-gradient-to-r from-primary to-accent px-5 py-4 text-white shadow-lg shadow-primary/15"
+                        >
+                            <div>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">Admin Access</p>
+                                <h2 className="mt-1 text-lg font-black font-display tracking-tight">Open Dashboard</h2>
+                            </div>
+                            <ArrowRight className="h-5 w-5" />
+                        </Link>
+                    </motion.section>
+                )}
 
                 {/* ─── 1. Hero Card ─── */}
                 <motion.section {...fadeInUp} className="mobile-hero-card relative w-full h-[320px] rounded-[2rem] overflow-hidden shadow-card">

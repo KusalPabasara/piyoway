@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin, Search, X, ChevronDown } from 'lucide-react';
+import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin, Search, X, ChevronDown, Phone, Languages } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useChat } from '../../context/ChatContext';
@@ -255,6 +255,9 @@ export default function EssentialsPage() {
     const [country, setCountry] = useState<string>('');
     const [essentials, setEssentials] = useState<typeof TRAVEL_ESSENTIALS>(TRAVEL_ESSENTIALS);
     const [isLoading, setIsLoading] = useState(false);
+    const [emergencyData, setEmergencyData] = useState<any[]>([]);
+    const [locationsData, setLocationsData] = useState<any[]>([]);
+    const [phrasesData, setPhrasesData] = useState<any[]>([]);
     const { openChat } = useChat();
 
     // Auto-select user's country if they are logged in and haven't manually changed it yet
@@ -263,6 +266,25 @@ export default function EssentialsPage() {
             setCountry(user.country);
         }
     }, [user, country]);
+
+    // Fetch DB-backed essentials once on mount
+    useEffect(() => {
+        const fetchDbEssentials = async () => {
+            try {
+                const [em, loc, ph] = await Promise.all([
+                    apiGet<any[]>('/essentials/emergency'),
+                    apiGet<any[]>('/essentials/locations'),
+                    apiGet<any[]>('/essentials/phrases')
+                ]);
+                if (em.success) setEmergencyData(em.data);
+                if (loc.success) setLocationsData(loc.data);
+                if (ph.success) setPhrasesData(ph.data);
+            } catch (error) {
+                console.error("Failed to fetch DB essentials:", error);
+            }
+        };
+        fetchDbEssentials();
+    }, []);
 
     useEffect(() => {
         if (!country) {
@@ -432,6 +454,97 @@ export default function EssentialsPage() {
                             )}
                         </div>
                     )}
+
+                    {/* New Essentials Content Sections */}
+                    <div className="mt-16 md:mt-24 space-y-16">
+                        
+                        {/* Emergency Services Section */}
+                        <section className="bg-red-50/50 rounded-3xl p-8 md:p-12 border border-red-100 shadow-sm">
+                            <div className="flex items-center gap-4 mb-8">
+                                <div className="w-12 h-12 bg-red-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-red-200">
+                                    <Phone className="w-6 h-6" />
+                                </div>
+                                <h2 className="text-3xl font-bold font-display text-base-content">Emergency Services</h2>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {emergencyData.map(contact => (
+                                    <div key={contact.id} className="bg-white p-6 rounded-3xl border border-red-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                        <div className="text-red-500 font-bold text-sm uppercase tracking-wider mb-1">{contact.name}</div>
+                                        <div className="text-3xl font-bold text-base-content mb-2 font-display">{contact.number}</div>
+                                        <div className="text-sm text-base-content/60">{contact.description}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        {/* Local Directory Section */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            {/* Key Locations */}
+                            <section className="lg:col-span-1 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <MapPin className="w-6 h-6 text-primary" />
+                                    <h2 className="text-2xl font-bold font-display">Key Locations</h2>
+                                </div>
+                                <div className="space-y-4">
+                                    {locationsData.map(loc => (
+                                        <div key={loc.id} className="bg-white p-6 rounded-3xl border border-base-200 border-primary/20 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <div className="text-xs font-bold text-primary uppercase tracking-wider">{loc.category}</div>
+                                            </div>
+                                            <div className="font-bold text-base-content mb-2 text-xl font-display">{loc.name}</div>
+                                            <div className="space-y-3 mb-4">
+                                                <div className="text-sm text-base-content/60 flex items-center gap-2">
+                                                    <MapPin className="w-4 h-4 text-primary/40" /> {loc.address}
+                                                </div>
+                                                {loc.phone && (
+                                                    <div className="text-sm text-base-content/80 font-medium flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-xl w-fit border border-primary/10">
+                                                        <Phone className="w-4 h-4 text-primary" /> {loc.phone}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* Sinhala Phrasebook */}
+                            <section className="lg:col-span-2 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
+                                <div className="flex items-center justify-between mb-8">
+                                    <div className="flex items-center gap-3">
+                                        <Languages className="w-6 h-6 text-primary" />
+                                        <h2 className="text-2xl font-bold font-display">Sinhala Helper</h2>
+                                    </div>
+                                    <div className="text-xs font-bold text-primary/60 bg-primary/5 px-3 py-1 rounded-full uppercase tracking-widest">
+                                        Language Guide
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    {phrasesData.map(set => (
+                                        <div key={set.id} className="bg-base-100/40 rounded-2xl border border-base-200/80 p-4 md:p-5">
+                                            <h3 className="text-base md:text-lg font-bold text-base-content/80 border-b border-primary/10 pb-3 mb-3">{set.name}</h3>
+                                            <div className="divide-y divide-base-200/70">
+                                                {set.phrases.map((phrase: any) => (
+                                                    <div key={phrase.id} className="py-3 first:pt-0 last:pb-0">
+                                                        <div className="flex items-start justify-between gap-3 mb-1.5">
+                                                            <span className="font-semibold text-base-content text-sm md:text-base">{phrase.english}</span>
+                                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary uppercase tracking-wider shrink-0">SI</span>
+                                                        </div>
+                                                        <div className="text-lg md:text-xl font-bold text-primary font-display leading-tight">{phrase.sinhala}</div>
+                                                        {phrase.pronunciation && (
+                                                            <div className="mt-1 text-xs md:text-sm text-base-content/60">
+                                                                Pronunciation: <span className="text-base-content/80 font-medium">{phrase.pronunciation}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        </div>
+                    </div>
                 </div>
 
                 {/* CTA */}

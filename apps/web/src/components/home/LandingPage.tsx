@@ -12,6 +12,7 @@ import { CATEGORIES } from '../../data/categories';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { StatsBanner } from './StatsBanner';
 import { SeasonalBanner } from './SeasonalBanner';
+import { useAuth } from '../../context/AuthContext';
 
 // Lazy-load below-fold components
 const DiscoverRegions = dynamic(() => import('./DiscoverRegions').then(m => ({ default: m.DiscoverRegions })), { ssr: false });
@@ -253,6 +254,9 @@ const HeroWithBackground = memo(function HeroWithBackground() {
 });
 
 export const LandingPage = () => {
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
+
     return (
         <div className="min-h-screen">
             <HeroWithBackground />
@@ -261,6 +265,22 @@ export const LandingPage = () => {
             <div className="relative z-10">
                 {/* Glass sections — transparent bg, blurred image shows through */}
                 <div className="section-glass-bg">
+                    {isAdmin && (
+                        <section className="px-4 pt-8">
+                            <div className="mx-auto max-w-7xl">
+                                <Link
+                                    href="/admin"
+                                    className="flex items-center justify-between rounded-[2rem] border border-white/15 bg-white/10 px-6 py-5 text-white backdrop-blur-xl shadow-lg"
+                                >
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">Admin Console</p>
+                                        <h2 className="mt-1 text-2xl font-display font-bold tracking-tight">Jump between the website and KPI dashboard</h2>
+                                    </div>
+                                    <ArrowRight className="h-6 w-6 shrink-0" />
+                                </Link>
+                            </div>
+                        </section>
+                    )}
                     <StatsBanner />
                     <SeasonalBanner />
                     <MicroStory />

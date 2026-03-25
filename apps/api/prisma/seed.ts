@@ -747,6 +747,8 @@ type SeedNearbyService = {
 
 const nearbyServiceSeeds: SeedNearbyService[] = [
   // ── Galle Fort ──
+  { poiId: "galle-fort", type: "shopping_mall", name: "Old Dutch Hospital Shopping Precinct" },
+  { poiId: "galle-fort", type: "souvenir", name: "Laksala (State Gift & Souvenir Boutique)" },
   { poiId: "galle-fort", type: "police", name: "Galle Police Station", phone: "091-223-4222", distance: "1 km", lat: 6.0350, lng: 80.2170 },
   { poiId: "galle-fort", type: "tourist_police", name: "Tourist Police Unit – Galle", phone: "091-222-2222", distance: "0.5 km", lat: 6.0284, lng: 80.2161 },
   { poiId: "galle-fort", type: "hospital", name: "Mahamodara Hospital", phone: "091-222-2261", distance: "2 km", lat: 6.0390, lng: 80.2230 },
@@ -836,8 +838,103 @@ const nearbyServiceSeeds: SeedNearbyService[] = [
   { poiId: "ella-train", type: "hospital", name: "Provincial General Hospital Badulla", phone: "055-222-2261", distance: "12 km", lat: 6.9895, lng: 81.0560 },
   { poiId: "ella-train", type: "hospital", name: "Ella Rural Hospital", distance: "0.5 km", lat: 6.8760, lng: 81.0470 },
   { poiId: "ella-train", type: "pharmacy", name: "Ella Town Pharmacy", distance: "0.3 km", lat: 6.8752, lng: 81.0462 },
-  { poiId: "ella-train", type: "atm", name: "Bank of Ceylon ATM – Ella", distance: "0.4 km", lat: 6.8750, lng: 81.0460 },
+  { poiId: "ella-train", type: "atm", name: "Bank of Ceylon ATM – Ella", distance: "0.4 km", lat: 6.8750, lng: 6.8750 },
 ];
+
+const emergencySeeds = [
+  { name: "Police", number: "119", description: "General emergency" },
+  { name: "Ambulance", number: "1990", description: "Medical emergency" },
+  { name: "Fire", number: "110", description: "Fire & Rescue" },
+  { name: "Tourist Police", number: "1912", description: "Help for tourists" },
+];
+
+const phraseSetSeeds = [
+  {
+    name: "Greetings",
+    phrases: [
+      { english: "Hello", sinhala: "Ayubowan", pronunciation: "āyubōvan" },
+      { english: "Thank you", sinhala: "Istuti", pronunciation: "stutiyi" },
+      { english: "How are you?", sinhala: "Kohomada?", pronunciation: "kohomada" },
+    ],
+  },
+  {
+    name: "Travel Essentials",
+    phrases: [
+      { english: "How much?", sinhala: "Kiyada?", pronunciation: "kīyada" },
+      { english: "Where is...?", sinhala: "Koheda...?", pronunciation: "koheda" },
+      { english: "Yes", sinhala: "Ow", pronunciation: "ov" },
+      { english: "No", sinhala: "Naa", pronunciation: "nǣ" },
+    ],
+  },
+  {
+    name: "Emergency",
+    phrases: [
+      { english: "Help!", sinhala: "Udawwak!", pronunciation: "udavvak" },
+      { english: "Stop", sinhala: "Nawathinna", pronunciation: "navatinna" },
+    ],
+  },
+];
+
+const locationSeeds = [
+  { name: "Karapitiya Teaching Hospital", category: "Hospital", address: "Galle", phone: "091-223-2823" },
+  { name: "Galle Police Station", category: "Police Station", address: "Galle Fort", phone: "091-223-4222" },
+  { name: "City Pharmacy", category: "Pharmacy", address: "Galle Fort" },
+];
+
+async function seedEssentialsData() {
+  console.log("=== Seeding Essentials Data ===");
+  
+  // Emergency Contacts
+  for (const contact of emergencySeeds) {
+    await prisma.emergencyContact.upsert({
+      where: { id: `seed-emergency-${contact.name.toLowerCase().replace(/ /g, "-")}` },
+      update: contact,
+      create: {
+        id: `seed-emergency-${contact.name.toLowerCase().replace(/ /g, "-")}`,
+        ...contact
+      }
+    });
+  }
+
+  // Key Locations
+  for (const location of locationSeeds) {
+    await prisma.keyLocation.upsert({
+      where: { id: `seed-location-${location.name.toLowerCase().replace(/ /g, "-")}` },
+      update: location,
+      create: {
+        id: `seed-location-${location.name.toLowerCase().replace(/ /g, "-")}`,
+        ...location
+      }
+    });
+  }
+
+  // Phrase Sets & Phrases
+  for (const set of phraseSetSeeds) {
+    const createdSet = await prisma.phraseSet.upsert({
+      where: { id: `seed-phraseset-${set.name.toLowerCase().replace(/ /g, "-")}` },
+      update: { name: set.name },
+      create: {
+        id: `seed-phraseset-${set.name.toLowerCase().replace(/ /g, "-")}`,
+        name: set.name
+      }
+    });
+
+    for (const phrase of set.phrases) {
+      await prisma.phrase.upsert({
+        where: { id: `seed-phrase-${phrase.english.toLowerCase().replace(/[^a-z]/g, "-")}` },
+        update: {
+          ...phrase,
+          phraseSetId: createdSet.id
+        },
+        create: {
+          id: `seed-phrase-${phrase.english.toLowerCase().replace(/[^a-z]/g, "-")}`,
+          ...phrase,
+          phraseSetId: createdSet.id
+        }
+      });
+    }
+  }
+}
 
 async function main() {
   // ═══════ SEED SUPERADMIN ═══════
@@ -1078,6 +1175,7 @@ async function main() {
   });
 
   await seedDiscoverContent(prisma);
+  await seedEssentialsData();
 }
 
 main()

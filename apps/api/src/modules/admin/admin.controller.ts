@@ -7,6 +7,9 @@ import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { AdminService } from "./admin.service";
 import { UploadService } from "./upload.service";
+import { CreateEmergencyContactDto, UpdateEmergencyContactDto } from "./dto/emergency-contact.dto";
+import { CreateKeyLocationDto, UpdateKeyLocationDto } from "./dto/key-location.dto";
+import { CreatePhraseSetDto, UpdatePhraseSetDto } from "./dto/phrase-set.dto";
 
 @Controller("admin")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -166,6 +169,68 @@ export class AdminController {
     @Query("limit", new DefaultValuePipe(20), ParseIntPipe) limit: number,
   ) {
     return this.adminService.listItineraries(page, limit);
+  }
+
+  // ─── Essentials Management ───
+
+  @Get("essentials/emergency")
+  listEmergencyContacts() {
+    return this.adminService.listEmergencyContacts();
+  }
+
+  @Post("essentials/emergency")
+  createEmergencyContact(@Body() dto: CreateEmergencyContactDto) {
+    return this.adminService.createEmergencyContact(dto);
+  }
+
+  @Patch("essentials/emergency/:id")
+  updateEmergencyContact(@Param("id") id: string, @Body() dto: UpdateEmergencyContactDto) {
+    return this.adminService.updateEmergencyContact(id, dto);
+  }
+
+  @Delete("essentials/emergency/:id")
+  deleteEmergencyContact(@Param("id") id: string) {
+    return this.adminService.deleteEmergencyContact(id);
+  }
+
+  @Get("essentials/locations")
+  listKeyLocations() {
+    return this.adminService.listKeyLocations();
+  }
+
+  @Post("essentials/locations")
+  createKeyLocation(@Body() dto: CreateKeyLocationDto) {
+    return this.adminService.createKeyLocation(dto);
+  }
+
+  @Patch("essentials/locations/:id")
+  updateKeyLocation(@Param("id") id: string, @Body() dto: UpdateKeyLocationDto) {
+    return this.adminService.updateKeyLocation(id, dto);
+  }
+
+  @Delete("essentials/locations/:id")
+  deleteKeyLocation(@Param("id") id: string) {
+    return this.adminService.deleteKeyLocation(id);
+  }
+
+  @Get("essentials/phrases")
+  listPhraseSets() {
+    return this.adminService.listPhraseSets();
+  }
+
+  @Post("essentials/phrases")
+  createPhraseSet(@Body() dto: CreatePhraseSetDto) {
+    return this.adminService.createPhraseSet(dto);
+  }
+
+  @Patch("essentials/phrases/:id")
+  updatePhraseSet(@Param("id") id: string, @Body() dto: UpdatePhraseSetDto) {
+    return this.adminService.updatePhraseSet(id, dto);
+  }
+
+  @Delete("essentials/phrases/:id")
+  deletePhraseSet(@Param("id") id: string) {
+    return this.adminService.deletePhraseSet(id);
   }
 }
 
