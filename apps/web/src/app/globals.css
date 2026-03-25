@@ -273,6 +273,13 @@ body {
   color: hsl(190 74% 58%) !important;
 }
 
+/* Dark mode navbar theme-toggle hover should match tab hover color */
+[data-theme='sltour-dark'] .essentials-nav button[aria-label='Toggle theme']:hover {
+  color: hsl(190 74% 58%) !important;
+  background-color: hsl(190 62% 34% / 0.18) !important;
+  border-color: hsl(190 55% 44% / 0.7) !important;
+}
+
 /* Dark mode Sign In button text color */
 [data-theme='sltour-dark'] .essentials-nav a.text-white {
   color: white !important;
