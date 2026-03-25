@@ -426,7 +426,7 @@ function TripPlannerContent() {
                             title={currentStep === 1 && !dashboardSelectedTripId && setupViewMode === 'list' ? 'Please select a trip or create a new one' : ''}
                         >
                             {currentStep === 6 ? (
-                                <span className="flex items-center text-sm sm:text-base font-bold">Finish Trip <Check className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
+                                <span className="flex items-center text-sm sm:text-base font-bold">Finish <Check className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
                             ) : (
                                 <span className="flex items-center text-sm sm:text-base font-bold">Next Step <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
                             )}
