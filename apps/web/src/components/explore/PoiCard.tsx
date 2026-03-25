@@ -65,7 +65,7 @@ export const PoiCard = ({
             exit={{ opacity: 0, scale: 0.9 }}
             whileHover={{ y: isSelectMode ? 0 : -5 }}
             onClick={handleClick}
-            className={`group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border-2 ${
+            className={`explore-poi-card group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border-2 ${
                 isSelected ? 'border-blue-500 shadow-lg shadow-blue-500/15 ring-1 ring-blue-500/30' :
                 isHighlighted ? 'border-primary shadow-lg shadow-primary/10' :
                 'border-base-200/50'
@@ -90,13 +90,13 @@ export const PoiCard = ({
                     alt={name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                <div className="explore-poi-rating absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm flex items-center gap-1">
                     <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
                     <span className="text-xs font-bold text-base-content">{rating}</span>
                 </div>
                 {!isSelectMode && (
                     <div className="absolute top-3 left-3">
-                        <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
+                        <span className="explore-poi-category bg-secondary/90 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
                             {category}
                         </span>
                     </div>
@@ -129,23 +129,23 @@ export const PoiCard = ({
                 )}
             </div>
 
-            <div className="p-4">
+            <div className="explore-poi-body p-4">
                 <div className="flex items-start justify-between mb-2">
                     <div>
-                        <h3 className="font-bold text-base-content group-hover:text-primary transition-colors line-clamp-1">{name}</h3>
-                        <div className="flex items-center gap-1 text-base-content/50 text-xs mt-1">
+                        <h3 className="explore-poi-title font-bold text-base-content group-hover:text-primary transition-colors line-clamp-1">{name}</h3>
+                        <div className="explore-poi-location flex items-center gap-1 text-base-content/50 text-xs mt-1">
                             <MapPin className="w-3 h-3" />
                             <span>{region}</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3 mt-4 pt-3 border-t border-base-200/50">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-base-content/60 bg-base-200/50 px-2 py-1 rounded-md">
+                <div className="explore-poi-meta flex items-center gap-3 mt-4 pt-3 border-t border-base-200/50">
+                    <div className="explore-poi-duration flex items-center gap-1.5 text-xs font-medium text-base-content/60 bg-base-200/50 px-2 py-1 rounded-md">
                         <Clock className="w-3.5 h-3.5 text-primary/70" />
                         {duration || '2-3 hrs'}
                     </div>
-                    <div className="text-xs font-bold text-primary bg-primary/5 px-2 py-1 rounded-md">
+                    <div className="explore-poi-price text-xs font-bold text-primary bg-primary/5 px-2 py-1 rounded-md">
                         {price}
                     </div>
                 </div>
@@ -153,12 +153,12 @@ export const PoiCard = ({
                 {tags.length > 0 && (
                     <div className="flex gap-2 mt-3 flex-wrap">
                         {tags.slice(0, 2).map((tag) => (
-                            <span key={tag} className="text-[10px] bg-base-200/50 text-base-content/60 px-2 py-0.5 rounded-full border border-base-200/50">
+                            <span key={tag} className="explore-poi-tag text-[10px] bg-base-200/50 text-base-content/60 px-2 py-0.5 rounded-full border border-base-200/50">
                                 {tag}
                             </span>
                         ))}
                         {tags.length > 2 && (
-                            <span className="text-[10px] text-base-content/50 px-1 py-0.5">+{tags.length - 2} more</span>
+                            <span className="explore-poi-more text-[10px] text-base-content/50 px-1 py-0.5">+{tags.length - 2} more</span>
                         )}
                     </div>
                 )}
