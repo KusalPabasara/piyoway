@@ -10,6 +10,64 @@ body {
   min-height: 100%;
 }
 
+.navbar-logo-light,
+.navbar-logo-dark {
+  transition: opacity 200ms ease;
+}
+
+.footer-logo-light,
+.footer-logo-dark {
+  transition: opacity 200ms ease;
+}
+
+.navbar-logo-light {
+  opacity: 1;
+}
+
+.navbar-logo-dark {
+  opacity: 0;
+}
+
+.footer-logo-light {
+  opacity: 1;
+}
+
+.footer-logo-dark {
+  opacity: 0;
+}
+
+[data-theme='sltour'] .navbar-logo-light {
+  opacity: 1;
+}
+
+[data-theme='sltour'] .navbar-logo-dark {
+  opacity: 0;
+}
+
+[data-theme='sltour'] .footer-logo-light {
+  opacity: 1;
+}
+
+[data-theme='sltour'] .footer-logo-dark {
+  opacity: 0;
+}
+
+[data-theme='sltour-dark'] .navbar-logo-light {
+  opacity: 0;
+}
+
+[data-theme='sltour-dark'] .navbar-logo-dark {
+  opacity: 1;
+}
+
+[data-theme='sltour-dark'] .footer-logo-light {
+  opacity: 0;
+}
+
+[data-theme='sltour-dark'] .footer-logo-dark {
+  opacity: 1;
+}
+
 /* ═══════════════════ MODERNIZATION UTILITIES ═══════════════════ */
 
 /* Card hover lift — subtle scale + shadow boost */
@@ -46,6 +104,86 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+/* Trip planner footer nav chip */
+.planner-footer-nav {
+  background: hsl(var(--b2) / 0.88);
+  border-color: hsl(var(--b3) / 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.planner-back-btn {
+  color: hsl(var(--bc) / 0.82);
+}
+
+/* Mobile landing page shell */
+.mobile-landing-shell {
+  background: hsl(var(--b2) / 0.35);
+}
+
+[data-theme='sltour-dark'] .mobile-landing-shell {
+  background:
+    radial-gradient(1200px 500px at 50% -180px, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(900px 420px at 100% 12%, rgba(56, 189, 248, 0.07), transparent 62%),
+    hsl(214 34% 10%);
+}
+
+[data-theme='sltour-dark'] .mobile-landing-header {
+  background: rgba(12, 22, 38, 0.84) !important;
+  border-bottom-color: rgba(120, 146, 175, 0.24) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-landing-divider {
+  background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent) !important;
+}
+
+/* Mobile explore page shell */
+.mobile-explore-shell {
+  background: hsl(var(--b2) / 0.35);
+}
+
+[data-theme='sltour-dark'] .mobile-explore-shell {
+  background:
+    radial-gradient(1100px 520px at 40% -220px, rgba(45, 212, 191, 0.08), transparent 60%),
+    radial-gradient(820px 420px at 100% 8%, rgba(56, 189, 248, 0.07), transparent 60%),
+    hsl(214 34% 10%);
+}
+
+[data-theme='sltour-dark'] .mobile-explore-header {
+  background: rgba(12, 22, 38, 0.84) !important;
+  border-bottom-color: rgba(120, 146, 175, 0.24) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-explore-divider {
+  background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent) !important;
+}
+
+[data-theme='sltour-dark'] .planner-footer-nav {
+  background: rgba(10, 18, 30, 0.9);
+  border-color: rgba(120, 146, 175, 0.32);
+  box-shadow: 0 12px 28px -16px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .planner-back-btn {
+  color: hsl(210 20% 90%) !important;
+}
+
+[data-theme='sltour-dark'] .planner-back-btn:hover {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: hsl(210 24% 97%) !important;
+}
+
+[data-theme='sltour-dark'] .planner-next-btn {
+  background: hsl(198 58% 30%) !important;
+  border-color: hsl(198 62% 38% / 0.92) !important;
+  color: hsl(210 24% 97%) !important;
+  box-shadow: 0 10px 24px -14px rgba(14, 116, 144, 0.75);
+}
+
+[data-theme='sltour-dark'] .planner-next-btn:hover {
+  background: hsl(198 62% 35%) !important;
+}
+
 /* Subtle ambient glow for key elements */
 .glow-accent {
   box-shadow: 0 0 30px rgba(42, 157, 143, 0.08), 0 0 60px rgba(42, 157, 143, 0.04);
@@ -54,6 +192,405 @@ body {
 /* ═══════════════════ GLASS CONTENT OVERLAY ═══════════════════ */
 .section-glass-bg {
   background: rgba(0, 0, 0, 0.18);
+}
+
+[data-theme='sltour-dark'] .section-glass-bg {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='sltour-dark'] .night-glass-card {
+  background: rgba(2, 6, 23, 0.5) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+[data-theme='sltour-dark'] .hero-float-card {
+  background: rgba(2, 6, 23, 0.58) !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+}
+
+[data-theme='sltour-dark'] .landing-card-surface {
+  background: hsl(210 16% 11%) !important;
+  border-color: hsl(210 16% 20% / 0.9) !important;
+}
+
+[data-theme='sltour-dark'] .landing-primary-card {
+  background: hsl(197 62% 17%) !important;
+}
+
+[data-theme='sltour-dark'] .landing-cta-btn {
+  background: hsl(30 70% 47%) !important;
+}
+
+[data-theme='sltour-dark'] .landing-cta-btn:hover {
+  background: hsl(30 68% 42%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-hero-card {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 24px 40px -24px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .mobile-hero-badge {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border-color: rgba(148, 163, 184, 0.34) !important;
+  color: hsl(210 20% 96%) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-hero-cta {
+  background: hsl(30 70% 47%) !important;
+  color: hsl(210 22% 98%) !important;
+  box-shadow: 0 12px 24px -14px rgba(249, 115, 22, 0.65);
+}
+
+[data-theme='sltour-dark'] .mobile-hero-cta:hover {
+  background: hsl(30 68% 42%) !important;
+}
+
+[data-theme='sltour-dark'] .hero-secondary-btn {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+  color: hsl(210 20% 96%) !important;
+}
+
+[data-theme='sltour-dark'] .hero-secondary-btn:hover {
+  background: rgba(15, 23, 42, 0.78) !important;
+  color: hsl(210 20% 98%) !important;
+}
+
+[data-theme='sltour-dark'] .home-nav-scrolled {
+  background: rgba(2, 6, 23, 0.72) !important;
+  border-bottom-color: rgba(148, 163, 184, 0.26) !important;
+  box-shadow: 0 10px 30px -14px rgba(2, 6, 23, 0.8);
+}
+
+[data-theme='sltour-dark'] .region-dark-card {
+  box-shadow: 0 24px 40px -24px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .region-dark-overlay {
+  background: rgba(2, 6, 23, 0.56) !important;
+}
+
+[data-theme='sltour-dark'] .region-dark-chip {
+  background: rgba(2, 6, 23, 0.66) !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+[data-theme='sltour-dark'] .region-dark-info {
+  background: linear-gradient(to top, rgba(2, 6, 23, 0.72), rgba(2, 6, 23, 0.2) 58%, transparent);
+}
+
+[data-theme='sltour-dark'] .region-dark-title {
+  color: hsl(210 22% 98%) !important;
+  text-shadow: 0 2px 10px rgba(2, 6, 23, 0.9), 0 0 16px rgba(15, 23, 42, 0.55);
+}
+
+[data-theme='sltour-dark'] .region-dark-subtitle {
+  color: hsl(210 18% 88%) !important;
+  text-shadow: 0 1px 8px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .night-image-card {
+  box-shadow: 0 24px 40px -24px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .night-image-overlay {
+  background: rgba(2, 6, 23, 0.56) !important;
+}
+
+[data-theme='sltour-dark'] .night-image-chip {
+  background: rgba(2, 6, 23, 0.66) !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+[data-theme='sltour-dark'] .night-image-info {
+  background: linear-gradient(to top, rgba(2, 6, 23, 0.72), rgba(2, 6, 23, 0.2) 58%, transparent);
+}
+
+[data-theme='sltour-dark'] .night-image-title {
+  color: hsl(210 22% 98%) !important;
+  text-shadow: 0 2px 10px rgba(2, 6, 23, 0.9), 0 0 16px rgba(15, 23, 42, 0.55);
+}
+
+[data-theme='sltour-dark'] .night-image-subtitle {
+  color: hsl(210 18% 88%) !important;
+  text-shadow: 0 1px 8px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .footer-shell {
+  background: rgba(2, 6, 23, 0.94) !important;
+}
+
+[data-theme='sltour-dark'] .footer-divider {
+  border-top-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+[data-theme='sltour-dark'] .footer-social {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+[data-theme='sltour-dark'] .footer-input {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  color: hsl(210 20% 96%) !important;
+}
+
+[data-theme='sltour-dark'] .footer-input::placeholder {
+  color: hsl(210 14% 72%) !important;
+}
+
+/* Explore cards dark mode surface + contrast */
+[data-theme='sltour-dark'] .explore-poi-card {
+  background: hsl(215 26% 14%) !important;
+  border-color: hsl(215 20% 28% / 0.9) !important;
+  box-shadow: 0 18px 36px -24px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .explore-poi-card:hover {
+  border-color: hsl(190 55% 44% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-body {
+  background: hsl(215 24% 12%) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-title {
+  color: hsl(210 22% 95%) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-location {
+  color: hsl(210 14% 72%) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-meta {
+  border-top-color: hsl(215 18% 28% / 0.8) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-duration {
+  background: hsl(215 20% 22%) !important;
+  color: hsl(210 18% 86%) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-price {
+  background: hsl(190 62% 34% / 0.2) !important;
+  color: hsl(190 74% 66%) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-tag {
+  background: hsl(215 20% 22%) !important;
+  color: hsl(210 16% 82%) !important;
+  border-color: hsl(215 15% 32% / 0.8) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-more {
+  color: hsl(210 12% 70%) !important;
+}
+
+[data-theme='sltour-dark'] .explore-poi-rating {
+  background: hsl(215 20% 20% / 0.92) !important;
+}
+
+/* Explore results strip above cards in dark mode */
+[data-theme='sltour-dark'] .explore-results-bar {
+  background: hsl(215 24% 16% / 0.92) !important;
+  border: 1px solid hsl(215 16% 30% / 0.7);
+  backdrop-filter: blur(10px);
+}
+
+[data-theme='sltour-dark'] .explore-results-text {
+  color: hsl(210 20% 88%) !important;
+}
+
+/* Guides page dark mode alignment */
+[data-theme='sltour-dark'] .guides-page {
+  background: hsl(215 32% 8%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-filter-shell {
+  background: hsl(215 24% 14% / 0.95) !important;
+  border-bottom-color: hsl(215 15% 28% / 0.85) !important;
+  backdrop-filter: blur(10px);
+}
+
+[data-theme='sltour-dark'] .guides-filter-chip {
+  border: 1px solid hsl(215 15% 30% / 0.8);
+}
+
+[data-theme='sltour-dark'] .guides-card {
+  background: hsl(215 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  box-shadow: 0 20px 38px -24px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .guides-card:hover {
+  border-color: hsl(190 55% 44% / 0.7) !important;
+  box-shadow: 0 24px 42px -22px rgba(2, 6, 23, 0.92);
+}
+
+[data-theme='sltour-dark'] .guides-name {
+  color: hsl(210 20% 95%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-avatar-ring {
+  --tw-ring-color: hsl(190 62% 34% / 0.32) !important;
+}
+
+[data-theme='sltour-dark'] .guides-lang-pill {
+  background: hsl(190 62% 34% / 0.18) !important;
+  color: hsl(190 74% 66%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-meta {
+  color: hsl(210 16% 78%) !important;
+}
+
+/* Login page dark mode input and hero contrast */
+[data-theme='sltour-dark'] .login-page .login-input,
+[data-theme='sltour-dark'] .register-page .login-input {
+  background: hsl(215 20% 16%) !important;
+  border-color: hsl(215 16% 30% / 0.85) !important;
+  color: hsl(210 20% 94%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-input::placeholder,
+[data-theme='sltour-dark'] .register-page .login-input::placeholder {
+  color: hsl(210 12% 68%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-input:focus,
+[data-theme='sltour-dark'] .register-page .login-input:focus {
+  border-color: hsl(190 55% 44% / 0.8) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill,
+[data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill:hover,
+[data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill:focus,
+[data-theme='sltour-dark'] .register-page .login-input:-webkit-autofill,
+[data-theme='sltour-dark'] .register-page .login-input:-webkit-autofill:hover,
+[data-theme='sltour-dark'] .register-page .login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: hsl(210 20% 94%) !important;
+  -webkit-box-shadow: 0 0 0px 1000px hsl(215 20% 16%) inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+[data-theme='sltour-dark'] .login-page .login-hero-image,
+[data-theme='sltour-dark'] .register-page .login-hero-image {
+  opacity: 0.72 !important;
+  filter: brightness(0.82) saturate(0.95);
+}
+
+[data-theme='sltour-dark'] .login-page .login-hero-overlay,
+[data-theme='sltour-dark'] .register-page .login-hero-overlay {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18)) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-social-btn,
+[data-theme='sltour-dark'] .register-page .login-social-btn {
+  background: hsl(215 14% 22%) !important;
+  border-color: hsl(215 12% 34% / 0.9) !important;
+  color: hsl(210 12% 82%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-social-btn:hover,
+[data-theme='sltour-dark'] .register-page .login-social-btn:hover {
+  background: hsl(215 14% 27%) !important;
+  border-color: hsl(215 12% 40% / 0.95) !important;
+  color: hsl(210 16% 90%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-link-accent,
+[data-theme='sltour-dark'] .register-page .login-link-accent {
+  color: hsl(190 74% 58%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-link-accent:hover,
+[data-theme='sltour-dark'] .register-page .login-link-accent:hover {
+  color: hsl(190 74% 66%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .text-primary,
+[data-theme='sltour-dark'] .essentials-page .text-primary {
+  color: hsl(190 74% 58%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .bg-primary,
+[data-theme='sltour-dark'] .essentials-page .bg-primary {
+  background-color: hsl(190 62% 34%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .hover\:bg-primary:hover,
+[data-theme='sltour-dark'] .essentials-page .hover\:bg-primary:hover {
+  background-color: hsl(190 60% 38%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .border-primary,
+[data-theme='sltour-dark'] .essentials-page .border-primary {
+  border-color: hsl(190 55% 44% / 0.7) !important;
+}
+
+/* Dark mode navbar active tab - text-primary is active state */
+[data-theme='sltour-dark'] .essentials-nav a.text-primary {
+  color: hsl(190 74% 58%) !important;
+}
+
+/* Dark mode navbar inactive tab text visibility */
+[data-theme='sltour-dark'] .essentials-nav a:not(.text-primary) {
+  color: hsl(190 60% 45%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav a:not(.text-primary):hover {
+  color: hsl(190 74% 58%) !important;
+}
+
+/* Dark mode navbar theme-toggle hover should match tab hover color */
+[data-theme='sltour-dark'] .essentials-nav button[aria-label='Toggle theme']:hover {
+  color: hsl(190 74% 58%) !important;
+  background-color: hsl(190 62% 34% / 0.18) !important;
+  border-color: hsl(190 55% 44% / 0.7) !important;
+}
+
+/* Dark mode Sign In button text color */
+[data-theme='sltour-dark'] .essentials-nav a.text-white {
+  color: white !important;
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-card-surface {
+  background: hsl(210 17% 11%) !important;
+  border-color: hsl(210 16% 22% / 0.9) !important;
+  box-shadow: 0 20px 35px -24px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-shell {
+  background: hsl(210 18% 6%) !important;
+  border-color: hsl(210 18% 6%) !important;
+  box-shadow: none;
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-panel {
+  background: linear-gradient(90deg, hsl(202 45% 24%), hsl(173 38% 26%)) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-button {
+  background: hsl(30 70% 48%) !important;
+  box-shadow: 0 14px 30px -16px rgba(245, 158, 11, 0.6);
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-button:hover {
+  background: hsl(30 68% 44%) !important;
+}
+
+.essentials-nav {
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  background: hsl(0 0% 100% / 0.52) !important;
+  border-bottom-color: hsl(210 18% 45% / 0.18) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav {
+  background: hsl(215 42% 8% / 0.58) !important;
+  border-bottom-color: hsl(210 20% 60% / 0.2) !important;
+  box-shadow: 0 12px 28px -18px rgba(2, 6, 23, 0.8);
 }
 
 /* Scroll-reveal animation */

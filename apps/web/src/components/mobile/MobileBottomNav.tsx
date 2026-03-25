@@ -178,10 +178,10 @@ export const MobileBottomNav = () => {
             {ready && (
                 <div
                     ref={glassRef}
-                    className="absolute inset-0 pointer-events-none bg-white/60 backdrop-blur-2xl border-t border-white/30"
+                    className="absolute inset-0 pointer-events-none bg-base-100/75 backdrop-blur-2xl border-t border-base-300/50"
                     style={{
                         clipPath: `path("${buildBarPath(animatedCx, barWidth)}")`,
-                        boxShadow: '0 -4px 30px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.5)',
+                        boxShadow: '0 -4px 30px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.18)',
                     }}
                 />
             )}
@@ -227,7 +227,7 @@ export const MobileBottomNav = () => {
                             {!active && (
                                 <MIcon
                                     d={ICON_PATHS[tab.icon]}
-                                    className="w-[22px] h-[22px] text-gray-400 transition-colors duration-300"
+                                    className="w-[22px] h-[22px] text-base-content/45 transition-colors duration-300"
                                 />
                             )}
                         </Link>

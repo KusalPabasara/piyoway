@@ -148,8 +148,8 @@ const HeroWithBackground = memo(function HeroWithBackground() {
                     </AnimatePresence>
                 </div>
                 {/* Gradient overlays */}
-                <div className="absolute inset-0 bg-gradient-to-r from-neutral/75 via-neutral/40 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-t from-neutral/30 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
                 {/* Darken overlay when scrolled past hero (replaces expensive CSS filter blur) */}
                 <div
                     className="absolute inset-0 bg-black/50 transition-opacity duration-700"
@@ -198,14 +198,14 @@ const HeroWithBackground = memo(function HeroWithBackground() {
                         <div className="flex flex-wrap gap-4">
                             <button
                                 onClick={() => router.push(slide.ctaLink)}
-                                className="bg-secondary text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-glow-secondary"
+                                className="landing-cta-btn bg-secondary text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-secondary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-glow-secondary"
                             >
                                 {slide.cta}
                                 <ArrowRight className="w-5 h-5" />
                             </button>
                             <button
                                 onClick={() => router.push('/explore')}
-                                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-white hover:text-primary transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="hero-secondary-btn bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-200 shadow-lg hover:shadow-xl"
                             >
                                 Explore Sri Lanka
                             </button>
@@ -227,7 +227,7 @@ const HeroWithBackground = memo(function HeroWithBackground() {
 
                 {/* Floating Info Bar */}
                 <div className="absolute bottom-6 left-0 right-0 px-4 z-20">
-                    <div className="max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-white/15">
+                    <div className="hero-float-card max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 md:grid-cols-4 gap-3 md:divide-x divide-white/15">
                         <div className="flex items-center gap-3 px-2">
                             <MapPin className="text-white/70 w-7 h-7 shrink-0" />
                             <div className="min-w-0">
@@ -313,21 +313,21 @@ export const LandingPage = () => {
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.1, duration: 0.5 }}
                                     >
-                                        <Link href={`/discover/featured-${exp.id}`} className="group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
+                                        <Link href={`/discover/featured-${exp.id}`} className="night-image-card group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
                                             <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                             {/* Fading Transparent Glass Overlay */}
-                                            <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                            <div className="night-image-overlay absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
                                                 maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)',
                                                 WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)'
                                             }} />
                                             
-                                            <div className="absolute bottom-0 left-0 right-0 p-7 text-white z-10">
-                                                <div className="flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
+                                            <div className="night-image-info absolute bottom-0 left-0 right-0 p-7 text-white z-10">
+                                                <div className="night-image-subtitle flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
                                                     <MapPin className="w-3.5 h-3.5" />
                                                     {exp.location}
                                                 </div>
-                                                <h3 className="text-2xl font-bold mb-2 font-display">{exp.name}</h3>
-                                                <p className="text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
+                                                <h3 className="night-image-title text-2xl font-bold mb-2 font-display">{exp.name}</h3>
+                                                <p className="night-image-subtitle text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
                                             </div>
                                         </Link>
                                     </motion.div>
@@ -368,7 +368,7 @@ export const LandingPage = () => {
                                         whileInView={{ opacity: 1, y: 0 }}
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.08, duration: 0.4 }}
-                                        className="group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
+                                        className="night-image-card group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                                     >
                                         {/* Image container */}
                                         <ImageWithFallback
@@ -378,22 +378,22 @@ export const LandingPage = () => {
                                         />
 
                                         {/* Fading Transparent Glass Overlay */}
-                                        <div className="absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
+                                        <div className="night-image-overlay absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
                                             maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)',
                                             WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)'
                                         }} />
 
                                         {/* Months Badge */}
-                                        <div className="absolute top-4 left-4 bg-black/30 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-md z-10">
+                                        <div className="night-image-chip absolute top-4 left-4 bg-black/30 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-md z-10">
                                             {item.months}
                                         </div>
 
                                         {/* Content inside Frosted Glass */}
-                                        <div className="absolute bottom-0 left-0 right-0 p-5 z-10 text-white flex flex-col">
-                                            <h3 className="text-xl font-bold mb-1.5 font-display line-clamp-1">
+                                        <div className="night-image-info absolute bottom-0 left-0 right-0 p-5 z-10 text-white flex flex-col">
+                                            <h3 className="night-image-title text-xl font-bold mb-1.5 font-display line-clamp-1">
                                                 {item.name}
                                             </h3>
-                                            <p className="text-xs text-white/80 leading-relaxed line-clamp-3">
+                                            <p className="night-image-subtitle text-xs text-white/80 leading-relaxed line-clamp-3">
                                                 {item.description}
                                             </p>
                                         </div>
@@ -424,7 +424,7 @@ export const LandingPage = () => {
                                     >
                                         <Link
                                             href={`/explore?category=${cat.id}`}
-                                            className="flex flex-col items-center text-center p-8 bg-white rounded-xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-[box-shadow,border-color] duration-200 group card-hover-lift"
+                                            className="landing-card-surface flex flex-col items-center text-center p-8 bg-white rounded-xl shadow-soft hover:shadow-card border border-base-200/50 hover:border-primary/30 transition-[box-shadow,border-color] duration-200 group card-hover-lift"
                                         >
                                             <div className="w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
                                                 <div className="text-primary group-hover:text-white transition-colors duration-300">
@@ -449,7 +449,7 @@ export const LandingPage = () => {
                                     <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white font-display">Real-time Weather & Safety</h2>
                                     <p className="text-white/60 mb-8 max-w-md">Get live updates on ocean conditions, rainfall, and travel advisories across the island.</p>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div className="bg-white p-6 rounded-xl shadow-soft border border-base-200/50 hover:shadow-card transition-shadow duration-200">
+                                        <div className="landing-card-surface bg-white p-6 rounded-xl shadow-soft border border-base-200/50 hover:shadow-card transition-shadow duration-200">
                                             <div className="flex justify-between items-center mb-4">
                                                 <Sun className="text-secondary w-8 h-8" />
                                                 <span className="text-2xl font-bold text-base-content">29°C</span>
@@ -457,7 +457,7 @@ export const LandingPage = () => {
                                             <p className="font-bold text-base-content">Galle, SL</p>
                                             <p className="text-xs text-base-content/60 mt-1">Sunny with ocean breeze</p>
                                         </div>
-                                        <div className="bg-white p-6 rounded-xl shadow-sm border border-base-200">
+                                        <div className="landing-card-surface bg-white p-6 rounded-xl shadow-sm border border-base-200">
                                             <div className="flex justify-between items-center mb-4">
                                                 <CloudRain className="text-primary w-8 h-8" />
                                                 <span className="text-2xl font-bold text-base-content">24°C</span>
@@ -467,7 +467,7 @@ export const LandingPage = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="bg-primary text-white p-8 rounded-xl shadow-xl flex items-start gap-5">
+                                <div className="landing-primary-card bg-primary text-white p-8 rounded-xl shadow-xl flex items-start gap-5">
                                     <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center shrink-0">
                                         <ShieldCheck className="w-6 h-6 text-secondary" />
                                     </div>

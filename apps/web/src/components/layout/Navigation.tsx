@@ -1,13 +1,15 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Compass, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
+import { Menu, X, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { useTripCartStore } from '../../store/tripCartStore';
 import { sendChatMessage, ChatMessage, addItineraryItem } from '../../services/trip.service';
+import { ThemeToggle } from '../ThemeToggle';
 
 const isAdminRole = (role?: string) => role === 'ADMIN' || role === 'SUPERADMIN';
 
@@ -17,6 +19,7 @@ export const Header = () => {
     const pathname = usePathname();
     const { user, logout } = useAuth();
     const isHome = pathname === '/';
+
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -33,52 +36,74 @@ export const Header = () => {
     ];
 
     const isTransparent = isHome && !isOpen;
+    const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(path => 
+        pathname === path || pathname.startsWith(path + '/')
+    );
+    const lightLogoSrc = isHome ? '/images/logo3.png' : '/images/logo1.png';
+    const darkLogoSrc = isHome ? '/images/logo3.png' : '/images/logo2.png';
 
     return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isTransparent
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isStyledNav ? 'essentials-nav' : ''} ${isTransparent
             ? scrolled
-                ? 'bg-white/10 backdrop-blur-md border-b border-white/20'
+                ? 'home-nav-scrolled bg-white/10 backdrop-blur-md border-b border-white/20'
                 : 'bg-transparent border-b border-white/10'
-            : 'bg-white/30 backdrop-blur-2xl border-b border-base-content/5 shadow-sm'
+            : 'bg-base-100/92 dark:bg-base-200/90 backdrop-blur-2xl border-b border-base-content/10 shadow-sm'
             }`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-center h-20">
-                    <Link href="/" className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${isTransparent ? 'bg-white/15 group-hover:bg-white/25' : 'bg-primary/10 group-hover:bg-primary'
-                            }`}>
-                            <Compass className={`w-6 h-6 transition-colors ${isTransparent ? 'text-white' : 'text-primary group-hover:text-white'
-                                }`} />
-                        </div>
-                        <span className={`text-2xl font-display font-bold tracking-tight transition-colors ${isTransparent ? 'text-white' : 'text-primary'
-                            }`}>Piyoway</span>
+            <div className="max-w-7xl mx-auto w-full">
+                <div className="flex justify-between items-center h-16 sm:h-20 px-4 sm:px-6 lg:px-8 gap-4">
+                    {/* Logo */}
+                    <Link href="/" className="navbar-brand-logo relative block h-12 sm:h-14 w-[160px] sm:w-[200px] md:w-[250px] cursor-pointer flex-shrink-0">
+                        <Image
+                            src={lightLogoSrc}
+                            alt="Piyoway"
+                            fill
+                            className="navbar-logo-light object-contain object-left"
+                            priority
+                        />
+                        <Image
+                            src={darkLogoSrc}
+                            alt="Piyoway"
+                            fill
+                            className="navbar-logo-dark object-contain object-left"
+                            priority
+                        />
                     </Link>
 
-                    {/* Desktop Nav */}
-                    <div className="hidden md:flex items-center gap-6">
-                        {navItems.map((item) => {
-                            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-                            return (
-                                <Link
-                                    key={item.name}
-                                    href={item.href}
-                                    className={`text-sm font-bold transition-colors relative py-1 group ${isActive
-                                        ? isTransparent ? 'text-white' : 'text-primary'
-                                        : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
-                                        }`}
-                                >
-                                    {item.name}
-                                    {isActive ? (
-                                        <motion.div
-                                            layoutId="nav-underline"
-                                            className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
-                                        />
-                                    ) : (
-                                        <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
-                                    )}
-                                </Link>
-                            );
-                        })}
+                    {/* Desktop Nav & Auth - Right aligned */}
+                    <div className="hidden md:flex items-center gap-2 lg:gap-4 flex-shrink-0">
+                        {/* Nav Items */}
+                        <div className="flex items-center gap-4 md:gap-5 lg:gap-6">
+                            {navItems.map((item) => {
+                                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                                return (
+                                    <Link
+                                        key={item.name}
+                                        href={item.href}
+                                        className={`text-xs lg:text-sm font-bold transition-colors relative py-1 group whitespace-nowrap ${isActive
+                                            ? isTransparent ? 'text-white' : 'text-primary'
+                                            : isTransparent ? 'text-white/70 hover:text-white' : isStyledNav ? 'text-primary/75 hover:text-primary' : 'text-neutral/60 hover:text-primary'
+                                            }`}
+                                    >
+                                        {item.name}
+                                        {isActive ? (
+                                            <motion.div
+                                                layoutId="nav-underline"
+                                                className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
+                                            />
+                                        ) : (
+                                            <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : isStyledNav ? 'bg-primary/55' : 'bg-primary/40'}`} />
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </div>
 
+                        {/* Divider */}
+                        <div className={`h-8 w-px ${isTransparent ? 'bg-white/20' : isStyledNav ? 'bg-primary/20' : 'bg-neutral/10'}`}></div>
+
+                        {/* Auth Section */}
+                        <div className="flex items-center gap-2 sm:gap-3 lg:gap-3">
+                            <ThemeToggle isTransparent={isTransparent} />
                         {isAdminRole(user?.role) && (
                             <Link
                                 href="/admin"
@@ -102,13 +127,13 @@ export const Header = () => {
                         <div className={`flex items-center gap-4 border-l-2 pl-6 ml-2 h-8 ${isTransparent ? 'border-white/20' : 'border-neutral/10'}`}>
                             {user ? (
                                 <div className="dropdown dropdown-end">
-                                    <div tabIndex={0} role="button" className={`flex items-center gap-2 text-sm font-bold px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
+                                    <div tabIndex={0} role="button" className={`flex items-center gap-2 text-xs lg:text-sm font-bold px-2 lg:px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
                                         <div className="avatar placeholder">
-                                            <div className="bg-neutral text-neutral-content rounded-full w-8">
+                                            <div className="bg-neutral text-neutral-content rounded-full w-7 lg:w-8">
                                                 <span className="text-xs">{user.email.charAt(0).toUpperCase()}</span>
                                             </div>
                                         </div>
-                                        <span className="max-w-[100px] truncate">{user.email.split('@')[0]}</span>
+                                        <span className="max-w-[80px] lg:max-w-[100px] truncate text-xs lg:text-sm">{user.email.split('@')[0]}</span>
                                     </div>
                                     <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52 mt-4 text-base-content">
                                         <li><Link href="/profile">My Profile</Link></li>
@@ -121,12 +146,12 @@ export const Header = () => {
                             ) : (
                                 <Link
                                     href="/login"
-                                    className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all ${isTransparent
+                                    className={`flex items-center gap-1 lg:gap-2 text-xs lg:text-sm font-bold px-3 lg:px-5 py-2 lg:py-2.5 rounded-lg lg:rounded-xl transition-all ${isTransparent
                                         ? 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'
-                                        : 'bg-primary text-white hover:bg-primary/90'
+                                        : 'bg-primary text-white hover:bg-primary/85 shadow-sm shadow-black/10 dark:shadow-black/30'
                                         }`}
                                 >
-                                    <User className="w-4 h-4" />
+                                    <User className="w-3 lg:w-4 h-3 lg:h-4" />
                                     <span>Sign In</span>
                                 </Link>
                             )}
@@ -134,10 +159,15 @@ export const Header = () => {
                     </div>
 
                     {/* Mobile menu button */}
-                    <div className="md:hidden flex items-center">
+                    <div className="md:hidden flex items-center gap-1">
+                        <ThemeToggle isTransparent={isTransparent} />
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className={`p-2 rounded-xl transition-colors ${isTransparent ? 'text-white hover:bg-white/10' : 'text-base-content/70 hover:text-primary hover:bg-base-200'}`}
+                            className={`p-2.5 rounded-lg transition-all ${isTransparent 
+                                ? 'text-white hover:bg-white/15 active:bg-white/20' 
+                                : isStyledNav ? 'text-primary hover:bg-primary/10 active:bg-primary/15' : 'text-base-content/70 hover:text-primary hover:bg-base-200 active:bg-base-300'
+                                }`}
+                            aria-label={isOpen ? 'Close menu' : 'Open menu'}
                         >
                             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                         </button>
@@ -152,8 +182,9 @@ export const Header = () => {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden bg-white border-b border-base-200 overflow-hidden shadow-lg"
+                        className={`md:hidden overflow-hidden shadow-lg ${isStyledNav ? 'essentials-nav' : 'bg-base-100/96 dark:bg-base-200/90 backdrop-blur-xl border-b border-base-300/50'} border-b`}
                     >
+                        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-2 pb-6 space-y-1">
                         <div className="px-4 pt-2 pb-6 space-y-1">
                             {navItems.map((item) => (
                                 <Link
@@ -187,25 +218,28 @@ export const Header = () => {
                                         key={item.name}
                                         href={item.href}
                                         onClick={() => setIsOpen(false)}
-                                        className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${isActive
-                                            ? 'text-primary bg-primary/5'
-                                            : 'text-base-content/70 hover:text-primary hover:bg-base-200'
+                                        className={`block w-full text-left px-4 py-3 text-base font-medium rounded-lg transition-all ${isActive
+                                            ? isStyledNav ? 'text-primary bg-primary/10' : 'text-primary bg-primary/5'
+                                            : isStyledNav ? 'text-primary/75 hover:text-primary hover:bg-primary/5' : 'text-base-content/70 hover:text-primary hover:bg-base-200'
                                             }`}
                                     >
                                         {item.name}
                                     </Link>
                                 );
                             })}
-                            <div className="pt-4 border-t border-base-200 mt-4">
+                            <div className="pt-4 border-t border-base-200/50 mt-4">
                                 {user ? (
                                     <>
-                                        <div className="flex items-center gap-3 px-3 py-2">
-                                            <div className="avatar placeholder">
-                                                <div className="bg-neutral text-neutral-content rounded-full w-8">
-                                                    <span className="text-xs">{user.email.charAt(0).toUpperCase()}</span>
+                                        <div className="flex items-center gap-3 px-4 py-3 mb-2">
+                                            <div className="avatar placeholder flex-shrink-0">
+                                                <div className="bg-primary text-white rounded-full w-9">
+                                                    <span className="text-xs font-bold">{user.email.charAt(0).toUpperCase()}</span>
                                                 </div>
                                             </div>
-                                            <span className="font-bold">{user.email}</span>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="font-bold text-sm truncate text-base-content">{user.email.split('@')[0]}</p>
+                                                <p className="text-xs text-base-content/60 truncate">{user.email}</p>
+                                            </div>
                                         </div>
                                         <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Profile</Link>
                                         <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Trips</Link>
@@ -216,7 +250,7 @@ export const Header = () => {
                                     <Link
                                         href="/login"
                                         onClick={() => setIsOpen(false)}
-                                        className="flex items-center gap-3 w-full px-3 py-4 text-base font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition-colors"
+                                        className="flex items-center gap-3 w-full px-4 py-3 text-base font-bold text-white bg-primary rounded-lg hover:bg-primary/85 transition-all shadow-sm active:scale-95"
                                     >
                                         <User className="w-5 h-5" />
                                         <span>Sign In</span>
@@ -232,23 +266,25 @@ export const Header = () => {
 };
 
 export const Footer = () => (
-    <footer className="bg-neutral text-white pt-20 pb-8">
+    <footer className="footer-shell bg-neutral text-white pt-20 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                 {/* Brand */}
                 <div className="lg:col-span-1">
-                    <div className="flex items-center gap-2 mb-5">
-                        <div className="w-9 h-9 bg-secondary rounded-xl flex items-center justify-center">
-                            <Compass className="text-white w-5 h-5" />
-                        </div>
-                        <span className="text-xl font-display font-bold text-white">Piyoway</span>
+                    <div className="relative h-14 w-[240px] mb-5">
+                        <Image
+                            src="/images/logo3.png"
+                            alt="Piyoway"
+                            fill
+                            className="object-contain object-left"
+                        />
                     </div>
                     <p className="text-white/60 text-sm leading-relaxed mb-6">
                         Your smart travel companion for Sri Lanka. Discover ancient kingdoms, pristine beaches, and vibrant culture across the Wonder of Asia.
                     </p>
                     <div className="flex gap-3">
                         {[Instagram, Facebook, Twitter, Youtube].map((Icon, i) => (
-                            <a key={i} href="#" className="w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center hover:bg-secondary hover:scale-110 hover:shadow-lg hover:shadow-secondary/20 transition-all duration-200" aria-label="Social media">
+                            <a key={i} href="#" className="footer-social w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center hover:bg-secondary hover:scale-110 hover:shadow-lg hover:shadow-secondary/20 transition-all duration-200" aria-label="Social media">
                                 <Icon className="w-4 h-4 text-white/80" />
                             </a>
                         ))}
@@ -286,7 +322,7 @@ export const Footer = () => (
                         <input
                             type="email"
                             placeholder="Your email"
-                            className="flex-1 px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary focus:shadow-lg focus:shadow-secondary/10 transition-all duration-200"
+                            className="footer-input flex-1 px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary focus:shadow-lg focus:shadow-secondary/10 transition-all duration-200"
                         />
                         <button className="px-5 py-2.5 bg-secondary text-white rounded-xl text-sm font-bold hover:bg-secondary/90 transition-all duration-200 flex items-center gap-1 btn-glow-secondary">
                             <ArrowRight className="w-4 h-4" />
@@ -299,7 +335,7 @@ export const Footer = () => (
                 </div>
             </div>
 
-            <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="footer-divider border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                 <p className="text-xs text-white/40">© 2026 Piyoway — The Wonder of Asia. All rights reserved.</p>
                 <div className="flex gap-6 text-xs text-white/40">
                     <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>

@@ -490,8 +490,8 @@ export default function DesktopExploreContent() {
 
                         {/* Cards Grid (Left) */}
                         <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
-                            <div className="mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-xl">
-                                <p className="text-sm font-medium text-base-content/70">
+                            <div className="explore-results-bar mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-xl">
+                                <p className="explore-results-text text-sm font-medium text-base-content/70">
                                     {poisLoading ? 'Loading...' : `${filteredContent.length} ${filteredContent.length === 1 ? "destination" : "destinations"} found`}
                                 </p>
                             </div>

@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
     MapPin, ArrowRight, Search, Waves, Landmark, PawPrint, Mountain,
@@ -14,6 +15,7 @@ import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '.
 import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
+import { ThemeToggle } from '../ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 
 const STAT_ICONS: Record<string, React.ReactNode> = {
@@ -44,14 +46,6 @@ function getGreeting(): string {
     return 'Good evening';
 }
 
-const QUICK_ACTIONS = [
-    { label: 'Beaches', icon: Waves, category: 'beaches' },
-    { label: 'Heritage', icon: Landmark, category: 'heritage' },
-    { label: 'Wildlife', icon: PawPrint, category: 'nature' },
-    { label: 'Mountains', icon: Mountain, category: 'nature' },
-    { label: 'Food', icon: UtensilsCrossed, category: 'experience' },
-];
-
 const fadeInUp = {
     initial: { opacity: 0, y: 24 },
     whileInView: { opacity: 1, y: 0 },
@@ -60,33 +54,59 @@ const fadeInUp = {
 };
 
 export const MobileLandingPage = () => {
+    const { user, loading } = useAuth();
     const { user } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans">
+        <div className="mobile-landing-shell min-h-screen bg-base-200/35 pb-28 font-sans">
             {/* ─── Frosted App Bar ─── */}
-            <div className="sticky top-0 z-40 bg-white/50 backdrop-blur-3xl">
+            <div className="mobile-landing-header sticky top-0 z-40 bg-base-100/80 backdrop-blur-3xl border-b border-base-300/40">
                 <div className="px-5 pt-4 pb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md shadow-primary/20">
-                            <MapPin className="w-5 h-5 text-white" strokeWidth={2.5} />
-                        </div>
-                        <div className="flex flex-col">
-                            <h1 className="text-lg font-black text-base-content font-display tracking-tight leading-none">Piyoway</h1>
-                            <p className="text-[10px] text-base-content/40 font-semibold mt-0.5">Sri Lanka</p>
-                        </div>
-                    </div>
+                    <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] cursor-pointer flex-shrink-0">
+                        <Image
+                            src="/images/logo1.png"
+                            alt="Piyoway"
+                            fill
+                            className="navbar-logo-light object-contain object-left"
+                            priority
+                        />
+                        <Image
+                            src="/images/logo2.png"
+                            alt="Piyoway"
+                            fill
+                            className="navbar-logo-dark object-contain object-left"
+                            priority
+                        />
+                    </Link>
                     <div className="flex items-center gap-2.5">
-                        <button className="w-10 h-10 rounded-2xl bg-white/80 backdrop-blur flex items-center justify-center text-base-content/60 hover:text-primary transition-colors shadow-sm border border-white/60">
+                        <button className="w-10 h-10 rounded-2xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70">
                             <Search className="w-[18px] h-[18px]" />
                         </button>
-                        <Link href="/profile" className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10 shadow-sm">
-                            <span className="text-primary text-sm font-black font-display">G</span>
-                        </Link>
+                        <ThemeToggle />
+                        {!loading && user ? (
+                            <Link
+                                href="/profile"
+                                className="flex items-center gap-2 rounded-2xl bg-base-100/85 backdrop-blur border border-base-300/70 px-2.5 py-2 shadow-sm"
+                            >
+                                <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
+                                    {user.email.charAt(0).toUpperCase()}
+                                </span>
+                                <span className="text-xs font-bold text-base-content/80 max-w-[72px] truncate">
+                                    {user.email.split('@')[0]}
+                                </span>
+                            </Link>
+                        ) : !loading ? (
+                            <Link
+                                href="/register"
+                                className="flex items-center gap-1.5 rounded-2xl bg-primary text-white px-3 py-2 text-xs font-bold shadow-sm shadow-primary/25"
+                            >
+                                Sign Up
+                            </Link>
+                        ) : null}
                     </div>
                 </div>
-                <div className="h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.06] to-transparent" />
+                <div className="mobile-landing-divider h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.1] to-transparent" />
             </div>
 
             <main className="px-5 py-6 space-y-10">
@@ -105,38 +125,15 @@ export const MobileLandingPage = () => {
                     </motion.section>
                 )}
 
-                {/* ─── 1. Greeting + Quick Actions ─── */}
-                <motion.section {...fadeInUp}>
-                    <div className="mb-5">
-                        <h2 className="text-2xl font-black text-base-content font-display tracking-tight">{getGreeting()}!</h2>
-                        <p className="text-sm text-base-content/50 mt-1">Where to next?</p>
-                    </div>
-                    <div className="flex overflow-x-auto snap-x gap-3 pb-2 scrollbar-hide">
-                        {QUICK_ACTIONS.map((action) => {
-                            const Icon = action.icon;
-                            return (
-                                <Link
-                                    key={action.label}
-                                    href={`/explore?category=${action.category}`}
-                                    className="snap-start shrink-0 flex items-center gap-2 bg-white/80 backdrop-blur border border-base-200/50 rounded-2xl px-4 py-3 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] active:scale-95 transition-transform"
-                                >
-                                    <Icon className="w-4 h-4 text-primary/70" />
-                                    <span className="text-sm font-bold text-base-content/70 whitespace-nowrap">{action.label}</span>
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </motion.section>
-
-                {/* ─── 2. Hero Card ─── */}
-                <motion.section {...fadeInUp} className="relative w-full h-[320px] rounded-[2rem] overflow-hidden shadow-card">
+                {/* ─── 1. Hero Card ─── */}
+                <motion.section {...fadeInUp} className="mobile-hero-card relative w-full h-[320px] rounded-[2rem] overflow-hidden shadow-card">
                     <ImageWithFallback src={HERO_SLIDES[0].image} alt={HERO_SLIDES[0].alt} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
                         maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
                         WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
                     }} />
                     <div className="absolute bottom-0 left-0 right-0 p-6 text-white z-10 flex flex-col justify-end h-full">
-                        <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-xl w-fit mb-3">
+                        <div className="mobile-hero-badge inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-xl w-fit mb-3">
                             <Plane className="w-3 h-3 text-secondary" />
                             The Wonder of Asia
                         </div>
@@ -144,7 +141,7 @@ export const MobileLandingPage = () => {
                             Find your next<br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">adventure.</span>
                         </h2>
-                        <Link href="/explore" className="bg-white text-primary text-sm font-bold px-6 py-3.5 rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.12)] flex items-center justify-center gap-2 w-full active:scale-95 transition-transform">
+                        <Link href="/explore" className="mobile-hero-cta landing-cta-btn text-white text-sm font-bold px-6 py-3.5 rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.18)] flex items-center justify-center gap-2 w-full active:scale-95 transition-transform">
                             Start Exploring <ArrowRight className="w-4 h-4" />
                         </Link>
                     </div>
@@ -205,7 +202,7 @@ export const MobileLandingPage = () => {
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.3, delay: i * 0.08 }}
-                                className="snap-start shrink-0 bg-white rounded-2xl p-4 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.06)] border border-base-200/30 min-w-[140px] text-center"
+                                className="snap-start shrink-0 bg-base-100 rounded-2xl p-4 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] border border-base-300/50 min-w-[140px] text-center"
                             >
                                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-2.5 text-primary">
                                     {STAT_ICONS[stat.icon] || <Landmark className="w-5 h-5" />}
@@ -253,7 +250,7 @@ export const MobileLandingPage = () => {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.08 }}
                             >
-                                <Link href={`/discover/featured-${exp.id}`} className="flex bg-white rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden h-[140px] border border-white p-2 active:scale-[0.97] transition-transform">
+                                <Link href={`/discover/featured-${exp.id}`} className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[140px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform">
                                     <div className="w-[124px] shrink-0 relative rounded-2xl overflow-hidden">
                                         <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover" />
                                         <div className="absolute top-2 left-2 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-2 py-1 rounded-lg flex items-center gap-0.5">
@@ -404,7 +401,7 @@ export const MobileLandingPage = () => {
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                                className="snap-start shrink-0 w-[240px] bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-base-200/30 text-center"
+                                className="snap-start shrink-0 w-[240px] bg-base-100 rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-base-300/50 text-center"
                             >
                                 <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-3 border-2 border-primary/20 relative">
                                     <ImageWithFallback src={local.image} alt={local.name} className="w-full h-full object-cover" />
@@ -473,7 +470,7 @@ export const MobileLandingPage = () => {
                             >
                                 <Link
                                     href={`/explore?category=${cat.id}`}
-                                    className="flex flex-col items-center gap-2 bg-white rounded-2xl p-5 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.06)] border border-base-200/30 active:scale-95 transition-transform"
+                                    className="flex flex-col items-center gap-2 bg-base-100 rounded-2xl p-5 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] border border-base-300/50 active:scale-95 transition-transform"
                                 >
                                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                                         {CATEGORY_ICONS[cat.icon] || <Compass className="w-6 h-6" />}
@@ -501,7 +498,7 @@ export const MobileLandingPage = () => {
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.06 }}
-                                className="snap-start shrink-0 w-[260px] bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-base-200/30"
+                                className="snap-start shrink-0 w-[260px] bg-base-100 rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-base-300/50"
                             >
                                 <div className="flex items-center gap-3 mb-3">
                                     <div className="w-10 h-10 rounded-full overflow-hidden bg-base-200 shrink-0 relative">
@@ -536,7 +533,7 @@ export const MobileLandingPage = () => {
                         <p className="text-sm text-white/70 mb-5 max-w-[240px] mx-auto leading-relaxed">Build your personalized Sri Lanka itinerary in minutes.</p>
                         <Link
                             href="/planner"
-                            className="inline-flex items-center gap-2 bg-white text-primary font-bold text-sm px-6 py-3.5 rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.1)] active:scale-95 transition-transform"
+                            className="landing-cta-btn inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.16)] active:scale-95 transition-transform"
                         >
                             Start Planning <ArrowRight className="w-4 h-4" />
                         </Link>
