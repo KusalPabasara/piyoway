@@ -109,10 +109,10 @@ function TripPlannerContent() {
             'Evening': 4
         };
 
-        return [...activeTrip.items]
+        const markersWithCoords = [...activeTrip.items]
             .sort((a, b) => {
-                const dayA = a.day || 1;
-                const dayB = b.day || 1;
+                const dayA = a.day ?? 0;
+                const dayB = b.day ?? 0;
                 if (dayA !== dayB) return dayA - dayB;
 
                 const timeA = TIME_PRIORITY[a.time || ''] || 5;
@@ -134,6 +134,15 @@ function TripPlannerContent() {
                 return null;
             })
             .filter((m): m is NonNullable<typeof m> => m !== null);
+
+        let stopCounter = 0;
+        return markersWithCoords.map(m => {
+            if (m.day && m.day > 0) {
+                stopCounter++;
+                return { ...m, stopNumber: stopCounter };
+            }
+            return m;
+        });
     }, [activeTrip, allPois]);
 
     const currentStep = activeTrip?.currentStep || 1;

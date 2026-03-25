@@ -202,7 +202,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
             'EVENING': 4
         };
 
-        return [...itinerary.items]
+        const markersWithCoords = [...itinerary.items]
             .filter(item => item.snapshotLat != null && item.snapshotLng != null)
             .sort((a, b) => {
                 const dayA = a.dayNumber || 0;
@@ -216,13 +216,22 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 const timeA = TIME_PRIORITY[a.timeBlock || ''] || 5;
                 const timeB = TIME_PRIORITY[b.timeBlock || ''] || 5;
                 return timeA - timeB;
-            })
-            .map(item => ({
+            });
+
+        let stopCounter = 0;
+        return markersWithCoords.map(item => {
+            const isScheduled = item.dayNumber > 0;
+            if (isScheduled) {
+                stopCounter++;
+            }
+            return {
                 lat: item.snapshotLat!,
                 lng: item.snapshotLng!,
                 label: item.snapshotTitle || 'Untitled',
-                day: item.dayNumber > 0 ? item.dayNumber : undefined
-            }));
+                day: isScheduled ? item.dayNumber : undefined,
+                stopNumber: isScheduled ? stopCounter : undefined
+            };
+        });
     }, [itinerary]);
 
     // Copy to clipboard

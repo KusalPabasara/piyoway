@@ -5,7 +5,7 @@ import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from '@react-google-m
 import { Navigation, Clock, Ruler, ExternalLink } from 'lucide-react';
 
 interface TripMapProps {
-    markers: { lat: number; lng: number; label: string; day?: number }[];
+    markers: { lat: number; lng: number; label: string; day?: number; stopNumber?: number }[];
     collapsed?: boolean;
     onToggleCollapse?: () => void;
     fullHeight?: boolean;
@@ -115,19 +115,22 @@ export const TripMap = ({ markers, collapsed = false, onToggleCollapse, fullHeig
                             <MarkerF
                                 key={`${m.lat}-${m.lng}-${i}`}
                                 position={{ lat: m.lat, lng: m.lng }}
-                                label={{
-                                    text: (i + 1).toString(),
+                                label={m.stopNumber ? {
+                                    text: m.stopNumber.toString(),
                                     color: 'white',
                                     fontSize: '11px',
                                     fontWeight: '700'
-                                }}
+                                } : undefined}
                                 onClick={() => setSelectedMarker(i)}
                             >
                                 {selectedMarker === i && (
                                     <InfoWindowF onCloseClick={() => setSelectedMarker(null)}>
                                         <div className="text-sm p-1">
                                             <p className="font-bold text-gray-900">{m.label}</p>
-                                            <p className="text-xs text-gray-500">Stop {i + 1} {m.day ? `(Day ${m.day})` : '(Unscheduled)'}</p>
+                                            <p className="text-xs text-gray-500">
+                                                {m.stopNumber ? `Stop ${m.stopNumber} ` : ''}
+                                                {m.day ? `(Day ${m.day})` : '(Unscheduled)'}
+                                            </p>
                                         </div>
                                     </InfoWindowF>
                                 )}
