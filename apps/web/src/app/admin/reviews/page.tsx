@@ -98,7 +98,7 @@ export default function AdminReviewsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-reviews-page">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -113,7 +113,7 @@ export default function AdminReviewsPage() {
           {['', 'VISIBLE', 'HIDDEN', 'PENDING'].map((s) => (
             <button
               key={s}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12px] font-semibold transition-all ${
+              className={`admin-reviews-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12px] font-semibold transition-all ${
                 statusFilter === s
                   ? 'bg-primary text-white shadow-sm'
                   : 'bg-white text-base-content/50 border border-black/[0.06] hover:border-black/[0.12] hover:text-base-content/70'
@@ -138,7 +138,7 @@ export default function AdminReviewsPage() {
       {loading ? (
         <div className="flex justify-center py-16"><span className="loading loading-spinner loading-md text-primary" /></div>
       ) : reviews.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft p-16 text-center">
+        <div className="admin-reviews-empty rounded-2xl bg-white border border-black/[0.04] shadow-soft p-16 text-center">
           <div className="flex flex-col items-center gap-3">
             <div className="w-14 h-14 rounded-2xl bg-base-200/50 flex items-center justify-center">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -154,7 +154,7 @@ export default function AdminReviewsPage() {
             const style = STATUS_STYLES[r.status] || STATUS_STYLES.PENDING;
             const avatarColor = AVATAR_COLORS[hashEmail(r.user.email) % AVATAR_COLORS.length];
             return (
-              <div key={r.id} className="rounded-2xl bg-white border border-black/[0.04] shadow-soft p-5 hover:shadow-card transition-shadow">
+              <div key={r.id} className="admin-reviews-card rounded-2xl bg-white border border-black/[0.04] shadow-soft p-5 hover:shadow-card transition-shadow">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1 space-y-3 min-w-0">
                     {/* User Row */}
@@ -182,14 +182,14 @@ export default function AdminReviewsPage() {
                       <span className="text-[11px] text-base-content/40 font-medium">
                         {r.rating}/5
                       </span>
-                      <span className="w-px h-3 bg-black/[0.06]" />
+                      <span className="admin-reviews-divider w-px h-3 bg-black/[0.06]" />
                       <span className="text-[10px] font-medium text-base-content/40 uppercase tracking-wider">{r.targetType}</span>
                       <span className="text-[11px] text-base-content/30">{new Date(r.createdAt).toLocaleDateString()}</span>
                     </div>
 
                     {/* Comment */}
                     {r.comment && (
-                      <p className="text-[13px] text-base-content/70 leading-relaxed bg-[#f8f9fa] rounded-xl px-4 py-3 border border-black/[0.02]">
+                      <p className="admin-reviews-comment text-[13px] text-base-content/70 leading-relaxed bg-[#f8f9fa] rounded-xl px-4 py-3 border border-black/[0.02]">
                         &ldquo;{r.comment}&rdquo;
                       </p>
                     )}
@@ -199,7 +199,7 @@ export default function AdminReviewsPage() {
                   <div className="flex items-center gap-1.5 shrink-0 sm:flex-col sm:items-end">
                     {r.status !== 'VISIBLE' && (
                       <button
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-[11px] font-semibold hover:bg-emerald-100 transition-all disabled:opacity-50"
+                        className="admin-reviews-approve-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-[11px] font-semibold hover:bg-emerald-100 transition-all disabled:opacity-50"
                         disabled={actionLoading === r.id}
                         onClick={() => handleModerate(r.id, 'VISIBLE')}
                       >
@@ -211,7 +211,7 @@ export default function AdminReviewsPage() {
                     )}
                     {r.status !== 'HIDDEN' && (
                       <button
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-600 text-[11px] font-semibold hover:bg-amber-100 transition-all disabled:opacity-50"
+                        className="admin-reviews-hide-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-600 text-[11px] font-semibold hover:bg-amber-100 transition-all disabled:opacity-50"
                         disabled={actionLoading === r.id}
                         onClick={() => handleModerate(r.id, 'HIDDEN')}
                       >
@@ -222,7 +222,7 @@ export default function AdminReviewsPage() {
                       </button>
                     )}
                     <button
-                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-base-content/25 hover:bg-red-50 hover:text-red-500 transition-all disabled:opacity-50"
+                      className="admin-reviews-delete-btn inline-flex items-center justify-center w-8 h-8 rounded-lg text-base-content/25 hover:bg-red-50 hover:text-red-500 transition-all disabled:opacity-50"
                       disabled={actionLoading === r.id}
                       onClick={() => handleDelete(r)}
                       title="Delete permanently"
@@ -243,15 +243,15 @@ export default function AdminReviewsPage() {
       {totalPages > 1 && (
         <div className="flex justify-center pt-2">
           <div className="flex items-center gap-1">
-            <button className="flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <button className="admin-reviews-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
             </button>
             {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
               let p: number;
               if (totalPages <= 5) p = i + 1; else if (page <= 3) p = i + 1; else if (page >= totalPages - 2) p = totalPages - 4 + i; else p = page - 2 + i;
-              return <button key={p} className={`flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page ? 'bg-primary text-white shadow-sm' : 'text-base-content/50 hover:bg-white hover:shadow-soft'}`} onClick={() => setPage(p)}>{p}</button>;
+              return <button key={p} className={`admin-reviews-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page ? 'bg-primary text-white shadow-sm' : 'text-base-content/50 hover:bg-white hover:shadow-soft'}`} onClick={() => setPage(p)}>{p}</button>;
             })}
-            <button className="flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+            <button className="admin-reviews-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
             </button>
           </div>

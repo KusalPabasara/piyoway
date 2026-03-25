@@ -1205,3 +1205,60 @@ body {
   color: hsl(210 16% 78%) !important;
   border: 1px solid hsl(215 14% 30% / 0.72);
 }
+
+/* Admin reviews page dark mode */
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-filter-btn:not(.bg-primary) {
+  background: hsl(214 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  color: hsl(210 14% 74%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-filter-btn:not(.bg-primary):hover {
+  background: hsl(214 26% 17%) !important;
+  border-color: hsl(203 30% 42% / 0.82) !important;
+  color: hsl(210 18% 90%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-empty,
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-card {
+  background: hsl(214 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-comment {
+  background: hsl(214 18% 18%) !important;
+  border-color: hsl(215 14% 30% / 0.72) !important;
+  color: hsl(210 14% 82%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-divider {
+  background: hsl(215 14% 30% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-approve-btn {
+  background: hsl(159 38% 16%) !important;
+  color: hsl(153 44% 76%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-approve-btn:hover {
+  background: hsl(159 40% 20%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-hide-btn {
+  background: hsl(35 42% 16%) !important;
+  color: hsl(38 78% 74%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-hide-btn:hover {
+  background: hsl(35 44% 20%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-delete-btn:hover {
+  background: hsl(354 34% 15%) !important;
+  color: hsl(354 72% 70%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-reviews-page .admin-reviews-page-btn:hover {
+  background: hsl(214 24% 14%) !important;
+  color: hsl(210 20% 92%) !important;
+}
