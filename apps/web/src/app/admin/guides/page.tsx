@@ -304,7 +304,7 @@ export default function AdminGuidesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 guides-page admin-guides-page">
       <div>
         <h1 className="text-2xl font-display font-bold text-base-content">Guide Management</h1>
         <p className="mt-1 text-sm text-base-content/50">Guide listings, incoming applications, and guide-side requests are handled in one workspace.</p>
@@ -313,7 +313,7 @@ export default function AdminGuidesPage() {
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <form onSubmit={onSubmit} className="grid gap-4 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-soft md:grid-cols-2">
+        <form onSubmit={onSubmit} className="admin-guides-form guides-surface-panel grid gap-4 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-soft md:grid-cols-2">
           <div className="md:col-span-2 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-base-content">{editingId ? 'Edit guide listing' : 'Create guide listing'}</h2>
@@ -367,7 +367,7 @@ export default function AdminGuidesPage() {
         </form>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-soft">
+          <section className="admin-guides-panel guides-surface-panel rounded-2xl border border-black/[0.06] bg-white p-5 shadow-soft">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-base-content">Pending applications</h2>
@@ -381,7 +381,7 @@ export default function AdminGuidesPage() {
               ) : applications.length === 0 ? (
                 <p className="text-sm text-base-content/50">No pending applications.</p>
               ) : applications.map((app) => (
-                <div key={app.id} className="rounded-xl border border-base-200 p-4">
+                <div key={app.id} className="admin-guides-request-item guides-request-item rounded-xl border border-base-200 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 className="font-semibold text-base-content">{app.fullName}</h3>
@@ -403,7 +403,7 @@ export default function AdminGuidesPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-soft">
+          <section className="admin-guides-panel guides-surface-panel rounded-2xl border border-black/[0.06] bg-white p-5 shadow-soft">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-base-content">Pending guide requests</h2>
@@ -417,7 +417,7 @@ export default function AdminGuidesPage() {
               ) : requests.length === 0 ? (
                 <p className="text-sm text-base-content/50">No pending guide requests.</p>
               ) : requests.map((request) => (
-                <div key={request.id} className="rounded-xl border border-base-200 p-4">
+                <div key={request.id} className="admin-guides-request-item guides-request-item rounded-xl border border-base-200 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 className="font-semibold text-base-content">{request.subject}</h3>
@@ -445,8 +445,8 @@ export default function AdminGuidesPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-black/[0.06] bg-white shadow-soft overflow-hidden">
-        <div className="border-b border-base-200 px-5 py-4">
+      <div className="admin-guides-table-shell guides-surface-panel rounded-2xl border border-black/[0.06] bg-white shadow-soft overflow-hidden">
+        <div className="admin-guides-table-head border-b border-base-200 px-5 py-4">
           <h2 className="text-lg font-semibold text-base-content">Published and draft guides</h2>
           <p className="text-sm text-base-content/50">Active guide listings with edit, publish, and delete actions.</p>
         </div>
@@ -468,7 +468,7 @@ export default function AdminGuidesPage() {
               ) : guides.length === 0 ? (
                 <tr><td colSpan={6} className="py-8 text-center text-base-content/50">No guides found</td></tr>
               ) : guides.map((guide) => (
-                <tr key={guide.id}>
+                <tr key={guide.id} className="admin-guides-row">
                   <td>
                     <div className="font-semibold">{guide.name}</div>
                     <div className="line-clamp-1 text-xs text-base-content/50">{guide.specializationAreas?.join(', ') || guide.specialization || 'General'}</div>

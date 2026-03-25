@@ -1313,3 +1313,36 @@ body {
   background: hsl(354 34% 16%) !important;
   color: hsl(354 74% 74%) !important;
 }
+
+/* Admin guides page dark mode */
+[data-theme='sltour-dark'] .admin-guides-page .admin-guides-form,
+[data-theme='sltour-dark'] .admin-guides-page .admin-guides-panel,
+[data-theme='sltour-dark'] .admin-guides-page .admin-guides-table-shell {
+  background: hsl(214 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .admin-guides-request-item {
+  background: hsl(214 18% 18%) !important;
+  border-color: hsl(215 14% 30% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .admin-guides-table-head,
+[data-theme='sltour-dark'] .admin-guides-page .border-base-200,
+[data-theme='sltour-dark'] .admin-guides-page .border-base-300,
+[data-theme='sltour-dark'] .admin-guides-page .border-black\/\[0\.06\] {
+  border-color: hsl(215 16% 28% / 0.72) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .admin-guides-row:hover {
+  background: hsl(198 38% 19% / 0.3) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .label.cursor-pointer {
+  background: hsl(214 18% 18%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page pre {
+  background: hsl(214 18% 16%) !important;
+  border: 1px solid hsl(215 14% 30% / 0.65);
+}
