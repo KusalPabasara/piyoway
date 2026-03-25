@@ -37,9 +37,9 @@ function LoginForm() {
   const [oauthLoading, setOauthLoading] = useState<"google" | "facebook" | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
 
-  // Use Sigiriya or Train image for login
-  const bgImage = HERO_SLIDES[0];
+  const bgImage = HERO_SLIDES[currentSlide];
 
   // Get API URL for OAuth (without /api/v1 prefix)
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -72,6 +72,14 @@ function LoginForm() {
       window.history.replaceState({}, "", url.toString());
     }
   }, [searchParamsHook]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Handle OAuth login
   const handleOAuthLogin = (provider: "google" | "facebook") => {
@@ -222,7 +230,7 @@ function LoginForm() {
                 />
                 <span className="label-text font-medium text-base-content/70">Remember for 30 days</span>
               </label>
-              <Link href="/forgot-password" className="text-sm font-bold text-primary hover:text-primary/80 transition-colors">
+              <Link href="/forgot-password" className="login-link-accent text-sm font-bold text-primary hover:text-primary/80 transition-colors">
                 Forgot password?
               </Link>
             </div>
@@ -277,7 +285,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => handleOAuthLogin("google")}
                 disabled={oauthLoading !== null || loading}
-                className="btn bg-base-100 border border-base-300/70 hover:bg-base-200 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
+                className="login-social-btn btn bg-base-100 border border-base-300/70 hover:bg-base-200 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
               >
                 {oauthLoading === "google" ? (
                   <span className="loading loading-spinner loading-sm"></span>
@@ -290,7 +298,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => handleOAuthLogin("facebook")}
                 disabled={oauthLoading !== null || loading}
-                className="btn bg-base-100 border border-base-300/70 hover:bg-base-200 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
+                className="login-social-btn btn bg-base-100 border border-base-300/70 hover:bg-base-200 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
               >
                 {oauthLoading === "facebook" ? (
                   <span className="loading loading-spinner loading-sm"></span>
@@ -306,7 +314,7 @@ function LoginForm() {
             Don&apos;t have an account?{" "}
             <Link
               href={`/register${searchParamsHook.toString() ? `?${searchParamsHook.toString()}` : ''}`}
-              className="text-primary font-bold hover:underline"
+              className="login-link-accent text-primary font-bold hover:underline"
             >
               Create free account
             </Link>
@@ -335,13 +343,24 @@ function LoginForm() {
 
       {/* Right Side - Image */}
       <div className="hidden lg:block relative bg-neutral">
-        <Image
-          src={bgImage.image}
-          alt={bgImage.alt}
-          fill
-          className="login-hero-image object-cover opacity-80"
-          priority
-        />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={bgImage.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: 'easeInOut' }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={bgImage.image}
+              alt={bgImage.alt}
+              fill
+              className="login-hero-image object-cover opacity-80"
+              priority
+            />
+          </motion.div>
+        </AnimatePresence>
         <div className="login-hero-overlay absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/40 to-transparent" />
 
         <div className="absolute bottom-0 left-0 right-0 p-16 text-white max-w-2xl">

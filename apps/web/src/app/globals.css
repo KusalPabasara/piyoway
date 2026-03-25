@@ -376,6 +376,26 @@ body {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18)) !important;
 }
 
+[data-theme='sltour-dark'] .login-page .login-social-btn {
+  background: hsl(215 14% 22%) !important;
+  border-color: hsl(215 12% 34% / 0.9) !important;
+  color: hsl(210 12% 82%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-social-btn:hover {
+  background: hsl(215 14% 27%) !important;
+  border-color: hsl(215 12% 40% / 0.95) !important;
+  color: hsl(210 16% 90%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-link-accent {
+  color: hsl(190 74% 58%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page .login-link-accent:hover {
+  color: hsl(190 74% 66%) !important;
+}
+
 [data-theme='sltour-dark'] .essentials-nav .text-primary,
 [data-theme='sltour-dark'] .essentials-page .text-primary {
   color: hsl(190 74% 58%) !important;
