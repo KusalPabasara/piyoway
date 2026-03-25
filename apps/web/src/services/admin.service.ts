@@ -275,7 +275,10 @@ export async function getAdminGuides(page = 1, limit = 20, status?: string, regi
     if (status) params.set('status', status);
     if (regionSlug) params.set('regionSlug', regionSlug);
     const res = await adminFetch(`${getApiBaseUrl()}/admin/guides?${params}`);
-    if (!res.ok) throw new Error('Failed to fetch guides');
+    if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || json?.message || 'Failed to fetch guides');
+    }
     const json = await res.json();
     return json.data;
 }
@@ -330,7 +333,10 @@ export async function getGuideApplications(page = 1, limit = 20, status?: string
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (status) params.set('status', status);
     const res = await adminFetch(`${getApiBaseUrl()}/admin/guide-applications?${params}`);
-    if (!res.ok) throw new Error('Failed to fetch guide applications');
+    if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || json?.message || 'Failed to fetch guide applications');
+    }
     const json = await res.json();
     return json.data;
 }
@@ -418,7 +424,10 @@ export async function getGuideRequests(page = 1, limit = 20, type?: string, stat
     if (type) params.set('type', type);
     if (status) params.set('status', status);
     const res = await adminFetch(`${getApiBaseUrl()}/admin/guide-requests?${params}`);
-    if (!res.ok) throw new Error('Failed to fetch guide requests');
+    if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || json?.message || 'Failed to fetch guide requests');
+    }
     const json = await res.json();
     return json.data;
 }

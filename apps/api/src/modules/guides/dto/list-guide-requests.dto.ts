@@ -1,3 +1,4 @@
+import { Transform } from "class-transformer";
 import { GuideRequestStatus, GuideRequestType } from "@prisma/client";
 import { IsEnum, IsInt, IsOptional, Max, Min } from "class-validator";
 
@@ -11,11 +12,13 @@ export class ListGuideRequestsDto {
   status?: GuideRequestStatus;
 
   @IsOptional()
+  @Transform(({ value }) => Number(value))
   @IsInt()
   @Min(1)
   page = 1;
 
   @IsOptional()
+  @Transform(({ value }) => Number(value))
   @IsInt()
   @Min(1)
   @Max(100)
