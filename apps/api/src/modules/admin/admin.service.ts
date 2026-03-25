@@ -225,8 +225,18 @@ export class AdminService {
     }, { mobile: 0, desktop: 0 });
 
     const uiUsageByPath = allVisits.reduce<Record<string, number>>((acc, visit) => {
-      const userAgent = (visit.userAgent || "").toLowerCase();
-      const device = /mobile|android|iphone|ipad/.test(userAgent) ? "mobile" : "desktop";
+      const path = (visit.path || "").toLowerCase();
+      let device: "mobile" | "desktop";
+
+      if (path.includes("#mode:mobile")) {
+        device = "mobile";
+      } else if (path.includes("#mode:desktop")) {
+        device = "desktop";
+      } else {
+        const userAgent = (visit.userAgent || "").toLowerCase();
+        device = /mobile|android|iphone|ipad/.test(userAgent) ? "mobile" : "desktop";
+      }
+
       acc[device] = (acc[device] || 0) + 1;
       return acc;
     }, { mobile: 0, desktop: 0 });
