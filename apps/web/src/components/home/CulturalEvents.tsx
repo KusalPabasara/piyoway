@@ -35,8 +35,8 @@ export const CulturalEvents = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1, duration: 0.5 }}
-                            className="group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                         >
+                            <Link href={`/discover/${event.id}`} className="group relative block h-[380px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                             {/* Image container */}
                             <ImageWithFallback
                                 src={event.image}
@@ -75,6 +75,7 @@ export const CulturalEvents = () => {
                                     ))}
                                 </div>
                             </div>
+                            </Link>
                         </motion.div>
                     ))}
                 </div>
