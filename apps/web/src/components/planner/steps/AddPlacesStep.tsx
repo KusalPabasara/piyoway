@@ -240,7 +240,7 @@ export const AddPlacesStep = () => {
     return (
         <div className="w-full">
             {/* Header */}
-            <div className="text-center mb-6">
+            <div className="text-center mb-5 sm:mb-6 px-2">
                 <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">
                     Build Your Itinerary
                 </h2>
@@ -250,10 +250,10 @@ export const AddPlacesStep = () => {
             </div>
 
             {/* Capacity Bar */}
-            <div className="mb-6 px-4 max-w-2xl mx-auto">
-                <div className="flex items-center justify-between text-sm mb-2">
-                    <span className="text-base-content/60">{usedCapacity} of {maxCapacity} places added</span>
-                    <button onClick={fetchTripData} className="btn btn-ghost btn-xs gap-1">
+            <div className="mb-5 sm:mb-6 px-2 sm:px-4 max-w-2xl mx-auto">
+                <div className="flex items-center justify-between text-sm mb-2 gap-2">
+                    <span className="text-base-content/60 text-sm">{usedCapacity} of {maxCapacity} places added</span>
+                    <button onClick={fetchTripData} className="btn btn-ghost btn-xs gap-1 shrink-0">
                         <RefreshCw className="w-3 h-3" /> Refresh
                     </button>
                 </div>
@@ -266,16 +266,24 @@ export const AddPlacesStep = () => {
             </div>
 
             {/* AI Suggest Button — Prominent */}
-            <div className="mb-6 max-w-2xl mx-auto px-4">
+            <div className="mb-6 max-w-2xl mx-auto px-2 sm:px-4">
                 <button
                     onClick={fetchSuggestions}
                     disabled={suggestionsLoading}
-                    className="w-full btn btn-primary rounded-xl gap-2 h-12 text-base shadow-md hover:shadow-lg transition-all"
+                    className="w-full btn btn-primary rounded-xl gap-2 min-h-[3rem] h-auto py-2.5 sm:h-12 sm:py-0 text-sm sm:text-base shadow-md hover:shadow-lg transition-all"
                 >
                     {suggestionsLoading ? (
-                        <><Loader2 className="w-5 h-5 animate-spin" /> Getting AI Suggestions...</>
+                        <span className="inline-flex items-center justify-center gap-2">
+                            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                            <span className="sm:hidden">Getting Suggestions...</span>
+                            <span className="hidden sm:inline">Getting AI Suggestions...</span>
+                        </span>
                     ) : (
-                        <><Sparkles className="w-5 h-5" /> Get AI Suggestions Based on Your Preferences</>
+                        <span className="inline-flex items-center justify-center gap-2">
+                            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+                            <span className="sm:hidden">Get AI Suggestions</span>
+                            <span className="hidden sm:inline">Get AI Suggestions Based on Your Preferences</span>
+                        </span>
                     )}
                 </button>
             </div>

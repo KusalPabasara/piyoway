@@ -3,7 +3,11 @@ import React, { useState, useMemo, useCallback, useEffect, Suspense } from 'reac
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, MapPin, Search, CalendarDays, Check, Wrench, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import { MobileBottomNav } from '../../components/mobile/MobileBottomNav';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
 import { OrganizeStep } from '../../components/planner/steps/OrganizeStep';
 import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
@@ -35,6 +39,7 @@ export default function TripPlannerPage() {
 function TripPlannerContent() {
     const [isMapOpen, setIsMapOpen] = useState(false);
     const { isAuthenticated } = useAuth();
+    const { user, loading: authLoading } = useAuth();
     const router = useRouter();
     const searchParams = useSearchParams();
     const { trips, activeTripId, addItem, removeItem, updateItem, setCartName, createTrip, setTripStep, setActiveTrip, setTrips } = useTripCartStore();
@@ -153,6 +158,23 @@ function TripPlannerContent() {
     const [dashboardSelectedTrip, setDashboardSelectedTrip] = useState<{ id: string; name: string; days: number; items: any[] } | null>(null);
     const [isCreatingTrip, setIsCreatingTrip] = useState(false);
     const [setupViewMode, setSetupViewMode] = useState<'list' | 'create'>('list');
+    const [isMobileView, setIsMobileView] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const mediaQuery = window.matchMedia('(max-width: 1023px)');
+        const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
+
+        handleMedia(mediaQuery);
+
+        if (typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', handleMedia);
+            return () => mediaQuery.removeEventListener('change', handleMedia);
+        }
+
+        mediaQuery.addListener(handleMedia);
+        return () => mediaQuery.removeListener(handleMedia);
+    }, []);
 
     // Handler for creating a new trip from the TripSetupStep form
     const handleCreateTripSubmit = async () => {
@@ -256,13 +278,40 @@ function TripPlannerContent() {
     ];
 
     return (
-        <div className="min-h-screen flex flex-col bg-base-200/40 font-sans">
-            <Header />
+        <div className={`min-h-screen flex flex-col font-sans ${isMobileView ? 'bg-base-200/30 pb-28 overflow-x-hidden' : 'bg-base-200/40'}`}>
+            {isMobileView ? (
+                <div className="fixed left-0 right-0 top-0 z-40 border-b border-base-300/40 bg-base-100/85 backdrop-blur-2xl">
+                    <div className="px-5 pb-3 pt-4">
+                        <div className="flex items-center justify-between">
+                            <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] shrink-0">
+                                <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
+                                <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
+                            </Link>
+                            <div className="flex items-center gap-2.5">
+                                <ThemeToggle />
+                                {!authLoading && user ? (
+                                    <Link href="/profile" className="flex items-center gap-2 rounded-2xl border border-base-300/70 bg-base-100/85 px-2.5 py-2 shadow-sm">
+                                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
+                                            {user.email.charAt(0).toUpperCase()}
+                                        </span>
+                                        <span className="max-w-[72px] truncate text-xs font-bold text-base-content/80">{user.email.split('@')[0]}</span>
+                                    </Link>
+                                ) : null}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.1] to-transparent" />
+                </div>
+            ) : (
+                <Header />
+            )}
 
-            <main className="flex-1 pt-24 pb-16">
+            <main className={`flex-1 ${isMobileView ? 'pt-[9.25rem] pb-8 overflow-x-hidden' : 'pt-24 pb-16'}`}>
                 {/* Animated Stepper Header */}
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-6 sm:mb-10">
-                    <div className="flex items-center justify-between relative">
+                <div className={isMobileView
+                    ? 'fixed left-0 right-0 top-[4.6rem] z-30 mb-4 border-y border-base-300/40 bg-base-100/88 px-4 py-3 backdrop-blur-2xl'
+                    : 'max-w-5xl mx-auto px-4 sm:px-6 mb-6 sm:mb-10'}>
+                    <div className={isMobileView ? 'mx-auto max-w-5xl flex items-center justify-between relative' : 'flex items-center justify-between relative'}>
                         {/* Background track line */}
                         <div className="absolute left-[8%] right-[8%] top-[18px] sm:top-[24px] h-[3px] bg-base-300 rounded-full -z-10" />
                         {/* Animated progress fill line */}
@@ -337,7 +386,7 @@ function TripPlannerContent() {
                 </div>
 
                 {/* Elevated Content Container */}
-                <div className="max-w-5xl mx-auto px-4 sm:px-6">
+                <div className={`max-w-5xl mx-auto px-4 sm:px-6 ${isMobileView ? 'px-4' : ''}`}>
                     <div className="bg-base-100 rounded-2xl sm:rounded-3xl shadow-card border border-base-300/50 p-5 sm:p-8 glow-accent">
                         <AnimatePresence mode="wait">
                             {currentStep === 1 && (
@@ -400,7 +449,7 @@ function TripPlannerContent() {
                     </div>
                 </div>
                 {/* Global Wizard Footer Navigation */}
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 flex justify-center">
+                <div className={`max-w-5xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 flex justify-center ${isMobileView ? 'mb-3' : ''}`}>
                     <div className="planner-footer-nav flex items-center gap-2 sm:gap-4 p-1.5 sm:p-2 rounded-full border shadow-soft">
                         {currentStep > 1 && (
                             <button
@@ -455,8 +504,9 @@ function TripPlannerContent() {
             </AnimatePresence>
 
 
-            <Footer />
+            {!isMobileView && <Footer />}
             <Chatbot currentPage="planner" />
+            {isMobileView && <MobileBottomNav />}
         </div>
     );
 }
