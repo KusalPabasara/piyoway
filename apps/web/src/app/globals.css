@@ -886,6 +886,10 @@ body {
   color: hsl(200 20% 40% / 0.75);
 }
 
+.admin-side-logo-subtitle {
+  color: hsl(201 18% 36% / 0.72);
+}
+
 .admin-side-link-idle {
   color: hsl(201 22% 30% / 0.88);
 }
@@ -965,6 +969,10 @@ body {
 
 [data-theme='sltour-dark'] .admin-side-menu-label {
   color: hsl(204 18% 68% / 0.72);
+}
+
+[data-theme='sltour-dark'] .admin-side-logo-subtitle {
+  color: hsl(205 16% 72% / 0.7);
 }
 
 [data-theme='sltour-dark'] .admin-side-link-idle {
