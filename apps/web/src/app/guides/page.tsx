@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Globe, Clock, Filter, MessageCircle, Mail, Phone, MapPin, ShieldCheck } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
+import { MobileGuidesPage } from '../../components/mobile/MobileGuidesPage';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { getGuides, Guide } from '../../services/trip.service';
 import { cancelGuideRequest, getMyGuideProfile, submitGuideApplication, submitGuideRequest } from '../../services/admin.service';
@@ -103,6 +104,7 @@ const initialApplyForm = {
 
 export default function GuidesPage() {
   const { user } = useAuth();
+  const [isMobileView, setIsMobileView] = useState(false);
   const [filter, setFilter] = useState('All');
   const [guides, setGuides] = useState<Guide[]>([]);
   const [loading, setLoading] = useState(true);
@@ -133,6 +135,22 @@ export default function GuidesPage() {
   });
   const [supportForm, setSupportForm] = useState({ subject: '', message: '' });
   const [unsignReason, setUnsignReason] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(max-width: 1023px)');
+    const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
+
+    handleMedia(mediaQuery);
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleMedia);
+      return () => mediaQuery.removeEventListener('change', handleMedia);
+    }
+
+    mediaQuery.addListener(handleMedia);
+    return () => mediaQuery.removeListener(handleMedia);
+  }, []);
 
   useEffect(() => {
     getGuides('galle')
@@ -296,6 +314,10 @@ export default function GuidesPage() {
       setGuideRequestLoading(false);
     }
   };
+
+  if (isMobileView) {
+    return <MobileGuidesPage />;
+  }
 
   return (
     <div className="guides-page min-h-screen flex flex-col bg-base-100 font-sans">
