@@ -914,12 +914,12 @@ body {
 }
 
 .admin-side-icon-wrap {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 .admin-side-google-icon {
-  font-size: 19px;
+  font-size: 22px;
 }
 
 .admin-side-link-dot {
@@ -928,20 +928,25 @@ body {
 }
 
 .admin-side-user-card {
-  background: hsl(0 0% 100% / 0.42);
+  background: linear-gradient(145deg, hsl(0 0% 100% / 0.62), hsl(202 34% 90% / 0.26));
+  border: 1px solid hsl(203 30% 72% / 0.26);
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
 }
 
 .admin-side-user-avatar {
-  background: linear-gradient(135deg, hsl(34 70% 54%), hsl(34 62% 45%));
+  background: linear-gradient(135deg, hsl(38 74% 56%), hsl(33 62% 45%));
   color: hsl(210 24% 98%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 14px -10px rgba(146, 84, 17, 0.7);
 }
 
 .admin-side-user-name {
-  color: hsl(201 28% 24%);
+  color: hsl(201 30% 20%);
 }
 
 .admin-side-user-role {
-  color: hsl(201 18% 38% / 0.75);
+  color: hsl(201 20% 34% / 0.78);
 }
 
 .admin-side-back-link {
@@ -1005,7 +1010,17 @@ body {
 }
 
 [data-theme='sltour-dark'] .admin-side-user-card {
-  background: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(18, 28, 40, 0.62));
+  border: 1px solid rgba(120, 146, 175, 0.22);
+  box-shadow: 0 14px 26px -18px rgba(2, 6, 23, 0.92);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+}
+
+[data-theme='sltour-dark'] .admin-side-user-avatar {
+  background: linear-gradient(135deg, hsl(37 76% 56%), hsl(32 64% 43%));
+  color: hsl(210 24% 98%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 14px -10px rgba(120, 70, 12, 0.78);
 }
 
 [data-theme='sltour-dark'] .admin-side-user-name {
@@ -1047,6 +1062,23 @@ body {
   backdrop-filter: blur(16px) saturate(165%);
   -webkit-backdrop-filter: blur(16px) saturate(165%);
   box-shadow: 0 12px 30px -24px rgba(2, 6, 23, 0.7);
+}
+
+[data-theme='sltour-dark'] .admin-topbar-live-badge {
+  background: hsl(159 38% 16%) !important;
+  color: hsl(153 44% 76%) !important;
+  border: 1px solid hsl(158 32% 33% / 0.74);
+}
+
+[data-theme='sltour-dark'] .admin-topbar-live-badge > span {
+  background: hsl(152 62% 62%) !important;
+  box-shadow: 0 0 8px hsl(152 62% 62% / 0.45);
+}
+
+[data-theme='sltour-dark'] .admin-topbar-version-badge {
+  background: hsl(202 42% 16%) !important;
+  color: hsl(199 68% 66%) !important;
+  border: 1px solid hsl(201 38% 34% / 0.72);
 }
 
 /* Admin dashboard content dark mode */

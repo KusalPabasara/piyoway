@@ -115,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
                   className={`
-                    group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium
+                    group flex items-center gap-3.5 rounded-xl px-3 py-3.5 text-[15px] font-semibold
                     transition-all duration-200
                     ${isActive
                       ? 'admin-side-link-active shadow-sm'
@@ -141,8 +141,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* User */}
         <div className="admin-side-footer border-t p-4">
-          <div className="admin-side-user-card flex items-center gap-3 rounded-xl px-3 py-3">
-            <div className="admin-side-user-avatar flex h-9 w-9 items-center justify-center rounded-lg text-xs font-bold shadow-sm">
+          <div className="admin-side-user-card flex items-center gap-3.5 rounded-2xl px-3.5 py-3.5">
+            <div className="admin-side-user-avatar flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold shadow-sm">
               {user.email.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -183,11 +183,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <span className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
+            <span className="admin-topbar-live-badge hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live
             </span>
-            <span className="hidden sm:flex px-2.5 py-1 rounded-full bg-primary/5 text-primary text-[10px] font-bold tracking-wide">
+            <span className="admin-topbar-version-badge hidden sm:flex px-2.5 py-1 rounded-full bg-primary/5 text-primary text-[10px] font-bold tracking-wide">
               v1.0
             </span>
           </div>
