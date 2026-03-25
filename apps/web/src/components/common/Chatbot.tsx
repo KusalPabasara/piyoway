@@ -62,7 +62,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
     const chatHeight = isMaximized ? 'max-h-[85vh]' : 'max-h-[600px]';
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4 pointer-events-none">
+        <div className="fixed bottom-24 md:bottom-6 right-6 z-50 flex flex-col items-end gap-4 pointer-events-none">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
