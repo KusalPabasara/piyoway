@@ -410,6 +410,8 @@ body {
 /* Guides page dark mode alignment */
 [data-theme='sltour-dark'] .guides-page {
   background: hsl(215 32% 8%) !important;
+  /* Keep form/control geometry stable in guides page dark mode. */
+  --rounded-btn: 0.75rem;
 }
 
 [data-theme='sltour-dark'] .guides-filter-shell {
@@ -448,6 +450,61 @@ body {
 
 [data-theme='sltour-dark'] .guides-meta {
   color: hsl(210 16% 78%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-detail-panel,
+[data-theme='sltour-dark'] .guides-inner-panel {
+  background: hsl(215 22% 13%) !important;
+  border: 1px solid hsl(215 15% 28% / 0.7);
+}
+
+[data-theme='sltour-dark'] .guides-surface-panel {
+  background: hsl(215 24% 14%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  box-shadow: 0 20px 38px -24px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .guides-warning-panel {
+  background: hsl(30 42% 18% / 0.32) !important;
+  border-color: hsl(30 52% 42% / 0.42) !important;
+}
+
+[data-theme='sltour-dark'] .guides-request-item {
+  background: hsl(215 22% 13%) !important;
+  border-color: hsl(215 15% 28% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .guides-page .input.input-bordered,
+[data-theme='sltour-dark'] .guides-page .select.select-bordered,
+[data-theme='sltour-dark'] .guides-page .textarea.textarea-bordered {
+  background: hsl(215 24% 10%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  color: hsl(210 20% 94%) !important;
+  border-radius: 0.75rem !important;
+}
+
+[data-theme='sltour-dark'] .guides-page .input::placeholder,
+[data-theme='sltour-dark'] .guides-page .textarea::placeholder {
+  color: hsl(210 12% 68%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-page .input.input-bordered:focus,
+[data-theme='sltour-dark'] .guides-page .select.select-bordered:focus,
+[data-theme='sltour-dark'] .guides-page .textarea.textarea-bordered:focus {
+  outline: none;
+  border-color: hsl(190 55% 44% / 0.85) !important;
+  box-shadow: 0 0 0 3px hsl(190 55% 44% / 0.14);
+}
+
+[data-theme='sltour-dark'] .guides-page .checkbox {
+  border-radius: 0.5rem !important;
+  border-color: hsl(215 16% 32% / 0.95) !important;
+  background: hsl(215 24% 10%) !important;
+}
+
+[data-theme='sltour-dark'] .guides-page .checkbox:checked {
+  background-color: hsl(197 62% 32%) !important;
+  border-color: hsl(197 62% 40%) !important;
 }
 
 /* Login page dark mode input and hero contrast */

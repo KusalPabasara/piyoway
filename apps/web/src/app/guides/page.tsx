@@ -298,7 +298,7 @@ export default function GuidesPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-base-100 font-sans">
+    <div className="guides-page min-h-screen flex flex-col bg-base-100 font-sans">
       <Header />
 
       <section className="relative overflow-hidden bg-primary pb-20 pt-32">
@@ -311,7 +311,7 @@ export default function GuidesPage() {
         </div>
       </section>
 
-      <div className="sticky top-20 z-30 border-b border-base-200 bg-white">
+      <div className="guides-filter-shell sticky top-20 z-30 border-b border-base-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-3 overflow-x-auto">
             <Filter className="h-4 w-4 shrink-0 text-base-content/40" />
@@ -319,7 +319,7 @@ export default function GuidesPage() {
               <button
                 key={spec}
                 onClick={() => setFilter(spec)}
-                className={`rounded-full px-4 py-2 text-sm font-bold transition-all ${
+                className={`guides-filter-chip rounded-full px-4 py-2 text-sm font-bold transition-all ${
                   filter === spec ? 'bg-primary text-white' : 'bg-base-200/50 text-base-content/60 hover:bg-base-200'
                 }`}
               >
@@ -350,14 +350,14 @@ export default function GuidesPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.06, duration: 0.35 }}
-                  className={`overflow-hidden rounded-3xl border bg-white shadow-sm transition-all ${isSelected ? 'border-primary shadow-lg' : 'border-base-200'}`}
+                  className={`guides-card overflow-hidden rounded-3xl border bg-white shadow-sm transition-all ${isSelected ? 'border-primary shadow-lg' : 'border-base-200'}`}
                 >
                   <div className="p-8">
-                    <div className="relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-full ring-4 ring-primary/10">
+                    <div className="guides-avatar-ring relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-full ring-4 ring-primary/10">
                       <ImageWithFallback src={guide.image} alt={guide.name} className="h-full w-full object-cover" />
                     </div>
                     <div className="text-center">
-                      <h3 className="mb-1 text-xl font-bold text-base-content font-display">{guide.name}</h3>
+                      <h3 className="guides-name mb-1 text-xl font-bold text-base-content font-display">{guide.name}</h3>
                       <p className="mb-4 text-sm font-bold text-accent">
                         {(guide.specializationAreas?.join(', ') || guide.specialization || 'General Guide')}
                       </p>
@@ -372,14 +372,14 @@ export default function GuidesPage() {
 
                     <div className="mb-5 flex flex-wrap justify-center gap-2">
                       {guide.languages?.map((lang) => (
-                        <span key={lang} className="flex items-center gap-1 rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-bold text-primary">
+                        <span key={lang} className="guides-lang-pill flex items-center gap-1 rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-bold text-primary">
                           <Globe className="h-3 w-3" />
                           {lang}
                         </span>
                       ))}
                     </div>
 
-                    <div className="mb-4 grid gap-2 text-sm text-base-content/60">
+                    <div className="guides-meta mb-4 grid gap-2 text-sm text-base-content/60">
                       <span className="flex items-center justify-center gap-2">
                         <Clock className="h-4 w-4" />
                         {getExperienceLabel(guide)}
@@ -402,7 +402,7 @@ export default function GuidesPage() {
                     </button>
 
                     {isSelected && (
-                      <div className="mt-5 space-y-4 rounded-2xl bg-base-100 p-4">
+                      <div className="guides-detail-panel mt-5 space-y-4 rounded-2xl bg-base-100 p-4">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-base-content/40">Bio</p>
                           <p className="mt-1 text-sm leading-relaxed text-base-content/70">{guide.bio || guide.description || 'No bio yet.'}</p>
@@ -437,7 +437,7 @@ export default function GuidesPage() {
           )}
 
           <div className="grid gap-10 xl:grid-cols-[1.15fr_0.85fr]">
-            <div className="rounded-3xl border border-base-200 bg-white p-6 shadow-sm md:p-8">
+            <div className="guides-surface-panel rounded-3xl border border-base-200 bg-white p-6 shadow-sm md:p-8">
               <h2 className="mb-2 text-2xl font-bold font-display">Become a Guide</h2>
               <p className="mb-6 text-sm text-base-content/60">
                 Submit a complete profile for admin review. Pricing, specialization areas, working areas, and experience are required.
@@ -484,7 +484,7 @@ export default function GuidesPage() {
             </div>
 
             <div className="space-y-6">
-              <div className="rounded-3xl border border-base-200 bg-white p-6 shadow-sm">
+              <div className="guides-surface-panel rounded-3xl border border-base-200 bg-white p-6 shadow-sm">
                 <h2 className="text-2xl font-bold font-display">Guide Self-Service</h2>
                 <p className="mt-2 text-sm text-base-content/60">
                   Approved guides can request profile changes, report traveler issues, or ask to leave the platform. Admin review is required before changes go live.
@@ -498,7 +498,7 @@ export default function GuidesPage() {
                   <p className="mt-6 text-sm text-base-content/60">This account is not linked to an approved guide profile yet.</p>
                 ) : (
                   <div className="mt-6 space-y-6">
-                    <form onSubmit={handleProfileUpdateRequest} className="space-y-4 rounded-2xl bg-base-100 p-4">
+                    <form onSubmit={handleProfileUpdateRequest} className="guides-inner-panel space-y-4 rounded-2xl bg-base-100 p-4">
                       <div>
                         <h3 className="font-semibold text-base-content">Profile Change Request</h3>
                         <p className="text-xs text-base-content/50">Changes notify admin and stay pending until reviewed.</p>
@@ -538,7 +538,7 @@ export default function GuidesPage() {
                       <button className="btn btn-primary" disabled={guideRequestLoading} type="submit">Request Profile Update</button>
                     </form>
 
-                    <form onSubmit={handleSupportRequest} className="space-y-4 rounded-2xl bg-base-100 p-4">
+                    <form onSubmit={handleSupportRequest} className="guides-inner-panel space-y-4 rounded-2xl bg-base-100 p-4">
                       <div>
                         <h3 className="font-semibold text-base-content">Traveler Review / Problem Report</h3>
                         <p className="text-xs text-base-content/50">Use this when a traveler dispute, abusive review, or trip issue needs admin help.</p>
@@ -548,7 +548,7 @@ export default function GuidesPage() {
                       <button className="btn btn-outline btn-primary" disabled={guideRequestLoading} type="submit">Submit to Admin</button>
                     </form>
 
-                    <form onSubmit={handleUnsignRequest} className="space-y-4 rounded-2xl border border-warning/30 bg-warning/5 p-4">
+                    <form onSubmit={handleUnsignRequest} className="guides-warning-panel space-y-4 rounded-2xl border border-warning/30 bg-warning/5 p-4">
                       <div>
                         <h3 className="font-semibold text-base-content">Leave the Platform</h3>
                         <p className="text-xs text-base-content/50">Like ride-hailing offboarding, this creates a pending request for admin review. You can undo it before approval.</p>
@@ -564,11 +564,11 @@ export default function GuidesPage() {
                       </div>
                     </form>
 
-                    <div className="rounded-2xl bg-base-100 p-4">
+                    <div className="guides-inner-panel rounded-2xl bg-base-100 p-4">
                       <h3 className="font-semibold text-base-content">Recent Guide Requests</h3>
                       <div className="mt-3 space-y-3">
                         {(guideProfile?.requests || []).slice(0, 5).map((request) => (
-                          <div key={request.id} className="rounded-xl border border-base-200 px-4 py-3">
+                          <div key={request.id} className="guides-request-item rounded-xl border border-base-200 px-4 py-3">
                             <div className="flex items-center justify-between gap-3">
                               <div>
                                 <p className="text-sm font-semibold text-base-content">{request.subject}</p>
