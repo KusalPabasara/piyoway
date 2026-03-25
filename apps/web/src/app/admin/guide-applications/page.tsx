@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getGuideApplications, reviewGuideApplication } from '../../../services/admin.service';
 
 type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -31,7 +31,7 @@ export default function AdminGuideApplicationsPage() {
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | ''>('PENDING');
   const [reviewingId, setReviewingId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = async () => {
     setLoading(true);
     setError('');
     try {
@@ -42,11 +42,11 @@ export default function AdminGuideApplicationsPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  };
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [statusFilter]);
 
   const review = async (id: string, status: 'APPROVED' | 'REJECTED') => {
     const adminNotes = prompt(`Optional notes for ${status.toLowerCase()} decision:`) || undefined;

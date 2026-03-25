@@ -33,6 +33,12 @@ export class AdminService {
       visitStats,
       cartUsage,
       itinerariesWithItems,
+      profilesWithCountry,
+      allVisits,
+      itinerariesForSeasonality,
+      guidesWithRegions,
+      approvedGuideApplications,
+      reviewsForSentiment,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.pOI.count(),
@@ -47,10 +53,7 @@ export class AdminService {
       }),
       this.prisma.pOI.findMany({
         take: 10,
-        orderBy: [
-          { itineraryItems: { _count: "desc" } },
-          { createdAt: "desc" },
-        ],
+        orderBy: { createdAt: 'desc' },
         select: { id: true, title: true, status: true, category: { select: { name: true } }, _count: { select: { itineraryItems: true } } },
       }),
       this.prisma.review.groupBy({
@@ -73,6 +76,42 @@ export class AdminService {
         _count: { id: true },
       }),
       this.prisma.itinerary.count({ where: { items: { some: {} } } }),
+      this.prisma.profile.findMany({
+        where: { country: { not: null } },
+        select: { country: true },
+      }),
+      this.prisma.userVisit.findMany({
+        select: {
+          path: true,
+          userAgent: true,
+        },
+      }),
+      this.prisma.itinerary.findMany({
+        select: {
+          startDate: true,
+          startTime: true,
+          status: true,
+        },
+      }),
+      this.prisma.listing.findMany({
+        where: { type: ListingType.GUIDE },
+        select: {
+          region: { select: { name: true } },
+          specialization: true,
+        },
+      }),
+      this.prisma.guideApplication.findMany({
+        where: { status: GuideApplicationStatus.APPROVED },
+        select: {
+          coverageArea: true,
+        },
+      }),
+      this.prisma.review.findMany({
+        select: {
+          rating: true,
+          createdAt: true,
+        },
+      }),
     ]);
 
     // User signups by month (last 6 months)
@@ -83,20 +122,105 @@ export class AdminService {
       select: { createdAt: true },
     });
     const signupsByMonth: Record<string, number> = {};
-    const signupMonthCursor = new Date(sixMonthsAgo.getFullYear(), sixMonthsAgo.getMonth(), 1);
-    const currentMonth = new Date();
-    const finalMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
-
-    while (signupMonthCursor <= finalMonth) {
-      const key = `${signupMonthCursor.getFullYear()}-${String(signupMonthCursor.getMonth() + 1).padStart(2, '0')}`;
-      signupsByMonth[key] = 0;
-      signupMonthCursor.setMonth(signupMonthCursor.getMonth() + 1);
-    }
-
     userSignups.forEach(u => {
       const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, '0')}`;
       signupsByMonth[key] = (signupsByMonth[key] || 0) + 1;
     });
+
+    const usersByCountryMap = profilesWithCountry.reduce<Record<string, number>>((acc, profile) => {
+      const country = (profile.country || "Unknown").trim();
+      if (!country) return acc;
+      acc[country] = (acc[country] || 0) + 1;
+      return acc;
+    }, {});
+
+    const usersByCountry = Object.entries(usersByCountryMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([country, count]) => ({ country, count }));
+
+    const localUsers = profilesWithCountry.filter((profile) =>
+      (profile.country || "").trim().toLowerCase() === "sri lanka"
+    ).length;
+
+    const deviceUsage = allVisits.reduce<Record<string, number>>((acc, visit) => {
+      const userAgent = (visit.userAgent || "").toLowerCase();
+      const device = /mobile|android|iphone|ipad/.test(userAgent) ? "mobile" : "desktop";
+      acc[device] = (acc[device] || 0) + 1;
+      return acc;
+    }, { mobile: 0, desktop: 0 });
+
+    const uiUsageByPath = allVisits.reduce<Record<string, number>>((acc, visit) => {
+      const userAgent = (visit.userAgent || "").toLowerCase();
+      const device = /mobile|android|iphone|ipad/.test(userAgent) ? "mobile" : "desktop";
+      acc[device] = (acc[device] || 0) + 1;
+      return acc;
+    }, { mobile: 0, desktop: 0 });
+
+    const travelMonthsMap = itinerariesForSeasonality.reduce<Record<string, number>>((acc, itinerary) => {
+      if (!itinerary.startDate) return acc;
+      const month = itinerary.startDate.toLocaleString("en-US", { month: "short" });
+      acc[month] = (acc[month] || 0) + 1;
+      return acc;
+    }, {});
+    const travelMonths = this.monthLabels().map((month) => ({
+      month,
+      count: travelMonthsMap[month] || 0,
+    }));
+
+    const travelTimeMap = itinerariesForSeasonality.reduce<Record<string, number>>((acc, itinerary) => {
+      if (!itinerary.startTime) return acc;
+      const hour = Number(itinerary.startTime.split(":")[0]);
+      if (Number.isNaN(hour)) return acc;
+      const bucket = hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
+      acc[bucket] = (acc[bucket] || 0) + 1;
+      return acc;
+    }, { Morning: 0, Afternoon: 0, Evening: 0 });
+    const travelTimes = ["Morning", "Afternoon", "Evening"].map((label) => ({
+      label,
+      count: travelTimeMap[label] || 0,
+    }));
+
+    const guideRegionMap = guidesWithRegions.reduce<Record<string, number>>((acc, guide) => {
+      const region = guide.region?.name || "Unknown";
+      acc[region] = (acc[region] || 0) + 1;
+      return acc;
+    }, {});
+    const guidesByProvince = Object.entries(guideRegionMap)
+      .sort((a, b) => b[1] - a[1])
+      .map(([province, count]) => ({ province, count }));
+
+    const guideDistrictMap = approvedGuideApplications.reduce<Record<string, number>>((acc, application) => {
+      application.coverageArea.forEach((area) => {
+        const key = area.trim();
+        if (!key) return;
+        acc[key] = (acc[key] || 0) + 1;
+      });
+      return acc;
+    }, {});
+    const guidesByDistrict = Object.entries(guideDistrictMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([district, count]) => ({ district, count }));
+
+    const specializationMap = guidesWithRegions.reduce<Record<string, number>>((acc, guide) => {
+      const specialization = guide.specialization?.trim() || "General";
+      acc[specialization] = (acc[specialization] || 0) + 1;
+      return acc;
+    }, {});
+    const guideSpecialization = Object.entries(specializationMap)
+      .sort((a, b) => b[1] - a[1])
+      .map(([specialization, count]) => ({ specialization, count }));
+
+    const reviewSentiment = reviewsForSentiment.reduce(
+      (acc, review) => {
+        if (review.rating >= 4) acc.positive += 1;
+        else if (review.rating <= 2) acc.negative += 1;
+        else acc.neutral += 1;
+        return acc;
+      },
+      { positive: 0, negative: 0, neutral: 0 },
+    );
 
     const normalizedApplications = [
       GuideApplicationStatus.PENDING,
@@ -115,7 +239,7 @@ export class AdminService {
     };
 
     return {
-      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips, totalGuides, totalVisitEvents },
+      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips, totalGuides, totalVisitEvents, localUsers, foreignUsers: Math.max(totalUsers - localUsers, 0) },
       recentUsers,
       topPois,
       mostAddedPlaces: topPois.map((poi) => ({
@@ -128,7 +252,26 @@ export class AdminService {
       guideApplications: normalizedApplications,
       reviewsByStatus: reviewsByStatus.map(r => ({ status: r.status, count: r._count.id })),
       signupsByMonth,
+      usersByCountry,
+      deviceUsage: [
+        { device: "Mobile", count: deviceUsage.mobile || 0 },
+        { device: "Desktop", count: deviceUsage.desktop || 0 },
+      ],
+      uiUsage: [
+        { device: "Mobile", count: uiUsageByPath.mobile || 0 },
+        { device: "Desktop", count: uiUsageByPath.desktop || 0 },
+      ],
+      travelMonths,
+      travelTimes,
+      guidesByProvince,
+      guidesByDistrict,
+      guideSpecialization,
+      reviewSentiment,
     };
+  }
+
+  private monthLabels() {
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   }
 
   // ─── Users ───

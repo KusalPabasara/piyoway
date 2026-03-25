@@ -4,9 +4,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -31,13 +30,6 @@ enum ListingType {
   HOTEL
   GUIDE
   RENTAL
-}
-
-enum DiscoverCategory {
-  CULTURE
-  CUISINE
-  EXPERIENCE
-  EVENT
 }
 
 enum ReviewTargetType {
@@ -138,7 +130,6 @@ model Region {
   foods       FoodItem[]
   events      Event[]
   listings    Listing[]
-  discoverItems DiscoverItem[]
   itineraries Itinerary[]
 }
 
@@ -282,42 +273,6 @@ model Event {
   updatedAt   DateTime      @updatedAt
 
   @@index([regionId, status, startDate])
-}
-
-model DiscoverItem {
-  id               String           @id @default(cuid())
-  regionId         String?
-  region           Region?          @relation(fields: [regionId], references: [id], onDelete: SetNull)
-  slug             String           @unique
-  category         DiscoverCategory
-  title            String
-  subtitle         String?
-  image            String
-  shortDescription String
-  longDescription  String
-  highlights       String[]         @default([])
-  tips             String[]         @default([])
-  location         String?
-  bestTime         String?
-  tags             String[]         @default([])
-  spiceLevel       String?
-  regionLabel      String?
-  dateLabel        String?
-  monthLabel       String?
-  lat              Float?
-  lng              Float?
-  district         String?
-  price            String?
-  rating           Float?
-  duration         String?
-  highlighted      Boolean          @default(false)
-  status           PublishStatus    @default(DRAFT)
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-
-  @@index([status, category, highlighted])
-  @@index([category, createdAt])
-  @@index([regionId, status])
 }
 
 model Listing {

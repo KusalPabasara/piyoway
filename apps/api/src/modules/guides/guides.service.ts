@@ -12,18 +12,6 @@ export class GuidesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async submitApplication(dto: CreateGuideApplicationDto) {
-    const languages = this.normalizeStringList(dto.languages);
-    const coverageArea = this.normalizeStringList(dto.coverageArea);
-    const certifications = this.normalizeStringList(dto.certifications ?? []);
-
-    if (languages.length === 0) {
-      throw new BadRequestException("At least one language is required");
-    }
-
-    if (coverageArea.length === 0) {
-      throw new BadRequestException("At least one coverage area is required");
-    }
-
     const pending = await this.prisma.guideApplication.findFirst({
       where: {
         email: dto.email,
@@ -36,20 +24,14 @@ export class GuidesService {
       throw new BadRequestException("A pending application already exists for this email");
     }
 
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-      select: { id: true },
-    });
-
     return this.prisma.guideApplication.create({
       data: {
-        userId: existingUser?.id,
         fullName: dto.fullName,
         email: dto.email,
         phone: dto.phone,
-        languages,
-        certifications,
-        coverageArea,
+        languages: dto.languages,
+        certifications: dto.certifications ?? [],
+        coverageArea: dto.coverageArea,
         pricingInfo: dto.pricingInfo,
         bio: dto.bio,
       },
@@ -92,9 +74,6 @@ export class GuidesService {
     const existing = await this.prisma.guideApplication.findUnique({ where: { id: applicationId } });
     if (!existing) {
       throw new NotFoundException("Guide application not found");
-    }
-    if (existing.status !== GuideApplicationStatus.PENDING) {
-      throw new BadRequestException("Guide application has already been reviewed");
     }
 
     return this.prisma.guideApplication.update({
@@ -243,9 +222,5 @@ export class GuidesService {
     }
 
     return fallback.id;
-  }
-
-  private normalizeStringList(values: string[]): string[] {
-    return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
   }
 }
