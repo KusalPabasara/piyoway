@@ -229,13 +229,17 @@ function TripPlannerContent() {
             router.push('/profile');
         } else if (currentStep < 6) {
             console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
-            if (activeTripId) setTripStep(currentStep + 1, activeTripId);
+            if (activeTripId) {
+                setTripStep(currentStep + 1, activeTripId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
     };
 
     const handleBackStep = () => {
         if (currentStep > 1 && activeTripId) {
             setTripStep(currentStep - 1, activeTripId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         if (currentStep === 3) {
             setDashboardSelectedTripId(null);
