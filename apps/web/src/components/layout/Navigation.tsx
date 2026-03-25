@@ -20,7 +20,6 @@ export const Header = () => {
     const { user, logout } = useAuth();
     const isHome = pathname === '/';
 
-
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
@@ -36,42 +35,29 @@ export const Header = () => {
     ];
 
     const isTransparent = isHome && !isOpen;
-    const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(path => 
-        pathname === path || pathname.startsWith(path + '/')
+    const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(
+        (path) => pathname === path || pathname.startsWith(path + '/'),
     );
     const lightLogoSrc = isHome ? '/images/logo3.png' : '/images/logo1.png';
     const darkLogoSrc = isHome ? '/images/logo3.png' : '/images/logo2.png';
 
     return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isStyledNav ? 'essentials-nav' : ''} ${isTransparent
-            ? scrolled
-                ? 'home-nav-scrolled bg-white/10 backdrop-blur-md border-b border-white/20'
-                : 'bg-transparent border-b border-white/10'
-            : 'bg-base-100/92 dark:bg-base-200/90 backdrop-blur-2xl border-b border-base-content/10 shadow-sm'
-            }`}>
+        <nav
+            className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isStyledNav ? 'essentials-nav' : ''} ${isTransparent
+                ? scrolled
+                    ? 'home-nav-scrolled bg-white/10 backdrop-blur-md border-b border-white/20'
+                    : 'bg-transparent border-b border-white/10'
+                : 'bg-base-100/92 dark:bg-base-200/90 backdrop-blur-2xl border-b border-base-content/10 shadow-sm'
+                }`}
+        >
             <div className="max-w-7xl mx-auto w-full">
                 <div className="flex justify-between items-center h-16 sm:h-20 px-4 sm:px-6 lg:px-8 gap-4">
-                    {/* Logo */}
                     <Link href="/" className="navbar-brand-logo relative block h-12 sm:h-14 w-[160px] sm:w-[200px] md:w-[250px] cursor-pointer flex-shrink-0">
-                        <Image
-                            src={lightLogoSrc}
-                            alt="Piyoway"
-                            fill
-                            className="navbar-logo-light object-contain object-left"
-                            priority
-                        />
-                        <Image
-                            src={darkLogoSrc}
-                            alt="Piyoway"
-                            fill
-                            className="navbar-logo-dark object-contain object-left"
-                            priority
-                        />
+                        <Image src={lightLogoSrc} alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
+                        <Image src={darkLogoSrc} alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
                     </Link>
 
-                    {/* Desktop Nav & Auth - Right aligned */}
                     <div className="hidden md:flex items-center gap-2 lg:gap-4 flex-shrink-0">
-                        {/* Nav Items */}
                         <div className="flex items-center gap-4 md:gap-5 lg:gap-6">
                             {navItems.map((item) => {
                                 const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
@@ -86,45 +72,36 @@ export const Header = () => {
                                     >
                                         {item.name}
                                         {isActive ? (
-                                            <motion.div
-                                                layoutId="nav-underline"
-                                                className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
-                                            />
+                                            <motion.div layoutId="nav-underline" className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`} />
                                         ) : (
                                             <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : isStyledNav ? 'bg-primary/55' : 'bg-primary/40'}`} />
                                         )}
                                     </Link>
                                 );
                             })}
+
+                            {isAdminRole(user?.role) && (
+                                <Link
+                                    href="/admin"
+                                    className={`text-xs lg:text-sm font-bold transition-colors relative py-1 group whitespace-nowrap ${pathname.startsWith('/admin')
+                                        ? isTransparent ? 'text-white' : 'text-primary'
+                                        : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
+                                        }`}
+                                >
+                                    Dashboard
+                                    {pathname.startsWith('/admin') ? (
+                                        <motion.div layoutId="nav-underline" className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`} />
+                                    ) : (
+                                        <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
+                                    )}
+                                </Link>
+                            )}
                         </div>
 
-                        {/* Divider */}
-                        <div className={`h-8 w-px ${isTransparent ? 'bg-white/20' : isStyledNav ? 'bg-primary/20' : 'bg-neutral/10'}`}></div>
+                        <div className={`h-8 w-px ${isTransparent ? 'bg-white/20' : isStyledNav ? 'bg-primary/20' : 'bg-neutral/10'}`} />
 
-                        {/* Auth Section */}
                         <div className="flex items-center gap-2 sm:gap-3 lg:gap-3">
                             <ThemeToggle isTransparent={isTransparent} />
-                        {isAdminRole(user?.role) && (
-                            <Link
-                                href="/admin"
-                                className={`text-sm font-bold transition-colors relative py-1 group ${pathname.startsWith('/admin')
-                                    ? isTransparent ? 'text-white' : 'text-primary'
-                                    : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
-                                    }`}
-                            >
-                                Dashboard
-                                {pathname.startsWith('/admin') ? (
-                                    <motion.div
-                                        layoutId="nav-underline"
-                                        className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
-                                    />
-                                ) : (
-                                    <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
-                                )}
-                            </Link>
-                        )}
-
-                        <div className={`flex items-center gap-4 border-l-2 pl-6 ml-2 h-8 ${isTransparent ? 'border-white/20' : 'border-neutral/10'}`}>
                             {user ? (
                                 <div className="dropdown dropdown-end">
                                     <div tabIndex={0} role="button" className={`flex items-center gap-2 text-xs lg:text-sm font-bold px-2 lg:px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
@@ -158,13 +135,12 @@ export const Header = () => {
                         </div>
                     </div>
 
-                    {/* Mobile menu button */}
                     <div className="md:hidden flex items-center gap-1">
                         <ThemeToggle isTransparent={isTransparent} />
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className={`p-2.5 rounded-lg transition-all ${isTransparent 
-                                ? 'text-white hover:bg-white/15 active:bg-white/20' 
+                            className={`p-2.5 rounded-lg transition-all ${isTransparent
+                                ? 'text-white hover:bg-white/15 active:bg-white/20'
                                 : isStyledNav ? 'text-primary hover:bg-primary/10 active:bg-primary/15' : 'text-base-content/70 hover:text-primary hover:bg-base-200 active:bg-base-300'
                                 }`}
                             aria-label={isOpen ? 'Close menu' : 'Open menu'}
@@ -175,7 +151,6 @@ export const Header = () => {
                 </div>
             </div>
 
-            {/* Mobile Nav */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
@@ -185,32 +160,6 @@ export const Header = () => {
                         className={`md:hidden overflow-hidden shadow-lg ${isStyledNav ? 'essentials-nav' : 'bg-base-100/96 dark:bg-base-200/90 backdrop-blur-xl border-b border-base-300/50'} border-b`}
                     >
                         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-2 pb-6 space-y-1">
-                        <div className="px-4 pt-2 pb-6 space-y-1">
-                            {navItems.map((item) => (
-                                <Link
-                                    key={item.name}
-                                    href={item.href}
-                                    onClick={() => setIsOpen(false)}
-                                    className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${pathname === item.href
-                                        ? 'text-primary bg-primary/5'
-                                        : 'text-base-content/70 hover:text-primary hover:bg-base-200'
-                                        }`}
-                                >
-                                    {item.name}
-                                </Link>
-                            ))}
-                            {isAdminRole(user?.role) && (
-                                <Link
-                                    href="/admin"
-                                    onClick={() => setIsOpen(false)}
-                                    className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${pathname.startsWith('/admin')
-                                        ? 'text-primary bg-primary/5'
-                                        : 'text-base-content/70 hover:text-primary hover:bg-base-200'
-                                        }`}
-                                >
-                                    Dashboard
-                                </Link>
-                            )}
                             {navItems.map((item) => {
                                 const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
                                 return (
@@ -227,6 +176,20 @@ export const Header = () => {
                                     </Link>
                                 );
                             })}
+
+                            {isAdminRole(user?.role) && (
+                                <Link
+                                    href="/admin"
+                                    onClick={() => setIsOpen(false)}
+                                    className={`block w-full text-left px-4 py-3 text-base font-medium rounded-lg transition-all ${pathname.startsWith('/admin')
+                                        ? isStyledNav ? 'text-primary bg-primary/10' : 'text-primary bg-primary/5'
+                                        : isStyledNav ? 'text-primary/75 hover:text-primary hover:bg-primary/5' : 'text-base-content/70 hover:text-primary hover:bg-base-200'
+                                        }`}
+                                >
+                                    Dashboard
+                                </Link>
+                            )}
+
                             <div className="pt-4 border-t border-base-200/50 mt-4">
                                 {user ? (
                                     <>
@@ -241,10 +204,10 @@ export const Header = () => {
                                                 <p className="text-xs text-base-content/60 truncate">{user.email}</p>
                                             </div>
                                         </div>
-                                        <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Profile</Link>
-                                        <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Trips</Link>
-                                        {isAdminRole(user.role) && <Link href="/admin" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">Admin Dashboard</Link>}
-                                        <button onClick={() => { logout(); setIsOpen(false); }} className="w-full text-left px-3 py-3 text-error hover:bg-error/10 rounded-xl">Sign Out</button>
+                                        <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-4 py-2.5 hover:bg-base-200/60 dark:hover:bg-base-300/40 rounded-lg text-sm font-medium transition-colors">My Profile</Link>
+                                        <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-4 py-2.5 hover:bg-base-200/60 dark:hover:bg-base-300/40 rounded-lg text-sm font-medium transition-colors">My Trips</Link>
+                                        {isAdminRole(user.role) && <Link href="/admin" onClick={() => setIsOpen(false)} className="block px-4 py-2.5 hover:bg-base-200/60 dark:hover:bg-base-300/40 rounded-lg text-sm font-medium transition-colors">Admin Dashboard</Link>}
+                                        <button onClick={() => { logout(); setIsOpen(false); }} className="w-full text-left px-4 py-2.5 text-error hover:bg-error/10 rounded-lg text-sm font-medium transition-colors">Sign Out</button>
                                     </>
                                 ) : (
                                     <Link

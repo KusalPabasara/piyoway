@@ -55,7 +55,6 @@ const fadeInUp = {
 
 export const MobileLandingPage = () => {
     const { user, loading } = useAuth();
-    const { user } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     return (

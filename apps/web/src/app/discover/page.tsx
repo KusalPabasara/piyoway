@@ -3,11 +3,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
-import { getAdminDiscoverContent, getDiscoverContent } from '../../lib/api/discover';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
-import { ArrowRight, CheckSquare, MapPin, Star, Clock, Flame, Calendar } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { AdminDiscoverToolbar } from '../../components/admin/AdminDiscoverToolbar';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DiscoverCategory, DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 
@@ -28,38 +27,28 @@ const CATEGORY_MAP: Record<string, Uppercase<DiscoverCategory>> = {
 
 export default function DiscoverPage() {
     const { user, loading: authLoading } = useAuth();
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
     const [activeTab, setActiveTab] = useState('all');
     const [currentHero, setCurrentHero] = useState(0);
     const [items, setItems] = useState<DiscoverContentItem[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const [isSelectMode, setIsSelectMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [reloadTick, setReloadTick] = useState(0);
 
-    // Fetch discover content from API
-    const fetchContent = useCallback(async () => {
-        if (authLoading) return;
-        setLoading(true);
-        setError(null);
-        try {
-            const data = isAdmin
-                ? await getAdminDiscoverContent(activeTab)
-                : await getDiscoverContent(activeTab);
-            setDiscoverContent(data);
-        } catch (err) {
-            console.error('[Discover Page] Failed to fetch from API, using mock data', err);
-            setError('Using offline data');
-            const filteredMockData = activeTab === 'all'
-                ? DISCOVER_CONTENT
-                : DISCOVER_CONTENT.filter(item => item.category === activeTab);
-            setDiscoverContent(filteredMockData as DiscoverItem[]);
-        } finally {
-            setLoading(false);
-        }
-    }, [activeTab, authLoading, isAdmin]);
+    const handleRefresh = useCallback(() => {
+        setReloadTick((prev) => prev + 1);
+    }, []);
 
-    useEffect(() => {
-        if (authLoading) return;
-        fetchContent();
-    }, [authLoading, fetchContent]);
+    const handleToggleSelect = useCallback(() => {
+        setIsSelectMode((prev) => !prev);
+        setSelectedIds([]);
+    }, []);
+
+    const handleClearSelection = useCallback(() => {
+        setSelectedIds([]);
+    }, []);
 
     // Initial tab from URL hash
     useEffect(() => {
@@ -106,7 +95,30 @@ export default function DiscoverPage() {
         return () => {
             active = false;
         };
-    }, [activeTab]);
+    }, [activeTab, reloadTick]);
+
+    const catInfo = {
+        all: {
+            title: 'Discover Sri Lanka',
+            desc: 'Stories, flavors, and experiences across the island.',
+        },
+        experience: {
+            title: 'Experiences',
+            desc: 'Hands-on adventures and unforgettable local moments.',
+        },
+        culture: {
+            title: 'Culture & Heritage',
+            desc: 'Temples, traditions, and timeless places.',
+        },
+        cuisine: {
+            title: 'Cuisine',
+            desc: 'Signature dishes and must-try flavors.',
+        },
+        event: {
+            title: 'Events & Festivals',
+            desc: 'Colorful celebrations and seasonal events.',
+        },
+    }[activeTab as 'all' | 'experience' | 'culture' | 'cuisine' | 'event'];
 
     return (
         <div className="min-h-screen bg-base-100 font-sans text-base-content">
@@ -177,7 +189,7 @@ export default function DiscoverPage() {
                 {isAdmin && (
                     <div className="absolute top-24 right-4 z-20">
                         <AdminDiscoverToolbar
-                            onRefresh={fetchContent}
+                            onRefresh={handleRefresh}
                             selectedIds={selectedIds}
                             onToggleSelect={handleToggleSelect}
                             isSelectMode={isSelectMode}
@@ -218,6 +230,15 @@ export default function DiscoverPage() {
                         <Link
                             key={item.id}
                             href={`/discover/${item.slug}`}
+                            onClick={(e) => {
+                                if (!isSelectMode) return;
+                                e.preventDefault();
+                                setSelectedIds((prev) =>
+                                    prev.includes(item.id)
+                                        ? prev.filter((id) => id !== item.id)
+                                        : [...prev, item.id],
+                                );
+                            }}
                             className="bg-base-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200 group h-full flex flex-col"
                         >
                             <div className="aspect-[4/3] overflow-hidden relative">
