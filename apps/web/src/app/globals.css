@@ -12,7 +12,9 @@ body {
 
 /* Google Maps Autocomplete Dropdown - Ensure visibility in modals */
 .pac-container {
-    z-index: 9999 !important;
+  z-index: 9999 !important;
+}
+
 .navbar-logo-light,
 .navbar-logo-dark {
   transition: opacity 200ms ease;
