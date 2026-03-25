@@ -12,6 +12,7 @@ import { UsersModule } from "./modules/users/users.module";
 import { ChatModule } from "./modules/chat/chat.module";
 import { GuidesModule } from "./modules/guides/guides.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
+import { DiscoverModule } from "./modules/discover/discover.module";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { CacheHeadersInterceptor } from "./common/interceptors/cache-headers.interceptor";
@@ -35,6 +36,7 @@ import { CacheHeadersInterceptor } from "./common/interceptors/cache-headers.int
     ChatModule,
     GuidesModule,
     MetricsModule,
+    DiscoverModule,
     ThrottlerModule.forRoot({
       throttlers: [
         {

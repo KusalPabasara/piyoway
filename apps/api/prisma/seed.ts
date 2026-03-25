@@ -1,4 +1,5 @@
 import {
+  DiscoverCategory,
   ListingType,
   PriceLevel,
   PrismaClient,
@@ -34,6 +35,32 @@ type SeedPoi = {
   highlights?: string[];
   hotels?: any[];
   restaurants?: any[];
+};
+
+type SeedDiscoverItem = {
+  slug: string;
+  category: DiscoverCategory;
+  title: string;
+  subtitle?: string;
+  image: string;
+  shortDescription: string;
+  longDescription: string;
+  highlights?: string[];
+  tips?: string[];
+  location?: string;
+  bestTime?: string;
+  tags: string[];
+  spiceLevel?: string;
+  regionLabel?: string;
+  dateLabel?: string;
+  monthLabel?: string;
+  lat?: number;
+  lng?: number;
+  district?: string;
+  price?: string;
+  rating?: number;
+  duration?: string;
+  highlighted?: boolean;
 };
 
 const poiSeeds: SeedPoi[] = [
@@ -644,6 +671,290 @@ const tipSeeds: Array<{ id: string; type: TipType; title: string; content: strin
   { id: "seed-tip-20", type: TipType.SAFETY, title: "Beach warning flags", content: "Obey warning flags and local lifeguard guidance." }
 ];
 
+const discoverSeeds: SeedDiscoverItem[] = [
+  {
+    slug: "featured-1",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "The Pekoe Trail",
+    subtitle: "Central Highlands",
+    image: "/images/experiences/proketail.webp",
+    shortDescription: "A 300km walking trail through tea plantations and hill country villages.",
+    longDescription: "The Pekoe Trail is Sri Lanka's signature long-distance walking route, stitching together tea estates, railway towns, and hill-country villages. It is ideal for travelers who want a slower, landscape-first experience with local guides and carefully staged sections.",
+    location: "Central Highlands",
+    bestTime: "December to April",
+    tags: ["Featured", "Must Do", "Hiking"],
+    duration: "Half Day to Multi-day",
+    highlighted: true,
+  },
+  {
+    slug: "featured-2",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Train to Ella",
+    subtitle: "Kandy to Ella",
+    image: "/images/experiences/train.webp",
+    shortDescription: "One of the most scenic train journeys in the world crossing the Nine Arch Bridge.",
+    longDescription: "The hill-country train ride is a classic Sri Lanka experience, passing tea slopes, misty ridges, and photogenic stations. It works well as a slower itinerary day and pairs naturally with Ella highlights and nearby hikes.",
+    location: "Kandy to Ella",
+    bestTime: "Morning departure",
+    tags: ["Featured", "Scenic", "Rail"],
+    duration: "7 Hours",
+    highlighted: true,
+  },
+  {
+    slug: "featured-3",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Leopard Safari",
+    subtitle: "Yala National Park",
+    image: "/images/experiences/leopard_safari.webp",
+    shortDescription: "Spot the elusive leopards and elephants in the wild.",
+    longDescription: "Yala remains the best-known safari destination for visitors seeking leopard sightings, elephant herds, and dramatic dry-zone landscapes. Book licensed operators and plan departures early to avoid midday heat and congestion at the gates.",
+    location: "Yala National Park",
+    bestTime: "February to July",
+    tags: ["Featured", "Wildlife", "Safari"],
+    duration: "Full Day",
+    highlighted: true,
+  },
+  {
+    slug: "stilt-fishing",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Stilt Fishing",
+    subtitle: "An ancient fishing tradition found nowhere else on earth",
+    image: "/images/experiences/stilt_fishing.webp",
+    shortDescription: "Watch fishermen perched on wooden poles rising from the Indian Ocean.",
+    longDescription: "Stilt fishing along the southern coast is one of Sri Lanka's most recognizable visual traditions. Today it is best treated as a cultural photo stop and story-led experience rather than a major activity block in an itinerary.",
+    location: "Weligama & Koggala Coast",
+    tags: ["Unique", "Culture", "Photography"],
+  },
+  {
+    slug: "ceylon-tea",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Ceylon Tea Trails",
+    subtitle: "Walk through the world's finest tea gardens",
+    image: "/images/experiences/tea_trails.webp",
+    shortDescription: "Tour a working tea estate and taste fresh Ceylon tea at its origin.",
+    longDescription: "Tea-estate visits are one of the easiest ways to explain Sri Lanka's plantation history, highland climate, and export identity in one experience. They fit well into scenic hill-country travel days with moderate walking.",
+    location: "Central Highlands - Nuwara Eliya",
+    tags: ["Unique", "Tea", "Hill Country"],
+  },
+  {
+    slug: "ayurveda",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Traditional Ayurveda",
+    subtitle: "3,000 years of natural healing wisdom",
+    image: "/images/experiences/Traditional_Ayurveda.webp",
+    shortDescription: "Immerse yourself in authentic Ayurvedic treatments and wellness rituals.",
+    longDescription: "Ayurveda experiences can range from a short therapeutic consultation to full wellness stays. In the MVP, this content works best as contextual cultural guidance rather than as a treatment recommendation engine.",
+    location: "Bentota & Beruwala",
+    tags: ["Unique", "Wellness", "Culture"],
+  },
+  {
+    slug: "tuktuk-safari",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Tuk-Tuk Adventure",
+    subtitle: "See the island the way locals do",
+    image: "/images/experiences/Tuktuk_safari.webp",
+    shortDescription: "Rent a colorful three-wheeler and explore town streets or village roads.",
+    longDescription: "Self-drive tuk-tuk trips appeal to independent travelers and backpackers seeking flexibility and novelty. They should be presented with practical caution around licensing, traffic conditions, and route planning.",
+    location: "Colombo & Countryside",
+    tags: ["Unique", "Road Trip", "Adventure"],
+  },
+  {
+    slug: "gem-mining",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Sapphire & Gem Mining",
+    subtitle: "The island of gems - Ratnapura awaits",
+    image: "/images/experiences/Blue_sapphire.webp",
+    shortDescription: "Visit traditional gem mines and learn about Sri Lanka's sapphire trade.",
+    longDescription: "Gem-related experiences help explain one of Sri Lanka's oldest trade identities. For travelers, the main value is educational and cultural; any shopping advice should stay cautious and verification-focused.",
+    location: "Ratnapura - City of Gems",
+    tags: ["Unique", "Craft", "Trade"],
+  },
+  {
+    slug: "cooking-class",
+    category: DiscoverCategory.EXPERIENCE,
+    title: "Sri Lankan Cooking Class",
+    subtitle: "Master the art of spice and fire",
+    image: "/images/experiences/Cooking_class.webp",
+    shortDescription: "Learn to prepare rice and curry, hoppers, and sambols with local cooks.",
+    longDescription: "Cooking classes are one of the best cross-demographic experiences because they work for families, couples, and small groups. They also connect naturally to the cuisine entries shown elsewhere in Discover.",
+    location: "Galle, Kandy, Ella",
+    tags: ["Unique", "Cuisine", "Hands-on"],
+  },
+  {
+    slug: "kandyan-dance",
+    category: DiscoverCategory.CULTURE,
+    title: "Kandyan Dance (Udarata Natum)",
+    subtitle: "The Sacred Rhythm of the Hills",
+    image: "/images/culture/Kandyan_Dance.webp",
+    shortDescription: "The national dance of Sri Lanka, marked by powerful footwork and ritual drumming.",
+    longDescription: "Kandyan dance grew from ceremonial performance traditions and remains one of the strongest expressions of Sri Lankan ritual culture. Stage shows in Kandy often package several dance forms, costume changes, and fire acts into one evening experience.",
+    highlights: ["Ves Dance", "Geta Beraya Drumming", "Fire Acts"],
+    location: "Kandy & Cultural Triangle",
+    tags: ["Heritage", "Performance", "Ritual"],
+    lat: 7.2906,
+    lng: 80.6337,
+  },
+  {
+    slug: "ambalangoda-masks",
+    category: DiscoverCategory.CULTURE,
+    title: "Ambalangoda Mask Making",
+    subtitle: "Faces of Folklore",
+    image: "/images/culture/Ambalangoda_masks.webp",
+    shortDescription: "Intricately carved wooden masks used in healing rituals and storytelling drama.",
+    longDescription: "Ambalangoda is central to Sri Lanka's mask-making heritage, where workshops still produce Raksha, Sanni, and Kolam masks. Visits work best when combined with a live explanation of symbolism, carving techniques, and ritual use.",
+    location: "Ambalangoda",
+    tags: ["Art", "Craft", "Legend"],
+    lat: 6.2346,
+    lng: 80.0601,
+  },
+  {
+    slug: "cuisine-kottu",
+    category: DiscoverCategory.CUISINE,
+    title: "Kottu Roti",
+    subtitle: "The Rhythm of Sri Lankan Street Food",
+    image: "/images/cuisine/Kottu_roti.webp",
+    shortDescription: "Chopped flatbread stir-fried with vegetables, eggs, and spicy curry.",
+    longDescription: "Kottu is a late-evening Sri Lankan staple best experienced from a busy local short-eats shop or roadside kitchen. It is loud, fast, filling, and one of the clearest introductions to the country's urban food culture.",
+    regionLabel: "Capital & Urban",
+    location: "Colombo Street Stalls",
+    district: "Colombo",
+    spiceLevel: "Hot",
+    tags: ["Street Food", "Spicy", "Dinner", "Iconic"],
+    highlighted: true,
+  },
+  {
+    slug: "cuisine-ambul-thiyal",
+    category: DiscoverCategory.CUISINE,
+    title: "Fish Ambul Thiyal",
+    subtitle: "Sour Fish Curry",
+    image: "/images/cuisine/Ambul_thiyal.webp",
+    shortDescription: "A dry fish curry with a distinctive sour note from goraka fruit.",
+    longDescription: "Fish ambul thiyal is especially associated with the southern coast and works well as a regional callout when explaining Sri Lanka's contrast between coastal and hill-country food traditions.",
+    regionLabel: "Southern Coast",
+    location: "Galle & Southern Coast",
+    district: "Galle",
+    spiceLevel: "Medium",
+    tags: ["Seafood", "Traditional", "Lunch"],
+    bestTime: "Year Round",
+  },
+  {
+    slug: "cuisine-hoppers",
+    category: DiscoverCategory.CUISINE,
+    title: "Egg Hoppers (Appa)",
+    subtitle: "Bowl-shaped Rice Pancakes",
+    image: "/images/cuisine/Egg_hoppers.webp",
+    shortDescription: "Crispy bowl-shaped pancakes with soft centers, often served with an egg.",
+    longDescription: "Hoppers are one of the easiest Sri Lankan dishes for new visitors to try, especially at breakfast or casual dinner. They pair well with sambols and mild curries and are useful in itinerary recommendations for mixed dietary groups.",
+    regionLabel: "Capital & Urban",
+    location: "Colombo & Island-wide",
+    district: "Colombo",
+    spiceLevel: "Mild",
+    tags: ["Breakfast", "Dinner", "Vegetarian Option"],
+    tips: ["Eat with your hands", "Try with lunu miris"],
+  },
+  {
+    slug: "cuisine-lamprais",
+    category: DiscoverCategory.CUISINE,
+    title: "Lamprais",
+    subtitle: "A Dutch-Burgher Legacy",
+    image: "/images/cuisine/Lamprais.webp",
+    shortDescription: "Rice, curry, and frikkadels baked inside a banana leaf parcel.",
+    longDescription: "Lamprais is one of the clearest examples of Sri Lanka's Dutch-Burgher culinary inheritance. It is richer and more structured than a regular rice-and-curry plate, making it a standout heritage-food talking point.",
+    regionLabel: "Capital & Urban",
+    location: "Colombo",
+    district: "Colombo",
+    spiceLevel: "Medium",
+    tags: ["Colonial Heritage", "Lunch", "Special Occasion"],
+    price: "$$",
+  },
+  {
+    slug: "cuisine-crab-curry",
+    category: DiscoverCategory.CUISINE,
+    title: "Lagoon Crab Curry",
+    subtitle: "The Northern Delicacy",
+    image: "/images/cuisine/crab_curry.webp",
+    shortDescription: "Fresh mud crabs cooked in a fiery, aromatic curry.",
+    longDescription: "Lagoon crab is one of Sri Lanka's best-known premium seafood specialties. It is best positioned in the product as a signature meal recommendation rather than a daily staple, especially for premium or celebration-oriented itineraries.",
+    regionLabel: "Capital & Urban",
+    location: "Colombo & Northern Province",
+    district: "Colombo",
+    spiceLevel: "Hot",
+    tags: ["Seafood", "Premium", "Dinner"],
+    price: "$$$",
+  },
+  {
+    slug: "cuisine-polos",
+    category: DiscoverCategory.CUISINE,
+    title: "Polos Ambula (Jackfruit Curry)",
+    subtitle: "The Meat Substitute of the Tropics",
+    image: "/images/cuisine/Polos_Ambula.webp",
+    shortDescription: "Young jackfruit slow-cooked until tender and deeply savory.",
+    longDescription: "Polos ambula is a useful dish to surface for vegetarian-friendly travel planning because it carries rich, meaty texture while staying fully plant-based. It is especially associated with traditional home-style cooking.",
+    regionLabel: "Hill Country",
+    location: "Kandy & Rural Villages",
+    district: "Kandy",
+    spiceLevel: "Medium",
+    tags: ["Vegetarian", "Vegan", "Traditional"],
+    bestTime: "Lunch",
+  },
+  {
+    slug: "perahera",
+    category: DiscoverCategory.EVENT,
+    title: "Kandy Esala Perahera",
+    image: "/images/events/Esala_perahera.webp",
+    shortDescription: "Asia's grand Buddhist pageant with elephants, dancers, and drummers.",
+    longDescription: "The Esala Perahera is one of the country's biggest annual cultural draws, and accommodation timing matters heavily during festival nights. It should be treated as a high-demand seasonal event in itinerary planning and content calendars.",
+    highlights: ["Sacred Tooth Relic", "Temple Elephants", "Kandyan Dance"],
+    location: "Kandy",
+    dateLabel: "Jul - Aug (10 nights)",
+    monthLabel: "July/August",
+    tags: ["Festival", "Kandy", "Cultural"],
+    district: "Kandy District",
+  },
+  {
+    slug: "poson",
+    category: DiscoverCategory.EVENT,
+    title: "Poson Full Moon Poya",
+    image: "/images/events/Poson_Poya.webp",
+    shortDescription: "Commemorating the arrival of Buddhism to Sri Lanka in the 3rd century BC.",
+    longDescription: "Poson is one of Sri Lanka's most important Buddhist observances, centered on Mihintale and Anuradhapura. It is best surfaced as a seasonal cultural note because travel patterns, crowds, and public observance can strongly affect visitor movement.",
+    highlights: ["Mihintale Pilgrimage", "Ancient City Lights", "Meditation Retreats"],
+    location: "Anuradhapura & Mihintale",
+    dateLabel: "June Full Moon",
+    monthLabel: "June",
+    tags: ["Religious", "History", "Pilgrimage"],
+    district: "Anuradhapura District",
+  },
+  {
+    slug: "nallur",
+    category: DiscoverCategory.EVENT,
+    title: "Nallur Festival",
+    image: "/images/events/Nallur_festival.webp",
+    shortDescription: "A vibrant 25-day Hindu festival at the Nallur Kandaswamy Kovil.",
+    longDescription: "The Nallur Festival is one of the north's largest annual religious events, with strong ritual sequences, dress customs, and major local participation. It is especially relevant for culture-focused travelers planning around August.",
+    highlights: ["Chariot Procession", "Kavadi Dance", "Fire Walking"],
+    location: "Jaffna",
+    dateLabel: "Aug (25 days)",
+    monthLabel: "August",
+    tags: ["Hindu", "Jaffna", "Colorful"],
+    district: "Jaffna District",
+  },
+  {
+    slug: "vesak",
+    category: DiscoverCategory.EVENT,
+    title: "Vesak Festival",
+    image: "/images/events/Vesak_Poya.webp",
+    shortDescription: "The Festival of Lights celebrating the birth, enlightenment, and passing of Buddha.",
+    longDescription: "Vesak transforms towns and cities across Sri Lanka with lanterns, illuminated pandals, and food-sharing traditions. It is highly visible to travelers and should be treated as a major cultural season rather than a single-site event.",
+    highlights: ["Lantern Competitions", "Pandals", "Dansals"],
+    location: "Colombo & Island-wide",
+    dateLabel: "May Full Moon",
+    monthLabel: "May",
+    tags: ["Religious", "Lights", "Family"],
+    district: "Colombo District",
+  },
+];
+
 const foodSeeds = [
   "Fish ambul thiyal",
   "Kottu roti",
@@ -1051,6 +1362,65 @@ async function main() {
     });
   }
 
+  for (const item of discoverSeeds) {
+    await prisma.discoverItem.upsert({
+      where: { slug: item.slug },
+      update: {
+        regionId: region.id,
+        category: item.category,
+        title: item.title,
+        subtitle: item.subtitle,
+        image: item.image,
+        shortDescription: item.shortDescription,
+        longDescription: item.longDescription,
+        highlights: item.highlights || [],
+        tips: item.tips || [],
+        location: item.location,
+        bestTime: item.bestTime,
+        tags: item.tags,
+        spiceLevel: item.spiceLevel,
+        regionLabel: item.regionLabel,
+        dateLabel: item.dateLabel,
+        monthLabel: item.monthLabel,
+        lat: item.lat,
+        lng: item.lng,
+        district: item.district,
+        price: item.price,
+        rating: item.rating,
+        duration: item.duration,
+        highlighted: item.highlighted ?? false,
+        status: PublishStatus.PUBLISHED,
+      },
+      create: {
+        regionId: region.id,
+        slug: item.slug,
+        category: item.category,
+        title: item.title,
+        subtitle: item.subtitle,
+        image: item.image,
+        shortDescription: item.shortDescription,
+        longDescription: item.longDescription,
+        highlights: item.highlights || [],
+        tips: item.tips || [],
+        location: item.location,
+        bestTime: item.bestTime,
+        tags: item.tags,
+        spiceLevel: item.spiceLevel,
+        regionLabel: item.regionLabel,
+        dateLabel: item.dateLabel,
+        monthLabel: item.monthLabel,
+        lat: item.lat,
+        lng: item.lng,
+        district: item.district,
+        price: item.price,
+        rating: item.rating,
+        duration: item.duration,
+        highlighted: item.highlighted ?? false,
+        status: PublishStatus.PUBLISHED,
+      }
+    });
+  }
+
   // Seed nearby services — clear existing and re-create
   await prisma.nearbyService.deleteMany({});
   for (const ns of nearbyServiceSeeds) {
@@ -1073,6 +1443,7 @@ async function main() {
     tips: tipSeeds.length,
     foods: foodSeeds.length,
     listings: listingSeeds.length,
+    discoverItems: discoverSeeds.length,
     nearbyServices: nearbyServiceSeeds.length
   });
 }

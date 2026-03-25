@@ -1,16 +1,15 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
     ArrowLeft, MapPin, Calendar, Clock, Star, Flame,
-    Sparkles, Info, ChevronRight, Heart, Shield, AlertTriangle,
-    Backpack, UtensilsCrossed, Hotel, Share2
+    Sparkles, Info, ChevronRight, Heart, Share2
 } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
 import { ImageWithFallback } from '../../../components/common/ImageWithFallback';
-import { DISCOVER_CONTENT } from '../../../data';
+import { DiscoverContentItem, getDiscoverItem } from '../../../services/discover.service';
 
 const SPICE_COLORS: Record<string, string> = {
     'Mild': 'text-green-500',
@@ -44,7 +43,40 @@ const stagger = (i: number) => ({ delay: 0.1 + i * 0.05 });
 
 export default function DiscoverDetailPage({ params }: { params: { id: string } }) {
     const router = useRouter();
-    const item = DISCOVER_CONTENT.find((c: any) => c.id === params.id) as any;
+    const [item, setItem] = useState<DiscoverContentItem | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let active = true;
+
+        const load = async () => {
+            try {
+                const data = await getDiscoverItem(params.id);
+                if (active) setItem(data);
+            } catch {
+                if (active) setItem(null);
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        load();
+        return () => {
+            active = false;
+        };
+    }, [params.id]);
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-base-100 font-sans text-base-content">
+                <Header />
+                <div className="flex min-h-[60vh] items-center justify-center">
+                    <span className="loading loading-spinner loading-lg text-primary" />
+                </div>
+                <Footer />
+            </div>
+        );
+    }
 
     if (!item) {
         return (
@@ -294,95 +326,6 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
                             </motion.div>
                         )}
 
-                        {/* What to Carry (POI specific) */}
-                        {item.whatToCarry && item.whatToCarry.length > 0 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={stagger(4)}
-                                className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-500/5 dark:to-orange-500/10 border border-amber-200/30 dark:border-amber-500/10 p-6 rounded-2xl"
-                            >
-                                <h3 className="font-bold text-xs uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-4 flex items-center gap-2">
-                                    <Backpack className="w-4 h-4" />
-                                    What to Carry
-                                </h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {item.whatToCarry.map((c: string, i: number) => (
-                                        <span
-                                            key={i}
-                                            className="px-3 py-1.5 bg-white/60 dark:bg-white/10 border border-amber-200/40 dark:border-amber-500/15 rounded-lg text-sm text-base-content/70 font-medium"
-                                        >
-                                            {c}
-                                        </span>
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
-
-                        {/* Safety & Scams (POI specific) */}
-                        {(item.safety || item.scams) && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={stagger(5)}
-                                className="grid grid-cols-1 sm:grid-cols-2 gap-5"
-                            >
-                                {item.safety && (
-                                    <div className="bg-green-50 dark:bg-green-500/5 border border-green-200/30 dark:border-green-500/10 p-5 rounded-2xl">
-                                        <h3 className="font-bold text-xs uppercase tracking-widest text-green-600 dark:text-green-400 mb-3 flex items-center gap-2">
-                                            <Shield className="w-4 h-4" />
-                                            Safety Note
-                                        </h3>
-                                        <p className="text-sm text-base-content/65">{item.safety}</p>
-                                    </div>
-                                )}
-                                {item.scams && (
-                                    <div className="bg-red-50 dark:bg-red-500/5 border border-red-200/30 dark:border-red-500/10 p-5 rounded-2xl">
-                                        <h3 className="font-bold text-xs uppercase tracking-widest text-red-500 dark:text-red-400 mb-3 flex items-center gap-2">
-                                            <AlertTriangle className="w-4 h-4" />
-                                            Watch Out
-                                        </h3>
-                                        <p className="text-sm text-base-content/65">{item.scams}</p>
-                                    </div>
-                                )}
-                            </motion.div>
-                        )}
-
-                        {/* Nearby Restaurants (POI specific) */}
-                        {item.restaurants && item.restaurants.length > 0 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={stagger(6)}
-                            >
-                                <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
-                                    <div className="p-2 bg-orange-100 dark:bg-orange-500/10 rounded-xl">
-                                        <UtensilsCrossed className="w-5 h-5 text-orange-500" />
-                                    </div>
-                                    Nearby Restaurants
-                                </h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {item.restaurants.map((r: any, i: number) => (
-                                        <div
-                                            key={i}
-                                            className="flex items-center gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
-                                        >
-                                            <div className="p-2.5 bg-orange-100 dark:bg-orange-500/10 rounded-xl">
-                                                <UtensilsCrossed className="w-5 h-5 text-orange-500" />
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-sm truncate">{r.name}</p>
-                                                <p className="text-xs text-base-content/50">{r.cuisine}</p>
-                                            </div>
-                                            <div className="flex items-center gap-1 text-sm font-semibold text-amber-600">
-                                                <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                                                {r.rating}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
                     </div>
 
                     {/* ── RIGHT COLUMN: Sidebar ── */}
@@ -408,47 +351,6 @@ export default function DiscoverDetailPage({ params }: { params: { id: string } 
                             </div>
                         </motion.div>
 
-                        {/* Nearby Hotels (POI specific) */}
-                        {item.hotels && item.hotels.length > 0 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={stagger(2)}
-                                className="bg-base-100 border border-base-200/80 p-6 rounded-2xl shadow-sm"
-                            >
-                                <h3 className="font-bold text-xs uppercase tracking-widest text-base-content/50 mb-4 flex items-center gap-2">
-                                    <Hotel className="w-4 h-4" />
-                                    Where to Stay
-                                </h3>
-                                <div className="space-y-3">
-                                    {item.hotels.map((h: any, i: number) => (
-                                        <div
-                                            key={i}
-                                            className="flex items-center gap-3 p-3 bg-base-200/40 rounded-xl hover:bg-base-200/60 transition-colors"
-                                        >
-                                            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-                                                <ImageWithFallback
-                                                    src={h.image}
-                                                    alt={h.name}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-sm truncate">{h.name}</p>
-                                                <div className="flex items-center gap-2 mt-0.5">
-                                                    <span className="text-xs text-emerald-600 font-semibold">{h.price}</span>
-                                                    <span className="text-xs text-base-content/40">•</span>
-                                                    <span className="flex items-center gap-0.5 text-xs text-amber-600">
-                                                        <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                                                        {h.rating}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
 
                         {/* Quick Actions / Related */}
                         <motion.div

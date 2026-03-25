@@ -23,6 +23,15 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/foods?page=&limit=`
 - `GET /api/v1/regions/:slug/events?page=&limit=`
 
+### Discover Content
+- `GET /api/v1/discover?page=&limit=&category=&highlighted=&q=`
+- `GET /api/v1/discover/:slug`
+- `GET /api/v1/admin/discover?page=&limit=&category=&status=&q=`
+- `POST /api/v1/admin/discover`
+- `PATCH /api/v1/admin/discover/:id`
+- `DELETE /api/v1/admin/discover/:id`
+- `PATCH /api/v1/admin/discover/:id/status`
+
 ### Listings (Day 4)
 - `GET /api/v1/regions/:slug/listings?page=&limit=&type=`
 - `GET /api/v1/listings/:id`

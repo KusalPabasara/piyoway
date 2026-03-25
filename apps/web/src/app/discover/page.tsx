@@ -3,11 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DiscoverCategory, DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 
 const HERO_IMAGES = [
     '/images/experiences/train.webp',
@@ -17,9 +17,19 @@ const HERO_IMAGES = [
     '/images/experiences/proketail.webp'
 ];
 
+const CATEGORY_MAP: Record<string, Uppercase<DiscoverCategory>> = {
+    experience: 'EXPERIENCE',
+    culture: 'CULTURE',
+    cuisine: 'CUISINE',
+    event: 'EVENT',
+};
+
 export default function DiscoverPage() {
     const [activeTab, setActiveTab] = useState('all');
     const [currentHero, setCurrentHero] = useState(0);
+    const [items, setItems] = useState<DiscoverContentItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
     // Initial tab from URL hash or query (basic implementation)
     useEffect(() => {
@@ -44,9 +54,29 @@ export default function DiscoverPage() {
         return () => clearInterval(timer);
     }, []);
 
-    const filteredContent = activeTab === 'all'
-        ? DISCOVER_CONTENT
-        : DISCOVER_CONTENT.filter(item => item.category === activeTab);
+    useEffect(() => {
+        let active = true;
+
+        const load = async () => {
+            setLoading(true);
+            setError('');
+            try {
+                const data = await getDiscoverItems(activeTab === 'all' ? undefined : CATEGORY_MAP[activeTab]);
+                if (!active) return;
+                setItems(data.items || []);
+            } catch (err: any) {
+                if (!active) return;
+                setError(err.message || 'Failed to load discover content');
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        load();
+        return () => {
+            active = false;
+        };
+    }, [activeTab]);
 
     return (
         <div className="min-h-screen bg-base-100 font-sans text-base-content bg-gradient-to-b from-base-100 to-base-200/50">
@@ -95,11 +125,22 @@ export default function DiscoverPage() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filteredContent.map((item) => (
+                {error && (
+                    <div className="mb-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {error}
+                    </div>
+                )}
+
+                {loading ? (
+                    <div className="flex justify-center py-20">
+                        <span className="loading loading-spinner loading-lg text-primary" />
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {items.map((item) => (
                         <Link
                             key={item.id}
-                            href={`/discover/${item.id}`}
+                            href={`/discover/${item.slug}`}
                             className="bg-base-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200 group h-full flex flex-col"
                         >
                             <div className="aspect-[4/3] overflow-hidden relative">
@@ -124,8 +165,8 @@ export default function DiscoverPage() {
 
                                 <div className="mt-auto flex items-center justify-between">
                                     <div className="flex flex-wrap gap-2">
-                                        {item.tags.slice(0, 2).map((tag, i) => (
-                                            <span key={i} className="text-[10px] font-bold text-base-content/40 bg-base-200 px-2 py-1 rounded-md">
+                                        {item.tags.slice(0, 2).map((tag) => (
+                                            <span key={tag} className="text-[10px] font-bold text-base-content/40 bg-base-200 px-2 py-1 rounded-md">
                                                 #{tag}
                                             </span>
                                         ))}
@@ -138,9 +179,10 @@ export default function DiscoverPage() {
                             </div>
                         </Link>
                     ))}
-                </div>
+                    </div>
+                )}
 
-                {filteredContent.length === 0 && (
+                {!loading && items.length === 0 && (
                     <div className="text-center py-20 text-base-content/40">
                         <p>No items found in this category.</p>
                     </div>
