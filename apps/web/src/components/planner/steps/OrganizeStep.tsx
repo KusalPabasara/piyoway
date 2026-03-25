@@ -108,6 +108,50 @@ function SortableItem({ item, isLocked, onToggleLock, onUnassign, meta }: {
     );
 }
 
+// Unscheduled item component
+function SortableUnscheduledItem({ item, meta }: {
+    item: TripCartItem & { image?: string; location?: string };
+    meta: { duration: string; cost: string };
+}) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: item.id,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.4 : 1,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners}
+            className="bg-white p-4 rounded-2xl border-2 border-base-200 transition-all hover:border-primary/30 cursor-grab active:cursor-grabbing group shadow-sm">
+            <div className="flex items-start gap-3">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
+                    {item.image ? (
+                        <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center"><MapPin className="w-5 h-5 text-base-content/30" /></div>
+                    )}
+                </div>
+                <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm truncate">{item.title}</p>
+                    <p className="text-xs text-base-content/50 truncate">{item.location}</p>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-base-100 text-base-content/60">
+                            <Clock className="w-3 h-3 mr-1" /> {meta.duration}
+                        </span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-base-100 text-base-content/60">
+                            <DollarSign className="w-3 h-3 mr-1" /> {meta.cost}
+                        </span>
+                    </div>
+                </div>
+                <GripVertical className="w-4 h-4 text-base-content/10 group-hover:text-base-content/30" />
+            </div>
+        </div>
+    );
+}
+
 export function OrganizeStep() {
     const { openChat } = useChat();
     const { activeTripId, trips } = useTripCartStore();
@@ -176,6 +220,17 @@ export function OrganizeStep() {
 
     const unscheduledItems = items.filter(i => !i.day || i.day === 0);
     const scheduledCount = items.filter(i => i.day && i.day > 0).length;
+
+    const findContainer = (id: string) => {
+        if (id === 'unscheduled') return 'unscheduled';
+        if (id.startsWith('day-')) return id;
+        if (unscheduledItems.some(i => i.id === id)) return 'unscheduled';
+        for (let d = 1; d <= duration; d++) {
+            const dayItems = items.filter(i => i.day === d);
+            if (dayItems.some(i => i.id === id)) return `day-${d}`;
+        }
+        return null;
+    };
 
     // Build meta from real POI data
     const getItemMeta = (item: typeof items[0]) => {
@@ -348,61 +403,93 @@ export function OrganizeStep() {
         setActiveItemId(event.active.id as string);
     };
 
+    const handleDragOver = (event: any) => {
+        const { active, over } = event;
+        if (!over) return;
+
+        const activeId = active.id;
+        const overId = over.id;
+
+        const activeContainer = findContainer(activeId);
+        const overContainer = findContainer(overId);
+
+        if (!activeContainer || !overContainer || activeContainer === overContainer) {
+            return;
+        }
+
+        setBackendItems((prev) => {
+            const activeItem = prev.find(i => i.id === activeId);
+            if (!activeItem) return prev;
+
+            // Update local state temporarily for visual feedback
+            const targetDay = overContainer.startsWith('day-') ? parseInt(overContainer.split('-')[1]) : 0;
+            return prev.map(i => i.id === activeId ? { ...i, dayNumber: targetDay } : i);
+        });
+    };
+
     const handleDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
         setActiveItemId(null);
-        if (!active || !over || active.id === over.id) return;
+        if (!active || !over) return;
 
         const activeId = active.id as string;
         const overId = over.id as string;
 
-        const overItem = items.find(i => i.id === overId);
-        const activeItem = items.find(i => i.id === activeId);
-        if (!overItem || !activeItem) return;
+        const activeContainer = findContainer(activeId);
+        const overContainer = findContainer(overId);
 
-        const targetDay = overItem.day;
-        if (!targetDay) return;
+        if (!activeContainer || !overContainer) return;
 
-        if (activeItem.day === targetDay) {
-            // Reorder within same day
-            const dayItems = items.filter(i => i.day === targetDay);
-            const oldIndex = dayItems.findIndex(i => i.id === activeId);
-            const newIndex = dayItems.findIndex(i => i.id === overId);
-            if (oldIndex === -1 || newIndex === -1) return;
+        // If dropped in a different container OR reordered within same container
+        if (activeContainer !== overContainer || active.id !== over.id) {
+            const activeItem = items.find(i => i.id === activeId);
+            if (!activeItem) return;
 
-            const reordered = arrayMove(dayItems, oldIndex, newIndex);
+            const targetDay = overContainer.startsWith('day-') ? parseInt(overContainer.split('-')[1]) : 0;
+            const isReorder = activeContainer === overContainer;
+
             setIsSaving(true);
             try {
-                const timeBlocks: Array<'MORNING' | 'AFTERNOON' | 'EVENING'> = ['MORNING', 'AFTERNOON', 'EVENING'];
-                for (let idx = 0; idx < reordered.length; idx++) {
-                    const ri = reordered[idx];
-                    if (ri.backendItemId && backendItineraryId) {
-                        await updateItineraryItem(backendItineraryId, ri.backendItemId, {
-                            sortOrder: idx,
-                            timeBlock: timeBlocks[Math.min(idx, 2)],
-                        });
+                if (!isReorder || targetDay > 0) {
+                    const existingInTarget = backendItems.filter(i => i.dayNumber === targetDay && i.id !== activeItem.backendItemId);
+                    const timeBlocks: Array<'MORNING' | 'AFTERNOON' | 'EVENING'> = ['MORNING', 'AFTERNOON', 'EVENING'];
+                    
+                    // If reordering within same day
+                    if (isReorder && targetDay > 0) {
+                        const dayItems = items.filter(i => i.day === targetDay);
+                        const oldIndex = dayItems.findIndex(i => i.id === activeId);
+                        const newIndex = dayItems.findIndex(i => i.id === overId);
+                        
+                        if (oldIndex !== -1 && newIndex !== -1) {
+                            const reordered = arrayMove(dayItems, oldIndex, newIndex);
+                            for (let idx = 0; idx < reordered.length; idx++) {
+                                const ri = reordered[idx];
+                                if (ri.backendItemId && backendItineraryId) {
+                                    await updateItineraryItem(backendItineraryId, ri.backendItemId, {
+                                        sortOrder: idx,
+                                        timeBlock: timeBlocks[Math.min(idx, 2)],
+                                    });
+                                }
+                            }
+                        }
+                    } else {
+                        // Move to different container
+                        if (backendItineraryId && activeItem.backendItemId) {
+                            await updateItineraryItem(backendItineraryId, activeItem.backendItemId, {
+                                dayNumber: targetDay,
+                                timeBlock: targetDay === 0 ? 'MORNING' : timeBlocks[Math.min(existingInTarget.length, 2)],
+                                sortOrder: existingInTarget.length,
+                            });
+                        }
                     }
                 }
+
                 const itinerary = await getItinerary(backendItineraryId!);
                 if (itinerary?.items) setBackendItems(itinerary.items);
-            } catch (err) { console.error('Reorder failed:', err); }
-            finally { setIsSaving(false); }
-        } else {
-            // Move to different day
-            if (backendItineraryId && activeItem.backendItemId) {
-                setIsSaving(true);
-                try {
-                    const existingInTarget = backendItems.filter(i => i.dayNumber === targetDay);
-                    const timeBlocks: Array<'MORNING' | 'AFTERNOON' | 'EVENING'> = ['MORNING', 'AFTERNOON', 'EVENING'];
-                    await updateItineraryItem(backendItineraryId, activeItem.backendItemId, {
-                        dayNumber: targetDay,
-                        timeBlock: timeBlocks[Math.min(existingInTarget.length, 2)],
-                        sortOrder: existingInTarget.length,
-                    });
-                    const itinerary = await getItinerary(backendItineraryId);
-                    if (itinerary?.items) setBackendItems(itinerary.items);
-                } catch (err) { console.error('Move failed:', err); }
-                finally { setIsSaving(false); }
+            } catch (err) { 
+                console.error('Drag operation failed:', err); 
+            } finally { 
+                setIsSaving(false); 
             }
         }
     };
@@ -558,8 +645,13 @@ export function OrganizeStep() {
                 </div>
             )}
 
-            {/* Drag and Drop Layout */}
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+            <DndContext 
+                sensors={sensors} 
+                collisionDetection={closestCenter} 
+                onDragStart={handleDragStart} 
+                onDragOver={handleDragOver}
+                onDragEnd={handleDragEnd}
+            >
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {/* Left: Unscheduled Items */}
                     <div className="space-y-4">
@@ -568,46 +660,22 @@ export function OrganizeStep() {
                             <span className="text-xs bg-base-200 px-3 py-1 rounded-full font-normal">{unscheduledItems.length} unscheduled</span>
                         </h3>
                         <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
-                            {unscheduledItems.length === 0 ? (
-                                <div className="p-8 text-center border-2 border-dashed border-base-200 rounded-2xl text-base-content/50">
-                                    <Check className="w-8 h-8 mx-auto mb-2 text-success" />
-                                    <p className="font-medium">All places scheduled!</p>
-                                </div>
-                            ) : (
-                                unscheduledItems.map(item => {
-                                    const meta = getItemMeta(item);
-                                    return (
-                                        <div key={item.id} className="bg-white p-4 rounded-2xl border-2 border-base-200 transition-all">
-                                            <div className="flex items-start gap-3">
-                                                <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
-                                                    {item.image ? (
-                                                        <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center"><MapPin className="w-5 h-5 text-base-content/30" /></div>
-                                                    )}
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="font-bold text-sm truncate">{item.title}</p>
-                                                    <p className="text-xs text-base-content/50 truncate">{item.location}</p>
-                                                    <div className="flex flex-wrap gap-2 mt-2">
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-base-100 text-base-content/60">
-                                                            <Clock className="w-3 h-3 mr-1" /> {meta.duration}
-                                                        </span>
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-base-100 text-base-content/60">
-                                                            <DollarSign className="w-3 h-3 mr-1" /> {meta.cost}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <select className="select select-bordered select-sm rounded-xl" value=""
-                                                    onChange={(e) => { const d = parseInt(e.target.value); if (d) handleAssignDay(item, d); }}>
-                                                    <option value="" disabled>Add to...</option>
-                                                    {Array.from({ length: duration }).map((_, i) => <option key={i + 1} value={i + 1}>Day {i + 1}</option>)}
-                                                </select>
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            )}
+                            <SortableContext id="unscheduled" items={unscheduledItems.map(i => i.id)} strategy={verticalListSortingStrategy}>
+                                {unscheduledItems.length === 0 ? (
+                                    <div className="p-8 text-center border-2 border-dashed border-base-200 rounded-2xl text-base-content/50">
+                                        <Check className="w-8 h-8 mx-auto mb-2 text-success" />
+                                        <p className="font-medium">All places scheduled!</p>
+                                    </div>
+                                ) : (
+                                    unscheduledItems.map(item => (
+                                        <SortableUnscheduledItem
+                                            key={item.id}
+                                            item={item}
+                                            meta={getItemMeta(item)}
+                                        />
+                                    ))
+                                )}
+                            </SortableContext>
                         </div>
                     </div>
 
@@ -639,25 +707,27 @@ export function OrganizeStep() {
                                             </div>
                                         </div>
                                         <div className="p-3">
-                                            <SortableContext items={dayItemIds} strategy={verticalListSortingStrategy}>
-                                                {dayItems.length === 0 ? (
-                                                    <div className="text-center py-5 text-xs text-base-content/30 border-2 border-dashed border-base-200 rounded-xl">
-                                                        Drag items here or use the dropdown
-                                                    </div>
-                                                ) : (
-                                                    <div className="space-y-1.5">
-                                                        {dayItems.map((item) => (
-                                                            <SortableItem
-                                                                key={item.id}
-                                                                item={item}
-                                                                isLocked={lockedIds.has(item.backendItemId || item.id)}
-                                                                onToggleLock={() => toggleLock(item.backendItemId || item.id)}
-                                                                onUnassign={() => handleUnassignDay(item)}
-                                                                meta={getItemMeta(item)}
-                                                            />
-                                                        ))}
-                                                    </div>
-                                                )}
+                                            <SortableContext id={`day-${dayNum}`} items={dayItemIds} strategy={verticalListSortingStrategy}>
+                                                <div className={`min-h-[60px] transition-colors rounded-xl ${dayItems.length === 0 ? 'bg-base-200/20' : ''}`}>
+                                                    {dayItems.length === 0 ? (
+                                                        <div className="text-center py-8 text-xs text-base-content/30 border-2 border-dashed border-base-200 rounded-xl">
+                                                            Drag items here
+                                                        </div>
+                                                    ) : (
+                                                        <div className="space-y-1.5">
+                                                            {dayItems.map((item) => (
+                                                                <SortableItem
+                                                                    key={item.id}
+                                                                    item={item}
+                                                                    isLocked={lockedIds.has(item.backendItemId || item.id)}
+                                                                    onToggleLock={() => toggleLock(item.backendItemId || item.id)}
+                                                                    onUnassign={() => handleUnassignDay(item)}
+                                                                    meta={getItemMeta(item)}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </SortableContext>
                                         </div>
                                     </div>
@@ -672,9 +742,18 @@ export function OrganizeStep() {
                     {activeItemId ? (() => {
                         const item = items.find(i => i.id === activeItemId);
                         if (!item) return null;
+                        const isScheduled = item.day && item.day > 0;
                         return (
-                            <div className="bg-white p-3 rounded-xl border-2 border-primary shadow-lg">
-                                <span className="font-semibold text-sm">{item.title}</span>
+                            <div className={`p-4 rounded-2xl border-2 border-primary shadow-2xl bg-white ${isScheduled ? 'w-[300px]' : 'w-[350px]'}`}>
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-lg overflow-hidden bg-base-200 flex-shrink-0">
+                                        {item.image && <img src={item.image} alt="" className="w-full h-full object-cover" />}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="font-bold text-sm truncate">{item.title}</p>
+                                        <p className="text-xs text-base-content/50">{isScheduled ? `Moving to Day ${item.day}` : 'Scheduling place'}</p>
+                                    </div>
+                                </div>
                             </div>
                         );
                     })() : null}
