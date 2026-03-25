@@ -241,7 +241,7 @@ body {
 
 [data-theme='sltour-dark'] .essentials-nav .text-primary,
 [data-theme='sltour-dark'] .essentials-page .text-primary {
-  color: hsl(190 74% 66%) !important;
+  color: hsl(190 74% 58%) !important;
 }
 
 [data-theme='sltour-dark'] .essentials-nav .bg-primary,
@@ -257,6 +257,25 @@ body {
 [data-theme='sltour-dark'] .essentials-nav .border-primary,
 [data-theme='sltour-dark'] .essentials-page .border-primary {
   border-color: hsl(190 55% 44% / 0.7) !important;
+}
+
+/* Dark mode navbar active tab - text-primary is active state */
+[data-theme='sltour-dark'] .essentials-nav a.text-primary {
+  color: hsl(190 74% 58%) !important;
+}
+
+/* Dark mode navbar inactive tab text visibility */
+[data-theme='sltour-dark'] .essentials-nav a:not(.text-primary) {
+  color: hsl(190 60% 45%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav a:not(.text-primary):hover {
+  color: hsl(190 74% 58%) !important;
+}
+
+/* Dark mode Sign In button text color */
+[data-theme='sltour-dark'] .essentials-nav a.text-white {
+  color: white !important;
 }
 
 [data-theme='sltour-dark'] .essentials-page .essentials-card-surface {
