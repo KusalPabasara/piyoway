@@ -268,7 +268,7 @@ export function MobileEssentialsPage() {
       </div>
 
       <main className="space-y-4 px-5 py-5">
-        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+        <section className="rounded-3xl border border-base-200 bg-base-100 p-5 shadow-sm">
           <h1 className="text-2xl font-display font-bold text-base-content">Travel Essentials</h1>
           <p className="mt-1 text-sm text-base-content/60">Country-specific essentials with emergency contacts and language help.</p>
 
@@ -312,7 +312,7 @@ export function MobileEssentialsPage() {
         ) : (
           <>
             {[...displayTop, ...displayOther].map((item) => (
-              <div key={item.id} className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+              <div key={item.id} className="rounded-3xl border border-base-200 bg-base-100 p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -341,7 +341,7 @@ export function MobileEssentialsPage() {
           </>
         )}
 
-        <section className="rounded-3xl border border-red-100 bg-red-50/55 p-5">
+        <section className="rounded-3xl border border-base-200 bg-base-100 p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500 text-white">
               <Phone className="h-4.5 w-4.5" />
@@ -350,7 +350,7 @@ export function MobileEssentialsPage() {
           </div>
           <div className="space-y-3">
             {emergencyData.map((c) => (
-              <div key={c.id} className="rounded-2xl border border-red-100 bg-white p-4">
+              <div key={c.id} className="rounded-2xl border border-base-200 bg-base-200/45 p-4">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-red-500">{c.name}</p>
                 <p className="mt-1 text-2xl font-display font-bold text-base-content">{c.number}</p>
                 <p className="mt-1 text-xs text-base-content/60">{c.description}</p>
@@ -359,14 +359,14 @@ export function MobileEssentialsPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+        <section className="rounded-3xl border border-base-200 bg-base-100 p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2.5">
             <MapPin className="h-5 w-5 text-primary" />
             <h2 className="text-lg font-display font-bold text-base-content">Key Locations</h2>
           </div>
           <div className="space-y-3">
             {locationsData.map((loc) => (
-              <div key={loc.id} className="rounded-2xl border border-base-200 bg-base-100/50 p-4">
+              <div key={loc.id} className="rounded-2xl border border-base-300 bg-base-200/45 p-4">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-primary">{loc.category}</p>
                 <p className="mt-1 text-base font-display font-bold text-base-content">{loc.name}</p>
                 <p className="mt-1 text-xs text-base-content/65">{loc.address}</p>
@@ -376,18 +376,18 @@ export function MobileEssentialsPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+        <section className="rounded-3xl border border-base-200 bg-base-100 p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2.5">
             <Languages className="h-5 w-5 text-primary" />
             <h2 className="text-lg font-display font-bold text-base-content">Sinhala Helper</h2>
           </div>
           <div className="space-y-3">
             {phrasesData.map((set) => (
-              <div key={set.id} className="rounded-2xl border border-base-200 bg-base-100/50 p-4">
+              <div key={set.id} className="rounded-2xl border border-base-300 bg-base-200/45 p-4">
                 <h3 className="mb-2 text-sm font-bold text-base-content/85">{set.name}</h3>
                 <div className="space-y-2">
                   {set.phrases?.map((phrase: any) => (
-                    <div key={phrase.id} className="rounded-xl bg-white px-3 py-2">
+                    <div key={phrase.id} className="rounded-xl bg-base-100 px-3 py-2">
                       <p className="text-xs font-semibold text-base-content">{phrase.english}</p>
                       <p className="text-sm font-bold text-primary">{phrase.sinhala}</p>
                     </div>
@@ -398,7 +398,7 @@ export function MobileEssentialsPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+        <section className="rounded-3xl border border-base-200 bg-base-100 p-5 shadow-sm">
           <div className="rounded-2xl bg-gradient-to-r from-primary to-accent px-5 py-6 text-center text-white">
             <h3 className="text-xl font-display font-bold">Ready to Plan Your Trip?</h3>
             <p className="mt-2 text-sm text-white/80">Build your personalized itinerary with the trip planner.</p>
