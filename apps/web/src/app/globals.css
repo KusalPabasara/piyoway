@@ -181,6 +181,64 @@ body {
   color: hsl(210 14% 72%) !important;
 }
 
+[data-theme='sltour-dark'] .essentials-nav .text-primary,
+[data-theme='sltour-dark'] .essentials-page .text-primary {
+  color: hsl(190 74% 66%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .bg-primary,
+[data-theme='sltour-dark'] .essentials-page .bg-primary {
+  background-color: hsl(190 62% 34%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .hover\:bg-primary:hover,
+[data-theme='sltour-dark'] .essentials-page .hover\:bg-primary:hover {
+  background-color: hsl(190 60% 38%) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav .border-primary,
+[data-theme='sltour-dark'] .essentials-page .border-primary {
+  border-color: hsl(190 55% 44% / 0.7) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-card-surface {
+  background: hsl(210 17% 11%) !important;
+  border-color: hsl(210 16% 22% / 0.9) !important;
+  box-shadow: 0 20px 35px -24px rgba(2, 6, 23, 0.85);
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-shell {
+  background: hsl(210 18% 6%) !important;
+  border-color: hsl(210 18% 6%) !important;
+  box-shadow: none;
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-panel {
+  background: linear-gradient(90deg, hsl(202 45% 24%), hsl(173 38% 26%)) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-button {
+  background: hsl(30 70% 48%) !important;
+  box-shadow: 0 14px 30px -16px rgba(245, 158, 11, 0.6);
+}
+
+[data-theme='sltour-dark'] .essentials-page .essentials-cta-button:hover {
+  background: hsl(30 68% 44%) !important;
+}
+
+.essentials-nav {
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  background: hsl(0 0% 100% / 0.52) !important;
+  border-bottom-color: hsl(210 18% 45% / 0.18) !important;
+}
+
+[data-theme='sltour-dark'] .essentials-nav {
+  background: hsl(215 42% 8% / 0.58) !important;
+  border-bottom-color: hsl(210 20% 60% / 0.2) !important;
+  box-shadow: 0 12px 28px -18px rgba(2, 6, 23, 0.8);
+}
+
 /* Scroll-reveal animation */
 @keyframes fadeInUp {
   from {

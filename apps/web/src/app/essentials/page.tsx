@@ -158,7 +158,7 @@ function BentoCard({ item, featured = false, country, onAskAI }: { item: typeof 
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`group bg-white rounded-3xl p-6 md:p-8 flex flex-col border border-base-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${featured ? 'md:col-span-1 border-primary/20' : ''}`}
+            className={`essentials-card-surface group bg-white rounded-3xl p-6 md:p-8 flex flex-col border border-base-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${featured ? 'md:col-span-1 border-primary/20' : ''}`}
         >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
                 <div className="flex items-center gap-4">
@@ -199,7 +199,7 @@ function BentoCard({ item, featured = false, country, onAskAI }: { item: typeof 
 
 function BentoCardSkeleton({ featured = false }: { featured?: boolean }) {
     return (
-        <div className={`bg-white rounded-3xl p-6 md:p-8 flex flex-col border border-base-200 animate-pulse ${featured ? 'md:col-span-1 border-primary/10' : ''}`}>
+        <div className={`essentials-card-surface bg-white rounded-3xl p-6 md:p-8 flex flex-col border border-base-200 animate-pulse ${featured ? 'md:col-span-1 border-primary/10' : ''}`}>
             <div className="flex items-center gap-4 mb-5">
                 <div className="w-14 h-14 rounded-2xl bg-base-200 shrink-0"></div>
                 <div className="h-6 bg-base-200 rounded w-1/2"></div>
@@ -309,7 +309,7 @@ export default function EssentialsPage() {
     const flightTime = originGeo ? estimateFlightTimeHours(distanceKm) : 0;
 
     return (
-        <div className="min-h-screen flex flex-col bg-base-100/50 font-sans">
+        <div className="essentials-page min-h-screen flex flex-col bg-base-100/50 font-sans">
             <Header />
 
             {/* High-End Split Dashboard Hero */}
@@ -435,11 +435,11 @@ export default function EssentialsPage() {
                 </div>
 
                 {/* CTA */}
-                <div className="max-w-3xl mx-auto mt-12 bg-white rounded-3xl p-8 border border-base-200">
-                    <div className="bg-gradient-to-r from-primary to-accent rounded-2xl p-8 text-white text-center">
+                <div className="essentials-cta-shell max-w-3xl mx-auto mt-12 bg-white rounded-3xl p-8 border border-base-200">
+                    <div className="essentials-cta-panel bg-gradient-to-r from-primary to-accent rounded-2xl p-8 text-white text-center">
                         <h3 className="text-2xl font-bold font-display mb-3">Ready to Plan Your Trip?</h3>
                         <p className="text-white/80 text-base mb-6 max-w-md mx-auto">Use our smart trip planner to build a personalized itinerary based on your interests and travel dates.</p>
-                        <a href="/planner" className="inline-flex items-center gap-2 bg-secondary text-white px-8 py-3 rounded-full font-bold hover:bg-secondary/90 transition-colors shadow-lg shadow-secondary/20">
+                        <a href="/planner" className="essentials-cta-button inline-flex items-center gap-2 bg-secondary text-white px-8 py-3 rounded-full font-bold hover:bg-secondary/90 transition-colors shadow-lg shadow-secondary/20">
                             Start Planning
                         </a>
                     </div>

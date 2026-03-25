@@ -275,7 +275,7 @@ export default function TravelGlobeInner({ origin, originName }: TravelGlobeProp
                                     const ctrl = globeRef.current?.controls?.();
                                     if (ctrl) {
                                         ctrl.enableRotate = true;
-                                        ctrl.enableZoom = true;
+                                        ctrl.enableZoom = false;
                                         ctrl.rotateSpeed = Math.max(0.6, ctrl.rotateSpeed);
                                         ctrl.update();
                                     }
@@ -304,7 +304,7 @@ export default function TravelGlobeInner({ origin, originName }: TravelGlobeProp
                     const ctrl = globeRef.current?.controls?.();
                     if (ctrl) {
                         ctrl.enableRotate = true;
-                        ctrl.enableZoom = true;
+                        ctrl.enableZoom = false;
                         ctrl.rotateSpeed = Math.max(0.6, ctrl.rotateSpeed);
                         ctrl.update();
                     }
@@ -317,7 +317,8 @@ export default function TravelGlobeInner({ origin, originName }: TravelGlobeProp
         if (ctrlSetup) {
             ctrlSetup.enableDamping = true;
             ctrlSetup.dampingFactor = 0.1;
-            ctrlSetup.zoomSpeed = 0.8;
+            ctrlSetup.zoomSpeed = 0;
+            ctrlSetup.enableZoom = false;
             ctrlSetup.minDistance = 200;  // Prevent zooming in so close the globe clips
             ctrlSetup.maxDistance = 600;  // Prevent zooming too far out
         }

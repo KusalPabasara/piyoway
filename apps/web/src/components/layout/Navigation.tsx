@@ -16,6 +16,7 @@ export const Header = () => {
     const pathname = usePathname();
     const { user, logout } = useAuth();
     const isHome = pathname === '/';
+    const isEssentials = pathname === '/essentials' || pathname.startsWith('/essentials/');
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -34,7 +35,7 @@ export const Header = () => {
     const isTransparent = isHome && !isOpen;
 
     return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isTransparent
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isEssentials ? 'essentials-nav' : ''} ${isTransparent
             ? scrolled
                 ? 'home-nav-scrolled bg-white/10 backdrop-blur-md border-b border-white/20'
                 : 'bg-transparent border-b border-white/10'
