@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin, Search, X, ChevronDown, Phone, Languages } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
+import { MobileEssentialsPage } from '../../components/mobile/MobileEssentialsPage';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
@@ -252,6 +253,7 @@ function BentoSkeleton({ country }: { country?: string }) {
 
 export default function EssentialsPage() {
     const { user } = useAuth();
+    const [isMobileView, setIsMobileView] = useState(false);
     const [country, setCountry] = useState<string>('');
     const [essentials, setEssentials] = useState<typeof TRAVEL_ESSENTIALS>(TRAVEL_ESSENTIALS);
     const [isLoading, setIsLoading] = useState(false);
@@ -266,6 +268,14 @@ export default function EssentialsPage() {
             setCountry(user.country);
         }
     }, [user, country]);
+
+    useEffect(() => {
+        const media = window.matchMedia('(max-width: 767px)');
+        const onChange = () => setIsMobileView(media.matches);
+        onChange();
+        media.addEventListener('change', onChange);
+        return () => media.removeEventListener('change', onChange);
+    }, []);
 
     // Fetch DB-backed essentials once on mount
     useEffect(() => {
@@ -329,6 +339,10 @@ export default function EssentialsPage() {
     const originGeo = country ? COUNTRY_COORDINATES[country] : undefined;
     const distanceKm = originGeo ? calculateDistanceKm(originGeo.lat, originGeo.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng) : 0;
     const flightTime = originGeo ? estimateFlightTimeHours(distanceKm) : 0;
+
+    if (isMobileView) {
+        return <MobileEssentialsPage />;
+    }
 
     return (
         <div className="essentials-page min-h-screen flex flex-col bg-base-100/50 font-sans">

@@ -1,0 +1,280 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import {
+  Banknote,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Languages,
+  Loader2,
+  MapPin,
+  Navigation,
+  Phone,
+  ShieldCheck,
+  Sun,
+  Train,
+  Wifi,
+} from 'lucide-react';
+import { ThemeToggle } from '../ThemeToggle';
+import { MobileBottomNav } from './MobileBottomNav';
+import { TRAVEL_ESSENTIALS } from '../../data';
+import { useAuth } from '../../context/AuthContext';
+import { useChat } from '../../context/ChatContext';
+import { Chatbot } from '../layout/Navigation';
+import { COUNTRY_COORDINATES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
+import { apiGet } from '../../lib/api-client';
+
+const iconMap: Record<string, React.ReactNode> = {
+  FileText: <FileText className="h-5 w-5" />,
+  Banknote: <Banknote className="h-5 w-5" />,
+  Sun: <Sun className="h-5 w-5" />,
+  Train: <Train className="h-5 w-5" />,
+  ShieldCheck: <ShieldCheck className="h-5 w-5" />,
+  Wifi: <Wifi className="h-5 w-5" />,
+};
+
+const COUNTRIES = Object.keys(COUNTRY_COORDINATES).sort();
+
+export function MobileEssentialsPage() {
+  const { user, loading } = useAuth();
+  const { openChat } = useChat();
+
+  const [country, setCountry] = useState('');
+  const [essentials, setEssentials] = useState<typeof TRAVEL_ESSENTIALS>(TRAVEL_ESSENTIALS);
+  const [isLoading, setIsLoading] = useState(false);
+  const [emergencyData, setEmergencyData] = useState<any[]>([]);
+  const [locationsData, setLocationsData] = useState<any[]>([]);
+  const [phrasesData, setPhrasesData] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (user?.country && !country) setCountry(user.country);
+  }, [user, country]);
+
+  useEffect(() => {
+    const fetchDbSections = async () => {
+      try {
+        const [em, loc, ph] = await Promise.all([
+          apiGet<any[]>('/essentials/emergency'),
+          apiGet<any[]>('/essentials/locations'),
+          apiGet<any[]>('/essentials/phrases'),
+        ]);
+        if (em.success) setEmergencyData(em.data);
+        if (loc.success) setLocationsData(loc.data);
+        if (ph.success) setPhrasesData(ph.data);
+      } catch {
+        setEmergencyData([]);
+        setLocationsData([]);
+        setPhrasesData([]);
+      }
+    };
+    fetchDbSections();
+  }, []);
+
+  useEffect(() => {
+    if (!country) {
+      setEssentials(TRAVEL_ESSENTIALS);
+      return;
+    }
+
+    const fetchCustomEssentials = async () => {
+      setIsLoading(true);
+      try {
+        const result = await apiGet<typeof TRAVEL_ESSENTIALS>(`/essentials?country=${encodeURIComponent(country)}`);
+        if (Array.isArray(result.data) && result.data.length > 0) {
+          setEssentials(result.data);
+        } else {
+          setEssentials(TRAVEL_ESSENTIALS);
+        }
+      } catch {
+        setEssentials(TRAVEL_ESSENTIALS);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    const timer = setTimeout(fetchCustomEssentials, 450);
+    return () => clearTimeout(timer);
+  }, [country]);
+
+  const originGeo = country ? COUNTRY_COORDINATES[country] : undefined;
+  const distanceKm = originGeo
+    ? calculateDistanceKm(originGeo.lat, originGeo.lng, SRI_LANKA_GEO.lat, SRI_LANKA_GEO.lng)
+    : 0;
+  const flightTime = originGeo ? estimateFlightTimeHours(distanceKm) : 0;
+
+  const topPriorityIds = ['visa', 'currency'];
+  const topCards = useMemo(() => essentials.filter((e) => topPriorityIds.includes(e.id)), [essentials]);
+  const otherCards = useMemo(() => essentials.filter((e) => !topPriorityIds.includes(e.id)), [essentials]);
+  const displayTop = topCards.length === 2 ? topCards : essentials.slice(0, 2);
+  const displayOther = topCards.length === 2 ? otherCards : essentials.slice(2);
+
+  return (
+    <div className="min-h-screen bg-base-200/30 pb-28 font-sans">
+      <div className="sticky top-0 z-40 border-b border-base-300/40 bg-base-100/85 backdrop-blur-2xl">
+        <div className="px-5 pb-3 pt-4">
+          <div className="mb-3 flex items-center justify-between">
+            <Link href="/" className="navbar-brand-logo relative block h-10 w-[130px] shrink-0">
+              <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
+              <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
+            </Link>
+            <div className="flex items-center gap-2.5">
+              <ThemeToggle />
+              {!loading && user ? (
+                <Link href="/profile" className="flex items-center gap-2 rounded-2xl border border-base-300/70 bg-base-100/85 px-2.5 py-2 shadow-sm">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
+                    {user.email.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="max-w-[72px] truncate text-xs font-bold text-base-content/80">{user.email.split('@')[0]}</span>
+                </Link>
+              ) : null}
+            </div>
+          </div>
+
+          <h1 className="text-2xl font-display font-bold text-base-content">Travel Essentials</h1>
+          <p className="mt-1 text-sm text-base-content/60">Country-specific essentials with emergency contacts and language help.</p>
+
+          <div className="mt-3">
+            <select
+              className="select select-bordered w-full rounded-2xl bg-base-100/90"
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+            >
+              <option value="">Select home country...</option>
+              {COUNTRIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+
+          {country && (
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <div className="rounded-2xl border border-base-300/70 bg-base-100/85 p-3">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-base-content/50">
+                  <Navigation className="h-3.5 w-3.5" /> Distance
+                </div>
+                <p className="text-sm font-bold text-base-content">{distanceKm.toLocaleString()} km</p>
+              </div>
+              <div className="rounded-2xl border border-base-300/70 bg-base-100/85 p-3">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-base-content/50">
+                  <Clock className="h-3.5 w-3.5" /> Flight
+                </div>
+                <p className="text-sm font-bold text-base-content">~{flightTime} hrs</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <main className="space-y-4 px-5 py-5">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          </div>
+        ) : (
+          <>
+            {[...displayTop, ...displayOther].map((item) => (
+              <div key={item.id} className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      {iconMap[item.icon] || <FileText className="h-5 w-5" />}
+                    </div>
+                    <h3 className="text-lg font-display font-bold text-base-content">{item.title}</h3>
+                  </div>
+                  <button
+                    onClick={() => openChat(country ? `Explain ${item.title} for travelers from ${country}` : `Explain ${item.title} for Sri Lanka travel`)}
+                    className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary"
+                  >
+                    AI
+                  </button>
+                </div>
+                <p className="mb-4 text-sm text-base-content/70">{item.summary}</p>
+                <div className="space-y-2.5">
+                  {item.details.map((detail, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-secondary" />
+                      <span className="text-sm text-base-content/80">{detail}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+
+        <section className="rounded-3xl border border-red-100 bg-red-50/55 p-5">
+          <div className="mb-4 flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500 text-white">
+              <Phone className="h-4.5 w-4.5" />
+            </div>
+            <h2 className="text-lg font-display font-bold text-base-content">Emergency Services</h2>
+          </div>
+          <div className="space-y-3">
+            {emergencyData.map((c) => (
+              <div key={c.id} className="rounded-2xl border border-red-100 bg-white p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-red-500">{c.name}</p>
+                <p className="mt-1 text-2xl font-display font-bold text-base-content">{c.number}</p>
+                <p className="mt-1 text-xs text-base-content/60">{c.description}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center gap-2.5">
+            <MapPin className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-display font-bold text-base-content">Key Locations</h2>
+          </div>
+          <div className="space-y-3">
+            {locationsData.map((loc) => (
+              <div key={loc.id} className="rounded-2xl border border-base-200 bg-base-100/50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">{loc.category}</p>
+                <p className="mt-1 text-base font-display font-bold text-base-content">{loc.name}</p>
+                <p className="mt-1 text-xs text-base-content/65">{loc.address}</p>
+                {loc.phone ? <p className="mt-2 text-xs font-semibold text-base-content/80">{loc.phone}</p> : null}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center gap-2.5">
+            <Languages className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-display font-bold text-base-content">Sinhala Helper</h2>
+          </div>
+          <div className="space-y-3">
+            {phrasesData.map((set) => (
+              <div key={set.id} className="rounded-2xl border border-base-200 bg-base-100/50 p-4">
+                <h3 className="mb-2 text-sm font-bold text-base-content/85">{set.name}</h3>
+                <div className="space-y-2">
+                  {set.phrases?.map((phrase: any) => (
+                    <div key={phrase.id} className="rounded-xl bg-white px-3 py-2">
+                      <p className="text-xs font-semibold text-base-content">{phrase.english}</p>
+                      <p className="text-sm font-bold text-primary">{phrase.sinhala}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-gradient-to-r from-primary to-accent px-5 py-6 text-center text-white">
+            <h3 className="text-xl font-display font-bold">Ready to Plan Your Trip?</h3>
+            <p className="mt-2 text-sm text-white/80">Build your personalized itinerary with the trip planner.</p>
+            <Link href="/planner" className="mt-4 inline-flex items-center justify-center rounded-full bg-secondary px-6 py-2.5 text-sm font-bold text-white">
+              Start Planning
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <Chatbot currentPage="essentials" />
+      <MobileBottomNav />
+    </div>
+  );
+}
