@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="space-y-6">
+    <div className="admin-users-page space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-display font-bold text-base-content tracking-tight">User Management</h1>
@@ -126,13 +126,13 @@ export default function AdminUsersPage() {
             <input
               type="text"
               placeholder="Search by email..."
-              className="w-full rounded-xl border border-black/[0.08] bg-white pl-10 pr-4 py-2.5 text-[13px] text-base-content placeholder:text-base-content/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
+              className="admin-users-filter-input w-full rounded-xl border border-black/[0.08] bg-white pl-10 pr-4 py-2.5 text-[13px] text-base-content placeholder:text-base-content/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
           <select
-            className="rounded-xl border border-black/[0.08] bg-white px-4 py-2.5 text-[13px] text-base-content focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all cursor-pointer"
+            className="admin-users-filter-select rounded-xl border border-black/[0.08] bg-white px-4 py-2.5 text-[13px] text-base-content focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all cursor-pointer"
             value={roleFilter}
             onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
           >
@@ -153,7 +153,7 @@ export default function AdminUsersPage() {
       )}
 
       {/* Table */}
-      <div className="rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+      <div className="admin-users-table-shell rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
                 </tr>
               ) : (
                 users.map((u, i) => (
-                  <tr key={u.id} className={`hover:bg-primary/[0.015] transition-colors ${i < users.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
+                  <tr key={u.id} className={`admin-users-row transition-colors ${i < users.length - 1 ? 'border-b border-black/[0.03]' : ''}`}>
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${AVATAR_COLORS[i % AVATAR_COLORS.length]} text-xs font-bold`}>
@@ -206,7 +206,7 @@ export default function AdminUsersPage() {
                     <td className="px-4 py-3.5">
                       <select
                         className={`rounded-lg border-0 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 ${ROLE_STYLES[u.role] || 'bg-base-200 text-base-content/50'
-                          } ${actionLoading === u.id || !canModifyUser(u.role) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          } admin-users-role-select ${actionLoading === u.id || !canModifyUser(u.role) ? 'opacity-50 cursor-not-allowed' : ''}`}
                         value={u.role}
                         disabled={actionLoading === u.id || !canModifyUser(u.role)}
                         onChange={(e) => handleRoleChange(u.id, e.target.value)}
@@ -239,7 +239,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <button
-                        className={`inline-flex items-center justify-center w-8 h-8 rounded-lg text-base-content/30 transition-all ${canModifyUser(u.role) ? 'hover:bg-red-50 hover:text-red-500' : 'opacity-30 cursor-not-allowed'
+                        className={`admin-users-delete-btn inline-flex items-center justify-center w-8 h-8 rounded-lg text-base-content/30 transition-all ${canModifyUser(u.role) ? 'hover:bg-red-50 hover:text-red-500' : 'opacity-30 cursor-not-allowed'
                           }`}
                         disabled={actionLoading === u.id || !canModifyUser(u.role)}
                         onClick={() => handleDelete(u)}
@@ -267,7 +267,7 @@ export default function AdminUsersPage() {
         <div className="flex justify-center pt-2">
           <div className="flex items-center gap-1">
             <button
-              className="flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="admin-users-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
@@ -284,7 +284,7 @@ export default function AdminUsersPage() {
               return (
                 <button
                   key={p}
-                  className={`flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page
+                  className={`admin-users-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-[13px] font-semibold transition-all ${p === page
                       ? 'bg-primary text-white shadow-sm'
                       : 'text-base-content/50 hover:bg-white hover:text-base-content hover:shadow-soft'
                     }`}
@@ -295,7 +295,7 @@ export default function AdminUsersPage() {
               );
             })}
             <button
-              className="flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="admin-users-page-btn flex items-center justify-center w-9 h-9 rounded-xl text-base-content/40 hover:bg-white hover:text-base-content hover:shadow-soft transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               disabled={page >= totalPages}
               onClick={() => setPage(page + 1)}
             >
