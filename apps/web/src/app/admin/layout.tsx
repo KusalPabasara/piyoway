@@ -43,6 +43,24 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/guides',
+    label: 'Guides',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/guide-applications',
+    label: 'Applications',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5A3.375 3.375 0 0010.125 2.25H8.25m0 12.75h7.5m-7.5 3h4.5M3.75 5.625A2.625 2.625 0 016.375 3h3.75a2.625 2.625 0 012.625 2.625v13.5a2.625 2.625 0 01-2.625 2.625h-3.75a2.625 2.625 0 01-2.625-2.625v-13.5z" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/system',
     label: 'System',
     icon: (

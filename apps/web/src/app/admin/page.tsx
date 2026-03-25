@@ -11,7 +11,9 @@ interface DashboardData {
     totalItineraries: number;
     totalReviews: number;
     activeTrips: number;
-    [key: string]: number;
+    totalGuides?: number;
+    totalVisitEvents?: number;
+    [key: string]: number | undefined;
   };
   recentUsers: Array<{
     id: string;
@@ -29,6 +31,14 @@ interface DashboardData {
   }>;
   signupsByMonth: Record<string, number>;
   reviewsByStatus: Array<{ status: string; count: number }>;
+  popularPaths?: Array<{ path: string; count: number }>;
+  guideApplications?: Array<{ status: string; count: number }>;
+  tripCartUsage?: {
+    totalTripsCreated: number;
+    tripsWithItems: number;
+    completionRate: number;
+    byStatus: Array<{ status: string; count: number }>;
+  };
 }
 
 const STAT_CARDS = [
@@ -93,6 +103,30 @@ const STAT_CARDS = [
     ),
     href: '/admin/itineraries',
   },
+  {
+    key: 'totalGuides',
+    label: 'Guides',
+    gradient: 'from-teal-500 to-teal-500/80',
+    iconBg: 'bg-white/20',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275" />
+      </svg>
+    ),
+    href: '/admin/guides',
+  },
+  {
+    key: 'totalVisitEvents',
+    label: 'User Visits',
+    gradient: 'from-indigo-500 to-indigo-500/80',
+    iconBg: 'bg-white/20',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12m-12 0l2.25 2.25M6 16.5l2.25-2.25M20.25 3v11.25A2.25 2.25 0 0118 16.5h-6" />
+      </svg>
+    ),
+    href: '/admin/system',
+  },
 ];
 
 export default function AdminDashboard() {
@@ -147,7 +181,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-7">
         {STAT_CARDS.map((card) => {
           const value = data.counts[card.key] ?? 0;
           return (
@@ -352,6 +386,70 @@ export default function AdminDashboard() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <div className="lg:col-span-4 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="px-6 py-4 border-b border-black/[0.04]">
+            <h3 className="text-[15px] font-display font-bold text-base-content">Popular Paths</h3>
+            <p className="text-[11px] text-base-content/40 mt-0.5">Most visited routes in the app</p>
+          </div>
+          <div className="p-6 space-y-3">
+            {(data.popularPaths || []).length === 0 ? (
+              <p className="text-sm text-base-content/40 text-center py-4">No visit data yet</p>
+            ) : (
+              (data.popularPaths || []).map((item) => (
+                <div key={item.path} className="flex items-center gap-3">
+                  <span className="w-28 text-[11px] font-mono text-base-content/60 truncate">{item.path}</span>
+                  <div className="flex-1 h-2 rounded-full bg-primary/[0.08] overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-primary to-primary/70"
+                      style={{ width: `${Math.max(5, (item.count / Math.max(...(data.popularPaths || [{ count: 1 }]).map((x) => x.count), 1)) * 100)}%` }}
+                    />
+                  </div>
+                  <span className="w-8 text-right text-[12px] font-bold text-base-content/70">{item.count}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-3 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="px-6 py-4 border-b border-black/[0.04]">
+            <h3 className="text-[15px] font-display font-bold text-base-content">Guide Pipeline</h3>
+            <p className="text-[11px] text-base-content/40 mt-0.5">Application review states</p>
+          </div>
+          <div className="p-6 space-y-3">
+            {(data.guideApplications || []).map((item) => (
+              <div key={item.status} className="flex items-center justify-between rounded-lg bg-base-200/40 px-3 py-2">
+                <span className="text-[12px] font-semibold text-base-content/70">{item.status}</span>
+                <span className="text-[13px] font-bold text-base-content">{item.count}</span>
+              </div>
+            ))}
+            <a href="/admin/guide-applications" className="inline-flex text-xs font-semibold text-primary hover:text-primary/70 transition-colors">
+              Review applications &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.04] shadow-soft overflow-hidden">
+          <div className="px-6 py-4 border-b border-black/[0.04]">
+            <h3 className="text-[15px] font-display font-bold text-base-content">Trip Cart Usage</h3>
+            <p className="text-[11px] text-base-content/40 mt-0.5">Adoption and completion overview</p>
+          </div>
+          <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl bg-primary/[0.05] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-base-content/40 font-bold">Trips Created</p>
+              <p className="text-2xl font-bold text-base-content mt-1">{data.tripCartUsage?.totalTripsCreated ?? 0}</p>
+            </div>
+            <div className="rounded-xl bg-secondary/[0.08] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-base-content/40 font-bold">Trips With Items</p>
+              <p className="text-2xl font-bold text-base-content mt-1">{data.tripCartUsage?.tripsWithItems ?? 0}</p>
+            </div>
+            <div className="rounded-xl bg-emerald-50 p-4">
+              <p className="text-[11px] uppercase tracking-wider text-base-content/40 font-bold">Completion Rate</p>
+              <p className="text-2xl font-bold text-base-content mt-1">{data.tripCartUsage?.completionRate ?? 0}%</p>
+            </div>
           </div>
         </div>
       </div>

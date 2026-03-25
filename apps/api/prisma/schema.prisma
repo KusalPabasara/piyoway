@@ -21,6 +21,12 @@ enum PublishStatus {
   PUBLISHED
 }
 
+enum GuideApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum ListingType {
   HOTEL
   GUIDE
@@ -93,6 +99,8 @@ model User {
   reviews       Review[]
   reviewReports ReviewReport[]
   itineraries   Itinerary[]
+  guideApplications GuideApplication[]
+  visits        UserVisit[]
   refreshTokens RefreshToken[]
 }
 
@@ -288,6 +296,43 @@ model Listing {
   itineraries  Itinerary[]   // Guides can be assigned to itineraries
 
   @@index([regionId, status, type])
+}
+
+model GuideApplication {
+  id            String                 @id @default(cuid())
+  userId        String?
+  user          User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName      String
+  email         String
+  phone         String?
+  languages     String[]
+  certifications String[]              @default([])
+  coverageArea  String[]
+  pricingInfo   String?
+  bio           String?
+  status        GuideApplicationStatus @default(PENDING)
+  adminNotes    String?
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([userId])
+}
+
+model UserVisit {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  path      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([userId])
 }
 
 model Review {

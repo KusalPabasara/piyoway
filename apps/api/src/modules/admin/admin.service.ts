@@ -2,7 +2,7 @@ import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nest
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
-import { PublishStatus, UserRole } from "@prisma/client";
+import { GuideApplicationStatus, ListingType, PublishStatus, UserRole } from "@prisma/client";
 
 @Injectable()
 export class AdminService {
@@ -24,15 +24,22 @@ export class AdminService {
       totalItineraries,
       totalReviews,
       activeTrips,
+      totalGuides,
       recentUsers,
       topPois,
       reviewsByStatus,
+      applicationByStatus,
+      totalVisitEvents,
+      visitStats,
+      cartUsage,
+      itinerariesWithItems,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.pOI.count(),
       this.prisma.itinerary.count(),
       this.prisma.review.count(),
       this.prisma.itinerary.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.listing.count({ where: { type: ListingType.GUIDE } }),
       this.prisma.user.findMany({
         take: 5,
         orderBy: { createdAt: 'desc' },
@@ -40,13 +47,32 @@ export class AdminService {
       }),
       this.prisma.pOI.findMany({
         take: 10,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [
+          { itineraryItems: { _count: "desc" } },
+          { createdAt: "desc" },
+        ],
         select: { id: true, title: true, status: true, category: { select: { name: true } }, _count: { select: { itineraryItems: true } } },
       }),
       this.prisma.review.groupBy({
         by: ['status'],
         _count: { id: true },
       }),
+      this.prisma.guideApplication.groupBy({
+        by: ["status"],
+        _count: { id: true },
+      }),
+      this.prisma.userVisit.count(),
+      this.prisma.userVisit.groupBy({
+        by: ["path"],
+        _count: { id: true },
+        orderBy: { _count: { id: "desc" } },
+        take: 8,
+      }),
+      this.prisma.itinerary.groupBy({
+        by: ["status"],
+        _count: { id: true },
+      }),
+      this.prisma.itinerary.count({ where: { items: { some: {} } } }),
     ]);
 
     // User signups by month (last 6 months)
@@ -57,15 +83,49 @@ export class AdminService {
       select: { createdAt: true },
     });
     const signupsByMonth: Record<string, number> = {};
+    const signupMonthCursor = new Date(sixMonthsAgo.getFullYear(), sixMonthsAgo.getMonth(), 1);
+    const currentMonth = new Date();
+    const finalMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+
+    while (signupMonthCursor <= finalMonth) {
+      const key = `${signupMonthCursor.getFullYear()}-${String(signupMonthCursor.getMonth() + 1).padStart(2, '0')}`;
+      signupsByMonth[key] = 0;
+      signupMonthCursor.setMonth(signupMonthCursor.getMonth() + 1);
+    }
+
     userSignups.forEach(u => {
       const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, '0')}`;
       signupsByMonth[key] = (signupsByMonth[key] || 0) + 1;
     });
 
+    const normalizedApplications = [
+      GuideApplicationStatus.PENDING,
+      GuideApplicationStatus.APPROVED,
+      GuideApplicationStatus.REJECTED,
+    ].map((status) => ({
+      status,
+      count: applicationByStatus.find((row) => row.status === status)?._count.id ?? 0,
+    }));
+
+    const tripCartUsage = {
+      totalTripsCreated: totalItineraries,
+      tripsWithItems: itinerariesWithItems,
+      completionRate: totalItineraries > 0 ? Number(((itinerariesWithItems / totalItineraries) * 100).toFixed(1)) : 0,
+      byStatus: cartUsage.map((item) => ({ status: item.status, count: item._count.id })),
+    };
+
     return {
-      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips },
+      counts: { totalUsers, totalPois, totalItineraries, totalReviews, activeTrips, totalGuides, totalVisitEvents },
       recentUsers,
       topPois,
+      mostAddedPlaces: topPois.map((poi) => ({
+        id: poi.id,
+        title: poi.title,
+        usageCount: poi._count.itineraryItems,
+      })),
+      popularPaths: visitStats.map((row) => ({ path: row.path, count: row._count.id })),
+      tripCartUsage,
+      guideApplications: normalizedApplications,
       reviewsByStatus: reviewsByStatus.map(r => ({ status: r.status, count: r._count.id })),
       signupsByMonth,
     };

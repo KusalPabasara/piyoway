@@ -27,6 +27,16 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/listings?page=&limit=&type=`
 - `GET /api/v1/listings/:id`
 
+### Guides + Guide Applications
+- `POST /api/v1/guides/apply`
+- `GET /api/v1/admin/guides?page=&limit=&status=&regionSlug=`
+- `POST /api/v1/admin/guides`
+- `PATCH /api/v1/admin/guides/:id`
+- `DELETE /api/v1/admin/guides/:id`
+- `PATCH /api/v1/admin/guides/:id/status`
+- `GET /api/v1/admin/guide-applications?page=&limit=&status=`
+- `PATCH /api/v1/admin/guide-applications/:id`
+
 ### Reviews (Day 4)
 - `POST /api/v1/reviews`
 - `GET /api/v1/reviews?targetType=&targetId=&page=&limit=`
@@ -35,6 +45,10 @@ This file tracks API changes introduced during implementation and links to full 
 ### Moderation (Day 4)
 - `GET /api/v1/admin/review-reports?page=&limit=`
 - `PATCH /api/v1/admin/reviews/:id/status`
+
+### Admin Dashboard + Metrics
+- `GET /api/v1/admin/dashboard`
+- `POST /api/v1/metrics/visits`
 
 ## Example (Listings list)
 ```json
@@ -55,6 +69,55 @@ This file tracks API changes introduced during implementation and links to full 
     "page": 1,
     "limit": 20,
     "total": 10
+  }
+}
+```
+
+## Example (Guide application submit)
+```json
+{
+  "success": true,
+  "data": {
+    "id": "cm8guideapp001",
+    "status": "PENDING",
+    "createdAt": "2026-03-25T10:45:00.000Z"
+  }
+}
+```
+
+## Example (Admin dashboard additions)
+```json
+{
+  "success": true,
+  "data": {
+    "counts": {
+      "totalUsers": 120,
+      "totalPois": 42,
+      "totalItineraries": 31,
+      "totalReviews": 58,
+      "activeTrips": 9,
+      "totalGuides": 6,
+      "totalVisitEvents": 214
+    },
+    "mostAddedPlaces": [
+      { "id": "poi_1", "title": "Galle Fort", "usageCount": 18 }
+    ],
+    "popularPaths": [
+      { "path": "/explore", "count": 74 }
+    ],
+    "tripCartUsage": {
+      "totalTripsCreated": 31,
+      "tripsWithItems": 22,
+      "completionRate": 71,
+      "byStatus": [
+        { "status": "PLANNING", "count": 14 }
+      ]
+    },
+    "guideApplications": [
+      { "status": "PENDING", "count": 3 },
+      { "status": "APPROVED", "count": 2 },
+      { "status": "REJECTED", "count": 1 }
+    ]
   }
 }
 ```
