@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Montserrat:wght@600;700&family=Playball&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Montserrat:wght@600;700&family=Playball&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap');
 @import "../styles/daisyui-themes.css";
 
 @tailwind base;
@@ -858,4 +858,154 @@ body {
 .hide-scrollbar::-webkit-scrollbar,
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Google material symbols */
+.material-symbols-rounded {
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Admin layout + sidebar theming */
+.admin-layout-shell {
+  background: hsl(210 22% 97%);
+}
+
+.admin-side-shell {
+  background: linear-gradient(180deg, hsl(199 46% 90%) 0%, hsl(200 42% 87%) 100%);
+  border-right: 1px solid hsl(202 34% 74% / 0.7);
+}
+
+.admin-side-logo-wrap,
+.admin-side-footer {
+  border-color: hsl(202 30% 76% / 0.6);
+}
+
+.admin-side-menu-label {
+  color: hsl(200 20% 40% / 0.75);
+}
+
+.admin-side-link-idle {
+  color: hsl(201 22% 30% / 0.88);
+}
+
+.admin-side-link-idle:hover {
+  background: hsl(0 0% 100% / 0.52);
+  color: hsl(201 30% 24%);
+}
+
+.admin-side-link-active {
+  background: hsl(0 0% 100% / 0.78);
+  color: hsl(201 34% 22%);
+  border: 1px solid hsl(202 44% 66% / 0.35);
+}
+
+.admin-side-icon-idle {
+  background: hsl(0 0% 100% / 0.42);
+  color: hsl(201 20% 38%);
+}
+
+.admin-side-icon-active {
+  background: hsl(35 65% 52%);
+  color: hsl(210 24% 98%);
+}
+
+.admin-side-google-icon {
+  font-size: 19px;
+}
+
+.admin-side-link-dot {
+  background: hsl(35 66% 53%);
+  box-shadow: 0 0 8px rgba(234, 148, 44, 0.55);
+}
+
+.admin-side-user-card {
+  background: hsl(0 0% 100% / 0.42);
+}
+
+.admin-side-user-avatar {
+  background: linear-gradient(135deg, hsl(34 70% 54%), hsl(34 62% 45%));
+  color: hsl(210 24% 98%);
+}
+
+.admin-side-user-name {
+  color: hsl(201 28% 24%);
+}
+
+.admin-side-user-role {
+  color: hsl(201 18% 38% / 0.75);
+}
+
+.admin-side-back-link {
+  color: hsl(201 20% 34% / 0.82);
+}
+
+.admin-side-back-link:hover {
+  background: hsl(0 0% 100% / 0.36);
+  color: hsl(201 30% 24%);
+}
+
+[data-theme='sltour-dark'] .admin-layout-shell {
+  background: hsl(203 42% 20%);
+}
+
+[data-theme='sltour-dark'] .admin-side-shell {
+  background: linear-gradient(180deg, hsl(201 50% 22%) 0%, hsl(202 48% 25%) 100%);
+  border-right-color: rgba(120, 146, 175, 0.35);
+}
+
+[data-theme='sltour-dark'] .admin-side-logo-wrap,
+[data-theme='sltour-dark'] .admin-side-footer {
+  border-color: rgba(120, 146, 175, 0.22);
+}
+
+[data-theme='sltour-dark'] .admin-side-menu-label {
+  color: hsl(204 18% 68% / 0.72);
+}
+
+[data-theme='sltour-dark'] .admin-side-link-idle {
+  color: hsl(205 20% 76% / 0.86);
+}
+
+[data-theme='sltour-dark'] .admin-side-link-idle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: hsl(210 24% 95%);
+}
+
+[data-theme='sltour-dark'] .admin-side-link-active {
+  background: rgba(255, 255, 255, 0.12);
+  color: hsl(210 24% 98%);
+  border-color: rgba(120, 146, 175, 0.26);
+}
+
+[data-theme='sltour-dark'] .admin-side-icon-idle {
+  background: rgba(255, 255, 255, 0.07);
+  color: hsl(205 16% 68% / 0.92);
+}
+
+[data-theme='sltour-dark'] .admin-side-icon-active {
+  background: hsl(35 64% 50%);
+  color: hsl(210 24% 98%);
+}
+
+[data-theme='sltour-dark'] .admin-side-user-card {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme='sltour-dark'] .admin-side-user-name {
+  color: hsl(210 20% 94%);
+}
+
+[data-theme='sltour-dark'] .admin-side-user-role {
+  color: hsl(205 16% 72% / 0.7);
+}
+
+[data-theme='sltour-dark'] .admin-side-back-link {
+  color: hsl(205 16% 74% / 0.82);
+}
+
+[data-theme='sltour-dark'] .admin-side-back-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: hsl(210 24% 96%);
 }
