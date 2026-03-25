@@ -1,6 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Quote } from 'lucide-react';
+import Link from 'next/link';
 import { LOCALS } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
@@ -26,27 +27,29 @@ export const HumanConnection = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1, duration: 0.5 }}
-                            className="bg-white/10 rounded-xl p-6 relative group shadow-lg hover:shadow-xl transition-shadow duration-200 border border-white/15"
+                            className="night-glass-card bg-white/10 rounded-xl p-6 relative group shadow-lg hover:shadow-xl transition-shadow duration-200 border border-white/15"
                         >
-                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-white overflow-hidden shadow-md">
-                                <ImageWithFallback
-                                    src={local.image}
-                                    alt={local.name}
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-
-                            <div className="mt-12 text-center">
-                                <Quote className="w-8 h-8 text-secondary/20 mx-auto mb-4" />
-                                <p className="text-white/80 italic font-medium mb-6 leading-relaxed">
-                                    &quot;{local.quote}&quot;
-                                </p>
-                                <div className="border-t border-white/10 pt-4">
-                                    <h4 className="font-display font-bold text-lg text-white">{local.name}</h4>
-                                    <p className="text-xs text-secondary font-bold uppercase tracking-wider">{local.role}</p>
-                                    <p className="text-xs text-white/50 mt-1">{local.location}</p>
+                            <Link href={(local as any).link} className="block h-full bg-white/10 rounded-xl p-6 relative group shadow-lg hover:shadow-xl transition-shadow duration-200 border border-white/15 hover:border-secondary/50">
+                                <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-white overflow-hidden shadow-md group-hover:scale-105 transition-transform duration-300">
+                                    <ImageWithFallback
+                                        src={local.image}
+                                        alt={local.name}
+                                        className="w-full h-full object-cover"
+                                    />
                                 </div>
-                            </div>
+
+                                <div className="mt-12 text-center">
+                                    <Quote className="w-8 h-8 text-secondary/20 mx-auto mb-4 group-hover:text-secondary/60 transition-colors" />
+                                    <p className="text-white/80 italic font-medium mb-6 leading-relaxed">
+                                        &quot;{local.quote}&quot;
+                                    </p>
+                                    <div className="border-t border-white/10 pt-4 group-hover:border-white/30 transition-colors">
+                                        <h4 className="font-display font-bold text-lg text-white group-hover:text-secondary transition-colors">{local.name}</h4>
+                                        <p className="text-xs text-secondary font-bold uppercase tracking-wider">{local.role}</p>
+                                        <p className="text-xs text-white/50 mt-1">{local.location}</p>
+                                    </div>
+                                </div>
+                            </Link>
                         </motion.div>
                     ))}
                 </div>

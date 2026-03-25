@@ -747,6 +747,8 @@ type SeedNearbyService = {
 
 const nearbyServiceSeeds: SeedNearbyService[] = [
   // ── Galle Fort ──
+  { poiId: "galle-fort", type: "shopping_mall", name: "Old Dutch Hospital Shopping Precinct" },
+  { poiId: "galle-fort", type: "souvenir", name: "Laksala (State Gift & Souvenir Boutique)" },
   { poiId: "galle-fort", type: "police", name: "Galle Police Station", phone: "091-223-4222", distance: "1 km", lat: 6.0350, lng: 80.2170 },
   { poiId: "galle-fort", type: "tourist_police", name: "Tourist Police Unit – Galle", phone: "091-222-2222", distance: "0.5 km", lat: 6.0284, lng: 80.2161 },
   { poiId: "galle-fort", type: "hospital", name: "Mahamodara Hospital", phone: "091-222-2261", distance: "2 km", lat: 6.0390, lng: 80.2230 },

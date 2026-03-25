@@ -185,6 +185,7 @@ export class ContentService {
         challenges: true,
         region: { select: { id: true, slug: true, name: true } },
         category: { select: { slug: true, name: true } },
+        tags: { include: { tag: { select: { slug: true, name: true } } } },
         nearbyServices: {
           orderBy: { type: "asc" },
           select: {

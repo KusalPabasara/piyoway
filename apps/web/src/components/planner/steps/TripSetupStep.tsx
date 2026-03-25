@@ -265,14 +265,14 @@ export const TripSetupStep = ({
         <div className="w-full">
             <div className="text-center mb-6 sm:mb-8">
                 <h2 className="text-2xl sm:text-3xl font-bold font-display text-primary mb-2">Let&apos;s craft your journey</h2>
-                <p className="text-sm sm:text-base text-base-content/60">
+                <p className="text-sm sm:text-base text-base-content/75">
                     {viewMode === 'list' ? 'Select an active trip to continue organizing.' : "Tell us what you're looking for, and we'll help you organize it perfectly."}
                 </p>
             </div>
 
             {/* View Toggles */}
             <div className="flex justify-center mb-8">
-                <div className="inline-flex bg-base-200/50 p-1 rounded-2xl">
+                <div className="inline-flex bg-base-200/70 border border-base-300/60 p-1 rounded-2xl">
                     <button
                         onClick={() => {
                             setViewMode('list');
@@ -285,13 +285,13 @@ export const TripSetupStep = ({
                                 onSelectExisting("", undefined);
                             }
                         }}
-                        className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary' : 'text-base-content/60 hover:text-base-content'}`}
+                        className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${viewMode === 'list' ? 'bg-base-100 border border-base-300/70 shadow-sm text-primary' : 'text-base-content/75 hover:text-base-content'}`}
                     >
                         My Trips ({backendTrips.length})
                     </button>
                     <button
                         onClick={() => { setViewMode('create'); onViewModeChange?.('create'); setSelectedTripId(null); setDuplicateError(null); if (onSelectExisting) onSelectExisting("", undefined); onUpdate(name, days); }}
-                        className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${viewMode === 'create' ? 'bg-white shadow-sm text-primary' : 'text-base-content/60 hover:text-base-content'}`}
+                        className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${viewMode === 'create' ? 'bg-base-100 border border-base-300/70 shadow-sm text-primary' : 'text-base-content/75 hover:text-base-content'}`}
                     >
                         Create New Trip
                     </button>
@@ -336,7 +336,7 @@ export const TripSetupStep = ({
                                             {/* Edit Button */}
                                             <button
                                                 onClick={(e) => handleEditToggle(trip, e)}
-                                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isEditing ? 'bg-primary/20 text-primary' : 'bg-base-100 text-base-content/40 hover:text-primary hover:bg-primary/10'}`}
+                                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isEditing ? 'bg-primary/20 text-primary' : 'bg-base-200/70 text-base-content/60 hover:text-primary hover:bg-primary/10'}`}
                                                 title="Edit trip"
                                             >
                                                 {isEditing ? <ChevronUp className="w-4 h-4" /> : <Edit3 className="w-4 h-4" />}
@@ -345,7 +345,7 @@ export const TripSetupStep = ({
                                             <button
                                                 onClick={(e) => handleDeleteTrip(trip.id, e)}
                                                 disabled={isDeleting && isConfirmingDelete}
-                                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isConfirmingDelete ? 'bg-error text-white' : 'bg-base-100 text-base-content/40 hover:text-error hover:bg-error/10'}`}
+                                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isConfirmingDelete ? 'bg-error text-white' : 'bg-base-200/70 text-base-content/60 hover:text-error hover:bg-error/10'}`}
                                                 title={isConfirmingDelete ? "Click again to confirm" : "Delete trip"}
                                             >
                                                 {isDeleting && isConfirmingDelete ? (
@@ -390,7 +390,7 @@ export const TripSetupStep = ({
 
                                 {/* Expandable Edit Form */}
                                 {isEditing && (
-                                    <div className="border-t border-base-200 p-6 bg-base-50 animate-in slide-in-from-top-2 duration-200" onClick={(e) => e.stopPropagation()}>
+                                    <div className="border-t border-base-300/60 p-6 bg-base-200/35 animate-in slide-in-from-top-2 duration-200" onClick={(e) => e.stopPropagation()}>
                                         <div className="space-y-4">
                                             {/* Edit Name */}
                                             <div>
@@ -401,7 +401,7 @@ export const TripSetupStep = ({
                                                     type="text"
                                                     value={editName}
                                                     onChange={(e) => { setEditName(e.target.value); setDuplicateError(null); }}
-                                                    className="w-full bg-white border border-base-200 rounded-xl px-4 py-2.5 text-base-content font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                                                    className="w-full bg-base-100 border border-base-300/70 rounded-xl px-4 py-2.5 text-base-content font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                                                     placeholder="Trip name..."
                                                 />
                                                 {duplicateError && (
@@ -422,7 +422,7 @@ export const TripSetupStep = ({
                                                             <button
                                                                 onClick={() => canDecrease && setEditDays(editDays - 1)}
                                                                 disabled={!canDecrease}
-                                                                className={`w-9 h-9 rounded-xl bg-white border border-base-200 flex items-center justify-center transition-colors ${canDecrease ? 'text-base-content/60 hover:text-primary hover:border-primary' : 'text-base-content/20 cursor-not-allowed'}`}
+                                                                className={`w-9 h-9 rounded-xl bg-base-100 border border-base-300/70 flex items-center justify-center transition-colors ${canDecrease ? 'text-base-content/70 hover:text-primary hover:border-primary' : 'text-base-content/30 cursor-not-allowed'}`}
                                                                 title={!canDecrease && trip.items.length > 0 ? `Can't reduce below ${minDays} days with ${trip.items.length} places` : ''}
                                                             >
                                                                 <Minus className="w-4 h-4" />
@@ -434,7 +434,7 @@ export const TripSetupStep = ({
                                                     </div>
                                                     <button
                                                         onClick={() => setEditDays(Math.min(30, editDays + 1))}
-                                                        className="w-9 h-9 rounded-xl bg-white border border-base-200 flex items-center justify-center text-base-content/60 hover:text-primary hover:border-primary transition-colors"
+                                                        className="w-9 h-9 rounded-xl bg-base-100 border border-base-300/70 flex items-center justify-center text-base-content/70 hover:text-primary hover:border-primary transition-colors"
                                                     >
                                                         <Plus className="w-4 h-4" />
                                                     </button>
@@ -478,9 +478,9 @@ export const TripSetupStep = ({
                     {!isLoadingTrips && (
                         <div
                             onClick={() => { setViewMode('create'); setSelectedTripId(null); setDuplicateError(null); if (onSelectExisting) onSelectExisting(""); onUpdate(name, days); }}
-                            className="cursor-pointer group bg-base-200/50 rounded-3xl p-6 border-2 border-dashed border-base-300 hover:border-primary/50 hover:bg-base-200 transition-all duration-300 flex flex-col items-center justify-center text-center min-h-[140px]"
+                            className="cursor-pointer group bg-base-200/60 rounded-3xl p-6 border-2 border-dashed border-base-300 hover:border-primary/50 hover:bg-base-200 transition-all duration-300 flex flex-col items-center justify-center text-center min-h-[140px]"
                         >
-                            <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                            <div className="w-12 h-12 rounded-full bg-base-100 border border-base-300/70 shadow-sm flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                                 <Plus className="w-6 h-6 text-primary" />
                             </div>
                             <h3 className="font-bold text-base-content group-hover:text-primary transition-colors">Start a New Journey</h3>
@@ -490,7 +490,7 @@ export const TripSetupStep = ({
                     {/* Selection hint */}
                     {!isLoadingTrips && backendTrips.length > 0 && !selectedTripId && (
                         <div className="col-span-1 md:col-span-2 text-center py-4 animate-in fade-in duration-300">
-                            <p className="text-sm text-base-content/60 flex items-center justify-center gap-2">
+                            <p className="text-sm text-base-content/75 flex items-center justify-center gap-2">
                                 <CheckCircle2 className="w-4 h-4 text-primary/60" />
                                 <span>Select a trip above to continue, or create a new one</span>
                             </p>

@@ -10,7 +10,10 @@ import { ListingsModule } from "./modules/listings/listings.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
 import { UsersModule } from "./modules/users/users.module";
 import { ChatModule } from "./modules/chat/chat.module";
+import { GuidesModule } from "./modules/guides/guides.module";
+import { MetricsModule } from "./modules/metrics/metrics.module";
 import { DiscoverModule } from "./modules/discover/discover.module";
+import { WeatherModule } from "./modules/weather/weather.module";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { CacheHeadersInterceptor } from "./common/interceptors/cache-headers.interceptor";
@@ -32,7 +35,10 @@ import { CacheHeadersInterceptor } from "./common/interceptors/cache-headers.int
     ReviewsModule,
     UsersModule,
     ChatModule,
+    GuidesModule,
+    MetricsModule,
     DiscoverModule,
+    WeatherModule,
     ThrottlerModule.forRoot({
       throttlers: [
         {

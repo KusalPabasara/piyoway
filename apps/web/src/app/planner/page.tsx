@@ -295,7 +295,7 @@ function TripPlannerContent() {
                                     <motion.div
                                         className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${isActive ? 'border-primary bg-primary text-white shadow-lg shadow-primary/30'
                                             : isCompleted ? 'border-primary bg-primary text-white'
-                                                : 'border-base-300 bg-base-200 text-base-content/30'
+                                                : 'border-base-300 bg-base-200 text-base-content/55'
                                             }`}
                                         initial={false}
                                         animate={{
@@ -316,10 +316,10 @@ function TripPlannerContent() {
                                         )}
                                     </motion.div>
                                     <motion.span
-                                        className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider hidden sm:block ${isActive ? 'text-primary' : isCompleted ? 'text-base-content/80' : 'text-base-content/30'
+                                        className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider hidden sm:block ${isActive ? 'text-primary' : isCompleted ? 'text-base-content/80' : 'text-base-content/55'
                                             }`}
                                         initial={false}
-                                        animate={{ opacity: isActive ? 1 : isCompleted ? 0.8 : 0.35, y: isActive ? -1 : 0 }}
+                                        animate={{ opacity: isActive ? 1 : isCompleted ? 0.8 : 0.6, y: isActive ? -1 : 0 }}
                                         transition={{ duration: 0.3 }}
                                     >{step.title}</motion.span>
                                     {/* Active step dot indicator */}
@@ -338,7 +338,7 @@ function TripPlannerContent() {
 
                 {/* Elevated Content Container */}
                 <div className="max-w-5xl mx-auto px-4 sm:px-6">
-                    <div className="bg-white rounded-2xl sm:rounded-3xl shadow-card border border-base-200/40 p-5 sm:p-8 glow-accent">
+                    <div className="bg-base-100 rounded-2xl sm:rounded-3xl shadow-card border border-base-300/50 p-5 sm:p-8 glow-accent">
                         <AnimatePresence mode="wait">
                             {currentStep === 1 && (
                                 <motion.div key="step1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -401,11 +401,11 @@ function TripPlannerContent() {
                 </div>
                 {/* Global Wizard Footer Navigation */}
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 flex justify-center">
-                    <div className="flex items-center gap-2 sm:gap-4 glass-panel bg-base-200/60 p-1.5 sm:p-2 rounded-full border border-base-300/50 shadow-soft">
+                    <div className="planner-footer-nav flex items-center gap-2 sm:gap-4 p-1.5 sm:p-2 rounded-full border shadow-soft">
                         {currentStep > 1 && (
                             <button
                                 onClick={handleBackStep}
-                                className="btn btn-ghost btn-sm sm:btn-md rounded-full px-3 sm:px-6 font-bold"
+                                className="planner-back-btn btn btn-ghost btn-sm sm:btn-md rounded-full px-3 sm:px-6 font-bold"
                             >
                                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-1" />
                                 <span className="hidden sm:inline">Back</span>
@@ -421,7 +421,7 @@ function TripPlannerContent() {
                                         : !setupState.name.trim()
                                 )
                             }
-                            className={`btn btn-primary btn-sm sm:btn-md rounded-full px-6 sm:px-10 py-2 sm:py-3 shadow-lg shadow-primary/20 transition-all ${currentStep === 1 && (
+                            className={`planner-next-btn btn btn-primary btn-sm sm:btn-md rounded-full px-6 sm:px-10 py-2 sm:py-3 shadow-lg shadow-primary/20 transition-all ${currentStep === 1 && (
                                 setupViewMode === 'list'
                                     ? !dashboardSelectedTripId
                                     : !setupState.name.trim()

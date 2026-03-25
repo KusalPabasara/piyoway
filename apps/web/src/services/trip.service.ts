@@ -224,9 +224,21 @@ export interface Guide {
     image: string;
     languages: string[];
     specialization: string;
+    specializationAreas?: string[];
+    workingAreas?: string[];
+    islandWide?: boolean;
     experience: string;
+    experienceStartYear?: number;
     rating: number;
+    email?: string;
+    phone?: string;
+    whatsapp?: string;
+    contactPreference?: string;
     pricingRange: string;
+    pricingAmount?: number;
+    pricingCurrency?: string;
+    pricingUnit?: string;
+    bio?: string;
     description: string;
 }
 
