@@ -8,6 +8,7 @@ import { useChat } from '../../../context/ChatContext';
 import {
     DndContext,
     closestCenter,
+    closestCorners,
     KeyboardSensor,
     PointerSensor,
     useSensor,
@@ -69,7 +70,8 @@ function SortableItem({ item, isLocked, onToggleLock, onUnassign, meta }: {
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        opacity: isDragging ? 0.4 : 1,
+        opacity: isDragging ? 0.3 : 1,
+        touchAction: 'none'
     };
 
     return (
@@ -120,18 +122,19 @@ function SortableUnscheduledItem({ item, meta }: {
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        opacity: isDragging ? 0.4 : 1,
+        opacity: isDragging ? 0.3 : 1,
+        touchAction: 'none'
     };
 
     return (
         <div ref={setNodeRef} style={style} {...attributes} {...listeners}
-            className="bg-white p-4 rounded-2xl border-2 border-base-200 transition-all hover:border-primary/30 cursor-grab active:cursor-grabbing group shadow-sm">
+            className={`bg-white p-4 rounded-2xl border-2 transition-shadow transition-colors group cursor-grab active:cursor-grabbing shadow-sm ${isDragging ? 'border-primary/40 shadow-xl ring-4 ring-primary/5' : 'border-base-200 hover:border-primary/30'}`}>
             <div className="flex items-start gap-3">
-                <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-100 border border-base-100 flex-shrink-0 shadow-inner">
                     {item.image ? (
-                        <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                        <img src={item.image} alt={item.title} className="w-full h-full object-cover" draggable={false} />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center"><MapPin className="w-5 h-5 text-base-content/30" /></div>
+                        <div className="w-full h-full flex items-center justify-center bg-base-200/50"><MapPin className="w-5 h-5 text-base-content/20" /></div>
                     )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -647,7 +650,7 @@ export function OrganizeStep() {
 
             <DndContext 
                 sensors={sensors} 
-                collisionDetection={closestCenter} 
+                collisionDetection={closestCorners} 
                 onDragStart={handleDragStart} 
                 onDragOver={handleDragOver}
                 onDragEnd={handleDragEnd}
