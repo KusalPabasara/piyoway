@@ -115,8 +115,8 @@ export function MobileEssentialsPage() {
     <div className="min-h-screen bg-base-200/30 pb-28 font-sans">
       <div className="sticky top-0 z-40 border-b border-base-300/40 bg-base-100/85 backdrop-blur-2xl">
         <div className="px-5 pb-3 pt-4">
-          <div className="mb-3 flex items-center justify-between">
-            <Link href="/" className="navbar-brand-logo relative block h-10 w-[130px] shrink-0">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] shrink-0">
               <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
               <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
             </Link>
@@ -132,7 +132,12 @@ export function MobileEssentialsPage() {
               ) : null}
             </div>
           </div>
+        </div>
+        <div className="h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.1] to-transparent" />
+      </div>
 
+      <main className="space-y-4 px-5 py-5">
+        <section className="rounded-3xl border border-base-200 bg-white p-5 shadow-sm">
           <h1 className="text-2xl font-display font-bold text-base-content">Travel Essentials</h1>
           <p className="mt-1 text-sm text-base-content/60">Country-specific essentials with emergency contacts and language help.</p>
 
@@ -165,10 +170,8 @@ export function MobileEssentialsPage() {
               </div>
             </div>
           )}
-        </div>
-      </div>
+        </section>
 
-      <main className="space-y-4 px-5 py-5">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-7 w-7 animate-spin text-primary" />
