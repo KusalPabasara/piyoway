@@ -345,54 +345,66 @@ body {
 }
 
 /* Login page dark mode input and hero contrast */
-[data-theme='sltour-dark'] .login-page .login-input {
+[data-theme='sltour-dark'] .login-page .login-input,
+[data-theme='sltour-dark'] .register-page .login-input {
   background: hsl(215 20% 16%) !important;
   border-color: hsl(215 16% 30% / 0.85) !important;
   color: hsl(210 20% 94%) !important;
 }
 
-[data-theme='sltour-dark'] .login-page .login-input::placeholder {
+[data-theme='sltour-dark'] .login-page .login-input::placeholder,
+[data-theme='sltour-dark'] .register-page .login-input::placeholder {
   color: hsl(210 12% 68%) !important;
 }
 
-[data-theme='sltour-dark'] .login-page .login-input:focus {
+[data-theme='sltour-dark'] .login-page .login-input:focus,
+[data-theme='sltour-dark'] .register-page .login-input:focus {
   border-color: hsl(190 55% 44% / 0.8) !important;
 }
 
 [data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill,
 [data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill:hover,
-[data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill:focus {
+[data-theme='sltour-dark'] .login-page .login-input:-webkit-autofill:focus,
+[data-theme='sltour-dark'] .register-page .login-input:-webkit-autofill,
+[data-theme='sltour-dark'] .register-page .login-input:-webkit-autofill:hover,
+[data-theme='sltour-dark'] .register-page .login-input:-webkit-autofill:focus {
   -webkit-text-fill-color: hsl(210 20% 94%) !important;
   -webkit-box-shadow: 0 0 0px 1000px hsl(215 20% 16%) inset !important;
   transition: background-color 9999s ease-in-out 0s;
 }
 
-[data-theme='sltour-dark'] .login-page .login-hero-image {
+[data-theme='sltour-dark'] .login-page .login-hero-image,
+[data-theme='sltour-dark'] .register-page .login-hero-image {
   opacity: 0.72 !important;
   filter: brightness(0.82) saturate(0.95);
 }
 
-[data-theme='sltour-dark'] .login-page .login-hero-overlay {
+[data-theme='sltour-dark'] .login-page .login-hero-overlay,
+[data-theme='sltour-dark'] .register-page .login-hero-overlay {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18)) !important;
 }
 
-[data-theme='sltour-dark'] .login-page .login-social-btn {
+[data-theme='sltour-dark'] .login-page .login-social-btn,
+[data-theme='sltour-dark'] .register-page .login-social-btn {
   background: hsl(215 14% 22%) !important;
   border-color: hsl(215 12% 34% / 0.9) !important;
   color: hsl(210 12% 82%) !important;
 }
 
-[data-theme='sltour-dark'] .login-page .login-social-btn:hover {
+[data-theme='sltour-dark'] .login-page .login-social-btn:hover,
+[data-theme='sltour-dark'] .register-page .login-social-btn:hover {
   background: hsl(215 14% 27%) !important;
   border-color: hsl(215 12% 40% / 0.95) !important;
   color: hsl(210 16% 90%) !important;
 }
 
-[data-theme='sltour-dark'] .login-page .login-link-accent {
+[data-theme='sltour-dark'] .login-page .login-link-accent,
+[data-theme='sltour-dark'] .register-page .login-link-accent {
   color: hsl(190 74% 58%) !important;
 }
 
-[data-theme='sltour-dark'] .login-page .login-link-accent:hover {
+[data-theme='sltour-dark'] .login-page .login-link-accent:hover,
+[data-theme='sltour-dark'] .register-page .login-link-accent:hover {
   color: hsl(190 74% 66%) !important;
 }
 
