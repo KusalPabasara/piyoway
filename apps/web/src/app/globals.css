@@ -189,6 +189,134 @@ body {
   background: hsl(198 62% 35%) !important;
 }
 
+/* Explore admin quick toolbar */
+.admin-quick-toolbar {
+  background: hsl(var(--b2) / 0.9);
+  border: 1px solid hsl(var(--b3) / 0.78);
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.admin-quick-badge {
+  background: hsl(43 92% 50% / 0.1);
+}
+
+.admin-quick-add {
+  color: hsl(151 66% 38%);
+}
+
+.admin-quick-add:hover {
+  color: hsl(151 62% 32%);
+  background: hsl(151 66% 38% / 0.16);
+}
+
+.admin-quick-muted {
+  color: hsl(var(--bc) / 0.56);
+}
+
+.admin-quick-muted:hover {
+  color: hsl(var(--bc) / 0.88);
+  background: hsl(var(--bc) / 0.1);
+}
+
+.admin-quick-separator {
+  background: hsl(var(--bc) / 0.14);
+}
+
+[data-theme='sltour-dark'] .admin-quick-toolbar {
+  background: rgba(10, 18, 30, 0.9);
+  border-color: rgba(120, 146, 175, 0.3);
+  box-shadow: 0 14px 30px -18px rgba(2, 6, 23, 0.9);
+}
+
+[data-theme='sltour-dark'] .admin-quick-badge {
+  background: hsl(43 92% 50% / 0.14);
+}
+
+[data-theme='sltour-dark'] .admin-quick-add {
+  color: hsl(151 68% 54%);
+}
+
+[data-theme='sltour-dark'] .admin-quick-add:hover {
+  color: hsl(151 70% 60%);
+  background: hsl(151 68% 54% / 0.16);
+}
+
+[data-theme='sltour-dark'] .admin-quick-muted {
+  color: hsl(210 14% 76%);
+}
+
+[data-theme='sltour-dark'] .admin-quick-muted:hover {
+  color: hsl(210 20% 96%);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+[data-theme='sltour-dark'] .admin-quick-separator {
+  background: rgba(148, 163, 184, 0.24);
+}
+
+/* Explore trip cart trigger */
+.explore-trip-trigger {
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
+}
+
+.explore-trip-trigger-idle {
+  background: hsl(var(--b2) / 0.95);
+  color: hsl(var(--bc) / 0.86);
+  border-color: hsl(var(--b3) / 0.95);
+}
+
+.explore-trip-trigger-idle:hover {
+  background: hsl(var(--b2));
+  color: hsl(var(--bc) / 0.94);
+  border-color: hsl(198 58% 38% / 0.52);
+}
+
+.explore-trip-trigger-active {
+  background: hsl(201 58% 31%);
+  color: hsl(210 24% 98%);
+  border-color: hsl(201 56% 34%);
+}
+
+.explore-trip-trigger-active:hover {
+  background: hsl(201 60% 28%);
+}
+
+.explore-trip-trigger-count {
+  background: hsl(0 0% 100%);
+  color: hsl(201 64% 30%);
+  border: 1px solid hsl(201 46% 40% / 0.2);
+}
+
+[data-theme='sltour-dark'] .explore-trip-trigger-idle {
+  background: rgba(10, 18, 30, 0.9);
+  color: hsl(210 18% 90%);
+  border-color: rgba(120, 146, 175, 0.34);
+}
+
+[data-theme='sltour-dark'] .explore-trip-trigger-idle:hover {
+  background: rgba(14, 24, 40, 0.95);
+  color: hsl(210 22% 96%);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+[data-theme='sltour-dark'] .explore-trip-trigger-active {
+  background: hsl(198 58% 32%);
+  color: hsl(210 24% 98%);
+  border-color: hsl(198 62% 40% / 0.9);
+}
+
+[data-theme='sltour-dark'] .explore-trip-trigger-active:hover {
+  background: hsl(198 62% 36%);
+}
+
+[data-theme='sltour-dark'] .explore-trip-trigger-count {
+  background: hsl(210 24% 96%);
+  color: hsl(198 62% 24%);
+  border-color: rgba(14, 116, 144, 0.4);
+}
+
 /* Subtle ambient glow for key elements */
 .glow-accent {
   box-shadow: 0 0 30px rgba(42, 157, 143, 0.08), 0 0 60px rgba(42, 157, 143, 0.04);

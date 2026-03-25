@@ -54,16 +54,16 @@ export function AdminToolbar({
   return (
     <>
       {/* Inline horizontal toolbar — sits next to trip cart */}
-      <div className="flex items-center gap-0.5 bg-neutral/90 backdrop-blur-md rounded-full p-1 shadow-lg border border-white/[0.06] shrink-0">
+      <div className="admin-quick-toolbar flex items-center gap-0.5 rounded-full p-1 shrink-0">
         {/* Admin badge */}
-        <div className="flex items-center justify-center w-8 h-8 rounded-full" title="Admin Mode">
+        <div className="admin-quick-badge flex items-center justify-center w-8 h-8 rounded-full" title="Admin Mode">
           <ShieldCheck className="w-4 h-4 text-amber-400" />
         </div>
 
         {/* Add new place */}
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-green-400 hover:bg-green-500/20 hover:text-green-300 transition-all"
+          className="admin-quick-add flex items-center justify-center w-8 h-8 rounded-full transition-all"
           title="Add New Place"
         >
           <Plus className="w-4 h-4" />
@@ -74,7 +74,7 @@ export function AdminToolbar({
           onClick={onToggleSelect}
           className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${isSelectMode
               ? 'bg-blue-500/20 text-blue-400'
-              : 'text-white/60 hover:bg-white/10 hover:text-white'
+              : 'admin-quick-muted'
             }`}
           title={isSelectMode ? 'Exit Select Mode' : 'Select Places'}
         >
@@ -104,12 +104,12 @@ export function AdminToolbar({
         </AnimatePresence>
 
         {/* Separator */}
-        <div className="w-px h-4 bg-white/15 mx-0.5" />
+        <div className="admin-quick-separator w-px h-4 mx-0.5" />
 
         {/* Dashboard */}
         <Link
           href="/admin"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-white/60 hover:bg-white/10 hover:text-white transition-all"
+          className="admin-quick-muted flex items-center justify-center w-8 h-8 rounded-full transition-all"
           title="Dashboard"
         >
           <LayoutDashboard className="w-4 h-4" />

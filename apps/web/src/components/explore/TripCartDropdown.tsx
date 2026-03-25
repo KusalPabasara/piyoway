@@ -141,9 +141,9 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
             {/* Cart Icon Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-full border transition-all ${activeTripId
-                    ? "bg-primary text-white border-primary shadow-md hover:bg-primary/90"
-                    : "bg-base-100 border-base-300 hover:border-primary hover:shadow-md"
+                className={`explore-trip-trigger flex items-center gap-2 px-4 py-2.5 rounded-full border transition-all ${activeTripId
+                    ? "explore-trip-trigger-active"
+                    : "explore-trip-trigger-idle"
                     }`}
             >
                 <ShoppingBag className="w-5 h-5" />
@@ -155,7 +155,7 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                     <span className="text-sm font-semibold hidden sm:inline">Trip Cart</span>
                 )}
                 {itemCount > 0 && (
-                    <span className="bg-white text-primary text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                    <span className="explore-trip-trigger-count text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
                         {itemCount}
                     </span>
                 )}
