@@ -48,7 +48,7 @@ function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: str
 export const StatsBanner = () => {
     return (
         <section className="py-4 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl px-4 py-8 sm:px-6 sm:py-10">
+            <div className="night-glass-card max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl px-4 py-8 sm:px-6 sm:py-10">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:divide-x divide-white/15">
                     {STATS.map((stat) => (
                         <div key={stat.id} className="flex flex-col items-center text-center text-white group px-2">

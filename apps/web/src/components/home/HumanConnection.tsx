@@ -26,7 +26,7 @@ export const HumanConnection = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1, duration: 0.5 }}
-                            className="bg-white/10 rounded-xl p-6 relative group shadow-lg hover:shadow-xl transition-shadow duration-200 border border-white/15"
+                            className="night-glass-card bg-white/10 rounded-xl p-6 relative group shadow-lg hover:shadow-xl transition-shadow duration-200 border border-white/15"
                         >
                             <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-white overflow-hidden shadow-md">
                                 <ImageWithFallback

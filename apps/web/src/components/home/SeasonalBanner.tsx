@@ -6,7 +6,7 @@ import Link from 'next/link';
 export const SeasonalBanner = () => {
     return (
         <div className="px-4 sm:px-6 lg:px-8 py-2">
-            <div className="max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-white overflow-hidden">
+            <div className="night-glass-card max-w-5xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-white overflow-hidden">
                 <div className="px-4 sm:px-6 py-3 md:py-3 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                         <Sun className="w-7 h-7 text-white/70 shrink-0 hidden md:block" />

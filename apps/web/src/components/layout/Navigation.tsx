@@ -36,7 +36,7 @@ export const Header = () => {
     return (
         <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isTransparent
             ? scrolled
-                ? 'bg-white/10 backdrop-blur-md border-b border-white/20'
+                ? 'home-nav-scrolled bg-white/10 backdrop-blur-md border-b border-white/20'
                 : 'bg-transparent border-b border-white/10'
             : 'bg-base-100/92 dark:bg-base-200/90 backdrop-blur-2xl border-b border-base-content/10 shadow-sm'
             }`}>
@@ -186,7 +186,7 @@ export const Header = () => {
 };
 
 export const Footer = () => (
-    <footer className="bg-neutral text-white pt-20 pb-8">
+    <footer className="footer-shell bg-neutral text-white pt-20 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                 {/* Brand */}
@@ -202,7 +202,7 @@ export const Footer = () => (
                     </p>
                     <div className="flex gap-3">
                         {[Instagram, Facebook, Twitter, Youtube].map((Icon, i) => (
-                            <a key={i} href="#" className="w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center hover:bg-secondary hover:scale-110 hover:shadow-lg hover:shadow-secondary/20 transition-all duration-200" aria-label="Social media">
+                            <a key={i} href="#" className="footer-social w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center hover:bg-secondary hover:scale-110 hover:shadow-lg hover:shadow-secondary/20 transition-all duration-200" aria-label="Social media">
                                 <Icon className="w-4 h-4 text-white/80" />
                             </a>
                         ))}
@@ -240,7 +240,7 @@ export const Footer = () => (
                         <input
                             type="email"
                             placeholder="Your email"
-                            className="flex-1 px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary focus:shadow-lg focus:shadow-secondary/10 transition-all duration-200"
+                            className="footer-input flex-1 px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary focus:shadow-lg focus:shadow-secondary/10 transition-all duration-200"
                         />
                         <button className="px-5 py-2.5 bg-secondary text-white rounded-xl text-sm font-bold hover:bg-secondary/90 transition-all duration-200 flex items-center gap-1 btn-glow-secondary">
                             <ArrowRight className="w-4 h-4" />
@@ -253,7 +253,7 @@ export const Footer = () => (
                 </div>
             </div>
 
-            <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="footer-divider border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                 <p className="text-xs text-white/40">© 2026 Piyoway — The Wonder of Asia. All rights reserved.</p>
                 <div className="flex gap-6 text-xs text-white/40">
                     <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
