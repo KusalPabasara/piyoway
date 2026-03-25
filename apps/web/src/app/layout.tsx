@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 
 import { AuthProvider } from "../context/AuthContext";
 import { ChatProvider } from "../context/ChatContext";
+import { VisitTracker } from "../components/common/VisitTracker";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <AuthProvider>
           <ChatProvider>
+            <VisitTracker />
             {children}
           </ChatProvider>
         </AuthProvider>

@@ -9,6 +9,8 @@ import { useChat } from '../../context/ChatContext';
 import { useTripCartStore } from '../../store/tripCartStore';
 import { sendChatMessage, ChatMessage, addItineraryItem } from '../../services/trip.service';
 
+const isAdminRole = (role?: string) => role === 'ADMIN' || role === 'SUPERADMIN';
+
 export const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -77,6 +79,26 @@ export const Header = () => {
                             );
                         })}
 
+                        {isAdminRole(user?.role) && (
+                            <Link
+                                href="/admin"
+                                className={`text-sm font-bold transition-colors relative py-1 group ${pathname.startsWith('/admin')
+                                    ? isTransparent ? 'text-white' : 'text-primary'
+                                    : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
+                                    }`}
+                            >
+                                Dashboard
+                                {pathname.startsWith('/admin') ? (
+                                    <motion.div
+                                        layoutId="nav-underline"
+                                        className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
+                                    />
+                                ) : (
+                                    <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
+                                )}
+                            </Link>
+                        )}
+
                         <div className={`flex items-center gap-4 border-l-2 pl-6 ml-2 h-8 ${isTransparent ? 'border-white/20' : 'border-neutral/10'}`}>
                             {user ? (
                                 <div className="dropdown dropdown-end">
@@ -91,6 +113,7 @@ export const Header = () => {
                                     <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52 mt-4 text-base-content">
                                         <li><Link href="/profile">My Profile</Link></li>
                                         <li><Link href="/itinerary">My Trips</Link></li>
+                                        {isAdminRole(user.role) && <li><Link href="/admin">Admin Dashboard</Link></li>}
                                         <div className="divider my-0"></div>
                                         <li><button onClick={logout} className="text-error">Sign Out</button></li>
                                     </ul>
@@ -132,6 +155,31 @@ export const Header = () => {
                         className="md:hidden bg-white border-b border-base-200 overflow-hidden shadow-lg"
                     >
                         <div className="px-4 pt-2 pb-6 space-y-1">
+                            {navItems.map((item) => (
+                                <Link
+                                    key={item.name}
+                                    href={item.href}
+                                    onClick={() => setIsOpen(false)}
+                                    className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${pathname === item.href
+                                        ? 'text-primary bg-primary/5'
+                                        : 'text-base-content/70 hover:text-primary hover:bg-base-200'
+                                        }`}
+                                >
+                                    {item.name}
+                                </Link>
+                            ))}
+                            {isAdminRole(user?.role) && (
+                                <Link
+                                    href="/admin"
+                                    onClick={() => setIsOpen(false)}
+                                    className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${pathname.startsWith('/admin')
+                                        ? 'text-primary bg-primary/5'
+                                        : 'text-base-content/70 hover:text-primary hover:bg-base-200'
+                                        }`}
+                                >
+                                    Dashboard
+                                </Link>
+                            )}
                             {navItems.map((item) => {
                                 const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
                                 return (
@@ -161,6 +209,7 @@ export const Header = () => {
                                         </div>
                                         <Link href="/profile" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Profile</Link>
                                         <Link href="/itinerary" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">My Trips</Link>
+                                        {isAdminRole(user.role) && <Link href="/admin" onClick={() => setIsOpen(false)} className="block px-3 py-3 hover:bg-base-200 rounded-xl">Admin Dashboard</Link>}
                                         <button onClick={() => { logout(); setIsOpen(false); }} className="w-full text-left px-3 py-3 text-error hover:bg-error/10 rounded-xl">Sign Out</button>
                                     </>
                                 ) : (

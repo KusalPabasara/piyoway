@@ -14,6 +14,7 @@ import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '.
 import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
+import { useAuth } from '../../context/AuthContext';
 
 const STAT_ICONS: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-5 h-5" />,
@@ -59,6 +60,9 @@ const fadeInUp = {
 };
 
 export const MobileLandingPage = () => {
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
+
     return (
         <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans">
             {/* ─── Frosted App Bar ─── */}
@@ -86,6 +90,20 @@ export const MobileLandingPage = () => {
             </div>
 
             <main className="px-5 py-6 space-y-10">
+                {isAdmin && (
+                    <motion.section {...fadeInUp}>
+                        <Link
+                            href="/admin"
+                            className="flex items-center justify-between rounded-[1.75rem] border border-primary/10 bg-gradient-to-r from-primary to-accent px-5 py-4 text-white shadow-lg shadow-primary/15"
+                        >
+                            <div>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">Admin Access</p>
+                                <h2 className="mt-1 text-lg font-black font-display tracking-tight">Open Dashboard</h2>
+                            </div>
+                            <ArrowRight className="h-5 w-5" />
+                        </Link>
+                    </motion.section>
+                )}
 
                 {/* ─── 1. Greeting + Quick Actions ─── */}
                 <motion.section {...fadeInUp}>

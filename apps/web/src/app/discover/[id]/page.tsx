@@ -1,43 +1,23 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
-import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
-import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
-import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
-import { useAuth } from "../../../context/AuthContext";
-import { getAdminDiscoverContent, getAdminDiscoverItem, getDiscoverItem, getDiscoverContent } from "../../../lib/api/discover";
-import { DISCOVER_CONTENT } from "../../../data";
-import type { DiscoverItem } from "../../../data/types";
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
     ArrowLeft, MapPin, Calendar, Clock, Star, Flame,
-    Sparkles, Info, AlertTriangle,
-    Share2, Expand, X, Check, DollarSign,
-    Car, Bus, Train, Landmark, ShoppingBag, Navigation as NavIcon,
-    ArrowRight, ChevronRight, ExternalLink,
-} from "lucide-react";
-import { AdminDiscoverActions } from "../../../components/admin/AdminDiscoverActions";
-import { AdminDiscoverQuickActions } from "../../../components/admin/AdminDiscoverQuickActions";
+    Sparkles, Info, ChevronRight, Heart, Share2
+} from 'lucide-react';
+import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
+import { ImageWithFallback } from '../../../components/common/ImageWithFallback';
+import { DiscoverContentItem, getDiscoverItem } from '../../../services/discover.service';
 
-// Lazy-load the Leaflet map (SSR-incompatible)
-const DetailMap = dynamic(() => import("./DetailMap"), {
-    ssr: false,
-    loading: () => (
-        <div className="w-full h-[350px] bg-base-200 rounded-2xl animate-pulse flex items-center justify-center text-xs text-base-content/30">
-            Loading map...
-        </div>
-    ),
-});
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const CATEGORY_ACCENT: Record<string, string> = {
-    experience: 'bg-secondary',
-    culture: 'bg-primary',
-    cuisine: 'bg-secondary',
-    event: 'bg-accent',
+const SPICE_COLORS: Record<string, string> = {
+    'Mild': 'text-green-500',
+    'Medium': 'text-yellow-500',
+    'Medium-Hot': 'text-orange-500',
+    'Hot': 'text-red-500',
+    'Varies': 'text-purple-500',
+    'None': 'text-base-content/40',
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -67,39 +47,40 @@ const stagger = (i: number) => ({ delay: 0.1 + i * 0.05 });
 export default function DiscoverDetailPage() {
     const { id } = useParams();
     const router = useRouter();
-    const { user, loading: authLoading } = useAuth();
-
-    const [item, setItem] = useState<DiscoverItem | null>(null);
+    const [item, setItem] = useState<DiscoverContentItem | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-    const [showFullDesc, setShowFullDesc] = useState(false);
-    const [relatedItems, setRelatedItems] = useState<DiscoverItem[]>([]);
-
-    const itemId = typeof id === "string" ? id : null;
-    const isAdmin = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
 
     useEffect(() => {
-        if (!itemId || authLoading) return;
-        const fetchItem = async () => {
-            setLoading(true);
-            setError(null);
+        let active = true;
+
+        const load = async () => {
             try {
-                const data = isAdmin
-                    ? await getAdminDiscoverItem(itemId)
-                    : await getDiscoverItem(itemId);
-                setItem(data);
+                const data = await getDiscoverItem(params.id);
+                if (active) setItem(data);
             } catch {
-                console.error("[Discover Detail] API failed, falling back to mock data");
-                const mockItem = DISCOVER_CONTENT.find((c: any) => c.id === itemId) as DiscoverItem | undefined;
-                if (mockItem) setItem(mockItem);
-                else setError("Item not found");
+                if (active) setItem(null);
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         };
-        fetchItem();
-    }, [authLoading, itemId, isAdmin]);
+
+        load();
+        return () => {
+            active = false;
+        };
+    }, [params.id]);
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-base-100 font-sans text-base-content">
+                <Header />
+                <div className="flex min-h-[60vh] items-center justify-center">
+                    <span className="loading loading-spinner loading-lg text-primary" />
+                </div>
+                <Footer />
+            </div>
+        );
+    }
 
     const itemCategory = item?.category;
     const itemIdStable = item?.id;
@@ -412,183 +393,7 @@ export default function DiscoverDetailPage() {
                         )}
                     </div>
 
-                    {/* Highlights */}
-                    {item.highlights && item.highlights.length > 0 && (
-                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={stagger(2)}
-                            className={`${softPanelClass} bg-gradient-to-br from-primary/6 via-white to-primary/[0.03] border-primary/10`}
-                        >
-                            <h3 className={sectionTitleClass}>
-                                <div className="p-2 bg-primary/10 rounded-xl">
-                                    <Sparkles className="w-5 h-5 text-primary" />
-                                </div>
-                                Highlights
-                            </h3>
-                            <div className="flex flex-wrap gap-2.5">
-                                {item.highlights.map((h: string, i: number) => (
-                                    <span key={i} className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/90 border border-primary/12 rounded-xl text-sm text-base-content/72 font-semibold shadow-[0_10px_25px_-18px_rgba(15,23,42,0.35)]">
-                                        <Check className="w-3.5 h-3.5 text-primary shrink-0" /> {h}
-                                    </span>
-                                ))}
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {/* Getting There */}
-                    {hasTransportDetails && (
-                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={stagger(3)}
-                            className={softPanelClass}
-                        >
-                            <h3 className={sectionTitleClass}>
-                                <div className="p-2 bg-sky-500/10 rounded-xl">
-                                    <Car className="w-5 h-5 text-sky-600" />
-                                </div>
-                                Getting There
-                            </h3>
-
-                            {item.transportOptions && (
-                                <div className="space-y-4">
-                                    <div className="flex flex-wrap gap-2">
-                                        {[
-                                            { key: 'pickMe', label: 'PickMe', icon: Car, available: item.transportOptions.pickMe },
-                                            { key: 'uber', label: 'Uber', icon: Car, available: item.transportOptions.uber },
-                                            { key: 'localBus', label: 'Local Bus', icon: Bus, available: item.transportOptions.localBus },
-                                            { key: 'train', label: 'Train', icon: Train, available: item.transportOptions.train },
-                                        ].map(({ key, label, icon: Icon, available }) => (
-                                            <span key={key} className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border ${available
-                                                ? "bg-accent/10 text-accent border-accent/20"
-                                                : "bg-base-200/60 text-base-content/45 border-base-300/50"
-                                                }`}>
-                                                <Icon className="w-4 h-4" /> {label}
-                                            </span>
-                                        ))}
-                                    </div>
-
-                                    {item.transportOptions.tips && item.transportOptions.tips.length > 0 && (
-                                        <div className="space-y-2">
-                                            {item.transportOptions.tips.map((tip: string, i: number) => (
-                                                <div key={i} className="flex items-start gap-2.5 text-sm text-base-content/68">
-                                                    <Info className="w-4 h-4 mt-0.5 text-base-content/40 shrink-0" /> <span>{tip}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {item.gettingThere && (
-                                <p className={`text-sm leading-7 text-base-content/68 whitespace-pre-line ${item.transportOptions ? "mt-4 pt-4 border-t border-base-300/50" : ""}`}>
-                                    {item.gettingThere}
-                                </p>
-                            )}
-                        </motion.div>
-                    )}
-
-                    {/* Safety & Tips */}
-                    {(item.safety || item.warnings?.length || item.tips?.length) && (
-                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={stagger(4)} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            {(item.safety || (item.warnings && item.warnings.length > 0)) && (
-                                <div className={`${softPanelClass} bg-gradient-to-br from-secondary/6 via-white to-secondary/[0.03] border-secondary/12`}>
-                                    <h3 className={sectionTitleClass}>
-                                        <div className="p-2 bg-secondary/10 rounded-xl">
-                                            <AlertTriangle className="w-5 h-5 text-secondary" />
-                                        </div>
-                                        Safety & Warnings
-                                    </h3>
-                                    {item.safety && <p className="text-sm leading-7 text-base-content/68 mb-3">{item.safety}</p>}
-                                    {item.warnings && item.warnings.length > 0 && (
-                                        <div className="space-y-2">
-                                            {item.warnings.map((w: string, i: number) => (
-                                                <div key={i} className="flex items-start gap-2.5 text-sm text-base-content/68">
-                                                    <AlertTriangle className="w-4 h-4 mt-0.5 text-secondary shrink-0" /> <span>{w}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                            {item.tips && item.tips.length > 0 && (
-                                <div className={`${softPanelClass} bg-gradient-to-br from-accent/6 via-white to-accent/[0.03] border-accent/12`}>
-                                    <h3 className={sectionTitleClass}>
-                                        <div className="p-2 bg-accent/10 rounded-xl">
-                                            <Check className="w-5 h-5 text-accent" />
-                                        </div>
-                                        Traveler Tips
-                                    </h3>
-                                    <div className="space-y-2">
-                                        {item.tips.map((t: string, i: number) => (
-                                            <div key={i} className="flex items-start gap-2.5 text-sm text-base-content/68">
-                                                <Info className="w-4 h-4 mt-0.5 text-accent shrink-0" /> <span>{t}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </motion.div>
-                    )}
-
-                    {/* Where to Stay / Where to Try It */}
-                    {recommendations.length > 0 && (
-                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={stagger(5)}>
-                            <h2 className={sectionTitleClass}>
-                                <div className="p-2 bg-base-200 rounded-xl">
-                                    <NavIcon className="w-5 h-5 text-primary" />
-                                </div>
-                                {stayTitle}
-                            </h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                                {recommendations.map((rec, i) => (
-                                    <div key={i} className={`${panelClass} p-5 hover:bg-base-100 transition-colors`}>
-                                        <div className="flex items-start justify-between mb-3 gap-3">
-                                            <h4 className="font-bold text-base text-base-content/90">{rec.name}</h4>
-                                            {rec.priceLevel && (
-                                                <span className="text-sm font-bold text-primary">{PRICE_INDICATOR[rec.priceLevel] || rec.priceLevel}</span>
-                                            )}
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-2 mb-3">
-                                            <span className="inline-flex items-center px-2.5 py-1 bg-primary/10 text-primary text-[11px] font-bold uppercase rounded-lg">{rec.type.replace(/_/g, ' ')}</span>
-                                            {rec.distance && (
-                                                <span className="flex items-center gap-1.5 text-sm text-base-content/55">
-                                                    <MapPin className="w-3.5 h-3.5" /> {rec.distance}
-                                                </span>
-                                            )}
-                                        </div>
-                                        {rec.notes && <p className="text-sm leading-7 text-base-content/62">{rec.notes}</p>}
-                                    </div>
-                                ))}
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {/* Important Places Nearby */}
-                    {nearbyPlaces.length > 0 && (
-                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={stagger(6)}>
-                            <h2 className={sectionTitleClass}>
-                                <div className="p-2 bg-base-200 rounded-xl">
-                                    <MapPin className="w-5 h-5 text-primary" />
-                                </div>
-                                Important Places Nearby
-                            </h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                                {nearbyPlaces.map((place, i) => (
-                                    <div key={i} className={`${panelClass} flex items-start gap-4 p-5 hover:bg-base-100 transition-colors`}>
-                                        <div className="p-2.5 bg-base-200/70 rounded-xl shrink-0 shadow-sm">
-                                            {PLACE_TYPE_ICON[place.type] || <MapPin className="w-4 h-4 text-base-content/50" />}
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="font-bold text-base text-base-content/90">{place.name}</p>
-                                            <p className="text-xs text-base-content/50 mt-1 capitalize font-medium">{place.type}</p>
-                                            {place.distance && (
-                                                <span className="flex items-center gap-1.5 text-sm text-base-content/55 mt-2">
-                                                    <MapPin className="w-3.5 h-3.5" /> {place.distance}
-                                                </span>
-                                            )}
-                                            {place.description && <p className="text-sm leading-7 text-base-content/62 mt-2">{place.description}</p>}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </motion.div>
-                    )}
+                    </div>
 
                     {/* Location Map -- shows for all categories when markers exist */}
                     {mapMarkers.length > 0 && (
@@ -634,28 +439,21 @@ export default function DiscoverDetailPage() {
                         </motion.div>
                     )}
 
-                    {/* Related Items */}
-                    {relatedItems.length > 0 && (
-                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={stagger(9)} className="border-t border-base-200/60 pt-8">
-                            <h2 className={sectionTitleClass}>
-                                <div className="p-2 bg-base-200 rounded-xl">
-                                    <ArrowRight className="w-5 h-5 text-primary" />
-                                </div>
-                                Related Discoveries
-                            </h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                                {relatedItems.map((related) => (
-                                    <Link key={related.id} href={`/discover/${related.id}`}
-                                        className={`${panelClass} p-5 hover:bg-base-100 transition-colors group`}
-                                    >
-                                        <p className="font-bold text-base text-base-content/90 group-hover:text-primary transition-colors mb-2">{related.title}</p>
-                                        <p className="text-sm leading-6 text-base-content/58 line-clamp-2">{related.shortDescription}</p>
-                                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary mt-4 group-hover:gap-2 transition-all">
-                                            Read more <ArrowRight className="w-3 h-3" />
-                                        </span>
-                                    </Link>
-                                ))}
-                            </div>
+
+                        {/* Quick Actions / Related */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={stagger(3)}
+                            className="bg-base-100 border border-base-200/80 p-6 rounded-2xl shadow-sm"
+                        >
+                            <h3 className="font-bold text-xs uppercase tracking-widest text-base-content/50 mb-4">Explore More</h3>
+                            <button
+                                onClick={() => router.push('/discover')}
+                                className="w-full btn btn-outline btn-primary rounded-xl text-sm"
+                            >
+                                ← Back to All Discoveries
+                            </button>
                         </motion.div>
                     )}
 
