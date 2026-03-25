@@ -101,7 +101,24 @@ function TripPlannerContent() {
     // Build map markers from cart items
     const mapMarkers = useMemo(() => {
         if (!activeTrip) return [];
-        return activeTrip.items
+
+        const TIME_PRIORITY: Record<string, number> = {
+            'Morning': 1,
+            'Lunchtime': 2,
+            'Afternoon': 3,
+            'Evening': 4
+        };
+
+        return [...activeTrip.items]
+            .sort((a, b) => {
+                const dayA = a.day || 1;
+                const dayB = b.day || 1;
+                if (dayA !== dayB) return dayA - dayB;
+
+                const timeA = TIME_PRIORITY[a.time || ''] || 5;
+                const timeB = TIME_PRIORITY[b.time || ''] || 5;
+                return timeA - timeB;
+            })
             .map((item) => {
                 const poi = allPois.find(
                     (p) => p.title === item.title || p.region === item.location

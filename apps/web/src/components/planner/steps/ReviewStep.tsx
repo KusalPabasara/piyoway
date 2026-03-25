@@ -42,6 +42,7 @@ interface BackendItem {
     snapshotLng?: number;
     dayNumber: number;
     timeBlock?: string;
+    sortOrder?: number;
 }
 
 interface Itinerary {
@@ -190,11 +191,32 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
         return text;
     };
 
-    // Prepare map markers based on item coordinates
+    // Map markers — include ALL items with coordinates (scheduled get day label, unscheduled get grey)
     const mapMarkers = useMemo(() => {
         if (!itinerary?.items) return [];
-        return itinerary.items
+
+        const TIME_PRIORITY: Record<string, number> = {
+            'MORNING': 1,
+            'LUNCHTIME': 2,
+            'AFTERNOON': 3,
+            'EVENING': 4
+        };
+
+        return [...itinerary.items]
             .filter(item => item.snapshotLat != null && item.snapshotLng != null)
+            .sort((a, b) => {
+                const dayA = a.dayNumber || 0;
+                const dayB = b.dayNumber || 0;
+                if (dayA !== dayB) return dayA - dayB;
+
+                const orderA = a.sortOrder ?? 0;
+                const orderB = b.sortOrder ?? 0;
+                if (orderA !== orderB) return orderA - orderB;
+
+                const timeA = TIME_PRIORITY[a.timeBlock || ''] || 5;
+                const timeB = TIME_PRIORITY[b.timeBlock || ''] || 5;
+                return timeA - timeB;
+            })
             .map(item => ({
                 lat: item.snapshotLat!,
                 lng: item.snapshotLng!,

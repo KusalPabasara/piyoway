@@ -70,7 +70,9 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                             image: item.snapshotImageUrl,
                             category: item.snapshotCategory,
                             day: item.dayNumber,
-                            time: item.timeBlock
+                            time: item.timeBlock,
+                            latitude: item.snapshotLat || item.poi?.lat,
+                            longitude: item.snapshotLng || item.poi?.lng
                         })) || []
                     }));
                     setTrips(mappedTrips);
