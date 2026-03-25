@@ -18,7 +18,7 @@ type AuthResponse = {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+    <Suspense fallback={<div className="min-h-screen bg-base-100" />}>
       <LoginForm />
     </Suspense>
   );
@@ -138,20 +138,32 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
+    <main className="login-page min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-base-100 text-base-content">
       {/* Left Side - Form */}
       <div className="flex flex-col justify-center px-8 sm:px-12 lg:px-20 xl:px-24 py-12 lg:py-0 relative">
         {/* Logo Mobile Only */}
-        <div className="lg:hidden mb-8 flex items-center gap-2">
-          <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-            <Compass className="w-6 h-6 text-primary" />
-          </div>
-          <span className="text-2xl font-display font-bold text-primary">Piyoway</span>
+        <div className="lg:hidden mb-8">
+          <Link href="/" className="relative block h-12 w-[170px]">
+            <Image
+              src="/images/logo1.png"
+              alt="Piyoway"
+              fill
+              className="navbar-logo-light object-contain object-left"
+              priority
+            />
+            <Image
+              src="/images/logo2.png"
+              alt="Piyoway"
+              fill
+              className="navbar-logo-dark object-contain object-left"
+              priority
+            />
+          </Link>
         </div>
 
         <div className="w-full max-w-md mx-auto">
           <div className="mb-10">
-            <h1 className="text-3xl md:text-4xl font-bold font-display text-neutral mb-3">Welcome back</h1>
+            <h1 className="text-3xl md:text-4xl font-bold font-display text-base-content mb-3">Welcome back</h1>
             <p className="text-base-content/60">Enter your details to access your travel plans.</p>
           </div>
 
@@ -159,14 +171,14 @@ function LoginForm() {
             {/* Email Field */}
             <div className="form-control w-full">
               <label className="label">
-                <span className="label-text font-semibold text-neutral">Email</span>
+                <span className="label-text font-semibold text-base-content">Email</span>
               </label>
               <div className="relative">
                 <Mail className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
                 <input
                   type="email"
                   placeholder="name@example.com"
-                  className="input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50"
+                  className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -177,14 +189,14 @@ function LoginForm() {
             {/* Password Field */}
             <div className="form-control w-full">
               <label className="label">
-                <span className="label-text font-semibold text-neutral">Password</span>
+                <span className="label-text font-semibold text-base-content">Password</span>
               </label>
               <div className="relative">
                 <Lock className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  className="input input-bordered w-full pl-12 pr-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50"
+                  className="login-input input input-bordered w-full pl-12 pr-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -256,7 +268,7 @@ function LoginForm() {
                 <div className="w-full border-t border-base-200"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-white text-base-content/40 font-medium">Or continue with</span>
+                <span className="px-4 bg-base-100 text-base-content/40 font-medium">Or continue with</span>
               </div>
             </div>
 
@@ -265,7 +277,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => handleOAuthLogin("google")}
                 disabled={oauthLoading !== null || loading}
-                className="btn bg-white border border-base-200 hover:bg-base-100 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
+                className="btn bg-base-100 border border-base-300/70 hover:bg-base-200 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
               >
                 {oauthLoading === "google" ? (
                   <span className="loading loading-spinner loading-sm"></span>
@@ -278,7 +290,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => handleOAuthLogin("facebook")}
                 disabled={oauthLoading !== null || loading}
-                className="btn bg-white border border-base-200 hover:bg-base-100 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
+                className="btn bg-base-100 border border-base-300/70 hover:bg-base-200 hover:border-base-300 rounded-xl h-11 font-medium normal-case flex items-center gap-2 text-base-content/70 hover:text-base-content transition-colors disabled:opacity-50"
               >
                 {oauthLoading === "facebook" ? (
                   <span className="loading loading-spinner loading-sm"></span>
@@ -301,12 +313,22 @@ function LoginForm() {
           </p>
         </div>
 
-        <div className="absolute top-8 left-8 hidden lg:flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary transition-colors">
-              <Compass className="w-5 h-5 text-primary group-hover:text-white transition-colors" />
-            </div>
-            <span className="text-xl font-display font-bold text-primary">Piyoway</span>
+        <div className="absolute top-8 left-8 hidden lg:block">
+          <Link href="/" className="relative block h-12 w-[185px]">
+            <Image
+              src="/images/logo1.png"
+              alt="Piyoway"
+              fill
+              className="navbar-logo-light object-contain object-left"
+              priority
+            />
+            <Image
+              src="/images/logo2.png"
+              alt="Piyoway"
+              fill
+              className="navbar-logo-dark object-contain object-left"
+              priority
+            />
           </Link>
         </div>
       </div>
@@ -317,10 +339,10 @@ function LoginForm() {
           src={bgImage.image}
           alt={bgImage.alt}
           fill
-          className="object-cover opacity-80"
+          className="login-hero-image object-cover opacity-80"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/40 to-transparent" />
+        <div className="login-hero-overlay absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/40 to-transparent" />
 
         <div className="absolute bottom-0 left-0 right-0 p-16 text-white max-w-2xl">
           <div className="flex items-center gap-2 mb-6">
@@ -357,13 +379,13 @@ function LoginForm() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+              className="relative bg-base-100 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-base-300/60"
             >
               <div className="p-8 text-center">
                 <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <Compass className="w-7 h-7 text-primary" />
                 </div>
-                <h2 className="text-2xl font-bold font-display text-neutral mb-2">Welcome back, Admin</h2>
+                <h2 className="text-2xl font-bold font-display text-base-content mb-2">Welcome back, Admin</h2>
                 <p className="text-base-content/60 text-sm">Where would you like to go?</p>
               </div>
 
@@ -376,7 +398,7 @@ function LoginForm() {
                     <LayoutDashboard className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="font-bold text-neutral">Admin Dashboard</p>
+                    <p className="font-bold text-base-content">Admin Dashboard</p>
                     <p className="text-xs text-base-content/50 mt-0.5">Manage places, users, and reviews</p>
                   </div>
                   <ArrowRight className="w-5 h-5 text-primary/40 ml-auto group-hover:translate-x-1 transition-transform" />
@@ -390,7 +412,7 @@ function LoginForm() {
                     <MapPin className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="font-bold text-neutral">Continue as Tourist</p>
+                    <p className="font-bold text-base-content">Continue as Tourist</p>
                     <p className="text-xs text-base-content/50 mt-0.5">Browse destinations, plan trips</p>
                   </div>
                   <ArrowRight className="w-5 h-5 text-secondary/40 ml-auto group-hover:translate-x-1 transition-transform" />
