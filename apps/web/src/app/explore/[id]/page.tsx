@@ -10,6 +10,7 @@ import { useChat } from "../../../context/ChatContext";
 import { useTripCartStore } from "../../../store/tripCartStore";
 import type { NearbyServiceType } from "../../../data/nearbyServices";
 import { usePoi } from "../../../hooks/usePois";
+import { fetchWeather, type WeatherData } from "../../../services/weather.service";
 import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
     Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
@@ -42,6 +43,11 @@ const SERVICE_ICON: Record<NearbyServiceType, React.ReactNode> = {
     train_station: <Train className="w-4 h-4" />,
     taxi_stand: <Car className="w-4 h-4" />,
     airport: <Plane className="w-4 h-4" />,
+    shopping_mall: <ShoppingBag className="w-4 h-4" />,
+    market: <ShoppingBag className="w-4 h-4" />,
+    souvenir: <ShoppingBag className="w-4 h-4" />,
+    handicraft: <ShoppingBag className="w-4 h-4" />,
+    tea_spice_shop: <ShoppingBag className="w-4 h-4" />,
 };
 
 const SERVICE_LABEL: Record<NearbyServiceType, string> = {
@@ -55,6 +61,11 @@ const SERVICE_LABEL: Record<NearbyServiceType, string> = {
     train_station: 'Train Station',
     taxi_stand: 'Taxi Stand',
     airport: 'Airport',
+    shopping_mall: 'Shopping Mall',
+    market: 'Market',
+    souvenir: 'Souvenir Shop',
+    handicraft: 'Handicraft Shop',
+    tea_spice_shop: 'Tea & Spice Shop',
 };
 
 const SERVICE_CATEGORIES: { key: string; label: string; icon: React.ReactNode; types: NearbyServiceType[] }[] = [
@@ -64,7 +75,20 @@ const SERVICE_CATEGORIES: { key: string; label: string; icon: React.ReactNode; t
     { key: 'financial', label: 'Financial', icon: <Banknote className="w-3.5 h-3.5" />, types: ['atm'] },
 ];
 
+const SHOPPING_TYPES: NearbyServiceType[] = [
+    'shopping_mall',
+    'market',
+    'souvenir',
+    'handicraft',
+    'tea_spice_shop',
+];
+
 const stagger = (i: number) => ({ delay: 0.1 + i * 0.05 });
+
+const formatForecastDay = (date: string) => {
+    const safeDate = date ? new Date(`${date}T00:00:00`) : new Date();
+    return safeDate.toLocaleDateString('en-US', { weekday: 'short' });
+};
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -79,6 +103,9 @@ export default function PoiDetailPage() {
     const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
     const [serviceFilter, setServiceFilter] = useState<string>('all');
     const [serviceSearch, setServiceSearch] = useState('');
+    const [weather, setWeather] = useState<WeatherData | null>(null);
+    const [weatherLoading, setWeatherLoading] = useState(false);
+    const [weatherError, setWeatherError] = useState<string | null>(null);
 
     const poiId = typeof id === 'string' ? id : null;
     const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId);
@@ -93,6 +120,32 @@ export default function PoiDetailPage() {
         const timer = setTimeout(() => setToast(null), 4000);
         return () => clearTimeout(timer);
     }, [toast]);
+
+    useEffect(() => {
+        if (!poi?.coordinates?.lat || !poi?.coordinates?.lng) return;
+        let cancelled = false;
+
+        const loadWeather = async () => {
+            try {
+                setWeatherLoading(true);
+                const data = await fetchWeather(poi.coordinates!.lat, poi.coordinates!.lng, 3);
+                if (!cancelled) {
+                    setWeather(data);
+                    setWeatherError(null);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setWeatherError((err as Error).message || 'Weather unavailable');
+                    setWeather(null);
+                }
+            } finally {
+                if (!cancelled) setWeatherLoading(false);
+            }
+        };
+
+        loadWeather();
+        return () => { cancelled = true; };
+    }, [poi?.coordinates?.lat, poi?.coordinates?.lng]);
 
     const handleAddToCart = useCallback(() => {
         if (isInAnyTrip && tripContainingPoi) {
@@ -179,6 +232,11 @@ export default function PoiDetailPage() {
 
     const hotels = (poi.hotels || []) as { name: string; price: string; rating: number; image: string }[];
     const restaurants = (poi.restaurants || []) as { name: string; cuisine: string; rating: number }[];
+    const shoppingServices = nearbyServices.filter(s => SHOPPING_TYPES.includes(s.type as NearbyServiceType));
+    const hasCoordinates = !!poi.coordinates?.lat && !!poi.coordinates?.lng;
+    const forecastDays = weather?.forecast?.days ?? [];
+    const todayForecast = forecastDays[0];
+    const futureForecast = forecastDays.slice(1, 3);
 
     const accent = CATEGORY_ACCENT[poi.category] || CATEGORY_ACCENT.heritage;
 
@@ -239,6 +297,93 @@ export default function PoiDetailPage() {
                             Share
                         </motion.button>
                     </div>
+                </div>
+
+                {/* Weather overlay */}
+                <div className="absolute z-10 left-4 right-4 md:left-auto md:right-8 bottom-24 md:bottom-auto md:top-36">
+                    <motion.div
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={stagger(0.6)}
+                        className="max-w-md md:w-[300px] ml-auto"
+                    >
+                        <div className="rounded-2xl border border-white/30 bg-gradient-to-br from-white/25 via-white/15 to-white/10 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.35)] p-4 md:p-5 text-white">
+                            <div className="flex items-center justify-between mb-2">
+                                <p className="text-[10px] uppercase tracking-[0.2em] text-white/70 font-semibold">Weather Today</p>
+                                {weather?.current?.isDay !== undefined && (
+                                    <span className="text-[10px] text-white/65 bg-white/15 border border-white/20 px-2 py-0.5 rounded-full">
+                                        {weather.current.isDay ? 'Day' : 'Night'}
+                                    </span>
+                                )}
+                            </div>
+                            {!hasCoordinates && (
+                                <p className="text-sm text-white/75">Weather data not available for this location.</p>
+                            )}
+                            {hasCoordinates && weatherLoading && (
+                                <div className="flex items-center gap-2 text-sm text-white/80">
+                                    <span className="loading loading-spinner loading-sm text-white" />
+                                    Loading weather...
+                                </div>
+                            )}
+                            {hasCoordinates && !weatherLoading && weatherError && (
+                                <p className="text-sm text-white/75">{weatherError}</p>
+                            )}
+                            {hasCoordinates && !weatherLoading && weather && (
+                                <div className="space-y-3">
+                                    <div className="flex items-center gap-3">
+                                        {weather.current.conditionIcon && (
+                                            <img
+                                                src={weather.current.conditionIcon}
+                                                alt={weather.current.conditionText}
+                                                className="w-12 h-12 drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]"
+                                            />
+                                        )}
+                                        <div>
+                                            <p className="text-3xl font-bold">{Math.round(weather.current.tempC)}°C</p>
+                                            <p className="text-xs text-white/75">{weather.current.conditionText}</p>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2 text-[11px] text-white/80">
+                                        <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
+                                            <span>Feels</span>
+                                            <span className="font-semibold">{Math.round(weather.current.feelsLikeC)}°C</span>
+                                        </div>
+                                        <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
+                                            <span>Humidity</span>
+                                            <span className="font-semibold">{weather.current.humidity}%</span>
+                                        </div>
+                                        <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
+                                            <span>Wind</span>
+                                            <span className="font-semibold">{weather.current.windKph} km/h</span>
+                                        </div>
+                                        <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
+                                            <span>UV</span>
+                                            <span className="font-semibold">{weather.current.uv}</span>
+                                        </div>
+                                    </div>
+                                    {todayForecast && (
+                                        <div className="flex items-center justify-between rounded-xl bg-black/25 border border-white/10 px-3 py-2 text-[11px] text-white/85">
+                                            <span>High {Math.round(todayForecast.maxTempC)}° / Low {Math.round(todayForecast.minTempC)}°</span>
+                                            <span>Rain {todayForecast.chanceOfRain}%</span>
+                                        </div>
+                                    )}
+                                    {futureForecast.length > 0 && (
+                                        <div className="grid grid-cols-2 gap-2 text-[11px] text-white/75">
+                                            {futureForecast.map((day) => (
+                                                <div key={day.date} className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
+                                                    <span>{formatForecastDay(day.date)}</span>
+                                                    <span className="font-semibold">{Math.round(day.maxTempC)}°</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    <p className="text-[10px] text-white/60">
+                                        {weather.attribution} · Updated {weather.current.lastUpdated}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </motion.div>
                 </div>
 
                 {/* Title overlay at bottom of hero */}
@@ -573,6 +718,55 @@ export default function PoiDetailPage() {
                                 </motion.div>
                             );
                         })()}
+
+                        {/* Nearby Shopping */}
+                        {shoppingServices.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(5.6)}
+                            >
+                                <h2 className="text-xl font-bold font-display mb-5 flex items-center gap-2.5 text-base-content/90">
+                                    <div className="p-2 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl">
+                                        <ShoppingBag className="w-5 h-5 text-emerald-600" />
+                                    </div>
+                                    Nearby Shopping
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {shoppingServices.map((service, index) => (
+                                        <div
+                                            key={`${service.type}-${index}`}
+                                            className="flex items-start gap-4 p-4 bg-base-200/40 border border-base-300/40 rounded-2xl hover:bg-base-200/70 transition-colors"
+                                        >
+                                            <div className="p-2.5 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl shrink-0">
+                                                {SERVICE_ICON[service.type as NearbyServiceType]}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="font-bold text-sm truncate">{service.name}</p>
+                                                <p className="text-[11px] text-base-content/50 mt-0.5">{SERVICE_LABEL[service.type as NearbyServiceType]}</p>
+                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-base-content/60">
+                                                    {service.distance && (
+                                                        <span className="flex items-center gap-1">
+                                                            <MapPin className="w-3 h-3" /> {service.distance}
+                                                        </span>
+                                                    )}
+                                                    {service.lat && service.lng && (
+                                                        <a
+                                                            href={`https://www.google.com/maps/dir/?api=1&destination=${service.lat},${service.lng}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="flex items-center gap-1 text-accent font-bold hover:underline"
+                                                        >
+                                                            <Navigation className="w-3 h-3" /> Directions
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
 
                         {/* Hotels */}
                         {hotels.length > 0 && (

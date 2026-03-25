@@ -10,6 +10,8 @@ const OVERPASS_ENDPOINTS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
+const MAX_SUGGESTIONS = 10;
+
 interface OverpassElement {
   type: string;
   id: number;
@@ -118,6 +120,33 @@ function delay(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function normalizeName(value: string) {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function dedupeNearbyResults(items: NearbyResult[]) {
+  const seen = new Set<string>();
+  const result: NearbyResult[] = [];
+  for (const item of items) {
+    const lat = parseFloat(item.lat || '0');
+    const lng = parseFloat(item.lng || '0');
+    const key = [
+      normalizeName(item.name || ''),
+      item.type || '',
+      Math.round(lat * 10000),
+      Math.round(lng * 10000),
+    ].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
+function limitResults<T>(items: T[], max = MAX_SUGGESTIONS) {
+  return items.length > max ? items.slice(0, max) : items;
+}
+
 async function queryOverpass(query: string): Promise<OverpassElement[]> {
   let lastError: Error | null = null;
 
@@ -175,6 +204,27 @@ const SERVICE_TYPE_MAP: Record<string, string[]> = {
   fire_station: ['amenity=fire_station'],
 };
 
+const SHOPPING_TYPE_MAP: Record<string, string[]> = {
+  shopping_mall: ['shop=mall', 'shop=department_store', 'shop=supermarket'],
+  market: ['amenity=marketplace', 'shop=marketplace'],
+  souvenir: ['shop=souvenir', 'tourism=gift_shop'],
+  handicraft: ['shop=craft', 'shop=handicraft', 'craft'],
+  tea_spice_shop: ['shop=tea', 'shop=spices', 'shop=herbalist'],
+};
+
+function buildOverpassFilters(tags: string[], lat: number, lng: number, radiusMeters: number) {
+  return tags
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .map((tag) => {
+      if (!tag.includes('=')) {
+        return `node["${tag}"](around:${radiusMeters},${lat},${lng});`;
+      }
+      const [key, value] = tag.split('=');
+      return `node["${key}"="${value}"](around:${radiusMeters},${lat},${lng});`;
+    })
+    .join('\n');
+}
+
 /**
  * Fetch nearby essential services (police, hospital, pharmacy, ATM, fire station)
  * within a given radius (default 10km) of a coordinate.
@@ -185,14 +235,12 @@ export async function fetchNearbyServices(
   radiusMeters = 10000
 ): Promise<NearbyResult[]> {
   // Build a union query for all service amenity types
-  const amenityFilters = Object.entries(SERVICE_TYPE_MAP)
-    .flatMap(([, osmTags]) => osmTags)
-    .filter((v, i, a) => a.indexOf(v) === i) // dedupe
-    .map((tag) => {
-      const [key, value] = tag.split('=');
-      return `node["${key}"="${value}"](around:${radiusMeters},${lat},${lng});`;
-    })
-    .join('\n');
+  const amenityFilters = buildOverpassFilters(
+    Object.entries(SERVICE_TYPE_MAP).flatMap(([, osmTags]) => osmTags),
+    lat,
+    lng,
+    radiusMeters
+  );
 
   const query = `
     [out:json][timeout:25];
@@ -239,11 +287,80 @@ export async function fetchNearbyServices(
 
   // Limit to closest 3 per service type for manageable results
   const grouped: Record<string, NearbyResult[]> = {};
-  for (const item of sorted) {
+  for (const item of dedupeNearbyResults(sorted)) {
     if (!grouped[item.type]) grouped[item.type] = [];
     if (grouped[item.type].length < 3) grouped[item.type].push(item);
   }
-  return Object.values(grouped).flat();
+  return limitResults(Object.values(grouped).flat());
+}
+
+/**
+ * Fetch nearby shopping places within a given radius (default 10km).
+ */
+export async function fetchNearbyShopping(
+  lat: number,
+  lng: number,
+  radiusMeters = 10000
+): Promise<NearbyResult[]> {
+  const shoppingFilters = buildOverpassFilters(
+    Object.entries(SHOPPING_TYPE_MAP).flatMap(([, osmTags]) => osmTags),
+    lat,
+    lng,
+    radiusMeters
+  );
+
+  const query = `
+    [out:json][timeout:25];
+    (
+      ${shoppingFilters}
+    );
+    out body;
+  `;
+
+  const elements = await queryOverpass(query);
+
+  const sorted = elements
+    .filter((el) => el.tags?.name)
+    .map((el) => {
+      const elLat = el.lat || el.center?.lat || 0;
+      const elLng = el.lon || el.center?.lon || 0;
+      const dist = haversineDistance(lat, lng, elLat, elLng);
+      const tags = el.tags || {};
+
+      const shop = tags.shop || '';
+      const amenity = tags.amenity || '';
+      const tourism = tags.tourism || '';
+      const craft = tags.craft || '';
+
+      let shoppingType = 'shopping_mall';
+      if (amenity === 'marketplace' || shop === 'marketplace') shoppingType = 'market';
+      else if (shop === 'souvenir' || tourism === 'gift_shop') shoppingType = 'souvenir';
+      else if (shop === 'craft' || shop === 'handicraft' || craft) shoppingType = 'handicraft';
+      else if (shop === 'tea' || shop === 'spices' || shop === 'herbalist') shoppingType = 'tea_spice_shop';
+      else if (shop === 'mall' || shop === 'department_store' || shop === 'supermarket') shoppingType = 'shopping_mall';
+
+      return {
+        name: tags.name,
+        type: shoppingType,
+        lat: elLat.toString(),
+        lng: elLng.toString(),
+        phone: tags.phone || tags['contact:phone'] || '',
+        address: buildAddress(tags),
+        distance: dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`,
+      };
+    })
+    .sort((a, b) => {
+      const dA = parseFloat(a.distance);
+      const dB = parseFloat(b.distance);
+      return dA - dB;
+    });
+
+  const grouped: Record<string, NearbyResult[]> = {};
+  for (const item of dedupeNearbyResults(sorted)) {
+    if (!grouped[item.type]) grouped[item.type] = [];
+    if (grouped[item.type].length < 3) grouped[item.type].push(item);
+  }
+  return limitResults(Object.values(grouped).flat());
 }
 
 /**
@@ -289,7 +406,7 @@ export async function fetchNearbyHotels(
       };
     })
     .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance))
-    .slice(0, 8);
+    .slice(0, MAX_SUGGESTIONS);
 }
 
 /**
@@ -333,7 +450,7 @@ export async function fetchNearbyRestaurants(
       };
     })
     .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance))
-    .slice(0, 8);
+    .slice(0, MAX_SUGGESTIONS);
 }
 
 /**
@@ -393,7 +510,7 @@ export async function fetchNearbyStaysDining(
       };
     })
     .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance))
-    .slice(0, 16);
+    .slice(0, MAX_SUGGESTIONS);
 }
 
 /**
@@ -455,5 +572,5 @@ export async function fetchNearbyTransport(
     if (!grouped[item.type]) grouped[item.type] = [];
     if (grouped[item.type].length < 3) grouped[item.type].push(item);
   }
-  return Object.values(grouped).flat();
+  return limitResults(Object.values(grouped).flat());
 }
