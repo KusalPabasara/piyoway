@@ -137,6 +137,27 @@ body {
   background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent) !important;
 }
 
+/* Mobile explore page shell */
+.mobile-explore-shell {
+  background: hsl(var(--b2) / 0.35);
+}
+
+[data-theme='sltour-dark'] .mobile-explore-shell {
+  background:
+    radial-gradient(1100px 520px at 40% -220px, rgba(45, 212, 191, 0.08), transparent 60%),
+    radial-gradient(820px 420px at 100% 8%, rgba(56, 189, 248, 0.07), transparent 60%),
+    hsl(214 34% 10%);
+}
+
+[data-theme='sltour-dark'] .mobile-explore-header {
+  background: rgba(12, 22, 38, 0.84) !important;
+  border-bottom-color: rgba(120, 146, 175, 0.24) !important;
+}
+
+[data-theme='sltour-dark'] .mobile-explore-divider {
+  background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.28), transparent) !important;
+}
+
 [data-theme='sltour-dark'] .planner-footer-nav {
   background: rgba(10, 18, 30, 0.9);
   border-color: rgba(120, 146, 175, 0.32);

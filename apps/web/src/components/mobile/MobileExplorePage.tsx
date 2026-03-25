@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -12,6 +13,8 @@ import { usePois } from '../../hooks/usePois';
 import { REGIONS } from '../../data/regions';
 import { CATEGORIES } from '../../data/categories';
 import { MobileBottomNav } from './MobileBottomNav';
+import { ThemeToggle } from '../ThemeToggle';
+import { useAuth } from '../../context/AuthContext';
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
     Umbrella: Umbrella,
@@ -30,6 +33,7 @@ const fadeInUp = {
 export const MobileExplorePage = () => {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { user, loading } = useAuth();
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get('region') || null);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get('category') || null);
@@ -93,50 +97,81 @@ export const MobileExplorePage = () => {
     const toggleCategory = (id: string) => setSelectedCategory(selectedCategory === id ? null : id);
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans">
+        <div className="mobile-explore-shell min-h-screen bg-base-200/35 pb-28 font-sans">
             {/* ─── Frosted App Bar ─── */}
-            <div className="sticky top-0 z-40 bg-white/50 backdrop-blur-3xl">
+            <div className="mobile-explore-header sticky top-0 z-40 bg-base-100/80 backdrop-blur-3xl border-b border-base-300/40">
                 <div className="px-5 pt-4 pb-3">
                     <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md shadow-primary/20">
-                                <Compass className="w-5 h-5 text-white" strokeWidth={2.5} />
-                            </div>
-                            <div className="flex flex-col">
-                                <h1 className="text-lg font-black text-base-content font-display tracking-tight leading-none">Explore</h1>
-                                <p className="text-[10px] text-base-content/40 font-semibold mt-0.5">Discover Sri Lanka</p>
-                            </div>
-                        </div>
+                        <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] cursor-pointer flex-shrink-0">
+                            <Image
+                                src="/images/logo1.png"
+                                alt="Piyoway"
+                                fill
+                                className="navbar-logo-light object-contain object-left"
+                                priority
+                            />
+                            <Image
+                                src="/images/logo2.png"
+                                alt="Piyoway"
+                                fill
+                                className="navbar-logo-dark object-contain object-left"
+                                priority
+                            />
+                        </Link>
                         <div className="flex items-center gap-2.5">
+                            <ThemeToggle />
+                            {!loading && user ? (
+                                <Link
+                                    href="/profile"
+                                    className="flex items-center gap-2 rounded-2xl bg-base-100/85 backdrop-blur border border-base-300/70 px-2.5 py-2 shadow-sm"
+                                >
+                                    <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
+                                        {user.email.charAt(0).toUpperCase()}
+                                    </span>
+                                    <span className="text-xs font-bold text-base-content/80 max-w-[72px] truncate">
+                                        {user.email.split('@')[0]}
+                                    </span>
+                                </Link>
+                            ) : !loading ? (
+                                <Link
+                                    href="/register"
+                                    className="flex items-center gap-1.5 rounded-2xl bg-primary text-white px-3 py-2 text-xs font-bold shadow-sm shadow-primary/25"
+                                >
+                                    Sign Up
+                                </Link>
+                            ) : null}
                             {hasFilters && (
                                 <button onClick={clearFilters} className="text-[10px] text-error font-bold px-3 py-1.5 rounded-xl bg-error/5">
                                     Clear
                                 </button>
                             )}
-                            <button
-                                onClick={() => setShowFilters(!showFilters)}
-                                className={`w-10 h-10 rounded-2xl flex items-center justify-center border transition-colors ${showFilters ? 'bg-primary text-white border-primary shadow-md shadow-primary/20' : 'bg-white/80 backdrop-blur text-base-content/60 border-white/60 shadow-sm'}`}
-                            >
-                                <SlidersHorizontal className="w-[18px] h-[18px]" />
-                            </button>
                         </div>
                     </div>
 
                     {/* Search */}
-                    <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="Search destinations, attractions..."
-                            className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-white/60 bg-white/80 backdrop-blur text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 w-4 h-4" />
-                        {searchQuery && (
-                            <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40">
-                                <X className="w-4 h-4" />
-                            </button>
-                        )}
+                    <div className="flex items-center gap-2.5">
+                        <div className="relative flex-1">
+                            <input
+                                type="text"
+                                placeholder="Search destinations, attractions..."
+                                className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-base-300/70 bg-base-100/85 backdrop-blur text-sm text-base-content focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 w-4 h-4" />
+                            {searchQuery && (
+                                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40">
+                                    <X className="w-4 h-4" />
+                                </button>
+                            )}
+                        </div>
+                        <button
+                            onClick={() => setShowFilters(!showFilters)}
+                            className={`w-10 h-10 rounded-2xl flex items-center justify-center border transition-colors ${showFilters ? 'bg-primary text-white border-primary shadow-md shadow-primary/20' : 'bg-base-100/85 backdrop-blur text-base-content/70 border-base-300/70 shadow-sm'}`}
+                            aria-label="Toggle filters"
+                        >
+                            <SlidersHorizontal className="w-[18px] h-[18px]" />
+                        </button>
                     </div>
 
                 {/* Expandable Filters */}
@@ -160,7 +195,7 @@ export const MobileExplorePage = () => {
                                                 onClick={() => toggleRegion(r.id)}
                                                 className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedRegion === r.id
                                                     ? 'bg-primary text-white border-primary shadow-md shadow-primary/20'
-                                                    : 'bg-white text-base-content/60 border-base-200/50'
+                                                    : 'bg-base-100 text-base-content/75 border-base-300/60'
                                                     }`}
                                             >
                                                 {r.name}
@@ -180,7 +215,7 @@ export const MobileExplorePage = () => {
                                                     onClick={() => toggleCategory(c.id)}
                                                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all flex items-center gap-1.5 ${selectedCategory === c.id
                                                         ? 'bg-secondary text-white border-secondary shadow-md shadow-secondary/20'
-                                                        : 'bg-white text-base-content/60 border-base-200/50'
+                                                        : 'bg-base-100 text-base-content/75 border-base-300/60'
                                                         }`}
                                                 >
                                                     <IconComp className="w-3.5 h-3.5" />
@@ -195,20 +230,20 @@ export const MobileExplorePage = () => {
                     )}
                 </AnimatePresence>
                 </div>
-                <div className="h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.06] to-transparent" />
+                <div className="mobile-explore-divider h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.1] to-transparent" />
             </div>
 
             <main className="px-5 py-5">
                 {/* Region Quick Scroll (always visible) */}
                 {!showFilters && (
-                    <div className="flex overflow-x-auto snap-x gap-2 pb-4 -mx-5 px-5 scrollbar-hide">
+                    <div className="flex overflow-x-auto snap-x gap-2 pb-4 pr-1 scrollbar-hide">
                         {REGIONS.map(r => (
                             <button
                                 key={r.id}
                                 onClick={() => toggleRegion(r.id)}
                                 className={`snap-start shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all ${selectedRegion === r.id
                                     ? 'bg-primary text-white border-primary shadow-md shadow-primary/20'
-                                    : 'bg-white text-base-content/60 border-base-200/50'
+                                    : 'bg-base-100 text-base-content/75 border-base-300/60'
                                     }`}
                             >
                                 {r.name}
@@ -253,7 +288,7 @@ export const MobileExplorePage = () => {
                             >
                                 <Link
                                     href={`/explore/${item.id}`}
-                                    className="flex bg-white rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden h-[150px] border border-white p-2 active:scale-[0.97] transition-transform"
+                                    className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[150px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
                                 >
                                     <div className="w-[130px] shrink-0 relative rounded-2xl overflow-hidden">
                                         <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />

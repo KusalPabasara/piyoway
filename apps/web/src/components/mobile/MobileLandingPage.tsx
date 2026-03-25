@@ -16,6 +16,7 @@ import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
 import { ThemeToggle } from '../ThemeToggle';
+import { useAuth } from '../../context/AuthContext';
 
 const STAT_ICONS: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-5 h-5" />,
@@ -53,6 +54,8 @@ const fadeInUp = {
 };
 
 export const MobileLandingPage = () => {
+    const { user, loading } = useAuth();
+
     return (
         <div className="mobile-landing-shell min-h-screen bg-base-200/35 pb-28 font-sans">
             {/* ─── Frosted App Bar ─── */}
@@ -79,9 +82,26 @@ export const MobileLandingPage = () => {
                             <Search className="w-[18px] h-[18px]" />
                         </button>
                         <ThemeToggle />
-                        <Link href="/profile" className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10 shadow-sm">
-                            <span className="text-primary text-sm font-black font-display">G</span>
-                        </Link>
+                        {!loading && user ? (
+                            <Link
+                                href="/profile"
+                                className="flex items-center gap-2 rounded-2xl bg-base-100/85 backdrop-blur border border-base-300/70 px-2.5 py-2 shadow-sm"
+                            >
+                                <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
+                                    {user.email.charAt(0).toUpperCase()}
+                                </span>
+                                <span className="text-xs font-bold text-base-content/80 max-w-[72px] truncate">
+                                    {user.email.split('@')[0]}
+                                </span>
+                            </Link>
+                        ) : !loading ? (
+                            <Link
+                                href="/register"
+                                className="flex items-center gap-1.5 rounded-2xl bg-primary text-white px-3 py-2 text-xs font-bold shadow-sm shadow-primary/25"
+                            >
+                                Sign Up
+                            </Link>
+                        ) : null}
                     </div>
                 </div>
                 <div className="mobile-landing-divider h-[1px] bg-gradient-to-r from-transparent via-base-content/[0.1] to-transparent" />
