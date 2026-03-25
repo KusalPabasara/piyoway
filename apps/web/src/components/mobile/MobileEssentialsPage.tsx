@@ -87,22 +87,26 @@ function CountryDropdown({ value, onChange }: { value: string; onChange: (v: str
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full rounded-2xl border border-base-content/15 bg-base-100/90 py-3.5 pl-12 pr-12 text-left text-base font-medium text-base-content transition-all hover:bg-base-100"
+        className="relative w-full rounded-2xl border border-base-content/15 bg-base-100/90 py-3.5 pl-12 pr-4 text-left text-base font-medium text-base-content transition-all hover:bg-base-100"
       >
         <MapPin className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" />
-        {value ? (
-          <>
-            <span>{value}</span>
-            <img
-              src={getFlagUrl(value)}
-              alt={`${value} flag`}
-              className="ml-auto h-5 w-7 border border-base-content/10 object-cover"
-            />
-          </>
-        ) : (
-          <span className="text-base-content/50">Select home country...</span>
-        )}
-        <ChevronDown className={`absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-base-content/50 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <span className="flex items-center justify-between gap-2 pl-1">
+          {value ? (
+            <span className="truncate">{value}</span>
+          ) : (
+            <span className="truncate text-base-content/50">Select home country...</span>
+          )}
+          <span className="flex items-center gap-2">
+            {value ? (
+              <img
+                src={getFlagUrl(value)}
+                alt={`${value} flag`}
+                className="h-5 w-7 border border-base-content/10 object-cover"
+              />
+            ) : null}
+            <ChevronDown className={`h-5 w-5 shrink-0 text-base-content/50 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </span>
+        </span>
       </button>
 
       <AnimatePresence>
