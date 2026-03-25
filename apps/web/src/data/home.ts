@@ -217,6 +217,7 @@ export const LOCALS = [
         location: 'Koggala',
         quote: 'The ocean gives what it wants. Patience is the only net you need.',
         image: '/images/home/Fisherman.webp',
+        link: '/discover/stilt-fishing',
     },
     {
         id: 'l2',
@@ -225,6 +226,7 @@ export const LOCALS = [
         location: 'Nuwara Eliya',
         quote: 'Every two leaves and a bud has a story. This is the heart of our hills.',
         image: '/images/home/Tea_picker.webp',
+        link: '/discover/ceylon-tea',
     },
     {
         id: 'l3',
@@ -233,5 +235,6 @@ export const LOCALS = [
         location: 'Kandy',
         quote: 'To guard the tooth relic is to guard the soul of our nation.',
         image: '/images/home/Temple_guardian.webp', // Generic temple/monk vibe
+        link: '/explore?region=hills',
     },
 ];

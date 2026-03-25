@@ -20,7 +20,8 @@
 import { DiscoverItem } from './types';
 
 // Extend DiscoverItem to include POI-specific fields
-interface PoiItem extends DiscoverItem {
+interface PoiItem extends Omit<DiscoverItem, 'category'> {
+    category: string;
     hotels?: { name: string; price: string; rating: number; image: string; }[];
     restaurants?: { name: string; cuisine: string; rating: number; }[];
     whatToCarry?: string[];

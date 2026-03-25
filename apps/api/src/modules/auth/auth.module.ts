@@ -5,6 +5,8 @@ import { PrismaModule } from "../../prisma/prisma.module";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./strategies/jwt.strategy";
+import { GoogleStrategy } from "./strategies/google.strategy";
+import { FacebookStrategy } from "./strategies/facebook.strategy";
 
 @Module({
   imports: [
@@ -15,7 +17,7 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
     })
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, GoogleStrategy, FacebookStrategy],
   exports: [AuthService]
 })
-export class AuthModule {}
+export class AuthModule { }

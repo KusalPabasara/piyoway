@@ -55,26 +55,29 @@ export const Header = () => {
 
                     {/* Desktop Nav */}
                     <div className="hidden md:flex items-center gap-6">
-                        {navItems.map((item) => (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className={`text-sm font-bold transition-colors relative py-1 group ${pathname === item.href
-                                    ? isTransparent ? 'text-white' : 'text-primary'
-                                    : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
-                                    }`}
-                            >
-                                {item.name}
-                                {pathname === item.href ? (
-                                    <motion.div
-                                        layoutId="nav-underline"
-                                        className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
-                                    />
-                                ) : (
-                                    <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
-                                )}
-                            </Link>
-                        ))}
+                        {navItems.map((item) => {
+                            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                            return (
+                                <Link
+                                    key={item.name}
+                                    href={item.href}
+                                    className={`text-sm font-bold transition-colors relative py-1 group ${isActive
+                                        ? isTransparent ? 'text-white' : 'text-primary'
+                                        : isTransparent ? 'text-white/70 hover:text-white' : 'text-neutral/60 hover:text-primary'
+                                        }`}
+                                >
+                                    {item.name}
+                                    {isActive ? (
+                                        <motion.div
+                                            layoutId="nav-underline"
+                                            className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? 'bg-secondary' : 'bg-primary'}`}
+                                        />
+                                    ) : (
+                                        <span className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left ${isTransparent ? 'bg-secondary/70' : 'bg-primary/40'}`} />
+                                    )}
+                                </Link>
+                            );
+                        })}
 
                         {isAdminRole(user?.role) && (
                             <Link
@@ -177,6 +180,22 @@ export const Header = () => {
                                     Dashboard
                                 </Link>
                             )}
+                            {navItems.map((item) => {
+                                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                                return (
+                                    <Link
+                                        key={item.name}
+                                        href={item.href}
+                                        onClick={() => setIsOpen(false)}
+                                        className={`block w-full text-left px-3 py-4 text-base font-medium rounded-xl transition-colors ${isActive
+                                            ? 'text-primary bg-primary/5'
+                                            : 'text-base-content/70 hover:text-primary hover:bg-base-200'
+                                            }`}
+                                    >
+                                        {item.name}
+                                    </Link>
+                                );
+                            })}
                             <div className="pt-4 border-t border-base-200 mt-4">
                                 {user ? (
                                     <>

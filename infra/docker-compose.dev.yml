@@ -18,6 +18,8 @@ services:
       dockerfile: Dockerfile
     container_name: piyoway-api
     restart: unless-stopped
+    env_file:
+      - ../apps/api/.env.local
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/piyoway_db?schema=public
       PORT: 4000
@@ -32,6 +34,8 @@ services:
       dockerfile: Dockerfile
     container_name: piyoway-web
     restart: unless-stopped
+    env_file:
+      - ../apps/web/.env.local
     depends_on:
       - api
     ports:

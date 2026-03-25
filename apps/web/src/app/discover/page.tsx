@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
+import { DISCOVER_CONTENT, DiscoverItem } from '../../data';
+import { getAdminDiscoverContent, getDiscoverContent } from '../../lib/api/discover';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckSquare, MapPin, Star, Clock, Flame, Calendar } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DiscoverCategory, DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 
@@ -25,13 +27,41 @@ const CATEGORY_MAP: Record<string, Uppercase<DiscoverCategory>> = {
 };
 
 export default function DiscoverPage() {
+    const { user, loading: authLoading } = useAuth();
     const [activeTab, setActiveTab] = useState('all');
     const [currentHero, setCurrentHero] = useState(0);
     const [items, setItems] = useState<DiscoverContentItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    // Initial tab from URL hash or query (basic implementation)
+    // Fetch discover content from API
+    const fetchContent = useCallback(async () => {
+        if (authLoading) return;
+        setLoading(true);
+        setError(null);
+        try {
+            const data = isAdmin
+                ? await getAdminDiscoverContent(activeTab)
+                : await getDiscoverContent(activeTab);
+            setDiscoverContent(data);
+        } catch (err) {
+            console.error('[Discover Page] Failed to fetch from API, using mock data', err);
+            setError('Using offline data');
+            const filteredMockData = activeTab === 'all'
+                ? DISCOVER_CONTENT
+                : DISCOVER_CONTENT.filter(item => item.category === activeTab);
+            setDiscoverContent(filteredMockData as DiscoverItem[]);
+        } finally {
+            setLoading(false);
+        }
+    }, [activeTab, authLoading, isAdmin]);
+
+    useEffect(() => {
+        if (authLoading) return;
+        fetchContent();
+    }, [authLoading, fetchContent]);
+
+    // Initial tab from URL hash
     useEffect(() => {
         const handleHashChange = () => {
             const hash = window.location.hash.replace('#', '');
@@ -41,12 +71,12 @@ export default function DiscoverPage() {
             if (hash === 'events') setActiveTab('event');
         };
 
-        handleHashChange(); // Run on mount
+        handleHashChange();
         window.addEventListener('hashchange', handleHashChange);
         return () => window.removeEventListener('hashchange', handleHashChange);
-
     }, []);
 
+    // Hero image carousel
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentHero((prev) => (prev + 1) % HERO_IMAGES.length);
@@ -79,18 +109,20 @@ export default function DiscoverPage() {
     }, [activeTab]);
 
     return (
-        <div className="min-h-screen bg-base-100 font-sans text-base-content bg-gradient-to-b from-base-100 to-base-200/50">
+        <div className="min-h-screen bg-base-100 font-sans text-base-content">
             <Header />
 
-            {/* HERO SECTION */}
-            <section className="relative h-[35vh] md:h-[50vh] min-h-[260px] md:min-h-[400px] flex items-center justify-center overflow-hidden">
-                <AnimatePresence>
+            {/* ═══════════════════════════════════════════════ */}
+            {/* HERO SECTION                                    */}
+            {/* ═══════════════════════════════════════════════ */}
+            <section className="relative h-[50vh] md:h-[65vh] min-h-[320px] md:min-h-[450px] flex items-end overflow-hidden">
+                <AnimatePresence mode="wait">
                     <motion.div
                         key={currentHero}
-                        initial={{ opacity: 0, scale: 1.05 }}
+                        initial={{ opacity: 0, scale: 1.08 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 1.5, ease: "easeInOut" }}
+                        transition={{ duration: 1.2, ease: "easeOut" }}
                         className="absolute inset-0"
                     >
                         <ImageWithFallback
@@ -100,29 +132,74 @@ export default function DiscoverPage() {
                         />
                     </motion.div>
                 </AnimatePresence>
-                <div className="absolute inset-0 bg-black/40 z-0" />
 
-                <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto mt-10">
-                    <h1 className="text-3xl md:text-6xl font-bold font-display mb-3 md:mb-4 animate-fade-in-up">
-                        Explore Deeper
-                    </h1>
-                    <p className="text-sm md:text-lg text-white/80 max-w-2xl mx-auto">
-                        Uncover the stories, flavors, and secrets of our island paradise.
-                    </p>
+                {/* Gradient overlays */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 z-0" />
+                <div
+                    className="absolute bottom-0 left-0 right-0 h-[40%] backdrop-blur-[2px] z-0"
+                    style={{
+                        maskImage: "linear-gradient(to top, black 30%, transparent 100%)",
+                        WebkitMaskImage: "linear-gradient(to top, black 30%, transparent 100%)",
+                    }}
+                />
+
+                {/* Hero content */}
+                <div className="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-8 pb-8 md:pb-12">
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6 }}
+                    >
+                        <span className="inline-block px-4 py-1.5 bg-white/15 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-widest rounded-full border border-white/20 mb-4">
+                            Discover Sri Lanka
+                        </span>
+                        <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold font-display text-white mb-3 drop-shadow-xl leading-tight max-w-3xl">
+                            Explore Deeper
+                        </h1>
+                        <p className="text-sm md:text-lg text-white/75 max-w-xl leading-relaxed">
+                            Uncover the stories, flavors, and secrets of our island paradise.
+                        </p>
+                    </motion.div>
+
+                    {/* Carousel indicators */}
+                    <div className="flex items-center gap-2 mt-6">
+                        {HERO_IMAGES.map((_, i) => (
+                            <button
+                                key={i}
+                                onClick={() => setCurrentHero(i)}
+                                className={`h-1 rounded-full transition-all duration-500 ${i === currentHero ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'}`}
+                            />
+                        ))}
+                    </div>
                 </div>
+
+                {/* Admin Toolbar */}
+                {isAdmin && (
+                    <div className="absolute top-24 right-4 z-20">
+                        <AdminDiscoverToolbar
+                            onRefresh={fetchContent}
+                            selectedIds={selectedIds}
+                            onToggleSelect={handleToggleSelect}
+                            isSelectMode={isSelectMode}
+                            onClearSelection={handleClearSelection}
+                        />
+                    </div>
+                )}
             </section>
 
-            {/* MAIN CONTENT WITH TABS */}
+            {/* ═══════════════════════════════════════════════ */}
+            {/* MAIN CONTENT WITH TABS                          */}
+            {/* ═══════════════════════════════════════════════ */}
             <DiscoverLayout activeTab={activeTab} onTabChange={setActiveTab}>
-                {/* Category Description */}
+                {/* Category Header */}
                 <div className="mb-8 text-center max-w-2xl mx-auto">
-                    <p className="text-lg text-base-content/70">
-                        {activeTab === 'all' && "Discover the island's hidden gems, from ancient cities to pristine beaches."}
-                        {activeTab === 'experience' && "Unforgettable adventures and journeys that define Sri Lanka."}
-                        {activeTab === 'culture' && "Immerse yourself in thousands of years of history and tradition."}
-                        {activeTab === 'cuisine' && "A culinary journey through spices, flavors, and island delicacies."}
-                        {activeTab === 'event' && "Celebrate with us at vibrant festivals and cultural gatherings."}
+                    <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{catInfo.title}</h2>
+                    <p className="text-base text-base-content/60 leading-relaxed">
+                        {catInfo.desc}
                     </p>
+                    {error && (
+                        <p className="text-xs text-warning mt-2">{error}</p>
+                    )}
                 </div>
 
                 {error && (
@@ -171,10 +248,6 @@ export default function DiscoverPage() {
                                             </span>
                                         ))}
                                     </div>
-                                    <span className="flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                        View
-                                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                                    </span>
                                 </div>
                             </div>
                         </Link>

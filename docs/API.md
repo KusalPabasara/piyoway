@@ -22,6 +22,34 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/tips?page=&limit=`
 - `GET /api/v1/regions/:slug/foods?page=&limit=`
 - `GET /api/v1/regions/:slug/events?page=&limit=`
+- `GET /api/v1/weather?lat=&lng=&days=`
+- `GET /api/v1/discover?category=`
+- [x] `GET /api/v1/discover/:id`
+- [x] `GET /api/v1/essentials` (AI country-specific)
+- [x] `GET /api/v1/essentials/emergency` (Fixed DB)
+- [x] `GET /api/v1/essentials/locations` (Fixed DB)
+- [x] `GET /api/v1/essentials/phrases` (Fixed DB)
+
+### Discover Admin
+- `GET /api/v1/discover/admin?category=`
+- `GET /api/v1/discover/admin/:id`
+- `POST /api/v1/discover`
+- `PATCH /api/v1/discover/:id`
+- `DELETE /api/v1/discover/:id`
+
+### Essentials Admin
+- `GET /api/v1/admin/essentials/emergency`
+- `POST /api/v1/admin/essentials/emergency`
+- `PATCH /api/v1/admin/essentials/emergency/:id`
+- `DELETE /api/v1/admin/essentials/emergency/:id`
+- `GET /api/v1/admin/essentials/locations`
+- `POST /api/v1/admin/essentials/locations`
+- `PATCH /api/v1/admin/essentials/locations/:id`
+- `DELETE /api/v1/admin/essentials/locations/:id`
+- `GET /api/v1/admin/essentials/phrases`
+- `POST /api/v1/admin/essentials/phrases`
+- `PATCH /api/v1/admin/essentials/phrases/:id`
+- `DELETE /api/v1/admin/essentials/phrases/:id`
 
 ### Discover Content
 - `GET /api/v1/discover?page=&limit=&category=&highlighted=&q=`
@@ -266,3 +294,8 @@ Notes:
 - Global response wrapper is enforced.
 - DTO validation is enforced on all endpoints.
 - Baseline global rate limiting is enabled.
+- Discover content now stores category-specific repeated records in typed child tables:
+  - `DiscoverRecommendation`
+  - `DiscoverNearbyPlace`
+- Local development should use `DATABASE_URL` and `DIRECT_URL` against the local PostgreSQL container.
+- Supabase deployment should keep `DATABASE_URL` on the pooled connection and `DIRECT_URL` on the direct connection, then run `npx prisma migrate deploy` during deployment.

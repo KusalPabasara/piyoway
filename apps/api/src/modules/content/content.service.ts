@@ -89,19 +89,24 @@ export class ContentService {
     };
   }
 
-  async listAllPois(query?: { category?: string; highlighted?: boolean; page?: number; limit?: number }) {
+  async listAllPois(query?: { category?: string; highlighted?: boolean; district?: string; page?: number; limit?: number }) {
     const page = query?.page ?? 1;
     const limit = Math.min(query?.limit ?? 50, 100);
     const skip = (page - 1) * limit;
 
     const where: Prisma.POIWhereInput = {
       status: PublishStatus.PUBLISHED,
+      // Exclude discover content items — they belong to the Discover page, not Explore
+      discoverCategory: null,
     };
     if (query?.category) {
       where.category = { slug: query.category };
     }
     if (query?.highlighted) {
       where.highlighted = true;
+    }
+    if (query?.district) {
+      where.district = { contains: query.district, mode: 'insensitive' };
     }
 
     const [items, total] = await this.prisma.$transaction([
@@ -180,6 +185,7 @@ export class ContentService {
         challenges: true,
         region: { select: { id: true, slug: true, name: true } },
         category: { select: { slug: true, name: true } },
+        tags: { include: { tag: { select: { slug: true, name: true } } } },
         nearbyServices: {
           orderBy: { type: "asc" },
           select: {

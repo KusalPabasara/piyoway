@@ -31,7 +31,11 @@ export function AdminPoiActions({ poiId, poiTitle, onRefresh, variant = 'card' }
         </button>
       ) : (
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsModalOpen(true);
+          }}
           className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200"
           title={`Edit ${poiTitle}`}
         >

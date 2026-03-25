@@ -7,7 +7,7 @@ import PROVINCES from '../../data/geo/provinces.json';
 import DISTRICTS from '../../data/geo/districts.json';
 import { DISTRICTS_BY_PROVINCE } from '../../data/geo/provinceDistricts';
 import L from 'leaflet';
-import { DiscoverItem } from '../../data/types';
+import { PoiItem } from '../../services/content.service';
 import Link from 'next/link';
 import { Maximize2, Minimize2, Landmark, TreePine, Sparkles, Utensils, PartyPopper, MapPin } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -53,7 +53,7 @@ const categoryIcons: Record<string, L.DivIcon> = {
     event: createCategoryIcon(<PartyPopper size={18} strokeWidth={2.5} />, '#EC4899'),
 };
 
-const defaultIcon = createCategoryIcon(<MapPin size={18} strokeWidth={2.5} />, '#3B82F6');
+const defaultIcon = createCategoryIcon(<MapPin size={18} strokeWidth={2.5} />, '#10B981');
 
 // Map region filter ID to province name
 const REGION_TO_PROVINCE: Record<string, string> = {
@@ -69,8 +69,8 @@ interface MapProps {
     selectedProvince: string | null;
     selectedRegion?: string | null;
     onProvinceSelect: (provinceName: string | null) => void;
-    pois?: DiscoverItem[];
-    onAddToTrip?: (poi: DiscoverItem) => void;
+    pois?: PoiItem[];
+    onAddToTrip?: (poi: PoiItem) => void;
     onDistrictSelect?: (districtName: string | null) => void;
 }
 
@@ -107,11 +107,10 @@ function MapRefCapture({ mapRef }: { mapRef: React.MutableRefObject<L.Map | null
 
 
 
-const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], onAddToTrip, onDistrictSelect }: MapProps) => {
+const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], onAddToTrip, onDistrictSelect, selectedDistrict }: MapProps & { selectedDistrict?: string | null }) => {
     const mapRef = useRef<L.Map | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
-
 
     // Sync region filter → province on map (zoom in on select, zoom out on deselect)
     useEffect(() => {
@@ -121,11 +120,9 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
                 onProvinceSelect(provinceName);
             }
         } else {
-            // Region deselected → reset province to show full Sri Lanka
-            onProvinceSelect(null);
+             onProvinceSelect(null);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedRegion]);
+    }, [selectedRegion, onProvinceSelect]);
 
     // Handle fullscreen change (e.g. user presses Escape)
     useEffect(() => {
@@ -156,130 +153,102 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
     let center: [number, number] = [7.8731, 80.7718];
     let zoom = 8;
 
+    // Adjust zoom based on selection if needed
     if (selectedProvince && PROVINCE_CENTERS[selectedProvince]) {
         const p = PROVINCE_CENTERS[selectedProvince];
         center = [p.lat, p.lng];
         zoom = p.zoom;
     }
 
-    const provinceStyle = (feature: any) => {
-        const isSelected = selectedProvince === feature.properties.shapeName;
-        const isOthersDimmed = selectedProvince && !isSelected;
-
+    const districtStyle = (feature: any) => {
+        const districtName = feature.properties.shapeName;
+        // Check if this district is selected OR if it belongs to selected province (if we keep that notion)
+        const isSelected = selectedDistrict === districtName;
+        // const belongToSelectedProvince = selectedProvince && DISTRICTS_BY_PROVINCE[selectedProvince]?.includes(districtName);
+        
         return {
-            fillColor: isSelected ? '#10b981' : isOthersDimmed ? '#9ca3af' : '#3b82f6',
+            fillColor: isSelected ? '#10b981' : '#059669',
             weight: isSelected ? 2 : 1,
             opacity: 1,
             color: 'white',
             dashArray: '3',
-            fillOpacity: isSelected ? 0.4 : isOthersDimmed ? 0.3 : 0.2
+            fillOpacity: isSelected ? 0.4 : 0.2
         };
-    };
-
-    const districtStyle = () => ({
-        fillColor: '#10b981',
-        weight: 2,
-        opacity: 1,
-        color: 'white',
-        dashArray: '3',
-        fillOpacity: 0.4
-    });
-
-    const onEachProvince = (feature: any, layer: L.Layer) => {
-        const provinceName = feature.properties.shapeName;
-
-        layer.on({
-            mouseover: (e) => {
-                const target = e.target;
-                if (selectedProvince !== provinceName) {
-                    target.setStyle({
-                        weight: 3,
-                        color: '#666',
-                        fillOpacity: 0.5
-                    });
-                    target.bringToFront();
-                }
-            },
-            mouseout: (e) => {
-                const target = e.target;
-                const isSelected = selectedProvince === provinceName;
-                const isOthersDimmed = selectedProvince && !isSelected;
-
-                (target as L.Path).setStyle({
-                    weight: isSelected ? 2 : 1,
-                    color: 'white',
-                    fillOpacity: isSelected ? 0.4 : isOthersDimmed ? 0.3 : 0.2,
-                    fillColor: isSelected ? '#10b981' : isOthersDimmed ? '#9ca3af' : '#3b82f6'
-                });
-            },
-            click: () => {
-                onProvinceSelect(provinceName);
-            }
-        });
-        layer.bindTooltip(provinceName.replace(' Province', ''), { sticky: true, direction: 'center', className: 'province-tooltip' });
     };
 
     const onEachDistrict = (feature: any, layer: L.Layer) => {
         const districtName = feature.properties.shapeName;
         layer.on({
             mouseover: (e) => {
-                e.target.setStyle({ weight: 3, color: '#333', fillOpacity: 0.7 });
+                const target = e.target;
+                if (selectedDistrict !== districtName) {
+                    target.setStyle({ weight: 3, color: '#666', fillOpacity: 0.5 });
+                    target.bringToFront();
+                }
             },
             mouseout: (e) => {
-                (e.target as L.Path).setStyle({ weight: 2, color: 'white', fillOpacity: 0.4 });
+                const target = e.target;
+                const isSelected = selectedDistrict === districtName;
+                target.setStyle({ 
+                    weight: isSelected ? 2 : 1, 
+                    color: 'white', 
+                    fillOpacity: isSelected ? 0.4 : 0.2,
+                    fillColor: isSelected ? '#10b981' : '#059669'
+                });
             },
             click: (e) => {
                 L.DomEvent.stopPropagation(e.originalEvent);
-                if (onDistrictSelect) onDistrictSelect(districtName);
+                if (onDistrictSelect) {
+                    // Toggle selection logic
+                    onDistrictSelect(selectedDistrict === districtName ? null : districtName);
+                }
             }
         });
         layer.bindTooltip(districtName, { sticky: true, direction: 'center' });
     };
 
-    const geoJsonData = selectedProvince
-        ? {
-            type: "FeatureCollection",
-            features: (DISTRICTS as any).features.filter((f: any) =>
-                DISTRICTS_BY_PROVINCE[selectedProvince]?.includes(f.properties.shapeName)
-            )
-        }
-        : PROVINCES;
+    // ALWAYS use districts now
+    const geoJsonData = DISTRICTS;
 
     const getPoiIcon = (category: string) => categoryIcons[category] || defaultIcon;
 
     return (
         <div ref={containerRef} className={`relative w-full h-full ${isFullscreen ? 'bg-base-100' : ''}`}>
-            {/* Controls overlay */}
-            <div className="absolute top-3 right-3 z-[1000] flex flex-col gap-2">
-                {selectedProvince && (
+            {/* Controls overlay & Legend */}
+            <div className="absolute top-3 right-3 z-[1000] flex flex-col items-end gap-2">
+                <div className="flex gap-2">
+                    {selectedDistrict && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (onDistrictSelect) onDistrictSelect(null);
+                            }}
+                            className="px-3 py-2 bg-white/90 backdrop-blur-sm text-slate-800 text-xs font-medium rounded-lg shadow-lg hover:bg-white transition-all flex items-center gap-1.5"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12" /><path d="M3 3v9h9" /></svg>
+                            Reset
+                        </button>
+                    )}
                     <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onProvinceSelect(null);
-                        }}
-                        className="px-3 py-2 bg-white/90 backdrop-blur-sm text-slate-800 text-xs font-medium rounded-lg shadow-lg hover:bg-white transition-all flex items-center gap-1.5"
+                        onClick={toggleFullscreen}
+                        className="p-2 bg-white/90 backdrop-blur-sm text-slate-800 rounded-lg shadow-lg hover:bg-white transition-all"
+                        title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12" /><path d="M3 3v9h9" /></svg>
-                        Reset
+                        {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                     </button>
-                )}
-                <button
-                    onClick={toggleFullscreen}
-                    className="p-2 bg-white/90 backdrop-blur-sm text-slate-800 rounded-lg shadow-lg hover:bg-white transition-all"
-                    title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-                >
-                    {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-                </button>
-            </div>
+                </div>
 
-            {/* Map Legend */}
-            <div className="absolute bottom-3 left-3 z-[1000] bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-lg text-xs">
-                <div className="font-semibold mb-1.5 text-slate-700">Legend</div>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-                    <span className="flex items-center gap-1.5 text-slate-700"><Landmark size={14} className="text-[#8B5CF6]" /> Heritage</span>
-                    <span className="flex items-center gap-1.5 text-slate-700"><TreePine size={14} className="text-[#10B981]" /> Nature</span>
-                    <span className="flex items-center gap-1.5 text-slate-700"><Sparkles size={14} className="text-[#F59E0B]" /> Experience</span>
-                    <span className="flex items-center gap-1.5 text-slate-700"><Utensils size={14} className="text-[#EF4444]" /> Food</span>
+                {/* Map Legend - Static */}
+                <div className="bg-white/95 backdrop-blur-md px-3 py-2.5 rounded-xl shadow-xl text-xs border border-slate-100 min-w-[140px]">
+                    <div className="mb-2 pb-1.5 border-b border-slate-100">
+                        <span className="font-bold text-slate-800">Map Legend</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-y-1.5">
+                        <span className="flex items-center gap-2 text-slate-600 font-medium"><Landmark size={14} className="text-[#8B5CF6] fill-[#8B5CF6]/10" /> Heritage</span>
+                        <span className="flex items-center gap-2 text-slate-600 font-medium"><TreePine size={14} className="text-[#10B981] fill-[#10B981]/10" /> Nature</span>
+                        <span className="flex items-center gap-2 text-slate-600 font-medium"><Sparkles size={14} className="text-[#F59E0B] fill-[#F59E0B]/10" /> Experience</span>
+                        <span className="flex items-center gap-2 text-slate-600 font-medium"><Utensils size={14} className="text-[#EF4444] fill-[#EF4444]/10" /> Food</span>
+                    </div>
                 </div>
             </div>
 
@@ -307,10 +276,10 @@ const Map = ({ selectedProvince, selectedRegion, onProvinceSelect, pois = [], on
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                 />
                 <GeoJSON
-                    key={selectedProvince || 'all-provinces'}
+                    key={selectedDistrict || 'all-districts'}
                     data={geoJsonData as any}
-                    style={selectedProvince ? districtStyle : provinceStyle}
-                    onEachFeature={selectedProvince ? onEachDistrict : onEachProvince}
+                    style={districtStyle}
+                    onEachFeature={onEachDistrict}
                 />
 
                 {/* Render POI Markers */}

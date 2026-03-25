@@ -7,7 +7,7 @@ import { POIS } from "../data/attractions";
 /**
  * Hook to fetch all POIs from the API with hardcoded fallback.
  */
-export function usePois(params?: { category?: string; highlighted?: boolean }) {
+export function usePois(params?: { category?: string; district?: string; highlighted?: boolean }) {
   const [pois, setPois] = useState<PoiItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +27,16 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
         }
       } catch (err) {
         if (!cancelled) {
-          // Fallback to hardcoded data
-          let fallback: PoiItem[] = POIS as unknown as PoiItem[];
+          // Fallback to hardcoded data — exclude non-visitable categories
+          const EXCLUDED = ['cuisine', 'culture', 'event'];
+          let fallback: PoiItem[] = (POIS as unknown as PoiItem[]).filter(
+            (p) => !EXCLUDED.includes(p.category)
+          );
           if (params?.category) {
             fallback = fallback.filter((p) => p.category === params.category);
+          }
+          if (params?.district) {
+            fallback = fallback.filter((p) => (p.district || p.location || '').includes(params.district!));
           }
           if (params?.highlighted) {
             fallback = fallback.filter((p) => p.highlighted);
@@ -45,7 +51,7 @@ export function usePois(params?: { category?: string; highlighted?: boolean }) {
 
     load();
     return () => { cancelled = true; };
-  }, [params?.category, params?.highlighted, refetchCount]);
+  }, [params?.category, params?.district, params?.highlighted, refetchCount]);
 
   return { pois, loading, error, refetch };
 }

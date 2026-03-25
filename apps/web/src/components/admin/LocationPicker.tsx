@@ -145,6 +145,12 @@ export default function LocationPicker({ lat, lng, onLocationChange }: LocationP
   const defaultCenter: [number, number] = [7.8731, 80.7718];
   const mapCenter: [number, number] = hasCoords ? [parsedLat, parsedLng] : defaultCenter;
 
+  useEffect(() => {
+    if (hasCoords) {
+      setFlyTarget({ lat: parsedLat, lng: parsedLng, zoom: 16 });
+    }
+  }, [hasCoords, parsedLat, parsedLng]);
+
   // Close search dropdown on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {

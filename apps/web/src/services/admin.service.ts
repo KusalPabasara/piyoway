@@ -177,11 +177,18 @@ export async function deleteAdminReview(id: string) {
     return json.data;
 }
 
-// ─── Categories & Tags ───
+// ─── Categories, Tags & Regions ───
 
 export async function getAdminCategories() {
     const res = await adminFetch(`${ADMIN_BASE()}/categories`);
     if (!res.ok) throw new Error('Failed to fetch categories');
+    const json = await res.json();
+    return json.data;
+}
+
+export async function getAdminRegions() {
+    const res = await adminFetch(`${ADMIN_BASE()}/regions`);
+    if (!res.ok) throw new Error('Failed to fetch regions');
     const json = await res.json();
     return json.data;
 }

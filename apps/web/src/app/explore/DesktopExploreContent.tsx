@@ -10,7 +10,7 @@ import { REGIONS, CATEGORIES } from "../../data";
 import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
-import { DiscoverItem } from "../../data/types";
+import { PoiItem } from "../../services/content.service";
 import { useAuth } from "../../context/AuthContext";
 import { AdminToolbar } from "../../components/admin/AdminToolbar";
 import { addItineraryItem, createItinerary, getUserItineraries } from "../../services/trip.service";
@@ -36,18 +36,22 @@ export default function DesktopExploreContent() {
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastType, setToastType] = useState<'success' | 'warning' | 'info'>('success');
     const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
-    const [pendingItem, setPendingItem] = useState<DiscoverItem | null>(null);
+    const [pendingItem, setPendingItem] = useState<PoiItem | null>(null);
     const [dontAskAgain, setDontAskAgain] = useState(false);
     const [isAutoCreating, setIsAutoCreating] = useState(false);
     const tripCartRef = useRef<TripCartDropdownRef>(null);
 
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
-    const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois();
+    const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois({
+        category: selectedCategory || undefined,
+        district: selectedDistrict || undefined
+    });
 
     // Admin selection state
     const [isSelectMode, setIsSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     const handleToggleSelect = useCallback(() => {
         setIsSelectMode(prev => !prev);
@@ -93,7 +97,11 @@ export default function DesktopExploreContent() {
     }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
 
     const filteredContent = useMemo(() => {
+        // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
+        const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
         return POIS.filter(item => {
+            if (EXCLUDED_CATEGORIES.includes(item.category)) return false;
+
             let matchRegion = true;
             if (selectedRegion) {
                 const regionMetadata = REGIONS.find(r => r.id === selectedRegion);
@@ -174,7 +182,7 @@ export default function DesktopExploreContent() {
         setTimeout(() => setToastMessage(null), 4000);
     };
 
-    const autoCreateTripAndAdd = async (item: DiscoverItem) => {
+    const autoCreateTripAndAdd = async (item: PoiItem) => {
         setIsAutoCreating(true);
         try {
             const newItin = await createItinerary({
@@ -236,7 +244,7 @@ export default function DesktopExploreContent() {
         }
     };
 
-    const handleAddToTrip = async (item: DiscoverItem) => {
+    const handleAddToTrip = async (item: PoiItem) => {
         if (!isAuthenticated) {
             if (typeof window !== 'undefined') {
                 sessionStorage.setItem('redirectAfterLogin', window.location.pathname);
@@ -388,11 +396,23 @@ export default function DesktopExploreContent() {
 
                 {/* Hero Section */}
                 <section className="bg-gradient-to-br from-primary/5 via-base-100 to-secondary/5 pb-6">
-                    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8 sm:pt-10">
+                    <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 sm:pt-10">
                         <PageHeader
                             title="Explore Sri Lanka"
                             subtitle="Discover ancient wonders, pristine beaches, and vibrant culture."
                         />
+
+                        {isAdmin && (
+                            <div className="absolute right-4 top-8 z-20 sm:right-6 sm:top-10">
+                                <AdminToolbar
+                                    onRefresh={refetchPois}
+                                    selectedIds={selectedIds}
+                                    onToggleSelect={handleToggleSelect}
+                                    isSelectMode={isSelectMode}
+                                    onClearSelection={handleClearSelection}
+                                />
+                            </div>
+                        )}
 
                         {/* Search + Trip Cart + Admin */}
                         <div className="flex items-center gap-3 max-w-3xl mx-auto mt-2 mb-5">
@@ -412,13 +432,6 @@ export default function DesktopExploreContent() {
                                 )}
                             </div>
                             <TripCartDropdown ref={tripCartRef} />
-                            <AdminToolbar
-                                onRefresh={refetchPois}
-                                selectedIds={selectedIds}
-                                onToggleSelect={handleToggleSelect}
-                                isSelectMode={isSelectMode}
-                                onClearSelection={handleClearSelection}
-                            />
                         </div>
 
                         {/* Compact Filters */}
@@ -534,9 +547,11 @@ export default function DesktopExploreContent() {
                                 <InteractiveMap
                                     selectedProvince={selectedProvince}
                                     selectedRegion={selectedRegion}
+                                    selectedDistrict={selectedDistrict}
                                     onProvinceSelect={(p: string | null) => {
                                         setSelectedProvince(p);
-                                        setSelectedDistrict(null);
+                                        // Keeping district nullified if province changes aligns with drill-down logic
+                                        if (p && p !== selectedProvince) setSelectedDistrict(null);
                                     }}
                                     onDistrictSelect={(d: string | null) => {
                                         setSelectedDistrict(d);
