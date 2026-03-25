@@ -76,7 +76,18 @@ export class ItineraryService {
       where: { userId },
       include: {
         region: { select: { name: true, slug: true } },
-        items: true,
+        items: {
+          include: {
+            poi: {
+              select: {
+                id: true,
+                title: true,
+                lat: true,
+                lng: true,
+              }
+            }
+          }
+        },
         guide: {
           select: {
             id: true,

@@ -200,9 +200,32 @@ export function OrganizeStep() {
 
     // Map markers — include ALL items with coordinates (scheduled get day label, unscheduled get grey)
     const mapMarkers = useMemo(() => {
-        return items
+        const sorted = [...items]
             .filter(i => i.lat && i.lng)
-            .map(i => ({ lat: i.lat!, lng: i.lng!, label: i.title, day: i.day && i.day > 0 ? i.day : undefined }));
+            .sort((a, b) => {
+                const dayA = a.day || 0;
+                const dayB = b.day || 0;
+                if (dayA !== dayB) return dayA - dayB;
+
+                const orderA = a.sortOrder ?? 0;
+                const orderB = b.sortOrder ?? 0;
+                return orderA - orderB;
+            });
+
+        let stopCounter = 0;
+        return sorted.map(i => {
+            const isScheduled = i.day && i.day > 0;
+            if (isScheduled) {
+                stopCounter++;
+            }
+            return {
+                lat: i.lat!,
+                lng: i.lng!,
+                label: i.title,
+                day: isScheduled ? i.day : undefined,
+                stopNumber: isScheduled ? stopCounter : undefined
+            };
+        });
     }, [items]);
 
     // Generate AI suggestions for unscheduled items

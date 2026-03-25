@@ -101,7 +101,24 @@ function TripPlannerContent() {
     // Build map markers from cart items
     const mapMarkers = useMemo(() => {
         if (!activeTrip) return [];
-        return activeTrip.items
+
+        const TIME_PRIORITY: Record<string, number> = {
+            'Morning': 1,
+            'Lunchtime': 2,
+            'Afternoon': 3,
+            'Evening': 4
+        };
+
+        const markersWithCoords = [...activeTrip.items]
+            .sort((a, b) => {
+                const dayA = a.day ?? 0;
+                const dayB = b.day ?? 0;
+                if (dayA !== dayB) return dayA - dayB;
+
+                const timeA = TIME_PRIORITY[a.time || ''] || 5;
+                const timeB = TIME_PRIORITY[b.time || ''] || 5;
+                return timeA - timeB;
+            })
             .map((item) => {
                 const poi = allPois.find(
                     (p) => p.title === item.title || p.region === item.location
@@ -117,6 +134,15 @@ function TripPlannerContent() {
                 return null;
             })
             .filter((m): m is NonNullable<typeof m> => m !== null);
+
+        let stopCounter = 0;
+        return markersWithCoords.map(m => {
+            if (m.day && m.day > 0) {
+                stopCounter++;
+                return { ...m, stopNumber: stopCounter };
+            }
+            return m;
+        });
     }, [activeTrip, allPois]);
 
     const currentStep = activeTrip?.currentStep || 1;
@@ -191,17 +217,29 @@ function TripPlannerContent() {
             // If creating a brand new trip - use handleCreateTripSubmit instead
             await handleCreateTripSubmit();
         } else if (currentStep === 6) {
-            // Finish Trip — navigate to profile where user can start the trip
+            // Finish Trip — mark as completed, clear active state, and navigate to profile
+            if (activeTrip?.backendItineraryId) {
+                try {
+                    await updateTripStatus(activeTrip.backendItineraryId, 'COMPLETED');
+                } catch (err) {
+                    console.error('Failed to update trip status to COMPLETED:', err);
+                }
+            }
+            setActiveTrip(null);
             router.push('/profile');
         } else if (currentStep < 6) {
             console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
-            if (activeTripId) setTripStep(currentStep + 1, activeTripId);
+            if (activeTripId) {
+                setTripStep(currentStep + 1, activeTripId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
     };
 
     const handleBackStep = () => {
         if (currentStep > 1 && activeTripId) {
             setTripStep(currentStep - 1, activeTripId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         if (currentStep === 3) {
             setDashboardSelectedTripId(null);
@@ -392,7 +430,7 @@ function TripPlannerContent() {
                             title={currentStep === 1 && !dashboardSelectedTripId && setupViewMode === 'list' ? 'Please select a trip or create a new one' : ''}
                         >
                             {currentStep === 6 ? (
-                                <span className="flex items-center text-sm sm:text-base font-bold">Finish Trip <Check className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
+                                <span className="flex items-center text-sm sm:text-base font-bold">Finish <Check className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
                             ) : (
                                 <span className="flex items-center text-sm sm:text-base font-bold">Next Step <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1" /></span>
                             )}

@@ -1,92 +1,94 @@
 'use client';
-import React, { useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import { Navigation, Clock, Ruler } from 'lucide-react';
 
-import 'leaflet/dist/leaflet.css';
+import React, { useMemo, useCallback, useState, useEffect } from 'react';
+import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from '@react-google-maps/api';
+import { Navigation, Clock, Ruler, ExternalLink } from 'lucide-react';
 
 interface TripMapProps {
-    markers: { lat: number; lng: number; label: string; day?: number }[];
+    markers: { lat: number; lng: number; label: string; day?: number; stopNumber?: number }[];
     collapsed?: boolean;
     onToggleCollapse?: () => void;
     fullHeight?: boolean;
 }
 
-// Fix default marker icon
-const defaultIcon = L.icon({
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-});
+import { GOOGLE_MAPS_LOADER_OPTIONS } from '../../lib/google-maps';
 
-const dayIcon = (day: number) =>
-    L.divIcon({
-        html: `<div style="background:#0e4d64;color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,0.2);border:2px solid white;">D${day}</div>`,
-        className: 'custom-category-marker',
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-    });
+const mapContainerStyle = {
+    width: '100%',
+    height: '100%',
+};
 
-function FitBounds({ markers }: { markers: { lat: number; lng: number }[] }) {
-    const map = useMap();
-    React.useEffect(() => {
-        if (markers.length > 0) {
-            const bounds = L.latLngBounds(markers.map((m) => [m.lat, m.lng]));
-            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-        }
-    }, [markers, map]);
-    return null;
-}
-
-// Estimate route distance and time
-function estimateRoute(markers: { lat: number; lng: number }[]) {
-    if (markers.length < 2) return { distance: 0, time: 0 };
-    let total = 0;
-    for (let i = 1; i < markers.length; i++) {
-        const from = L.latLng(markers[i - 1].lat, markers[i - 1].lng);
-        const to = L.latLng(markers[i].lat, markers[i].lng);
-        total += from.distanceTo(to);
-    }
-    const distanceKm = Math.round(total / 1000);
-    const timeHrs = Math.round((distanceKm / 40) * 10) / 10; // ~40km/h avg
-    return { distance: distanceKm, time: timeHrs };
-}
+const options = {
+    disableDefaultUI: false,
+    zoomControl: true,
+    streetViewControl: false,
+    mapTypeControl: false,
+    fullscreenControl: true,
+    styles: [
+        {
+            featureType: "poi",
+            elementType: "labels",
+            stylers: [{ visibility: "off" }],
+        },
+    ],
+};
 
 export const TripMap = ({ markers, collapsed = false, onToggleCollapse, fullHeight = false }: TripMapProps) => {
-    const center: [number, number] = useMemo(() => {
-        if (markers.length === 0) return [6.9271, 79.8612]; // Colombo default
+    const { isLoaded } = useJsApiLoader(GOOGLE_MAPS_LOADER_OPTIONS);
+
+    const [selectedMarker, setSelectedMarker] = useState<number | null>(null);
+    // Directions removed to simplify and troubleshoot loading error
+    const [map, setMap] = useState<google.maps.Map | null>(null);
+    const onLoad = useCallback((m: google.maps.Map) => setMap(m), []);
+
+    // Stable Fit bounds - Reactive to both Map instance and Markers
+    useEffect(() => {
+        if (map && markers.length > 0 && isLoaded) {
+            try {
+                const bounds = new window.google.maps.LatLngBounds();
+                markers.forEach((m) => bounds.extend({ lat: m.lat, lng: m.lng }));
+                map.fitBounds(bounds);
+                
+                const listener = window.google.maps.event.addListenerOnce(map, 'idle', () => {
+                    if (map.getZoom()! > 14) map.setZoom(14);
+                });
+            } catch (err) {
+                console.error('FitBounds failed:', err);
+            }
+        }
+    }, [map, markers, isLoaded]);
+
+    const center = useMemo(() => {
+        if (markers.length === 0) return { lat: 6.9271, lng: 79.8612 }; // Colombo
         const avgLat = markers.reduce((s, m) => s + m.lat, 0) / markers.length;
         const avgLng = markers.reduce((s, m) => s + m.lng, 0) / markers.length;
-        return [avgLat, avgLng];
+        return { lat: avgLat, lng: avgLng };
     }, [markers]);
 
-    const routePositions = useMemo(
-        () => markers.map((m) => [m.lat, m.lng] as [number, number]),
-        [markers]
+    if (!isLoaded) return (
+        <div className="w-full h-full bg-base-200 animate-pulse flex items-center justify-center text-xs text-base-content/30 min-h-[280px]">
+            Loading Map...
+        </div>
     );
-
-    const { distance, time } = useMemo(() => estimateRoute(markers), [markers]);
 
     return (
         <div className={`bg-white rounded-2xl border border-base-200 overflow-hidden flex flex-col ${fullHeight ? 'h-full w-full border-none rounded-none' : ''}`}>
-            {/* Map Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-base-200">
                 <div className="flex items-center gap-2">
                     <Navigation className="w-4 h-4 text-primary" />
                     <h4 className="text-sm font-bold text-base-content">Trip Route</h4>
                     {markers.length > 1 && (
                         <div className="flex items-center gap-3 ml-3">
-                            <span className="flex items-center gap-1 text-[10px] text-base-content/50 bg-base-100 px-2 py-0.5 rounded-full">
-                                <Ruler className="w-3 h-3" /> {distance} km
-                            </span>
-                            <span className="flex items-center gap-1 text-[10px] text-base-content/50 bg-base-100 px-2 py-0.5 rounded-full">
-                                <Clock className="w-3 h-3" /> ~{time} hrs
-                            </span>
+                            <a
+                                href={`https://www.google.com/maps/dir/?api=1&origin=${markers[0].lat},${markers[0].lng}&destination=${markers[markers.length - 1].lat},${markers[markers.length - 1].lng}${markers.length > 2 ? `&waypoints=${markers.slice(1, -1).map(m => `${m.lat},${m.lng}`).join('|')}` : ''}&travelmode=driving`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 text-[10px] text-primary bg-primary/10 hover:bg-primary/20 px-3 py-1 rounded-full transition-colors font-bold group shadow-sm"
+                                title="Open entire route in Google Maps"
+                            >
+                                <ExternalLink className="w-2.5 h-2.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                View in Google Maps
+                            </a>
                         </div>
                     )}
                 </div>
@@ -100,57 +102,49 @@ export const TripMap = ({ markers, collapsed = false, onToggleCollapse, fullHeig
                 )}
             </div>
 
-            {/* Map Container */}
             {!collapsed && (
                 <div className={`relative ${fullHeight ? 'flex-1 w-full h-full min-h-0' : 'h-[280px] lg:h-[320px]'}`}>
-                    <MapContainer
+                    <GoogleMap
+                        mapContainerStyle={mapContainerStyle}
                         center={center}
                         zoom={markers.length === 0 ? 8 : 11}
-                        scrollWheelZoom={false}
-                        className="h-full w-full z-0"
-                        attributionControl={false}
+                        onLoad={onLoad}
+                        options={options}
                     >
-                        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                        {markers.length > 0 && <FitBounds markers={markers} />}
-
                         {markers.map((m, i) => (
-                            <Marker
+                            <MarkerF
                                 key={`${m.lat}-${m.lng}-${i}`}
-                                position={[m.lat, m.lng]}
-                                icon={m.day ? dayIcon(m.day) : defaultIcon}
+                                position={{ lat: m.lat, lng: m.lng }}
+                                label={m.stopNumber ? {
+                                    text: m.stopNumber.toString(),
+                                    color: 'white',
+                                    fontSize: '11px',
+                                    fontWeight: '700'
+                                } : undefined}
+                                onClick={() => setSelectedMarker(i)}
                             >
-                                <Popup>
-                                    <div className="text-sm font-sans">
-                                        <p className="font-bold">{m.label}</p>
-                                        {m.day && <p className="text-xs text-gray-500">Day {m.day}</p>}
-                                    </div>
-                                </Popup>
-                            </Marker>
+                                {selectedMarker === i && (
+                                    <InfoWindowF onCloseClick={() => setSelectedMarker(null)}>
+                                        <div className="text-sm p-1">
+                                            <p className="font-bold text-gray-900">{m.label}</p>
+                                            <p className="text-xs text-gray-500">
+                                                {m.stopNumber ? `Stop ${m.stopNumber} ` : ''}
+                                                {m.day ? `(Day ${m.day})` : '(Unscheduled)'}
+                                            </p>
+                                        </div>
+                                    </InfoWindowF>
+                                )}
+                            </MarkerF>
                         ))}
 
-                        {/* Primary route */}
-                        {routePositions.length > 1 && (
-                            <Polyline
-                                positions={routePositions}
-                                pathOptions={{ color: '#0e4d64', weight: 3, opacity: 0.8 }}
-                            />
-                        )}
+                        {/* Routing lines removed as requested */}
+                    </GoogleMap>
 
-                        {/* Secondary/alternative dashed route */}
-                        {routePositions.length > 2 && (
-                            <Polyline
-                                positions={[routePositions[0], routePositions[routePositions.length - 1]]}
-                                pathOptions={{ color: '#f4a261', weight: 2, opacity: 0.5, dashArray: '8,8' }}
-                            />
-                        )}
-                    </MapContainer>
-                </div>
-            )}
-
-            {/* No markers state */}
-            {markers.length === 0 && !collapsed && (
-                <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-base-100/50 backdrop-blur-sm pointer-events-none" style={{ top: '48px' }}>
-                    <p className="text-xs text-base-content/40 font-bold">Add destinations to see your route</p>
+                    {markers.length === 0 && (
+                        <div className="absolute inset-0 z-[10] flex items-center justify-center bg-base-100/50 backdrop-blur-sm pointer-events-none">
+                            <p className="text-xs text-base-content/40 font-bold">Add destinations to see your route</p>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

@@ -1,62 +1,88 @@
 "use client";
 
-import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
+import { useCallback, useState } from "react";
+import { GoogleMap, useJsApiLoader, MarkerF } from "@react-google-maps/api";
 
-// Fix Leaflet default marker icons
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-    iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-});
+import { GOOGLE_MAPS_LOADER_OPTIONS } from "../../../lib/google-maps";
 
 interface DetailMapProps {
     markers: { lat: number; lng: number; name: string }[];
 }
 
-// Auto-fit bounds when multiple markers exist
-function FitBounds({ markers }: { markers: { lat: number; lng: number }[] }) {
-    const map = useMap();
-
-    useEffect(() => {
-        if (markers.length > 1) {
-            const bounds = L.latLngBounds(markers.map(m => [m.lat, m.lng]));
-            map.fitBounds(bounds, { padding: [40, 40] });
-        }
-    }, [map, markers]);
-
-    return null;
-}
+const mapContainerStyle = {
+    width: "100%",
+    height: "350px",
+    borderRadius: "1rem",
+};
 
 export default function DetailMap({ markers }: DetailMapProps) {
+    const { isLoaded } = useJsApiLoader(GOOGLE_MAPS_LOADER_OPTIONS);
+
+    const [map, setMap] = useState<google.maps.Map | null>(null);
+
+    const onLoad = useCallback(function callback(map: google.maps.Map) {
+        if (markers.length > 0) {
+            const bounds = new window.google.maps.LatLngBounds();
+            markers.forEach((m) => bounds.extend({ lat: m.lat, lng: m.lng }));
+            map.fitBounds(bounds);
+            
+            // If only one marker, zoom in a bit more
+            if (markers.length === 1) {
+                const listener = window.google.maps.event.addListener(map, 'idle', () => {
+                    if (map.getZoom()! > 14) map.setZoom(14);
+                    window.google.maps.event.removeListener(listener);
+                });
+            }
+        }
+        setMap(map);
+    }, [markers]);
+
+    const onUnmount = useCallback(function callback(map: google.maps.Map) {
+        setMap(null);
+    }, []);
+
+    if (!isLoaded) return (
+        <div className="w-full h-[350px] bg-base-200 rounded-2xl animate-pulse flex items-center justify-center text-xs text-base-content/30">
+            Loading Google Maps...
+        </div>
+    );
+
     if (markers.length === 0) return null;
 
-    const center: [number, number] = [markers[0].lat, markers[0].lng];
-    const zoom = markers.length > 1 ? 12 : 14;
+    const center = {
+        lat: markers[0].lat,
+        lng: markers[0].lng,
+    };
 
     return (
-        <MapContainer
+        <GoogleMap
+            mapContainerStyle={mapContainerStyle}
             center={center}
-            zoom={zoom}
-            scrollWheelZoom={false}
-            className="w-full h-[350px]"
-            style={{ zIndex: 0 }}
+            zoom={14}
+            onLoad={onLoad}
+            onUnmount={onUnmount}
+            options={{
+                disableDefaultUI: false,
+                zoomControl: true,
+                streetViewControl: false,
+                mapTypeControl: false,
+                fullscreenControl: true,
+                styles: [
+                    {
+                        featureType: "poi",
+                        elementType: "labels",
+                        stylers: [{ visibility: "off" }],
+                    },
+                ],
+            }}
         >
-            <TileLayer
-                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            />
             {markers.map((m, i) => (
-                <Marker key={i} position={[m.lat, m.lng]}>
-                    <Popup>
-                        <span className="font-bold text-sm">{m.name}</span>
-                    </Popup>
-                </Marker>
+                <MarkerF
+                    key={i}
+                    position={{ lat: m.lat, lng: m.lng }}
+                    title={m.name}
+                />
             ))}
-            <FitBounds markers={markers} />
-        </MapContainer>
+        </GoogleMap>
     );
 }

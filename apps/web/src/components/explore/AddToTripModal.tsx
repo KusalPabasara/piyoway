@@ -123,7 +123,10 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                 location: poi.location || poi.region || 'Sri Lanka',
                 image: poi.image,
                 rating: poi.rating,
-                price: poi.price
+                price: poi.price,
+                latitude: poi.coordinates?.lat,
+                longitude: poi.coordinates?.lng,
+                category: poi.category,
             }, newItin.id);
             setSuccessTripId(newItin.id);
             setTimeout(() => {
@@ -163,7 +166,10 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                 location: poi.location || poi.region || 'Sri Lanka',
                 image: poi.image,
                 rating: poi.rating,
-                price: poi.price
+                price: poi.price,
+                latitude: poi.coordinates?.lat,
+                longitude: poi.coordinates?.lng,
+                category: poi.category,
             }, tripId);
 
             if (result.success) {

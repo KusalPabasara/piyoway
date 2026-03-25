@@ -48,6 +48,7 @@ export default function DesktopExploreContent() {
         district: selectedDistrict || undefined
     });
 
+
     // Admin selection state
     const [isSelectMode, setIsSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -144,6 +145,41 @@ export default function DesktopExploreContent() {
         });
     }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
+    // Show only added places (green) and the hovered place (red) 
+    const activeTrip = trips.find(t => t.id === activeTripId);
+    const addedPoiIds = new Set((activeTrip?.items || []).map(i => i.poiId));
+    
+    // Transform trip items to show as green markers
+    const tripPoisForMap = (activeTrip?.items || [])
+        .filter(item => item.latitude && item.longitude)
+        .map(item => ({
+            id: item.poiId || item.id,
+            title: item.title,
+            latitude: item.latitude!,
+            longitude: item.longitude!,
+            category: item.category,
+            isAdded: true
+        }));
+
+    const combinedPois = [...tripPoisForMap];
+    
+    // Add the currently hovered POI as a red marker (if not already added)
+    if (hoveredPoi && !addedPoiIds.has(hoveredPoi)) {
+        const hoveredItem = filteredContent.find(p => p.id === hoveredPoi) || POIS.find(p => p.id === hoveredPoi);
+        if (hoveredItem && hoveredItem.coordinates?.lat && hoveredItem.coordinates?.lng) {
+            combinedPois.push({
+                id: hoveredItem.id,
+                title: hoveredItem.title,
+                latitude: hoveredItem.coordinates.lat,
+                longitude: hoveredItem.coordinates.lng,
+                category: hoveredItem.category,
+                isAdded: false
+            });
+        }
+    }
+
+    const googlePois = combinedPois;
+
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
     const clearFilters = () => {
@@ -204,6 +240,8 @@ export default function DesktopExploreContent() {
                 snapshotImageUrl: item.image,
                 snapshotLocation: item.location || item.region || 'Sri Lanka',
                 snapshotCategory: item.category,
+                snapshotLat: item.coordinates?.lat,
+                snapshotLng: item.coordinates?.lng,
             });
 
             addItem({
@@ -214,7 +252,9 @@ export default function DesktopExploreContent() {
                 location: item.location || item.region || 'Sri Lanka',
                 image: item.image,
                 rating: item.rating,
-                price: item.price
+                price: item.price,
+                latitude: item.coordinates?.lat,
+                longitude: item.coordinates?.lng
             }, newItin.id);
 
             showToast(`Created "My Trip" and added "${item.title}"`, 'success');
@@ -277,6 +317,8 @@ export default function DesktopExploreContent() {
                     snapshotImageUrl: item.image,
                     snapshotLocation: item.location || item.region || 'Sri Lanka',
                     snapshotCategory: item.category,
+                    snapshotLat: item.coordinates?.lat,
+                    snapshotLng: item.coordinates?.lng,
                 });
 
                 addItem({
@@ -287,7 +329,9 @@ export default function DesktopExploreContent() {
                     location: item.location || item.region || 'Sri Lanka',
                     image: item.image,
                     rating: item.rating,
-                    price: item.price
+                    price: item.price,
+                    latitude: item.coordinates?.lat,
+                    longitude: item.coordinates?.lng
                 }, activeTripId);
 
                 showToast(`Added "${item.title}" to ${activeTrip?.name || 'your trip'}`, 'success');
@@ -545,19 +589,7 @@ export default function DesktopExploreContent() {
                         <aside className="lg:w-[35%] xl:w-[33%] shrink-0 order-1 lg:order-2 h-[40vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
                             <div className="w-full h-full rounded-2xl overflow-hidden border border-base-300 shadow-lg relative bg-base-200">
                                 <InteractiveMap
-                                    selectedProvince={selectedProvince}
-                                    selectedRegion={selectedRegion}
-                                    selectedDistrict={selectedDistrict}
-                                    onProvinceSelect={(p: string | null) => {
-                                        setSelectedProvince(p);
-                                        // Keeping district nullified if province changes aligns with drill-down logic
-                                        if (p && p !== selectedProvince) setSelectedDistrict(null);
-                                    }}
-                                    onDistrictSelect={(d: string | null) => {
-                                        setSelectedDistrict(d);
-                                    }}
-                                    pois={filteredContent}
-                                    onAddToTrip={handleAddToTrip}
+                                    pois={googlePois as any}
                                 />
                             </div>
                         </aside>

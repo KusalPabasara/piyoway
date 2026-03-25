@@ -15,6 +15,8 @@ export interface TripCartItem {
     price?: string;
     category?: string;
     time?: string; // timeBlock from backend
+    latitude?: number;
+    longitude?: number;
 }
 
 export interface TripCartData {
