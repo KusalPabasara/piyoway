@@ -23,7 +23,11 @@ This file tracks API changes introduced during implementation and links to full 
 - `GET /api/v1/regions/:slug/foods?page=&limit=`
 - `GET /api/v1/regions/:slug/events?page=&limit=`
 - `GET /api/v1/discover?category=`
-- `GET /api/v1/discover/:id`
+- [x] `GET /api/v1/discover/:id`
+- [x] `GET /api/v1/essentials` (AI country-specific)
+- [x] `GET /api/v1/essentials/emergency` (Fixed DB)
+- [x] `GET /api/v1/essentials/locations` (Fixed DB)
+- [x] `GET /api/v1/essentials/phrases` (Fixed DB)
 
 ### Discover Admin
 - `GET /api/v1/discover/admin?category=`
@@ -31,6 +35,20 @@ This file tracks API changes introduced during implementation and links to full 
 - `POST /api/v1/discover`
 - `PATCH /api/v1/discover/:id`
 - `DELETE /api/v1/discover/:id`
+
+### Essentials Admin
+- `GET /api/v1/admin/essentials/emergency`
+- `POST /api/v1/admin/essentials/emergency`
+- `PATCH /api/v1/admin/essentials/emergency/:id`
+- `DELETE /api/v1/admin/essentials/emergency/:id`
+- `GET /api/v1/admin/essentials/locations`
+- `POST /api/v1/admin/essentials/locations`
+- `PATCH /api/v1/admin/essentials/locations/:id`
+- `DELETE /api/v1/admin/essentials/locations/:id`
+- `GET /api/v1/admin/essentials/phrases`
+- `POST /api/v1/admin/essentials/phrases`
+- `PATCH /api/v1/admin/essentials/phrases/:id`
+- `DELETE /api/v1/admin/essentials/phrases/:id`
 
 ### Listings (Day 4)
 - `GET /api/v1/regions/:slug/listings?page=&limit=&type=`

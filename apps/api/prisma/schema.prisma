@@ -628,3 +628,45 @@ model DiscoverNearbyPlace {
 
   @@index([discoverContentId, sortOrder])
 }
+
+model EmergencyContact {
+  id          String   @id @default(cuid())
+  name        String
+  number      String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model KeyLocation {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   // Hospital, Police, Pharmacy, etc.
+  address     String?
+  phone       String?
+  lat         Float?
+  lng         Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PhraseSet {
+  id        String   @id @default(cuid())
+  name      String   // Greeting, Emergency, Travel, etc.
+  phrases   Phrase[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Phrase {
+  id            String    @id @default(cuid())
+  english       String
+  sinhala       String
+  pronunciation String?
+  phraseSetId   String
+  phraseSet     PhraseSet @relation(fields: [phraseSetId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([phraseSetId])
+}

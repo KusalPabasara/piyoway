@@ -23,4 +23,19 @@ export class EssentialsController {
             );
         }
     }
+
+    @Get("emergency")
+    async getEmergency() {
+        return await this.essentialsService.getEmergencyContacts();
+    }
+
+    @Get("locations")
+    async getLocations() {
+        return await this.essentialsService.getKeyLocations();
+    }
+
+    @Get("phrases")
+    async getPhrases() {
+        return await this.essentialsService.getPhraseSets();
+    }
 }

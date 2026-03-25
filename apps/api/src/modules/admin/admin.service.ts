@@ -4,6 +4,9 @@ import { type Cache } from "cache-manager";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PublishStatus, UserRole } from "@prisma/client";
 import { CloudinaryAssetsService } from "../../common/services/cloudinary-assets.service";
+import { CreateEmergencyContactDto, UpdateEmergencyContactDto } from "./dto/emergency-contact.dto";
+import { CreateKeyLocationDto, UpdateKeyLocationDto } from "./dto/key-location.dto";
+import { CreatePhraseSetDto, UpdatePhraseSetDto } from "./dto/phrase-set.dto";
 
 @Injectable()
 export class AdminService {
@@ -468,6 +471,138 @@ export class AdminService {
     ]);
 
     return { itineraries, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  // ─── Essentials Content ───
+
+  async listEmergencyContacts() {
+    return this.prisma.emergencyContact.findMany({
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async createEmergencyContact(dto: CreateEmergencyContactDto) {
+    const result = await this.prisma.emergencyContact.create({ data: dto });
+    await this.invalidateContentCache();
+    return result;
+  }
+
+  async updateEmergencyContact(id: string, dto: UpdateEmergencyContactDto) {
+    const existing = await this.prisma.emergencyContact.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Emergency contact not found');
+
+    const result = await this.prisma.emergencyContact.update({
+      where: { id },
+      data: dto,
+    });
+    await this.invalidateContentCache();
+    return result;
+  }
+
+  async deleteEmergencyContact(id: string) {
+    const existing = await this.prisma.emergencyContact.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Emergency contact not found');
+
+    await this.prisma.emergencyContact.delete({ where: { id } });
+    await this.invalidateContentCache();
+    return { deleted: true };
+  }
+
+  async listKeyLocations() {
+    return this.prisma.keyLocation.findMany({
+      orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    });
+  }
+
+  async createKeyLocation(dto: CreateKeyLocationDto) {
+    const result = await this.prisma.keyLocation.create({ data: dto });
+    await this.invalidateContentCache();
+    return result;
+  }
+
+  async updateKeyLocation(id: string, dto: UpdateKeyLocationDto) {
+    const existing = await this.prisma.keyLocation.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Key location not found');
+
+    const result = await this.prisma.keyLocation.update({
+      where: { id },
+      data: dto,
+    });
+    await this.invalidateContentCache();
+    return result;
+  }
+
+  async deleteKeyLocation(id: string) {
+    const existing = await this.prisma.keyLocation.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Key location not found');
+
+    await this.prisma.keyLocation.delete({ where: { id } });
+    await this.invalidateContentCache();
+    return { deleted: true };
+  }
+
+  async listPhraseSets() {
+    return this.prisma.phraseSet.findMany({
+      include: {
+        phrases: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async createPhraseSet(dto: CreatePhraseSetDto) {
+    const result = await this.prisma.phraseSet.create({
+      data: {
+        name: dto.name,
+        phrases: {
+          create: dto.phrases,
+        },
+      },
+      include: {
+        phrases: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+    await this.invalidateContentCache();
+    return result;
+  }
+
+  async updatePhraseSet(id: string, dto: UpdatePhraseSetDto) {
+    const existing = await this.prisma.phraseSet.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Phrase set not found');
+
+    const data: any = {};
+    if (dto.name !== undefined) data.name = dto.name;
+    if (dto.phrases !== undefined) {
+      data.phrases = {
+        deleteMany: {},
+        create: dto.phrases,
+      };
+    }
+
+    const result = await this.prisma.phraseSet.update({
+      where: { id },
+      data,
+      include: {
+        phrases: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+    await this.invalidateContentCache();
+    return result;
+  }
+
+  async deletePhraseSet(id: string) {
+    const existing = await this.prisma.phraseSet.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Phrase set not found');
+
+    await this.prisma.phraseSet.delete({ where: { id } });
+    await this.invalidateContentCache();
+    return { deleted: true };
   }
 
   // ─── System Stats ───
