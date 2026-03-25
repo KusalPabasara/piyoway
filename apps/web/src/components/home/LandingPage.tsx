@@ -147,8 +147,8 @@ const HeroWithBackground = memo(function HeroWithBackground() {
                     </AnimatePresence>
                 </div>
                 {/* Gradient overlays */}
-                <div className="absolute inset-0 bg-gradient-to-r from-neutral/75 via-neutral/40 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-t from-neutral/30 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
                 {/* Darken overlay when scrolled past hero (replaces expensive CSS filter blur) */}
                 <div
                     className="absolute inset-0 bg-black/50 transition-opacity duration-700"

@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { useTripCartStore } from '../../store/tripCartStore';
 import { sendChatMessage, ChatMessage, addItineraryItem } from '../../services/trip.service';
+import { ThemeToggle } from '../ThemeToggle';
 
 export const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -33,11 +34,11 @@ export const Header = () => {
     const isTransparent = isHome && !isOpen;
 
     return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isTransparent
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-[backdrop-filter,border-color,box-shadow] duration-300 ${isTransparent
             ? scrolled
                 ? 'bg-white/10 backdrop-blur-md border-b border-white/20'
                 : 'bg-transparent border-b border-white/10'
-            : 'bg-white/30 backdrop-blur-2xl border-b border-base-content/5 shadow-sm'
+            : 'bg-base-100/92 dark:bg-base-200/90 backdrop-blur-2xl border-b border-base-content/10 shadow-sm'
             }`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-20">
@@ -78,6 +79,7 @@ export const Header = () => {
                         })}
 
                         <div className={`flex items-center gap-4 border-l-2 pl-6 ml-2 h-8 ${isTransparent ? 'border-white/20' : 'border-neutral/10'}`}>
+                            <ThemeToggle isTransparent={isTransparent} />
                             {user ? (
                                 <div className="dropdown dropdown-end">
                                     <div tabIndex={0} role="button" className={`flex items-center gap-2 text-sm font-bold px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
@@ -100,7 +102,7 @@ export const Header = () => {
                                     href="/login"
                                     className={`flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all ${isTransparent
                                         ? 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'
-                                        : 'bg-primary text-white hover:bg-primary/90'
+                                        : 'bg-primary text-white hover:bg-primary/85 shadow-sm shadow-black/10 dark:shadow-black/30'
                                         }`}
                                 >
                                     <User className="w-4 h-4" />
@@ -111,7 +113,8 @@ export const Header = () => {
                     </div>
 
                     {/* Mobile menu button */}
-                    <div className="md:hidden flex items-center">
+                    <div className="md:hidden flex items-center gap-2">
+                        <ThemeToggle isTransparent={isTransparent} />
                         <button
                             onClick={() => setIsOpen(!isOpen)}
                             className={`p-2 rounded-xl transition-colors ${isTransparent ? 'text-white hover:bg-white/10' : 'text-base-content/70 hover:text-primary hover:bg-base-200'}`}
@@ -129,7 +132,7 @@ export const Header = () => {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden bg-white border-b border-base-200 overflow-hidden shadow-lg"
+                        className="md:hidden bg-base-100 dark:bg-base-200 border-b border-base-300/80 overflow-hidden shadow-lg"
                     >
                         <div className="px-4 pt-2 pb-6 space-y-1">
                             {navItems.map((item) => {
