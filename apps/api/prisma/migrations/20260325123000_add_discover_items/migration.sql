@@ -1,5 +1,8 @@
--- CreateEnum
-CREATE TYPE "DiscoverCategory" AS ENUM ('CULTURE', 'CUISINE', 'EXPERIENCE', 'EVENT');
+-- CreateEnum (idempotent — DiscoverCategory may already exist from normalize_discover_content migration)
+DO $$ BEGIN
+  CREATE TYPE "DiscoverCategory" AS ENUM ('CULTURE', 'CUISINE', 'EXPERIENCE', 'EVENT');
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 
 -- CreateTable
 CREATE TABLE "DiscoverItem" (
