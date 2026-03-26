@@ -24,8 +24,8 @@ COPY --from=deps /app/node_modules ./node_modules
 # Copy all project files
 COPY . .
 
-# Generate Prisma client
-RUN npx prisma generate
+# Generate Prisma client (dummy URL — prisma generate reads schema, not live DB)
+RUN DATABASE_URL="postgresql://x:x@localhost:5432/x" npx prisma generate
 
 # Build project
 RUN npm run build

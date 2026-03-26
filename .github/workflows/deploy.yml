@@ -43,6 +43,8 @@ jobs:
 
       - name: Build (API)
         run: npm --workspace @piyoway/api run build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/piyoway_test
 
       - name: Build (Web)
         run: npm --workspace @piyoway/web run build
