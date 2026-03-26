@@ -700,6 +700,19 @@ body {
 }
 
 /* Login page dark mode input and hero contrast */
+[data-theme='sltour-dark'] .login-page,
+[data-theme='sltour-dark'] .register-page {
+  background:
+    radial-gradient(1100px 520px at 40% -220px, rgba(45, 212, 191, 0.08), transparent 60%),
+    radial-gradient(820px 420px at 100% 8%, rgba(56, 189, 248, 0.07), transparent 60%),
+    hsl(214 34% 10%) !important;
+}
+
+[data-theme='sltour-dark'] .login-page > div:first-child,
+[data-theme='sltour-dark'] .register-page > div:first-child {
+  background: transparent !important;
+}
+
 [data-theme='sltour-dark'] .login-page .login-input,
 [data-theme='sltour-dark'] .register-page .login-input {
   background: hsl(215 20% 16%) !important;
@@ -761,6 +774,40 @@ body {
 [data-theme='sltour-dark'] .login-page .login-link-accent:hover,
 [data-theme='sltour-dark'] .register-page .login-link-accent:hover {
   color: hsl(190 74% 66%) !important;
+}
+
+@media (max-width: 1023px) {
+  .login-page,
+  .register-page {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .login-page > div:first-child,
+  .register-page > div:first-child {
+    height: 100dvh;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  .login-page .auth-mobile-fit .label,
+  .register-page .auth-mobile-fit .label {
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
+  }
+
+  .login-page .auth-mobile-fit .input,
+  .login-page .auth-mobile-fit .select,
+  .register-page .auth-mobile-fit .input,
+  .register-page .auth-mobile-fit .select {
+    min-height: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .login-page .auth-mobile-fit .btn,
+  .register-page .auth-mobile-fit .btn {
+    min-height: 2.75rem;
+  }
 }
 
 [data-theme='sltour-dark'] .essentials-nav .text-primary,

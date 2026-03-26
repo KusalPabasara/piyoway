@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState, Suspense, useEffect } from "react";
+import { FormEvent, useState, Suspense, useEffect, useRef } from "react";
 import { apiPost } from "../../lib/api-client";
 import { Compass, Mail, Lock, Eye, EyeOff, User, ArrowRight, X, Globe } from "lucide-react";
 import Image from "next/image";
@@ -37,6 +37,9 @@ function RegisterForm() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(1);
+  const [mobileScale, setMobileScale] = useState(1);
+  const fitShellRef = useRef<HTMLDivElement | null>(null);
+  const fitContentRef = useRef<HTMLDivElement | null>(null);
 
   const bgImage = HERO_SLIDES[currentSlide];
 
@@ -47,6 +50,52 @@ function RegisterForm() {
 
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const computeScale = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileScale((prev) => (prev === 1 ? prev : 1));
+        return;
+      }
+
+      const shell = fitShellRef.current;
+      const content = fitContentRef.current;
+      if (!shell || !content) return;
+
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const shellTop = shell.getBoundingClientRect().top;
+      const safeBottomMargin = 40; // Force space at the bottom on mobile
+      const availableHeight = Math.max(1, Math.min(shell.clientHeight, viewportHeight - Math.max(shellTop, 0)) - safeBottomMargin);
+      const neededHeight = content.scrollHeight;
+      const nextScale = Math.min(1, availableHeight / Math.max(neededHeight, 1));
+      const clampedScale = Math.max(0.5, Number(nextScale.toFixed(3)));
+
+      setMobileScale((prev) => (Math.abs(prev - clampedScale) < 0.001 ? prev : clampedScale));
+    };
+
+    const ro = new ResizeObserver(() => computeScale());
+    if (fitShellRef.current) ro.observe(fitShellRef.current);
+    if (fitContentRef.current) ro.observe(fitContentRef.current);
+
+    const rafId = window.requestAnimationFrame(() => {
+      computeScale();
+      window.requestAnimationFrame(computeScale);
+    });
+
+    window.addEventListener("resize", computeScale);
+    window.addEventListener("orientationchange", computeScale);
+    window.visualViewport?.addEventListener("resize", computeScale);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener("resize", computeScale);
+      window.removeEventListener("orientationchange", computeScale);
+      window.visualViewport?.removeEventListener("resize", computeScale);
+    };
+  }, [error, success, showPassword, agreedToTerms]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -102,36 +151,43 @@ function RegisterForm() {
   }
 
   return (
-    <main className="register-page min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-base-100 text-base-content">
+    <main className="register-page h-dvh grid grid-cols-1 lg:grid-cols-2 overflow-hidden bg-base-100 text-base-content">
       {/* Left Side - Form */}
-      <div className="flex flex-col justify-center px-8 sm:px-12 lg:px-20 xl:px-24 py-12 lg:py-0 relative">
-        {/* Logo Mobile Only */}
-        <div className="lg:hidden mb-8">
-          <Link href="/" className="relative block h-12 w-[170px]">
-            <Image
-              src="/images/logo1.png"
-              alt="Piyoway"
-              fill
-              className="navbar-logo-light object-contain object-left"
-              priority
-            />
-            <Image
-              src="/images/logo2.png"
-              alt="Piyoway"
-              fill
-              className="navbar-logo-dark object-contain object-left"
-              priority
-            />
-          </Link>
+      <div ref={fitShellRef} className="relative flex h-dvh flex-col justify-start px-5 py-4 sm:px-10 sm:py-8 overflow-hidden lg:justify-center lg:px-20 lg:py-0 xl:px-24">
+        <div
+          ref={fitContentRef}
+          className="w-full"
+          style={{ transform: `scale(${mobileScale})`, transformOrigin: "top center" }}
+        >
+        {/* Mobile Header */}
+        <div className="-mx-5 mb-6 border-b border-base-300/40 bg-base-100/88 px-5 py-4 backdrop-blur-2xl sm:-mx-10 sm:px-10 lg:hidden">
+          <div className="flex items-center justify-center">
+            <Link href="/" className="relative mx-auto block h-20 w-full max-w-[320px]">
+              <Image
+                src="/images/logo1.png"
+                alt="Piyoway"
+                fill
+                className="navbar-logo-light object-contain object-center scale-[1.22]"
+                priority
+              />
+              <Image
+                src="/images/logo2.png"
+                alt="Piyoway"
+                fill
+                className="navbar-logo-dark object-contain object-center scale-[1.22]"
+                priority
+              />
+            </Link>
+          </div>
         </div>
 
-        <div className="w-full max-w-md mx-auto lg:mt-26">
+        <div className="auth-mobile-fit mx-auto w-full max-w-md rounded-3xl border border-base-300 bg-base-100/95 p-5 shadow-sm sm:p-6 lg:mt-26 lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none">
           <div className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold font-display text-base-content mb-3">Create Account</h1>
+            <h1 className="mb-3 font-display text-3xl font-bold text-base-content md:text-4xl">Create Account</h1>
             <p className="text-base-content/60">Start your journey to the Wonder of Asia.</p>
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-5">
+          <form onSubmit={onSubmit} className="space-y-5 sm:space-y-5">
             {/* Name Field */}
             <div className="form-control w-full">
               <label className="label">
@@ -211,7 +267,7 @@ function RegisterForm() {
             </div>
 
             {/* Password Fields */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="form-control w-full">
                 <label className="label">
                   <span className="label-text font-semibold text-base-content">Password</span>
@@ -306,7 +362,7 @@ function RegisterForm() {
 
           </form>
 
-          <p className="mt-8 text-center text-sm">
+          <p className="mt-7 text-center text-sm sm:mt-8">
             Already have an account?{" "}
             <Link
               href={`/login${searchParamsHook.toString() ? `?${searchParamsHook.toString()}` : ''}`}
@@ -315,6 +371,10 @@ function RegisterForm() {
               Log in
             </Link>
           </p>
+        </div>
+
+        {/* Guaranteed space between form card and bottom of the viewport */}
+        <div className="h-10 w-full lg:hidden flex-shrink-0 invisible" />
         </div>
 
         <div className="absolute top-8 left-8 hidden lg:block">
