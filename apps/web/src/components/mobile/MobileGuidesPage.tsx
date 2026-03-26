@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -117,7 +117,7 @@ const initialApplyForm = {
 };
 
 export function MobileGuidesPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
@@ -133,6 +133,8 @@ export function MobileGuidesPage() {
   const [guideProfileLoading, setGuideProfileLoading] = useState(false);
   const [guideRequestMessage, setGuideRequestMessage] = useState('');
   const [guideRequestLoading, setGuideRequestLoading] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [profileRequestForm, setProfileRequestForm] = useState({
     fullName: '',
@@ -193,6 +195,25 @@ export function MobileGuidesPage() {
       .catch(() => setGuideProfile(null))
       .finally(() => setGuideProfileLoading(false));
   }, [user]);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+
+    const handleOutsidePointer = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
+      if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsidePointer);
+    document.addEventListener('touchstart', handleOutsidePointer);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsidePointer);
+      document.removeEventListener('touchstart', handleOutsidePointer);
+    };
+  }, [isProfileMenuOpen]);
 
   const specializations = useMemo(
     () => ['All', ...Array.from(new Set(guides.flatMap((g) => g.specializationAreas?.length ? g.specializationAreas : g.specialization ? [g.specialization] : [])))],
@@ -349,12 +370,45 @@ export function MobileGuidesPage() {
             <div className="flex items-center gap-2.5">
               <ThemeToggle />
               {!authLoading && user ? (
-                <Link href="/profile" className="flex items-center gap-2 rounded-2xl border border-base-300/70 bg-base-100/85 px-2.5 py-2 shadow-sm">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
-                    {user.email.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="max-w-[72px] truncate text-xs font-bold text-base-content/80">{user.email.split('@')[0]}</span>
-                </Link>
+                <div className="relative" ref={profileMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                    className="flex items-center gap-2 rounded-2xl border border-base-300/70 bg-base-100/85 px-2.5 py-2 shadow-sm"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
+                      {user.email.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="max-w-[72px] truncate text-xs font-bold text-base-content/80">{user.email.split('@')[0]}</span>
+                  </button>
+                  {isProfileMenuOpen && (
+                    <ul className="absolute right-0 z-[70] mt-3 w-52 rounded-box border border-base-200 bg-base-100 p-2 text-base-content shadow-lg">
+                      <li>
+                        <Link href="/profile" className="block rounded-lg px-3 py-2 text-sm" onClick={() => setIsProfileMenuOpen(false)}>My Profile</Link>
+                      </li>
+                      <li>
+                        <Link href="/itinerary" className="block rounded-lg px-3 py-2 text-sm" onClick={() => setIsProfileMenuOpen(false)}>My Trips</Link>
+                      </li>
+                      {(user.role === 'ADMIN' || user.role === 'SUPERADMIN') && (
+                        <li>
+                          <Link href="/admin" className="block rounded-lg px-3 py-2 text-sm" onClick={() => setIsProfileMenuOpen(false)}>Admin Dashboard</Link>
+                        </li>
+                      )}
+                      <div className="my-1 h-px bg-base-200" />
+                      <li>
+                        <button
+                          onClick={() => {
+                            setIsProfileMenuOpen(false);
+                            logout();
+                          }}
+                          className="w-full rounded-lg px-3 py-2 text-left text-sm text-error"
+                        >
+                          Sign Out
+                        </button>
+                      </li>
+                    </ul>
+                  )}
+                </div>
               ) : null}
             </div>
           </div>
