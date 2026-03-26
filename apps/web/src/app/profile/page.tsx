@@ -3,17 +3,16 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
-import { PageHeader } from "../../components/ui/PageHeader";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { CATEGORIES, HERO_SLIDES } from "../../data";
 import {
-    Save, User as UserIcon, MapPin, Compass, Heart, Calendar,
+    Save, MapPin, Compass, Calendar,
     ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3
 } from "lucide-react";
 import { authenticatedFetch, getApiBaseUrl } from "../../lib/api-client";
 import { updateTripStatus } from "../../services/trip.service";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 
 type UserProfile = {
     fullName: string;
@@ -162,10 +161,21 @@ export default function ProfilePage() {
     const coverImage = HERO_SLIDES[2].image; // Using a scenic image for cover
 
     return (
-        <main className="min-h-screen bg-base-100 text-base-content pb-20">
+        <main className="min-h-screen bg-base-100 text-base-content pb-28 lg:pb-20">
+
+            <div className="sticky top-0 z-50 border-b border-base-300/40 bg-base-100/88 backdrop-blur-2xl">
+                <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+                    <Link href="/" className="btn btn-ghost btn-sm gap-2 rounded-xl">
+                        <ArrowRight className="h-4 w-4 rotate-180" />
+                        <span className="hidden sm:inline">Back</span>
+                    </Link>
+                    <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Profile</p>
+                    <ThemeToggle />
+                </div>
+            </div>
 
             {/* 1. Cover Photo Section */}
-            <div className="relative h-64 md:h-80 w-full bg-neutral-900">
+            <div className="relative h-52 w-full bg-neutral-900 sm:h-64 md:h-80">
                 <Image
                     src={coverImage}
                     alt="Cover"
@@ -175,81 +185,89 @@ export default function ProfilePage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
-                {/* Back Navigation */}
-                <Link href="/" className="absolute top-4 left-4 btn btn-sm btn-ghost text-white bg-black/30 hover:bg-black/50 backdrop-blur-sm gap-2 z-20 border-none">
-                    <ArrowRight className="w-4 h-4 rotate-180" />
-                    Back to Home
-                </Link>
-
                 {/* Edit Cover Button Mock */}
-                <button className="absolute bottom-4 right-4 btn btn-sm btn-ghost text-white bg-black/30 hover:bg-black/50 backdrop-blur-sm gap-2">
+                <button className="absolute bottom-3 right-3 btn btn-sm btn-ghost text-white bg-black/30 hover:bg-black/50 backdrop-blur-sm gap-2 sm:bottom-4 sm:right-4">
                     <Camera className="w-4 h-4" />
-                    Edit Cover
+                    <span className="hidden sm:inline">Edit Cover</span>
                 </button>
             </div>
 
             <div className="mx-auto max-w-6xl px-4 sm:px-6 relative">
 
                 {/* 2. Profile Header (Overlapping) */}
-                <div className="flex flex-col md:flex-row items-end -mt-16 md:-mt-20 mb-8 gap-6 relative z-10">
+                <div className="relative z-10 mb-7 -mt-14 flex flex-col items-center gap-4 sm:-mt-16 sm:mb-8 sm:gap-6 md:-mt-20 md:flex-row md:items-end">
 
                     {/* Avatar */}
                     <div className="avatar">
-                        <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-base-100 bg-white shadow-xl relative overflow-hidden">
-                            <div className="w-full h-full bg-primary flex items-center justify-center text-primary-content text-5xl font-bold">
+                        <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-base-100 bg-white shadow-xl sm:h-32 sm:w-32 md:h-40 md:w-40">
+                            <div className="flex h-full w-full items-center justify-center bg-primary text-3xl font-bold text-primary-content sm:text-5xl">
                                 {profile.fullName ? profile.fullName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
                             </div>
                         </div>
                     </div>
 
                     {/* Basic Info */}
-                    <div className="flex-1 pb-2 text-center md:text-left">
-                        <h1 className="text-3xl font-bold font-display text-base-content">{profile.fullName || "Traveler"}</h1>
+                    <div className="flex-1 pb-1 text-center md:pb-2 md:text-left">
+                        <h1 className="font-display text-2xl font-bold text-base-content sm:text-3xl">{profile.fullName || "Traveler"}</h1>
                         <p className="text-base-content/60 text-sm font-medium">@{user.email.split('@')[0]}</p>
                     </div>
 
                     {/* Main CTA */}
-                    <Link href="/planner" className="btn btn-primary rounded-full font-bold shadow-lg shadow-primary/20 mb-4 md:mb-2">
+                    <Link href="/planner" className="btn btn-primary mb-0 w-full rounded-full font-bold shadow-lg shadow-primary/20 sm:w-auto sm:mb-1 md:mb-2">
                         <Compass className="w-4 h-4 mr-1" />
                         Plan a Trip
                     </Link>
                 </div>
 
                 {/* 3. Navigation Tabs */}
-                <div className="border-b border-base-200 mb-8 overflow-x-auto">
-                    <div className="flex space-x-8 min-w-max">
+                <div className="mb-6 sm:mb-8">
+                    <div className="rounded-2xl border border-base-300/60 bg-base-100 p-1.5 shadow-sm">
+                        <div className="grid grid-cols-4 gap-1.5">
                         <button
                             onClick={() => setActiveTab("trips")}
-                            className={`pb-4 px-2 font-medium text-sm transition-colors relative ${activeTab === "trips" ? "text-primary font-bold" : "text-base-content/60 hover:text-base-content"}`}
+                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "trips"
+                                ? "bg-primary text-primary-content shadow-sm"
+                                : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
+                                }`}
                         >
-                            <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Trips</span>
-                            {activeTab === "trips" && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                            <MapPin className="h-4 w-4" />
+                            <span className="truncate">Trips</span>
                         </button>
                         <button
                             onClick={() => setActiveTab("reviews")}
-                            className={`pb-4 px-2 font-medium text-sm transition-colors relative ${activeTab === "reviews" ? "text-primary font-bold" : "text-base-content/60 hover:text-base-content"}`}
+                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "reviews"
+                                ? "bg-primary text-primary-content shadow-sm"
+                                : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
+                                }`}
                         >
-                            <span className="flex items-center gap-2"><Edit3 className="w-4 h-4" /> Reviews</span>
-                            {activeTab === "reviews" && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                            <Edit3 className="h-4 w-4" />
+                            <span className="truncate">Reviews</span>
                         </button>
                         <button
                             onClick={() => setActiveTab("photos")}
-                            className={`pb-4 px-2 font-medium text-sm transition-colors relative ${activeTab === "photos" ? "text-primary font-bold" : "text-base-content/60 hover:text-base-content"}`}
+                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "photos"
+                                ? "bg-primary text-primary-content shadow-sm"
+                                : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
+                                }`}
                         >
-                            <span className="flex items-center gap-2"><Camera className="w-4 h-4" /> Photos</span>
-                            {activeTab === "photos" && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                            <Camera className="h-4 w-4" />
+                            <span className="truncate">Photos</span>
                         </button>
                         <button
                             onClick={() => setActiveTab("settings")}
-                            className={`pb-4 px-2 font-medium text-sm transition-colors relative ${activeTab === "settings" ? "text-primary font-bold" : "text-base-content/60 hover:text-base-content"}`}
+                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "settings"
+                                ? "bg-primary text-primary-content shadow-sm"
+                                : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
+                                }`}
                         >
-                            <span className="flex items-center gap-2"><Settings className="w-4 h-4" /> Settings</span>
-                            {activeTab === "settings" && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                            <Settings className="h-4 w-4" />
+                            <span className="truncate">Settings</span>
                         </button>
+                        </div>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
 
                     {/* 4. Left Sidebar (Intro & Stats) */}
                     <div className="lg:col-span-1 space-y-6">
@@ -548,7 +566,13 @@ export default function ProfilePage() {
                                     )}
 
                                     <div className="card-actions justify-end mt-8 pt-4 border-t border-base-200">
-                                        <button type="button" onClick={() => setActiveTab('trips')} className="btn btn-ghost">Cancel</button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveTab('trips')}
+                                            className="btn border-base-300 bg-base-200 text-base-content hover:bg-base-300"
+                                        >
+                                            Cancel
+                                        </button>
                                         <button type="submit" className="btn btn-primary" disabled={isSaving}>
                                             {isSaving ? <span className="loading loading-spinner loading-xs"></span> : "Save Changes"}
                                         </button>
