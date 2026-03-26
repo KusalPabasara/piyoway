@@ -72,3 +72,5 @@ docker-data/
 # Local development
 .local/
 .temp/
+.windsurf/workflows/init.md
+docs/security/Advanced Security Analysis & Plan.md
