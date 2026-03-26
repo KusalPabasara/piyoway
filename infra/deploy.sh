@@ -19,6 +19,9 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
+# Ensure deploy user owns everything (root may have touched .git/objects)
+chown -R deploy:deploy "$APP_DIR" 2>/dev/null || true
+
 # Sync to latest dev — reset hard to avoid merge conflicts
 echo "==> Syncing code..."
 git fetch origin "$BRANCH"
