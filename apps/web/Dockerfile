@@ -1,7 +1,11 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
+# sharp requires native binaries — install with libc compat for alpine
+RUN apk add --no-cache libc6-compat
 RUN npm install
+# Install sharp separately so it compiles for the correct platform
+RUN npm install sharp
 
 FROM node:20-alpine AS builder
 WORKDIR /app
@@ -16,10 +20,13 @@ ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=$NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
+# Limit Node.js memory during build to stay within VPS swap limits
+ENV NODE_OPTIONS="--max-old-space-size=512"
 RUN npm run build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
+RUN apk add --no-cache libc6-compat
 ENV NODE_ENV=production
 COPY --from=builder /app .
 EXPOSE 3000
