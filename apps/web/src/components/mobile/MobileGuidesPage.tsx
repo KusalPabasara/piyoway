@@ -20,6 +20,7 @@ import { ThemeToggle } from '../ThemeToggle';
 import { MobileBottomNav } from './MobileBottomNav';
 import { Chatbot } from '../layout/Navigation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { TargetReviewsSection } from '../reviews/PoiReviewsSection';
 import { useAuth } from '../../context/AuthContext';
 import { cancelGuideRequest, getMyGuideProfile, submitGuideApplication, submitGuideRequest } from '../../services/admin.service';
 import { Guide, getGuides } from '../../services/trip.service';
@@ -44,10 +45,31 @@ const currentYear = new Date().getFullYear();
 const buildPricingInfo = (amount: number, currency = 'USD', unit = 'day') => `${currency} ${amount}/${unit}`;
 
 const formatPricingLabel = (guide: Guide) => {
-  if (guide.pricingAmount) {
-    return `${guide.pricingCurrency || 'USD'} ${guide.pricingAmount} per ${guide.pricingUnit || 'day'}`;
+  const currency = (guide.pricingCurrency || 'USD').trim().toUpperCase();
+  const unit = (guide.pricingUnit || 'day').trim().toLowerCase();
+
+  if (typeof guide.pricingAmount === 'number' && guide.pricingAmount > 0) {
+    return currency === 'USD'
+      ? `$${guide.pricingAmount}/${unit}`
+      : `${currency} ${guide.pricingAmount}/${unit}`;
   }
-  return guide.pricingRange || 'Price on request';
+
+  const range = (guide.pricingRange || '').trim();
+  if (!range) {
+    return 'Price on request';
+  }
+
+  if (/^\d+(\.\d+)?$/.test(range)) {
+    return currency === 'USD' ? `$${range}/${unit}` : `${currency} ${range}/${unit}`;
+  }
+
+  const usdMatch = range.match(/^USD\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\w+)|\s+per\s+(\w+))?$/i);
+  if (usdMatch) {
+    const matchedUnit = (usdMatch[2] || usdMatch[3] || unit).toLowerCase();
+    return `$${usdMatch[1]}/${matchedUnit}`;
+  }
+
+  return range.replace(/\s+per\s+/i, '/');
 };
 
 const clampRating = (rating?: number) => {
@@ -246,7 +268,6 @@ export function MobileGuidesPage() {
 
   const pendingUnsignRequest = guideProfile?.requests?.find((request) => request.type === 'UNSIGN' && request.status === 'PENDING');
   const isGuideUser = Boolean(guideProfile?.guide || guideProfile?.application?.status === 'APPROVED');
-  const applyPricingPreview = buildPricingInfo(Number(applyForm.pricingAmount || 0), applyForm.pricingCurrency, applyForm.pricingUnit);
   const profilePricingPreview = buildPricingInfo(Number(profileRequestForm.pricingAmount || 0), profileRequestForm.pricingCurrency, profileRequestForm.pricingUnit);
 
   const handleApply = async (e: React.FormEvent) => {
@@ -537,6 +558,12 @@ export function MobileGuidesPage() {
                           )) : <p className="text-xs text-base-content/55">No contact method published yet.</p>}
                         </div>
                       </div>
+                      <TargetReviewsSection
+                        targetType="LISTING"
+                        targetId={guide.id}
+                        title="Guide Reviews"
+                        className="mt-0"
+                      />
                     </div>
                   )}
                 </motion.div>
@@ -578,7 +605,6 @@ export function MobileGuidesPage() {
                 <span className="label-text">Available island-wide</span>
               </label>
               <textarea className="textarea textarea-bordered" rows={3} placeholder="Short bio" value={applyForm.bio} onChange={(e) => setApplyForm((v) => ({ ...v, bio: e.target.value }))} />
-              <div className="rounded-xl bg-primary/8 px-4 py-3 text-xs font-semibold text-primary">Pricing preview: {applyPricingPreview.replace('/', ' per ')}</div>
               <button className="btn btn-primary" disabled={applyLoading} type="submit">{applyLoading ? 'Submitting...' : 'Submit Application'}</button>
             </form>
             {applyMessage && <p className="mt-3 text-sm text-base-content/70">{applyMessage}</p>}

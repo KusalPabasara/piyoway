@@ -4,6 +4,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { RatingStars } from "../ratings/RatingStars";
 import { Flag, X } from "lucide-react";
 
+type ReviewTarget = "POI" | "LISTING";
+
 type ReviewItem = {
   id: string;
   rating: number;
@@ -22,7 +24,17 @@ type ReviewsResponse = {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
-export function PoiReviewsSection({ poiId }: { poiId: string }) {
+export function TargetReviewsSection({
+  targetType,
+  targetId,
+  title = "Reviews",
+  className = "mt-8",
+}: {
+  targetType: ReviewTarget;
+  targetId: string;
+  title?: string;
+  className?: string;
+}) {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [rating, setRating] = useState(5);
   const [text, setText] = useState("");
@@ -33,7 +45,7 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
   const [reportReason, setReportReason] = useState("Spam");
 
   const loadReviews = useCallback(async () => {
-    const response = await fetch(`${API_BASE_URL}/reviews?targetType=POI&targetId=${poiId}&page=1&limit=20`, {
+    const response = await fetch(`${API_BASE_URL}/reviews?targetType=${targetType}&targetId=${targetId}&page=1&limit=20`, {
       cache: "no-store"
     });
     const payload = await response.json();
@@ -41,7 +53,7 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
       const data = payload.data as ReviewsResponse;
       setReviews(data.items);
     }
-  }, [poiId]);
+  }, [targetId, targetType]);
 
   useEffect(() => {
     loadReviews().catch(() => {
@@ -67,8 +79,8 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
           Authorization: `Bearer ${accessToken}`
         },
         body: JSON.stringify({
-          targetType: "POI",
-          targetId: poiId,
+          targetType,
+          targetId,
           rating,
           text
         })
@@ -135,8 +147,8 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
   };
 
   return (
-    <section className="mt-8 rounded-box border border-base-300 bg-base-200 p-4">
-      <h2 className="text-lg font-semibold">Reviews</h2>
+    <section className={`${className} rounded-box border border-base-300 bg-base-200 p-4`}>
+      <h2 className="text-lg font-semibold">{title}</h2>
 
       <form onSubmit={onCreateReview} className="mt-4 space-y-3">
         <div className="flex items-center gap-3">
@@ -234,4 +246,8 @@ export function PoiReviewsSection({ poiId }: { poiId: string }) {
       )}
     </section>
   );
+}
+
+export function PoiReviewsSection({ poiId }: { poiId: string }) {
+  return <TargetReviewsSection targetType="POI" targetId={poiId} />;
 }
