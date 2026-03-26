@@ -6,6 +6,7 @@ import { Star, Globe, Clock, Filter, MessageCircle, Mail, Phone, MapPin, ShieldC
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { MobileGuidesPage } from '../../components/mobile/MobileGuidesPage';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
+import { TargetReviewsSection } from '../../components/reviews/PoiReviewsSection';
 import { getGuides, Guide } from '../../services/trip.service';
 import { cancelGuideRequest, getMyGuideProfile, submitGuideApplication, submitGuideRequest } from '../../services/admin.service';
 import { useAuth } from '../../context/AuthContext';
@@ -30,10 +31,31 @@ const currentYear = new Date().getFullYear();
 const buildPricingInfo = (amount: number, currency = 'USD', unit = 'day') => `${currency} ${amount}/${unit}`;
 
 const formatPricingLabel = (guide: Guide) => {
-  if (guide.pricingAmount) {
-    return `${guide.pricingCurrency || 'USD'} ${guide.pricingAmount} per ${guide.pricingUnit || 'day'}`;
+  const currency = (guide.pricingCurrency || 'USD').trim().toUpperCase();
+  const unit = (guide.pricingUnit || 'day').trim().toLowerCase();
+
+  if (typeof guide.pricingAmount === 'number' && guide.pricingAmount > 0) {
+    return currency === 'USD'
+      ? `$${guide.pricingAmount}/${unit}`
+      : `${currency} ${guide.pricingAmount}/${unit}`;
   }
-  return guide.pricingRange || 'Price on request';
+
+  const range = (guide.pricingRange || '').trim();
+  if (!range) {
+    return 'Price on request';
+  }
+
+  if (/^\d+(\.\d+)?$/.test(range)) {
+    return currency === 'USD' ? `$${range}/${unit}` : `${currency} ${range}/${unit}`;
+  }
+
+  const usdMatch = range.match(/^USD\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\w+)|\s+per\s+(\w+))?$/i);
+  if (usdMatch) {
+    const matchedUnit = (usdMatch[2] || usdMatch[3] || unit).toLowerCase();
+    return `$${usdMatch[1]}/${matchedUnit}`;
+  }
+
+  return range.replace(/\s+per\s+/i, '/');
 };
 
 const clampRating = (rating?: number) => {
@@ -201,7 +223,6 @@ export default function GuidesPage() {
     ? guides
     : guides.filter((guide) => (guide.specializationAreas || []).includes(filter) || guide.specialization === filter);
 
-  const applyPricingPreview = buildPricingInfo(Number(applyForm.pricingAmount || 0), applyForm.pricingCurrency, applyForm.pricingUnit);
   const profilePricingPreview = buildPricingInfo(Number(profileRequestForm.pricingAmount || 0), profileRequestForm.pricingCurrency, profileRequestForm.pricingUnit);
   const pendingUnsignRequest = guideProfile?.requests?.find((request) => request.type === 'UNSIGN' && request.status === 'PENDING');
   const isGuideUser = Boolean(guideProfile?.guide || guideProfile?.application?.status === 'APPROVED');
@@ -444,6 +465,12 @@ export default function GuidesPage() {
                             )) : <p className="text-sm text-base-content/50">No contact method published yet.</p>}
                           </div>
                         </div>
+                        <TargetReviewsSection
+                          targetType="LISTING"
+                          targetId={guide.id}
+                          title="Guide Reviews"
+                          className="mt-0"
+                        />
                       </div>
                     )}
                   </div>
@@ -493,9 +520,6 @@ export default function GuidesPage() {
                   <option value="email">Preferred contact: Email</option>
                   <option value="phone">Preferred contact: Phone</option>
                 </select>
-                <div className="rounded-xl bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
-                  UI preview: {applyPricingPreview.replace('/', ' per ')}
-                </div>
                 <textarea className="textarea textarea-bordered md:col-span-2" rows={4} placeholder="Short bio" value={applyForm.bio} onChange={(e) => setApplyForm((v) => ({ ...v, bio: e.target.value }))} />
                 <button className="btn btn-primary md:col-span-2" disabled={applyLoading} type="submit">
                   {applyLoading ? 'Submitting...' : 'Submit Application'}

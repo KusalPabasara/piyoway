@@ -125,7 +125,7 @@ function EmptyState({ label }: { label: string }) {
 
 function DonutChart({
   segments,
-  size = 220,
+  size = 200,
   strokeWidth = 20,
   centerLabel,
   centerValue,
@@ -144,7 +144,7 @@ function DonutChart({
   let offset = 0;
 
   return (
-    <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start">
+    <div className="flex flex-col items-center gap-4 2xl:flex-row 2xl:items-start">
       <div className="relative shrink-0">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
           <circle
@@ -181,14 +181,14 @@ function DonutChart({
           {centerSubtext ? <p className="mt-1 text-xs text-slate-500">{centerSubtext}</p> : null}
         </div>
       </div>
-      <div className="w-full space-y-3">
+      <div className="w-full min-w-0 space-y-3">
         {segments.map((segment) => {
           const share = total > 0 ? Math.round((segment.value / total) * 100) : 0;
           return (
             <div key={segment.label} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: segment.color || CHART_COLORS.blue }} />
-                <span className="text-sm font-medium text-slate-700">{segment.label}</span>
+                <span className="truncate text-sm font-medium text-slate-700">{segment.label}</span>
               </div>
               <div className="text-right">
                 <p className="text-sm font-bold text-slate-900">{segment.value}</p>
