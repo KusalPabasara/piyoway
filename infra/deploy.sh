@@ -28,9 +28,26 @@ git reset --hard "origin/$BRANCH"
 echo "==> Building Docker images..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build --no-cache
 
-# Start/restart containers
-echo "==> Starting containers..."
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d
+# Start DB first and wait for it to be ready (prevents auth race on fresh volume)
+echo "==> Starting database..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d db
+echo "==> Waiting for PostgreSQL..."
+for i in $(seq 1 40); do
+  if docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T db pg_isready -U piyoway -d piyoway_db > /dev/null 2>&1; then
+    echo "==> PostgreSQL ready after ${i}s"
+    break
+  fi
+  if [ "$i" -eq 40 ]; then
+    echo "ERROR: PostgreSQL not ready in 40s"
+    docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" logs db --tail=30
+    exit 1
+  fi
+  sleep 2
+done
+
+# Start/restart remaining containers
+echo "==> Starting API and Web containers..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web
 
 # Wait for API to be healthy (longer timeout — 1 vCPU VPS needs more time)
 echo "==> Waiting for API..."
