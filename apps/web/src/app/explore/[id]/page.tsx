@@ -6,6 +6,8 @@ import { motion } from "framer-motion";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { AddToTripModal } from "../../../components/explore/AddToTripModal";
+import { MobileBottomNav } from "../../../components/mobile/MobileBottomNav";
+import { ThemeToggle } from "../../../components/ThemeToggle";
 import { useChat } from "../../../context/ChatContext";
 import { useTripCartStore } from "../../../store/tripCartStore";
 import type { NearbyServiceType } from "../../../data/nearbyServices";
@@ -106,6 +108,15 @@ export default function PoiDetailPage() {
     const [weather, setWeather] = useState<WeatherData | null>(null);
     const [weatherLoading, setWeatherLoading] = useState(false);
     const [weatherError, setWeatherError] = useState<string | null>(null);
+    const [isMobileView, setIsMobileView] = useState(false);
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia("(max-width: 1023px)");
+        setIsMobileView(mediaQuery.matches);
+        const handler = (e: MediaQueryListEvent) => setIsMobileView(e.matches);
+        mediaQuery.addEventListener("change", handler);
+        return () => mediaQuery.removeEventListener("change", handler);
+    }, []);
 
     const poiId = typeof id === 'string' ? id : null;
     const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId);
@@ -202,12 +213,14 @@ export default function PoiDetailPage() {
     if (poiLoading) {
         return (
             <div className="min-h-screen bg-base-100 font-sans text-base-content">
-                <Header />
+                {!isMobileView && <Header />}
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
                     <span className="loading loading-spinner loading-lg text-primary"></span>
                     <p className="text-base-content/60">Loading destination...</p>
                 </div>
-                <Footer />
+                <div className="hidden md:block">
+                    <Footer />
+                </div>
             </div>
         );
     }
@@ -217,7 +230,7 @@ export default function PoiDetailPage() {
     if (!poi) {
         return (
             <div className="min-h-screen bg-base-100 font-sans text-base-content">
-                <Header />
+                {!isMobileView && <Header />}
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
                     <h1 className="text-3xl font-bold font-display">Not Found</h1>
                     <p className="text-base-content/60">This destination could not be found.</p>
@@ -228,7 +241,9 @@ export default function PoiDetailPage() {
                         Back to Explore
                     </button>
                 </div>
-                <Footer />
+                <div className="hidden md:block">
+                    <Footer />
+                </div>
             </div>
         );
     }
@@ -248,8 +263,22 @@ export default function PoiDetailPage() {
     // ── Render ─────────────────────────────────────────────────────────────────
 
     return (
-        <div className="min-h-screen bg-base-100 font-sans text-base-content">
-            <Header />
+        <div className={`min-h-screen bg-base-200/30 font-sans text-base-content ${isMobileView ? 'pb-28' : ''}`}>
+            {!isMobileView && <Header />}
+
+            {isMobileView && (
+                <div className="sticky top-0 z-50 border-b border-base-300/40 bg-base-100/88 backdrop-blur-2xl">
+                    <div className="mx-auto flex w-full items-center justify-between px-4 py-3">
+                        <button onClick={() => router.back()} className="btn btn-ghost btn-sm gap-2 rounded-xl">
+                            <ArrowLeft className="h-5 w-5" />
+                        </button>
+                        <p className="text-sm font-bold uppercase tracking-wider truncate max-w-[200px]">{poi.title}</p>
+                        <div className="flex items-center justify-center">
+                            <ThemeToggle />
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* ═══════════════════════════════════════════════ */}
             {/* HERO BANNER                                     */}
@@ -271,17 +300,17 @@ export default function PoiDetailPage() {
                 <div className="absolute bottom-0 left-0 right-0 h-[45%] backdrop-blur-[2px]" style={{ maskImage: 'linear-gradient(to top, black 40%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to top, black 40%, transparent 100%)' }} />
 
                 {/* Back + Share buttons */}
-                <div className="absolute top-24 left-0 right-0 z-10 max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
+                <div className="absolute top-4 md:top-24 left-0 right-0 z-10 max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
                     <motion.button
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200 group"
+                        className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all duration-200 group"
                     >
                         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                         Back
                     </motion.button>
-                    <div className="flex items-center gap-2">
+                    <div className="hidden md:flex items-center gap-2 ml-auto">
                         <AdminPoiActions poiId={poiId!} poiTitle={poi?.title || ''} onRefresh={refetchPoi} variant="detail" />
                         <motion.button
                             initial={{ opacity: 0, x: 20 }}
@@ -305,12 +334,12 @@ export default function PoiDetailPage() {
                 </div>
 
                 {/* Weather overlay */}
-                <div className="absolute z-10 left-4 right-4 md:left-auto md:right-8 bottom-24 md:bottom-auto md:top-36">
+                <div className="hidden md:block absolute z-10 right-8 top-36">
                     <motion.div
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={stagger(0.6)}
-                        className="max-w-md md:w-[300px] ml-auto"
+                        className="w-[300px] ml-auto"
                     >
                         <div className="rounded-2xl border border-white/30 bg-gradient-to-br from-white/25 via-white/15 to-white/10 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.35)] p-4 md:p-5 text-white">
                             <div className="flex items-center justify-between mb-2">
@@ -421,6 +450,68 @@ export default function PoiDetailPage() {
 
                     {/* ── LEFT COLUMN: Main Content ── */}
                     <div className="space-y-8">
+
+                        {isMobileView && hasCoordinates && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={stagger(0)}
+                                className="md:hidden bg-base-100 rounded-3xl p-5 border border-base-200 shadow-sm"
+                            >
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="text-xs font-bold uppercase tracking-widest text-base-content/70">Weather Today</h2>
+                                    {weather?.current?.isDay !== undefined && (
+                                        <span className="text-[10px] text-base-content/60 bg-base-200/50 border border-base-300 px-2 py-0.5 rounded-full">
+                                            {weather.current.isDay ? 'Day' : 'Night'}
+                                        </span>
+                                    )}
+                                </div>
+                                {weatherLoading && (
+                                    <div className="flex items-center gap-2 text-sm text-base-content/60">
+                                        <span className="loading loading-spinner loading-sm text-primary" />
+                                        Loading weather...
+                                    </div>
+                                )}
+                                {!weatherLoading && weatherError && (
+                                    <p className="text-sm text-error/80">{weatherError}</p>
+                                )}
+                                {!weatherLoading && weather && (
+                                    <div className="space-y-3">
+                                        <div className="flex items-center gap-3">
+                                            {weather.current.conditionIcon && (
+                                                <img
+                                                    src={weather.current.conditionIcon}
+                                                    alt={weather.current.conditionText}
+                                                    className="w-12 h-12 object-contain"
+                                                />
+                                            )}
+                                            <div>
+                                                <p className="text-3xl font-bold">{Math.round(weather.current.tempC)}°C</p>
+                                                <p className="text-xs text-base-content/60">{weather.current.conditionText}</p>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 text-xs text-base-content/70">
+                                            <div className="flex items-center justify-between rounded-lg bg-base-200/60 px-2.5 py-1.5">
+                                                <span>Feels</span>
+                                                <span className="font-semibold">{Math.round(weather.current.feelsLikeC)}°C</span>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-lg bg-base-200/60 px-2.5 py-1.5">
+                                                <span>Humidity</span>
+                                                <span className="font-semibold">{weather.current.humidity}%</span>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-lg bg-base-200/60 px-2.5 py-1.5">
+                                                <span>Wind</span>
+                                                <span className="font-semibold">{weather.current.windKph} km/h</span>
+                                            </div>
+                                            <div className="flex items-center justify-between rounded-lg bg-base-200/60 px-2.5 py-1.5">
+                                                <span>UV</span>
+                                                <span className="font-semibold">{weather.current.uv}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </motion.div>
+                        )}
 
                         {/* Description Lead */}
                         <motion.p
@@ -961,7 +1052,10 @@ export default function PoiDetailPage() {
                 </div>
             </section>
 
-            <Footer />
+            <div className="hidden md:block">
+                <Footer />
+            </div>
+            {isMobileView && <MobileBottomNav />}
             <Chatbot currentPage="explore" />
             <AddToTripModal
                 isOpen={isAddModalOpen}

@@ -48,10 +48,10 @@ export function AdminQuickActions({ poiId, poiTitle, onRefresh }: AdminQuickActi
 
   return (
     <>
-      <div className="bg-amber-50 border border-amber-200/50 rounded-2xl p-4">
+      <div className="bg-base-100/95 border border-base-300/70 rounded-2xl p-4 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
-          <ShieldCheck className="w-4 h-4 text-amber-600" />
-          <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Admin Actions</span>
+          <ShieldCheck className="w-4 h-4 text-warning" />
+          <span className="text-xs font-bold text-base-content/80 uppercase tracking-wider">Admin Actions</span>
         </div>
         <div className="flex gap-2">
           <button
@@ -64,7 +64,7 @@ export function AdminQuickActions({ poiId, poiTitle, onRefresh }: AdminQuickActi
           <button
             onClick={handleToggle}
             disabled={toggling}
-            className="flex-1 btn btn-sm btn-outline border-amber-300 text-amber-700 hover:bg-amber-100 hover:border-amber-400 rounded-xl gap-1.5 text-xs font-semibold"
+            className="flex-1 btn btn-sm btn-outline border-base-300 text-base-content/80 hover:bg-base-200 hover:border-base-300 rounded-xl gap-1.5 text-xs font-semibold"
           >
             {toggling ? <span className="loading loading-spinner loading-xs" /> : <EyeOff className="w-3 h-3" />}
             Toggle
@@ -72,7 +72,7 @@ export function AdminQuickActions({ poiId, poiTitle, onRefresh }: AdminQuickActi
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="btn btn-sm btn-outline border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300 rounded-xl gap-1.5 text-xs font-semibold"
+            className="btn btn-sm btn-outline border-error/35 text-error hover:bg-error/10 hover:border-error/45 rounded-xl gap-1.5 text-xs font-semibold"
           >
             {deleting ? <span className="loading loading-spinner loading-xs" /> : <Trash2 className="w-3 h-3" />}
           </button>
