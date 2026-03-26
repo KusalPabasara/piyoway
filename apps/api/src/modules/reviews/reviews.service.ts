@@ -11,7 +11,7 @@ export class ReviewsService {
   async create(user: { id: string }, dto: CreateReviewDto) {
     await this.ensureTargetExists(dto.targetType, dto.targetId);
 
-    return this.prisma.review.create({
+    const created = await this.prisma.review.create({
       data: {
         userId: user.id,
         targetType: dto.targetType,
@@ -30,6 +30,12 @@ export class ReviewsService {
         createdAt: true
       }
     });
+
+    if (dto.targetType === ReviewTargetType.LISTING) {
+      await this.refreshListingRating(dto.targetId);
+    }
+
+    return created;
   }
 
   async list(query: ListReviewsDto) {
@@ -143,7 +149,7 @@ export class ReviewsService {
       throw new NotFoundException("Review not found");
     }
 
-    return this.prisma.review.update({
+    const updated = await this.prisma.review.update({
       where: { id: reviewId },
       data: { status },
       select: {
@@ -151,6 +157,33 @@ export class ReviewsService {
         status: true,
         updatedAt: true
       }
+    });
+
+    if (review.targetType === ReviewTargetType.LISTING) {
+      await this.refreshListingRating(review.targetId);
+    }
+
+    return updated;
+  }
+
+  private async refreshListingRating(listingId: string) {
+    const aggregate = await this.prisma.review.aggregate({
+      where: {
+        targetType: ReviewTargetType.LISTING,
+        targetId: listingId,
+        status: ReviewStatus.VISIBLE,
+      },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+
+    const nextRating = aggregate._count._all > 0 && typeof aggregate._avg.rating === "number"
+      ? Number(aggregate._avg.rating.toFixed(1))
+      : null;
+
+    await this.prisma.listing.update({
+      where: { id: listingId },
+      data: { rating: nextRating },
     });
   }
 
