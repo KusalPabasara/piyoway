@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import {
   X, ImageIcon, MapPin, Star, Hotel, UtensilsCrossed,
@@ -542,8 +543,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       {/* Image */}
       <div>
         {form.imageUrl ? (
-          <div className="relative rounded-xl overflow-hidden border border-black/[0.06]">
-            <img src={form.imageUrl} alt="Preview" className="w-full h-40 object-cover" />
+          <div className="relative h-40 rounded-xl overflow-hidden border border-black/[0.06]">
+            <Image src={form.imageUrl} alt="Preview" fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
             <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('imageUrl', '')}>
               <X className="w-3.5 h-3.5" />
             </button>

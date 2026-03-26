@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Clock, MapPin, Navigation, Star,
@@ -193,7 +194,7 @@ function ItemCard({ item, index }: { item: GeneratedItemResult; index: number })
       {/* Image or placeholder */}
       <div className="w-16 h-16 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
         {item.images && item.images.length > 0 ? (
-          <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
+          <Image src={item.images[0]} alt={item.title} width={64} height={64} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400">
             <MapPin className="w-6 h-6" />

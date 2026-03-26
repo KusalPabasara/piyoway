@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
   Trash2, Lock, Unlock, RefreshCw,
@@ -133,7 +134,7 @@ export default function EditCustomizeStep({ result, onRecalculate, onDone, onRem
                     {/* Image */}
                     <div className="w-12 h-12 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
                       {item.images && item.images.length > 0 ? (
-                        <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
+                        <Image src={item.images[0]} alt={item.title} width={48} height={48} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-400">
                           <MapPin className="w-4 h-4" />

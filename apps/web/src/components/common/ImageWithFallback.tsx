@@ -40,8 +40,10 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
             style={style}
             fill
             sizes={sizes || '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'}
-            quality={quality || 75}
+            quality={quality || 80}
             priority={priority}
+            loading={priority ? 'eager' : 'lazy'}
+            placeholder="empty"
             onError={() => setDidError(true)}
         />
     )
