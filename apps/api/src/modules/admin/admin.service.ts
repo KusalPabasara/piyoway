@@ -52,7 +52,11 @@ export class AdminService {
       this.prisma.review.count(),
       this.prisma.itinerary.count({ where: { status: 'ACTIVE' } }),
       this.prisma.listing.count({ where: { type: ListingType.GUIDE } }),
-      this.prisma.discoverContent.count(),
+      safe(
+        "totalDiscoverContent",
+        (this.prisma as any).discoverContent?.count?.() ?? Promise.resolve(0),
+        0,
+      ),
       this.prisma.user.findMany({
         take: 5,
         orderBy: { createdAt: 'desc' },
