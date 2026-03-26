@@ -42,7 +42,7 @@ export class AdminService {
       totalReviews,
       activeTrips,
       totalGuides,
-      totalDiscoverContent,
+      _totalDiscoverContent,
       recentUsers,
       topPois,
     ] = await Promise.all([
