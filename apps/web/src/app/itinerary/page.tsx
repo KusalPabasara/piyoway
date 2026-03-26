@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
 import { Header, Footer } from "../../components/layout/Navigation";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { getUserItineraries, deleteItinerary } from "../../services/trip.service";
 import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft, Plus, Loader2, Users, Navigation as NavIcon } from "lucide-react";
 import { usePois } from "../../hooks/usePois";
@@ -54,7 +55,24 @@ export default function ItineraryListPage() {
   const [itineraries, setItineraries] = useState<BackendItinerary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [isMobileView, setIsMobileView] = useState(false);
   const { pois } = usePois();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+    const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
+
+    handleMedia(mediaQuery);
+
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", handleMedia);
+      return () => mediaQuery.removeEventListener("change", handleMedia);
+    }
+
+    mediaQuery.addListener(handleMedia);
+    return () => mediaQuery.removeListener(handleMedia);
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -93,11 +111,33 @@ export default function ItineraryListPage() {
     }
   };
 
+  const handleHeaderBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push('/');
+  };
+
   if (authLoading || !user) {
     return (
       <>
-        <Header />
-        <div className="min-h-screen flex items-center justify-center bg-base-100 pt-20">
+        {!isMobileView && <Header />}
+        {isMobileView && (
+          <div className="sticky top-0 z-50 border-b border-base-300/40 bg-base-100/88 backdrop-blur-2xl">
+            <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+              <button type="button" onClick={handleHeaderBack} className="btn btn-ghost btn-sm gap-2 rounded-xl">
+                <ArrowLeft className="h-4 w-4" />
+                <span className="hidden sm:inline">Back</span>
+              </button>
+              <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Trips</p>
+              <div className="flex items-center justify-center">
+                <ThemeToggle />
+              </div>
+            </div>
+          </div>
+        )}
+        <div className={`min-h-screen flex items-center justify-center bg-base-100 ${isMobileView ? 'pt-8 pb-8' : 'pt-20'}`}>
           <span className="loading loading-spinner loading-lg text-primary"></span>
         </div>
       </>
@@ -113,18 +153,32 @@ export default function ItineraryListPage() {
 
   return (
     <>
-      <Header />
-      <main className="min-h-screen bg-base-100 text-base-content pt-20 pb-20">
+      {!isMobileView && <Header />}
+      {isMobileView && (
+        <div className="sticky top-0 z-50 border-b border-base-300/40 bg-base-100/88 backdrop-blur-2xl">
+          <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+            <button type="button" onClick={handleHeaderBack} className="btn btn-ghost btn-sm gap-2 rounded-xl">
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Back</span>
+            </button>
+            <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Trips</p>
+            <div className="flex items-center justify-center">
+              <ThemeToggle />
+            </div>
+          </div>
+        </div>
+      )}
+      <main className={`min-h-screen bg-base-100 text-base-content ${isMobileView ? 'pt-4 pb-8' : 'pt-20 pb-20'}`}>
         <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-          <div className="mb-6">
+          <div className={`mb-6 ${isMobileView ? 'hidden' : ''}`}>
             <Link href="/profile" className="btn btn-ghost btn-sm gap-2 pl-0 hover:bg-transparent hover:text-primary">
               <ArrowLeft className="w-4 h-4" /> Back to Profile
             </Link>
           </div>
 
-          <div className="flex items-center justify-between mb-8">
+          <div className={`flex items-center justify-between mb-8 ${isMobileView ? 'mb-5' : ''}`}>
             <div>
-              <h1 className="text-3xl font-bold font-display">My Trips</h1>
+              <h1 className={`${isMobileView ? 'text-2xl' : 'text-3xl'} font-bold font-display`}>My Trips</h1>
               <p className="text-base-content/60 mt-1">Your saved itineraries and future adventures.</p>
             </div>
             <Link href="/planner" className="btn btn-primary btn-sm gap-2">
@@ -147,7 +201,7 @@ export default function ItineraryListPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobileView ? 'gap-4' : 'gap-6'}`}>
               {itineraries.map((trip) => (
                 <div key={trip.id} className="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-all group overflow-hidden">
                   <figure className="h-40 relative">
@@ -216,7 +270,7 @@ export default function ItineraryListPage() {
           )}
         </section>
       </main>
-      <Footer />
+      {!isMobileView && <Footer />}
     </>
   );
 }
