@@ -74,3 +74,8 @@ docker-data/
 .temp/
 .windsurf/workflows/init.md
 docs/security/Advanced Security Analysis & Plan.md
+
+# Production secrets — NEVER commit these
+apps/api/.env.production
+apps/web/.env.production
+infra/.env.prod

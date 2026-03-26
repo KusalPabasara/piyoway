@@ -1,0 +1,62 @@
+#!/bin/bash
+# Piyoway Production Deploy Script
+# Runs on VPS as the deploy user
+# Called by GitHub Actions CI/CD pipeline
+
+set -e
+
+APP_DIR="/home/deploy/app"
+COMPOSE_FILE="infra/docker-compose.prod.yml"
+ENV_FILE="infra/.env.prod"
+BRANCH="dev"
+
+echo "==> [$(date)] Starting deploy from branch: $BRANCH"
+
+cd "$APP_DIR"
+
+if [ ! -f "$ENV_FILE" ]; then
+  echo "ERROR: $ENV_FILE not found — create it from infra/.env.prod.example"
+  exit 1
+fi
+
+# Sync to latest dev — reset hard to avoid merge conflicts
+echo "==> Syncing code..."
+git fetch origin "$BRANCH"
+git reset --hard "origin/$BRANCH"
+
+# Rebuild images from source (no Docker Hub — build on VPS)
+echo "==> Building Docker images..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build --no-cache
+
+# Start/restart containers
+echo "==> Starting containers..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d
+
+# Wait for API to be healthy (longer timeout — 1 vCPU VPS needs more time)
+echo "==> Waiting for API..."
+for i in $(seq 1 60); do
+  if curl -sf http://127.0.0.1:4000/api/v1/health > /dev/null 2>&1; then
+    echo "==> API is healthy after ${i}s"
+    break
+  fi
+  if [ "$i" -eq 60 ]; then
+    echo "ERROR: API did not become healthy in 60s"
+    docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" logs api --tail=80
+    exit 1
+  fi
+  sleep 1
+done
+
+# Run Prisma migrations inside the API container
+echo "==> Running database migrations..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T api npx prisma migrate deploy
+
+# Remove old/dangling images to save disk space (35GB VPS)
+echo "==> Cleaning up old images..."
+docker system prune -af --filter "until=1h" 2>/dev/null || true
+
+# Final health check
+echo "==> Final health check..."
+curl -sf http://127.0.0.1:4000/api/v1/health && echo "" && echo "==> Health check PASSED"
+
+echo "==> [$(date)] Deploy complete!"

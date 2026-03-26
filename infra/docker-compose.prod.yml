@@ -1,0 +1,80 @@
+# Production Docker Compose — piyoway.com
+# Builds images on VPS directly (no Docker Hub)
+# PostgreSQL runs on VPS in a container, internal network only
+# Nginx runs on host (not container) for SSL termination
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: piyoway-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-piyoway_db}
+      POSTGRES_USER: ${POSTGRES_USER:-piyoway}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - piyoway_db_data:/var/lib/postgresql/data
+    networks:
+      - piyoway_internal
+    # No external port — only accessible within Docker network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    container_name: piyoway-api
+    restart: always
+    env_file:
+      - ../apps/api/.env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-piyoway}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-piyoway_db}?schema=public
+      PORT: 4000
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      - db
+    networks:
+      - piyoway_internal
+    deploy:
+      resources:
+        limits:
+          memory: 350M
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://piyoway.com/api/v1}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://piyoway.com}
+        NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME:-dfpz2s0rk}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+    container_name: piyoway-web
+    restart: always
+    env_file:
+      - ../apps/web/.env.production
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+    networks:
+      - piyoway_internal
+    deploy:
+      resources:
+        limits:
+          memory: 200M
+
+volumes:
+  piyoway_db_data:
+    driver: local
+
+networks:
+  piyoway_internal:
+    driver: bridge

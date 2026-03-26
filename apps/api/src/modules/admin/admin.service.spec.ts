@@ -1,10 +1,16 @@
 import { AdminService } from "./admin.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { CloudinaryAssetsService } from "../../common/services/cloudinary-assets.service";
 
 describe("AdminService", () => {
   const cache = {
     clear: jest.fn(),
   };
+
+  const cloudinaryAssets = {
+    uploadImage: jest.fn(),
+    deleteImage: jest.fn(),
+  } as unknown as CloudinaryAssetsService;
 
   const prisma = {
     user: {
@@ -43,7 +49,7 @@ describe("AdminService", () => {
     },
   } as unknown as PrismaService;
 
-  const service = new AdminService(prisma, cache as any);
+  const service = new AdminService(prisma, cloudinaryAssets, cache as any);
 
   beforeEach(() => {
     jest.clearAllMocks();
