@@ -48,9 +48,9 @@ for i in $(seq 1 40); do
   sleep 2
 done
 
-# Start/restart remaining containers
+# Start/restart remaining containers — force-recreate so new images are used
 echo "==> Starting API and Web containers..."
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --force-recreate api web
 
 # Wait for API to be healthy (longer timeout — 1 vCPU VPS needs more time)
 echo "==> Waiting for API..."
