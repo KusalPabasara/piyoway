@@ -53,6 +53,9 @@ export class AuthController {
     const googleClientId = process.env.GOOGLE_CLIENT_ID;
     const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
     const googleCallbackUrl = process.env.GOOGLE_CALLBACK_URL || "http://localhost:4000/api/v1/auth/google/callback";
+    const facebookAppId = process.env.FACEBOOK_APP_ID;
+    const facebookAppSecret = process.env.FACEBOOK_APP_SECRET;
+    const facebookCallbackUrl = process.env.FACEBOOK_CALLBACK_URL || "http://localhost:4000/api/v1/auth/facebook/callback";
     const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 
     return {
@@ -62,7 +65,28 @@ export class AuthController {
         callbackUrl: googleCallbackUrl,
         configured: !!(googleClientId && googleClientSecret),
       },
+      facebook: {
+        appId: facebookAppId ? `${facebookAppId.substring(0, 10)}...` : "NOT SET",
+        appSecret: facebookAppSecret ? "SET" : "NOT SET",
+        callbackUrl: facebookCallbackUrl,
+        configured: !!(facebookAppId && facebookAppSecret),
+      },
       frontendUrl,
+    };
+  }
+
+  // ============================================================================
+  // OAuth Providers Status (public endpoint for frontend)
+  // ============================================================================
+
+  @Get("oauth/providers")
+  oauthProviders() {
+    const googleConfigured = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+    const facebookConfigured = !!(process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET);
+
+    return {
+      google: googleConfigured,
+      facebook: facebookConfigured,
     };
   }
 
