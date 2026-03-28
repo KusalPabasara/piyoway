@@ -143,6 +143,9 @@ const HeroWithBackground = memo(function HeroWithBackground() {
                                 src={slide.image}
                                 alt={slide.alt}
                                 className="w-full h-full object-cover"
+                                priority={currentSlide === 0}
+                                sizes="100vw"
+                                quality={85}
                             />
                         </motion.div>
                     </AnimatePresence>

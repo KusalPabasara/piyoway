@@ -177,7 +177,7 @@ export const MobileLandingPage = () => {
 
                 {/* ─── 1. Hero Card ─── */}
                 <motion.section {...fadeInUp} className="mobile-hero-card relative w-full h-[320px] rounded-[2rem] overflow-hidden shadow-card">
-                    <ImageWithFallback src={HERO_SLIDES[0].image} alt={HERO_SLIDES[0].alt} className="w-full h-full object-cover" />
+                    <ImageWithFallback src={HERO_SLIDES[0].image} alt={HERO_SLIDES[0].alt} className="w-full h-full object-cover" priority sizes="100vw" quality={85} />
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
                         maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
                         WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
