@@ -49,16 +49,33 @@ for i in $(seq 1 40); do
 done
 
 # Stop and remove old containers so new images are used cleanly
-echo "==> Starting API and Web containers..."
+echo "==> Stopping old containers..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop api web 2>/dev/null || true
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f api web 2>/dev/null || true
-# Wait briefly to avoid container removal race condition
-sleep 2
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web || {
-  echo "WARNING: Initial up failed (likely race condition), retrying..."
+
+# Force remove containers with retry to handle race conditions
+echo "==> Removing old containers..."
+for attempt in 1 2 3; do
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f api web 2>/dev/null && break
+  echo "Container removal attempt $attempt failed, waiting..."
   sleep 3
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web
-}
+done
+
+# Extra wait to ensure Docker daemon has fully released resources
+sleep 2
+
+# Start new containers with retry logic
+echo "==> Starting new containers..."
+for attempt in 1 2 3; do
+  if docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web 2>&1; then
+    echo "==> Containers started successfully"
+    break
+  fi
+  echo "WARNING: Container start attempt $attempt failed, retrying in 5s..."
+  # Force stop any partially started containers
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop api web 2>/dev/null || true
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f api web 2>/dev/null || true
+  sleep 5
+done
 
 # Wait for API to be healthy (longer timeout — 1 vCPU VPS needs more time)
 echo "==> Waiting for API..."
