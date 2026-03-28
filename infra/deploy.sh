@@ -52,7 +52,13 @@ done
 echo "==> Starting API and Web containers..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop api web 2>/dev/null || true
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f api web 2>/dev/null || true
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web
+# Wait briefly to avoid container removal race condition
+sleep 2
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web || {
+  echo "WARNING: Initial up failed (likely race condition), retrying..."
+  sleep 3
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web
+}
 
 # Wait for API to be healthy (longer timeout — 1 vCPU VPS needs more time)
 echo "==> Waiting for API..."
