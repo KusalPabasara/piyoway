@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { seedDiscoverContent } from "./seeds/discover-content.seed";
+import { seedDiscoverItems } from "./seeds/discover-item.seed";
 
 const prisma = new PrismaClient();
 
@@ -436,7 +437,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 5.9650, lng: 80.4389,
     tags: ["outdoor", "budget", "beach"],
-    images: ["https://res.cloudinary.com/dfpz2s0rk/image/upload/v1773076958/piyoway/pois/dalawella-beach-swing.jpg"],
+    images: ["https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800"],
     rating: 4.5,
     duration: "1-2 Hours",
     price: "Free",
@@ -1175,6 +1176,7 @@ async function main() {
   });
 
   await seedDiscoverContent(prisma);
+  await seedDiscoverItems(prisma);
   await seedEssentialsData();
 }
 
