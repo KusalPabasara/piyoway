@@ -22,6 +22,7 @@ interface PoiCardProps {
     isSelectMode?: boolean;
     isSelected?: boolean;
     onSelect?: (id: string) => void;
+    index?: number;
 }
 
 export const PoiCard = ({
@@ -41,6 +42,7 @@ export const PoiCard = ({
     isSelectMode = false,
     isSelected = false,
     onSelect,
+    index = 0,
 }: PoiCardProps) => {
     const { openChat } = useChat();
 
@@ -60,9 +62,10 @@ export const PoiCard = ({
     return (
         <motion.div
             layout
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.3) }}
             whileHover={{ y: isSelectMode ? 0 : -5 }}
             onClick={handleClick}
             className={`explore-poi-card group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-200 cursor-pointer border-2 ${
@@ -89,6 +92,7 @@ export const PoiCard = ({
                     src={image}
                     alt={name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
                 <div className="explore-poi-rating absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm flex items-center gap-1">
                     <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />

@@ -78,9 +78,10 @@ export default function DesktopExploreContent() {
         }
     }, []);
 
-    // Validate activeTripId on mount - clear stale data
+    // Validate activeTripId on mount - clear stale data (deferred to not block first paint)
     useEffect(() => {
-        if (isAuthenticated && activeTripId) {
+        if (!isAuthenticated || !activeTripId) return;
+        const timer = setTimeout(() => {
             getUserItineraries()
                 .then((response: unknown) => {
                     const backendTrips = Array.isArray(response) ? response : [];
@@ -94,7 +95,8 @@ export default function DesktopExploreContent() {
                     setActiveTrip(null);
                     setTrips([]);
                 });
-        }
+        }, 0);
+        return () => clearTimeout(timer);
     }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
 
     const filteredContent = useMemo(() => {
@@ -548,7 +550,7 @@ export default function DesktopExploreContent() {
                                 </div>
                             ) : filteredContent.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-20">
-                                    {filteredContent.map(item => (
+                                    {filteredContent.map((item, index) => (
                                         <div
                                             key={item.id}
                                             ref={el => { cardRefs.current[item.id] = el; }}
@@ -572,6 +574,7 @@ export default function DesktopExploreContent() {
                                                 isSelectMode={isSelectMode}
                                                 isSelected={selectedIds.includes(item.id)}
                                                 onSelect={handleSelectPoi}
+                                                index={index}
                                             />
                                         </div>
                                     ))}

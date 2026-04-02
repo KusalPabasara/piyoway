@@ -11,9 +11,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Poppins"', '"Montserrat"', 'sans-serif'],
-        playball: ['"Playball"', 'cursive'],
+        sans: ['var(--font-inter)', '"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['var(--font-poppins)', 'var(--font-montserrat)', '"Poppins"', '"Montserrat"', 'sans-serif'],
+        playball: ['var(--font-playball)', '"Playball"', 'cursive'],
       },
       colors: {
         "trip-beige": "#F5F1E8",        // Light warm beige background

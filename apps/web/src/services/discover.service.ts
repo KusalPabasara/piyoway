@@ -72,7 +72,7 @@ export async function getDiscoverItems(category?: Uppercase<DiscoverCategory>, h
   const suffix = params.toString() ? `?${params}` : "";
   const res = await fetch(`${getApiBaseUrl()}/discover${suffix}`, {
     method: "GET",
-    cache: "no-store",
+    next: { revalidate: 60 },
   });
   return parseJson(res);
 }

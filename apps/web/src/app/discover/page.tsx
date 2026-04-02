@@ -141,6 +141,7 @@ export default function DiscoverPage() {
                             src={HERO_IMAGES[currentHero]}
                             alt="Sri Lanka Discovery"
                             className="w-full h-full object-cover object-[center_25%]"
+                            priority={currentHero === 0}
                         />
                     </motion.div>
                 </AnimatePresence>
