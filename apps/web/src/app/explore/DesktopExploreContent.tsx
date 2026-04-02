@@ -99,6 +99,23 @@ export default function DesktopExploreContent() {
         return () => clearTimeout(timer);
     }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
 
+    // Compute which region IDs actually have POIs so we only show those in the filter
+    const regionsWithPois = useMemo(() => {
+        const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
+        const available = POIS.filter(item => !EXCLUDED_CATEGORIES.includes(item.category));
+        return new Set(
+            REGIONS.filter(r => {
+                const regName = r.name.toLowerCase();
+                const subRegs = r.subRegions.map(s => s.toLowerCase());
+                return available.some(item => {
+                    const loc = (item.location || '').toLowerCase();
+                    const itemRegion = (item.region || '').toLowerCase();
+                    return loc.includes(regName) || subRegs.some(s => loc.includes(s)) || itemRegion.includes(regName);
+                });
+            }).map(r => r.id)
+        );
+    }, [POIS]);
+
     const filteredContent = useMemo(() => {
         // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
         const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
@@ -484,7 +501,7 @@ export default function DesktopExploreContent() {
                         <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
                             <SlidersHorizontal className="w-4 h-4 text-base-content/40 mr-1 shrink-0" />
 
-                            {REGIONS.map(r => (
+                            {REGIONS.filter(r => regionsWithPois.has(r.id)).map(r => (
                                 <button
                                     key={r.id}
                                     onClick={() => toggleRegion(r.id)}

@@ -16,10 +16,11 @@ interface ImageWithFallbackProps {
     priority?: boolean;
     sizes?: string;
     quality?: number;
+    placeholder?: 'blur' | 'empty';
     [key: string]: unknown;
 }
 
-export function ImageWithFallback({ src, alt, className, style, priority, sizes, quality, ...rest }: ImageWithFallbackProps) {
+export function ImageWithFallback({ src, alt, className, style, priority, sizes, quality, placeholder = 'blur', ...rest }: ImageWithFallbackProps) {
     const [didError, setDidError] = useState(false)
 
     if (didError || !src) {
@@ -46,8 +47,8 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
             quality={quality || 80}
             priority={priority}
             loading={priority ? 'eager' : 'lazy'}
-            placeholder="blur"
-            blurDataURL={BLUR_DATA_URL}
+            placeholder={placeholder}
+            blurDataURL={placeholder === 'blur' ? BLUR_DATA_URL : undefined}
             onError={() => setDidError(true)}
         />
     )
