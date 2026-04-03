@@ -31,6 +31,18 @@ export class DiscoverService {
     return this.listItems(query);
   }
 
+  async getAdminById(id: string) {
+    const item = await this.prisma.discoverItem.findUnique({
+      where: { id },
+    });
+
+    if (!item) {
+      throw new NotFoundException("Discover item not found");
+    }
+
+    return this.toResponse(item);
+  }
+
   async create(dto: UpsertDiscoverItemDto) {
     const item = await this.prisma.discoverItem.create({
       data: this.toCreateData(dto),

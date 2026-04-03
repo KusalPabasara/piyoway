@@ -54,6 +54,13 @@ export class DiscoverController {
     return this.discoverService.listAdmin({ category, status, q, page, limit });
   }
 
+  @Get("admin/discover/:id")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+  getAdminById(@Param("id") id: string) {
+    return this.discoverService.getAdminById(id);
+  }
+
   @Post("admin/discover")
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)

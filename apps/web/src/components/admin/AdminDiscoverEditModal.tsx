@@ -123,6 +123,7 @@ const EMPTY_RECOMMENDATION = {
 const EMPTY_PLACE = { name: '', type: 'landmark', distance: '', description: '', lat: '', lng: '' };
 
 const EMPTY_FORM = {
+  slug: '',
   title: '',
   subtitle: '',
   discoverCategory: 'EXPERIENCE',
@@ -246,6 +247,13 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
     modes.filter((mode): mode is TransportMode => TRANSPORT_MODE_SET.has(mode as TransportMode))
   );
 
+  const slugify = (value: string) => value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
 
@@ -315,15 +323,19 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
         setTags(tgs);
         if (itemId) {
           const item = await getAdminDiscoverItem(itemId);
+          const matchedRegion = regs.find((region) =>
+            region.name.toLowerCase() === String(item.region || '').toLowerCase(),
+          );
           setForm({
+            slug: item.slug || '',
             title: item.title || '',
             subtitle: item.subtitle || '',
-            discoverCategory: item.discoverCategory || 'EXPERIENCE',
-            shortDescription: item.shortDescription || item.shortDesc || '',
+            discoverCategory: item.category ? item.category.toUpperCase() : 'EXPERIENCE',
+            shortDescription: item.shortDescription || '',
             longDescription: item.longDescription || '',
-            description: item.description || '',
-            primaryImage: item.primaryImage || item.images?.[0] || '',
-            images: item.images?.filter((_: string, i: number) => i > 0) || [],
+            description: item.longDescription || item.shortDescription || '',
+            primaryImage: item.image || '',
+            images: [],
             lat: item.coordinates?.lat?.toString() || '',
             lng: item.coordinates?.lng?.toString() || '',
             location: item.location || '',
@@ -331,20 +343,20 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             bestTime: item.bestTime || '',
             duration: item.duration || '',
             price: item.price || '',
-            priceLevel: item.priceLevel || 'LOW',
+            priceLevel: 'LOW',
             highlights: item.highlights || [],
             tips: item.tips || [],
-            warnings: item.warnings || [],
-            safety: item.safety || '',
+            warnings: [],
+            safety: '',
             rating: item.rating?.toString() || '',
             highlighted: item.highlighted || false,
             published: item.status === 'PUBLISHED',
             spiceLevel: item.spiceLevel || '',
-            eventMonth: item.eventMonth || '',
-            eventDate: item.eventDate || '',
-            startDate: item.startDate ? item.startDate.slice(0, 10) : '',
-            endDate: item.endDate ? item.endDate.slice(0, 10) : '',
-            regionId: item.regionId || '',
+            eventMonth: item.month || '',
+            eventDate: item.date || '',
+            startDate: '',
+            endDate: '',
+            regionId: matchedRegion?.id || '',
             tagIds: (item.tags || []).map((t: any) => {
               if (typeof t === 'string') {
                 const found = tgs.find((tag: any) => tag.name === t || tag.slug === t.toLowerCase().replace(/\s+/g, '-'));
@@ -396,21 +408,26 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
   const handleSave = async () => {
     if (!form.title.trim()) { setErrorMsg('Title is required'); setStep(0); return; }
     if (!form.discoverCategory) { setErrorMsg('Discover Category is required'); setStep(0); return; }
+    if (!form.primaryImage.trim()) { setErrorMsg('Cover image or image URL is required'); setStep(0); return; }
+    if (!form.shortDescription.trim()) { setErrorMsg('Short description is required'); setStep(0); return; }
+    if (!form.longDescription.trim()) { setErrorMsg('Detailed description is required'); setStep(1); return; }
     if (!form.regionId) { setErrorMsg('Region is required'); setStep(0); return; }
     setSaving(true);
     setErrorMsg(null);
     try {
-      const allImages = (form.primaryImage ? [form.primaryImage, ...form.images] : [...form.images]).filter(Boolean);
-      const allowedRecommendationTypes = new Set(RECOMMENDATION_TYPES[group].map((type) => type.value));
+      const resolvedSlug = form.slug.trim() || slugify(form.title);
+      const regionLabel = regions.find((region) => region.id === form.regionId)?.name;
+      const normalizedTags = form.tagIds
+        .map((id) => tags.find((tag) => tag.id === id)?.name)
+        .filter((value): value is string => Boolean(value));
       const payload: any = {
+        slug: resolvedSlug,
         title: form.title.trim(),
+        category: form.discoverCategory,
         subtitle: form.subtitle || undefined,
-        discoverCategory: form.discoverCategory,
-        shortDescription: form.shortDescription || undefined,
-        longDescription: form.longDescription || undefined,
-        description: form.description || form.shortDescription || form.title,
-        primaryImage: form.primaryImage || undefined,
-        images: allImages,
+        image: form.primaryImage.trim(),
+        shortDescription: form.shortDescription.trim(),
+        longDescription: form.longDescription.trim(),
         lat: toNumber(form.lat),
         lng: toNumber(form.lng),
         location: form.location || undefined,
@@ -418,51 +435,21 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
         bestTime: form.bestTime || undefined,
         duration: form.duration || undefined,
         price: form.price || undefined,
-        priceLevel: sanitizePriceLevel(form.priceLevel),
         highlights: sanitizeStringArray(form.highlights),
         tips: sanitizeStringArray(form.tips),
-        warnings: sanitizeStringArray(form.warnings),
-        safety: form.safety || undefined,
         rating: toNumber(form.rating),
         highlighted: form.highlighted,
         status: form.published ? 'PUBLISHED' : 'DRAFT',
-        regionId: form.regionId || undefined,
-        tagNames: form.tagIds.map(id => tags.find(t => t.id === id)?.name).filter(Boolean),
-        transportModes: group === 'cuisine' ? [] : sanitizeTransportModes(form.transportModes),
-        transportTips: group === 'cuisine' ? [] : sanitizeStringArray(form.transportTips),
-        gettingThere: group === 'cuisine' ? undefined : (form.gettingThere || undefined),
-        recommendations: form.recommendations.filter(s => s.name.trim()).map(s => ({
-          ...s,
-          kind: recommendationKind,
-          type: allowedRecommendationTypes.has(s.type) ? s.type : 'OTHER',
-          priceLevel: sanitizePriceLevel(s.priceLevel || ''),
-          lat: toNumber(s.lat),
-          lng: toNumber(s.lng),
-          name: s.name.trim(),
-          distance: s.distance?.trim() || undefined,
-          notes: s.notes?.trim() || undefined,
-          location: s.location?.trim() || undefined,
-          district: s.district?.trim() || undefined,
-        })),
-        nearbyPlaces: form.nearbyPlaces.filter(p => p.name.trim()).map(p => ({
-          ...p,
-          name: p.name.trim(),
-          type: p.type?.trim() || 'landmark',
-          distance: p.distance?.trim() || undefined,
-          description: p.description?.trim() || undefined,
-          lat: toNumber(p.lat),
-          lng: toNumber(p.lng),
-        })),
+        regionLabel: regionLabel || undefined,
+        tags: normalizedTags,
       };
 
       if (group === 'cuisine') {
         payload.spiceLevel = sanitizeSpiceLevel(form.spiceLevel || '');
       }
       if (group === 'event') {
-        payload.eventMonth = form.eventMonth || undefined;
-        payload.eventDate = form.eventDate || undefined;
-        payload.startDate = form.startDate || undefined;
-        payload.endDate = form.endDate || undefined;
+        payload.monthLabel = form.eventMonth || undefined;
+        payload.dateLabel = form.eventDate || undefined;
       }
 
       if (isCreateMode) {
@@ -643,9 +630,9 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
 
       {/* Cover Image */}
       <Section title="Cover Image" defaultOpen>
-        <div
-          className={`relative h-32 rounded-lg border border-dashed transition-all overflow-hidden group ${
-            form.primaryImage ? 'border-primary/30' : 'border-base-300/60 hover:border-primary/30'
+          <div
+            className={`relative h-32 rounded-lg border border-dashed transition-all overflow-hidden group ${
+              form.primaryImage ? 'border-primary/30' : 'border-base-300/60 hover:border-primary/30'
           } ${uploadingImage ? 'cursor-wait' : 'cursor-pointer'}
           }`}
           onClick={() => {
@@ -687,6 +674,16 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
               <span className="text-[11px] text-base-content/35">{uploadingImage ? 'Uploading...' : 'Click to upload'}</span>
             </div>
           )}
+        </div>
+        <div className="mt-3">
+          <label className={labelClass}>Image URL</label>
+          <input
+            type="text"
+            className={inputClass}
+            value={form.primaryImage}
+            onChange={e => updateField('primaryImage', e.target.value)}
+            placeholder="/images/experiences/train.webp or https://..."
+          />
         </div>
       </Section>
 
