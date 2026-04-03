@@ -1,5 +1,6 @@
 export interface DiscoverItem {
     id: string;
+    slug?: string;
     category: 'culture' | 'cuisine' | 'experience' | 'event';
     title: string;
     subtitle?: string;

@@ -318,7 +318,10 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
     setErrorMsg(null);
     const loadData = async () => {
       try {
-        const [regs, tgs] = await Promise.all([getAdminRegions(), getAdminTags()]);
+        const [regs, tgs]: [
+          { id: string; name: string }[],
+          { id: string; name: string }[],
+        ] = await Promise.all([getAdminRegions(), getAdminTags()]);
         setRegions(regs);
         setTags(tgs);
         if (itemId) {
@@ -346,8 +349,8 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             priceLevel: 'LOW',
             highlights: item.highlights || [],
             tips: item.tips || [],
-            warnings: [],
-            safety: '',
+            warnings: item.warnings || [],
+            safety: item.safety || '',
             rating: item.rating?.toString() || '',
             highlighted: item.highlighted || false,
             published: item.status === 'PUBLISHED',
@@ -437,11 +440,40 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
         price: form.price || undefined,
         highlights: sanitizeStringArray(form.highlights),
         tips: sanitizeStringArray(form.tips),
+        warnings: sanitizeStringArray(form.warnings),
         rating: toNumber(form.rating),
         highlighted: form.highlighted,
         status: form.published ? 'PUBLISHED' : 'DRAFT',
         regionLabel: regionLabel || undefined,
         tags: normalizedTags,
+        transportModes: form.transportModes,
+        transportTips: sanitizeStringArray(form.transportTips),
+        gettingThere: form.gettingThere.trim() || undefined,
+        safety: form.safety.trim() || undefined,
+        recommendations: form.recommendations
+          .map((item) => ({
+            kind: item.kind,
+            type: item.type,
+            name: item.name.trim(),
+            priceLevel: sanitizePriceLevel(item.priceLevel),
+            distance: item.distance.trim() || undefined,
+            notes: item.notes.trim() || undefined,
+            lat: toNumber(item.lat),
+            lng: toNumber(item.lng),
+            location: item.location.trim() || undefined,
+            district: item.district.trim() || undefined,
+          }))
+          .filter((item) => item.name),
+        nearbyPlaces: form.nearbyPlaces
+          .map((place) => ({
+            name: place.name.trim(),
+            type: place.type,
+            distance: place.distance.trim() || undefined,
+            description: place.description.trim() || undefined,
+            lat: toNumber(place.lat),
+            lng: toNumber(place.lng),
+          }))
+          .filter((place) => place.name),
       };
 
       if (group === 'cuisine') {

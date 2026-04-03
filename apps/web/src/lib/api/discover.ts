@@ -36,6 +36,18 @@ function clearDiscoverCache() {
   discoverCache.clear();
 }
 
+function normalizeCategory(category?: string) {
+  return category && category !== 'all' ? category.toUpperCase() : undefined;
+}
+
+async function parseResponse<T>(res: Response, fallbackMessage: string): Promise<T> {
+  const json = await res.json().catch(() => null);
+  if (!res.ok || json?.success === false) {
+    throw new Error(json?.error?.message || json?.message || fallbackMessage);
+  }
+  return (json?.data ?? json) as T;
+}
+
 async function fetchDiscoverJson<T>(
   key: string,
   fetcher: () => Promise<T>,
@@ -57,8 +69,9 @@ async function fetchDiscoverJson<T>(
 export async function getDiscoverContent(category?: string, options?: FetchOptions): Promise<DiscoverItem[]> {
   try {
     const base = API_BASE_URL();
-    const url = category && category !== 'all'
-      ? `${base}/discover?category=${category}`
+    const normalizedCategory = normalizeCategory(category);
+    const url = normalizedCategory
+      ? `${base}/discover?category=${normalizedCategory}`
       : `${base}/discover`;
     const cacheKey = `public:list:${category || 'all'}`;
 
@@ -69,12 +82,8 @@ export async function getDiscoverContent(category?: string, options?: FetchOptio
         cache: 'no-store',
       });
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch discover content: ${response.statusText}`);
-      }
-
-      const json = await response.json();
-      return json.data ?? json;
+      const data = await parseResponse<any>(response, 'Failed to fetch discover content');
+      return Array.isArray(data) ? data : (data.items ?? []);
     }, options);
   } catch (error) {
     console.error('[Discover API] Error fetching discover content:', error);
@@ -94,12 +103,7 @@ export async function getDiscoverItem(id: string, options?: FetchOptions): Promi
         cache: 'no-store',
       });
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch discover item: ${response.statusText}`);
-      }
-
-      const json = await response.json();
-      return json.data ?? json;
+      return parseResponse<DiscoverItem>(response, 'Failed to fetch discover item');
     }, options);
   } catch (error) {
     console.error('[Discover API] Error fetching discover item:', error);
@@ -109,71 +113,60 @@ export async function getDiscoverItem(id: string, options?: FetchOptions): Promi
 
 // ─── Admin Functions ───
 
-export async function getAdminDiscoverItem(id: string, options?: FetchOptions) {
+export async function getAdminDiscoverItem(id: string, options?: FetchOptions): Promise<DiscoverItem> {
   return fetchDiscoverJson(`admin:item:${id}`, async () => {
     const res = await authenticatedFetch(`${API_BASE_URL()}/admin/discover/${id}`);
-    if (!res.ok) throw new Error('Failed to fetch discover item');
-    const json = await res.json();
-    return json.data ?? json;
+    return parseResponse(res, 'Failed to fetch discover item');
   }, options);
 }
 
 export async function getAdminDiscoverContent(category?: string, options?: FetchOptions): Promise<DiscoverItem[]> {
   const params = new URLSearchParams();
-  if (category && category !== 'all') {
-    params.set('category', category);
+  const normalizedCategory = normalizeCategory(category);
+  if (normalizedCategory) {
+    params.set('category', normalizedCategory);
   }
 
   const suffix = params.toString() ? `?${params.toString()}` : '';
   return fetchDiscoverJson(`admin:list:${category || 'all'}`, async () => {
     const res = await authenticatedFetch(`${API_BASE_URL()}/admin/discover${suffix}`);
-    if (!res.ok) throw new Error('Failed to fetch discover content');
-    const json = await res.json();
-    return json.data ?? json;
+    const data = await parseResponse<any>(res, 'Failed to fetch discover content');
+    return Array.isArray(data) ? data : (data.items ?? []);
   }, options);
 }
 
-export async function createDiscoverItem(data: any) {
+export async function createDiscoverItem(data: any): Promise<DiscoverItem> {
   const res = await authenticatedFetch(`${API_BASE_URL()}/admin/discover`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.message || 'Failed to create discover item');
-  }
-  const json = await res.json();
+  const json = await parseResponse<DiscoverItem>(res, 'Failed to create discover item');
   clearDiscoverCache();
-  return json.data ?? json;
+  return json;
 }
 
-export async function updateDiscoverItem(id: string, data: any) {
+export async function updateDiscoverItem(id: string, data: any): Promise<DiscoverItem> {
   const res = await authenticatedFetch(`${API_BASE_URL()}/admin/discover/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.message || 'Failed to update discover item');
-  }
-  const json = await res.json();
+  const json = await parseResponse<DiscoverItem>(res, 'Failed to update discover item');
   clearDiscoverCache();
-  return json.data ?? json;
+  return json;
 }
 
-export async function deleteDiscoverItem(id: string) {
+export async function deleteDiscoverItem(id: string): Promise<{ deleted: boolean }> {
   const res = await authenticatedFetch(`${API_BASE_URL()}/admin/discover/${id}`, {
     method: 'DELETE',
   });
-  if (!res.ok) throw new Error('Failed to delete discover item');
-  const json = await res.json();
+  const json = await parseResponse<{ deleted: boolean }>(res, 'Failed to delete discover item');
   clearDiscoverCache();
-  return json.data ?? json;
+  return json;
 }
 
-export async function toggleDiscoverStatus(id: string, currentStatus?: 'DRAFT' | 'PUBLISHED') {
+export async function toggleDiscoverStatus(id: string, currentStatus?: 'DRAFT' | 'PUBLISHED'): Promise<DiscoverItem> {
   const nextStatus = currentStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
 
   const res = await authenticatedFetch(`${API_BASE_URL()}/admin/discover/${id}/status`, {
@@ -182,12 +175,7 @@ export async function toggleDiscoverStatus(id: string, currentStatus?: 'DRAFT' |
     body: JSON.stringify({ status: nextStatus }),
   });
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.message || 'Failed to update discover status');
-  }
-
-  const json = await res.json();
+  const json = await parseResponse<DiscoverItem>(res, 'Failed to update discover status');
   clearDiscoverCache();
-  return json.data ?? json;
+  return json;
 }

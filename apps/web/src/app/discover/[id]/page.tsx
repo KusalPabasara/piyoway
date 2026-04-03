@@ -2,12 +2,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, DollarSign, MapPin, Navigation, Share2, Star } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bus, Calendar, Car, Check, Clock, DollarSign, Flame, Info, Landmark, MapPin, Navigation, Share2, ShoppingBag, Sparkles, Star, Train } from "lucide-react";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
-import { DiscoverContentItem, getDiscoverItem } from "../../../services/discover.service";
+import { DiscoverContentItem, getAdminDiscoverItemBySlug, getDiscoverItem } from "../../../services/discover.service";
 import { useAuth } from "../../../context/AuthContext";
 import { AdminDiscoverActions } from "../../../components/admin/AdminDiscoverActions";
+import { AdminDiscoverQuickActions } from "../../../components/admin/AdminDiscoverQuickActions";
 
 const CATEGORY_LABEL: Record<string, string> = {
   experience: "Experiences",
@@ -24,6 +25,12 @@ export default function DiscoverDetailPage() {
 
   const [item, setItem] = useState<DiscoverContentItem | null>(null);
   const [loading, setLoading] = useState(true);
+  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
+
+  const loadItem = async (currentSlug: string) => {
+    const data = isAdmin ? await getAdminDiscoverItemBySlug(currentSlug) : await getDiscoverItem(currentSlug);
+    setItem(data);
+  };
 
   useEffect(() => {
     if (!slug) {
@@ -34,7 +41,7 @@ export default function DiscoverDetailPage() {
     let active = true;
     const load = async () => {
       try {
-        const data = await getDiscoverItem(slug);
+        const data = isAdmin ? await getAdminDiscoverItemBySlug(slug) : await getDiscoverItem(slug);
         if (active) setItem(data);
       } catch {
         if (active) setItem(null);
@@ -47,13 +54,35 @@ export default function DiscoverDetailPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [isAdmin, slug]);
 
   const categoryLabel = useMemo(() => {
     if (!item) return "Discover";
     return CATEGORY_LABEL[item.category] || item.category;
   }, [item]);
-  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
+  const recommendations = item?.recommendations || item?.stayRecommendations || [];
+  const nearbyPlaces = item?.nearbyPlaces || item?.importantPlaces || [];
+  const isCuisine = item?.category === "cuisine";
+  const recommendationTitle = isCuisine ? "Where to Try It" : item?.category === "experience" ? "Where to Stay" : "Related Places";
+  const aboutTitle = item?.category === "event"
+    ? "About this Festival"
+    : item?.category === "cuisine"
+      ? "About this Dish"
+      : item?.category === "culture"
+        ? "About this Heritage Experience"
+        : "About this Experience";
+  const transportLabels: Record<string, { label: string; icon: typeof Car }> = {
+    PICKME: { label: "PickMe", icon: Car },
+    UBER: { label: "Uber", icon: Car },
+    LOCAL_BUS: { label: "Local Bus", icon: Bus },
+    TRAIN: { label: "Train", icon: Train },
+  };
+  const nearbyIcons: Record<string, React.ReactNode> = {
+    landmark: <Landmark className="w-4 h-4 text-primary" />,
+    religious: <Sparkles className="w-4 h-4 text-secondary" />,
+    service: <Navigation className="w-4 h-4 text-accent" />,
+    market: <ShoppingBag className="w-4 h-4 text-secondary" />,
+  };
 
   const handleShare = async () => {
     if (!item) return;
@@ -137,7 +166,8 @@ export default function DiscoverDetailPage() {
         </div>
       </section>
 
-      <main className="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12">
+        <div className={isAdmin ? "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:items-start" : ""}>
         <section className="rounded-3xl border border-base-300/60 bg-base-100 p-6 md:p-8 shadow-soft">
           <div className="flex flex-wrap gap-2.5 mb-5">
             {item.location && (
@@ -220,6 +250,7 @@ export default function DiscoverDetailPage() {
           </div>
 
           <div className="space-y-4 mb-5">
+            <h2 className="text-xl font-bold font-display text-base-content/90">{aboutTitle}</h2>
             <p className="text-base font-medium leading-relaxed text-base-content/85">{item.shortDescription}</p>
             {item.longDescription && item.longDescription !== item.shortDescription ? (
               <p className="text-base-content/75 leading-relaxed">{item.longDescription}</p>
@@ -248,6 +279,130 @@ export default function DiscoverDetailPage() {
             </div>
           ) : null}
 
+          {(item.safety || item.warnings?.length) ? (
+            <div className="mb-5 grid gap-4 md:grid-cols-2">
+              {item.safety ? (
+                <div className="rounded-2xl border border-secondary/15 bg-secondary/5 p-5">
+                  <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-base-content/90">
+                    <AlertTriangle className="w-5 h-5 text-secondary" />
+                    Safety
+                  </h3>
+                  <p className="text-sm leading-7 text-base-content/75">{item.safety}</p>
+                </div>
+              ) : null}
+              {item.warnings?.length ? (
+                <div className="rounded-2xl border border-secondary/15 bg-secondary/5 p-5">
+                  <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-base-content/90">
+                    <AlertTriangle className="w-5 h-5 text-secondary" />
+                    Warnings
+                  </h3>
+                  <ul className="space-y-2 text-sm text-base-content/75">
+                    {item.warnings.map((warning, index) => (
+                      <li key={`${warning}-${index}`} className="flex items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+                        <span>{warning}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {(item.transportModes?.length || item.transportTips?.length || item.gettingThere) ? (
+            <div className="mb-5 rounded-2xl border border-base-300/60 bg-base-200/30 p-5">
+              <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-base-content/90">
+                <Navigation className="w-5 h-5 text-primary" />
+                Getting There
+              </h3>
+              {item.transportModes?.length ? (
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {item.transportModes.map((mode) => {
+                    const transport = transportLabels[mode];
+                    if (!transport) return null;
+                    const Icon = transport.icon;
+                    return (
+                      <span key={mode} className="inline-flex items-center gap-2 rounded-xl border border-base-300/60 bg-base-100 px-3 py-2 text-sm font-semibold text-base-content/75">
+                        <Icon className="w-4 h-4 text-primary" />
+                        {transport.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              ) : null}
+              {item.transportTips?.length ? (
+                <div className="mb-4 space-y-2">
+                  {item.transportTips.map((tip, index) => (
+                    <div key={`${tip}-${index}`} className="flex items-start gap-2 text-sm text-base-content/75">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>{tip}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {item.gettingThere ? (
+                <p className="text-sm leading-7 text-base-content/75">{item.gettingThere}</p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {recommendations.length ? (
+            <div className="mb-5">
+              <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-base-content/90">
+                {isCuisine ? <Flame className="w-5 h-5 text-secondary" /> : <Navigation className="w-5 h-5 text-primary" />}
+                {recommendationTitle}
+              </h3>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {recommendations.map((recommendation, index) => (
+                  <div key={`${recommendation.name}-${index}`} className="rounded-2xl border border-base-300/60 bg-base-200/30 p-5">
+                    <div className="mb-2 flex items-start justify-between gap-3">
+                      <h4 className="font-bold text-base text-base-content/90">{recommendation.name}</h4>
+                      {recommendation.priceLevel ? (
+                        <span className="text-xs font-bold uppercase text-primary">{recommendation.priceLevel}</span>
+                      ) : null}
+                    </div>
+                    <div className="mb-2 flex flex-wrap gap-2 text-xs font-semibold text-base-content/55">
+                      <span className="rounded-full bg-base-100 px-2.5 py-1">{recommendation.type.replace(/_/g, " ")}</span>
+                      {recommendation.distance ? <span className="rounded-full bg-base-100 px-2.5 py-1">{recommendation.distance}</span> : null}
+                    </div>
+                    {recommendation.location || recommendation.district ? (
+                      <p className="mb-2 text-sm text-base-content/65">
+                        {[recommendation.location, recommendation.district].filter(Boolean).join(", ")}
+                      </p>
+                    ) : null}
+                    {recommendation.notes ? (
+                      <p className="text-sm leading-7 text-base-content/75">{recommendation.notes}</p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {nearbyPlaces.length ? (
+            <div className="mb-5">
+              <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-base-content/90">
+                <MapPin className="w-5 h-5 text-primary" />
+                Important Places Nearby
+              </h3>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {nearbyPlaces.map((place, index) => (
+                  <div key={`${place.name}-${index}`} className="flex gap-3 rounded-2xl border border-base-300/60 bg-base-200/30 p-5">
+                    <div className="mt-0.5 rounded-xl bg-base-100 p-2.5">
+                      {nearbyIcons[place.type] || <MapPin className="w-4 h-4 text-primary" />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-base text-base-content/90">{place.name}</p>
+                      <p className="mt-1 text-xs font-semibold uppercase text-base-content/45">{place.type}</p>
+                      {place.distance ? <p className="mt-2 text-sm text-base-content/65">{place.distance}</p> : null}
+                      {place.description ? <p className="mt-2 text-sm leading-7 text-base-content/75">{place.description}</p> : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {item.tags?.length ? (
             <div className="flex flex-wrap gap-2 pt-2">
               {item.tags.map((tag) => (
@@ -258,6 +413,25 @@ export default function DiscoverDetailPage() {
             </div>
           ) : null}
         </section>
+        {isAdmin && item?.id ? (
+          <aside className="mt-6 lg:mt-0 lg:sticky lg:top-28">
+            <AdminDiscoverQuickActions
+              itemId={item.id}
+              itemTitle={item.title}
+              status={item.status}
+              onRefresh={async () => {
+                if (!slug) return;
+                setLoading(true);
+                try {
+                  await loadItem(slug);
+                } finally {
+                  setLoading(false);
+                }
+              }}
+            />
+          </aside>
+        ) : null}
+        </div>
       </main>
 
       <Footer />

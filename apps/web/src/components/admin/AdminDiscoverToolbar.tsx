@@ -14,6 +14,7 @@ import { deleteDiscoverItem } from '../../lib/api/discover';
 
 interface AdminDiscoverToolbarProps {
   onRefresh?: () => void;
+  onItemsDeleted?: (ids: string[]) => void;
   selectedIds?: string[];
   onToggleSelect?: () => void;
   isSelectMode?: boolean;
@@ -22,6 +23,7 @@ interface AdminDiscoverToolbarProps {
 
 export function AdminDiscoverToolbar({
   onRefresh,
+  onItemsDeleted,
   selectedIds = [],
   onToggleSelect,
   isSelectMode = false,
@@ -35,9 +37,23 @@ export function AdminDiscoverToolbar({
   const handleBulkDelete = useCallback(async () => {
     if (!selectedIds.length) return;
     setIsDeleting(true);
+    const deletedIds: string[] = [];
     try {
       for (const id of selectedIds) {
-        await deleteDiscoverItem(id);
+        try {
+          await deleteDiscoverItem(id);
+          deletedIds.push(id);
+        } catch (e: any) {
+          const message = String(e?.message || '').toLowerCase();
+          if (message.includes('not found')) {
+            deletedIds.push(id);
+            continue;
+          }
+          throw e;
+        }
+      }
+      if (deletedIds.length > 0) {
+        onItemsDeleted?.(deletedIds);
       }
       onClearSelection?.();
       onRefresh?.();
@@ -47,7 +63,7 @@ export function AdminDiscoverToolbar({
       setIsDeleting(false);
       setShowDeleteConfirm(false);
     }
-  }, [selectedIds, onClearSelection, onRefresh]);
+  }, [selectedIds, onClearSelection, onItemsDeleted, onRefresh]);
 
   if (!user || (user.role !== 'ADMIN' && user.role !== 'SUPERADMIN')) return null;
 

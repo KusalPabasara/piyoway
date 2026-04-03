@@ -14,6 +14,7 @@ export interface DiscoverContentItem {
   longDescription: string;
   highlights?: string[];
   tips?: string[];
+  warnings?: string[];
   location?: string;
   bestTime?: string;
   tags: string[];
@@ -26,6 +27,32 @@ export interface DiscoverContentItem {
   price?: string;
   rating?: number;
   duration?: string;
+  transportModes?: ("PICKME" | "UBER" | "LOCAL_BUS" | "TRAIN")[];
+  transportTips?: string[];
+  gettingThere?: string;
+  recommendations?: {
+    kind: string;
+    type: string;
+    name: string;
+    priceLevel?: "FREE" | "LOW" | "MEDIUM" | "HIGH";
+    distance?: string;
+    notes?: string;
+    lat?: number;
+    lng?: number;
+    location?: string;
+    district?: string;
+  }[];
+  stayRecommendations?: DiscoverContentItem["recommendations"];
+  nearbyPlaces?: {
+    name: string;
+    type: string;
+    distance?: string;
+    description?: string;
+    lat?: number;
+    lng?: number;
+  }[];
+  importantPlaces?: DiscoverContentItem["nearbyPlaces"];
+  safety?: string;
   highlighted?: boolean;
   status?: DiscoverStatus;
 }
@@ -53,6 +80,31 @@ export interface DiscoverAdminPayload {
   price?: string;
   rating?: number;
   duration?: string;
+  warnings?: string[];
+  transportModes?: ("PICKME" | "UBER" | "LOCAL_BUS" | "TRAIN")[];
+  transportTips?: string[];
+  gettingThere?: string;
+  recommendations?: {
+    kind: string;
+    type: string;
+    name: string;
+    priceLevel?: "FREE" | "LOW" | "MEDIUM" | "HIGH";
+    distance?: string;
+    notes?: string;
+    lat?: number;
+    lng?: number;
+    location?: string;
+    district?: string;
+  }[];
+  nearbyPlaces?: {
+    name: string;
+    type: string;
+    distance?: string;
+    description?: string;
+    lat?: number;
+    lng?: number;
+  }[];
+  safety?: string;
   highlighted?: boolean;
   status?: DiscoverStatus;
 }
@@ -82,6 +134,11 @@ export async function getDiscoverItem(slug: string): Promise<DiscoverContentItem
     method: "GET",
     cache: "no-store",
   });
+  return parseJson(res);
+}
+
+export async function getAdminDiscoverItemBySlug(slug: string): Promise<DiscoverContentItem> {
+  const res = await authenticatedFetch(`${getApiBaseUrl()}/admin/discover/slug/${slug}`);
   return parseJson(res);
 }
 

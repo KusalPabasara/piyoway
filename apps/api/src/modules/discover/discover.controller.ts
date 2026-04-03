@@ -61,6 +61,13 @@ export class DiscoverController {
     return this.discoverService.getAdminById(id);
   }
 
+  @Get("admin/discover/slug/:slug")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+  getAdminBySlug(@Param("slug") slug: string) {
+    return this.discoverService.getAdminBySlug(slug);
+  }
+
   @Post("admin/discover")
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
