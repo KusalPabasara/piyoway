@@ -6,6 +6,7 @@ import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { useAuth } from '../../context/AuthContext';
+import { AdminDiscoverActions } from '../../components/admin/AdminDiscoverActions';
 import { AdminDiscoverToolbar } from '../../components/admin/AdminDiscoverToolbar';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DiscoverCategory, DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
@@ -252,6 +253,16 @@ export default function DiscoverPage() {
                                         {item.category}
                                     </span>
                                 </div>
+                                {isAdmin && (
+                                    <div className="absolute top-3 right-3 z-10">
+                                        <AdminDiscoverActions
+                                            itemId={item.id}
+                                            itemTitle={item.title}
+                                            onRefresh={handleRefresh}
+                                            variant="card"
+                                        />
+                                    </div>
+                                )}
                             </div>
                             <div className="p-6 flex flex-col grow">
                                 <h3 className="text-xl font-bold font-display mb-2 group-hover:text-primary transition-colors">
