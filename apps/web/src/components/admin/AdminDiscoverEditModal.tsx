@@ -23,6 +23,15 @@ const LocationPicker = dynamic(() => import('./LocationPicker'), {
   ),
 });
 
+const MiniLocationPicker = dynamic(() => import('./MiniLocationPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-[120px] rounded-lg bg-base-100 border border-base-300/40">
+      <span className="loading loading-spinner loading-xs text-primary" />
+    </div>
+  ),
+});
+
 // ── Types & Constants ──────────────────────────────────────────────────────
 
 interface AdminDiscoverEditModalProps {
@@ -1143,14 +1152,22 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                       <input type="text" className={inputClass} value={rec.location} onChange={e => updateRecommendation(i, 'location', e.target.value)} placeholder="Location label" />
                       <input type="text" className={inputClass} value={rec.district} onChange={e => updateRecommendation(i, 'district', e.target.value)} placeholder="District" />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input type="text" className={inputClass} value={rec.lat} onChange={e => updateRecommendation(i, 'lat', e.target.value)} placeholder="Latitude" />
-                      <input type="text" className={inputClass} value={rec.lng} onChange={e => updateRecommendation(i, 'lng', e.target.value)} placeholder="Longitude" />
-                    </div>
-                    {group === 'cuisine' && (
+                    {group === 'cuisine' ? (
                       <div className="rounded-lg border border-dashed border-primary/20 bg-primary/[0.03] px-3 py-2 text-[11px] text-base-content/55">
                         Use the shared cuisine map above to place or adjust this location pin.
                       </div>
+                    ) : (
+                      <MiniLocationPicker
+                        lat={rec.lat}
+                        lng={rec.lng}
+                        label={`${rec.name || recommendationItemLabel} location`}
+                        onLocationChange={(lat, lng, locationName, district) => {
+                          updateRecommendation(i, 'lat', lat);
+                          updateRecommendation(i, 'lng', lng);
+                          if (locationName && !rec.location) updateRecommendation(i, 'location', locationName);
+                          if (district && !rec.district) updateRecommendation(i, 'district', district);
+                        }}
+                      />
                     )}
                   </div>
                 )}
@@ -1189,10 +1206,16 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                 <input type="text" className={inputClass} value={place.distance} onChange={e => updatePlace(i, 'distance', e.target.value)} placeholder="Distance" />
                 <input type="text" className={inputClass} value={place.description} onChange={e => updatePlace(i, 'description', e.target.value)} placeholder="Brief description" />
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" className={inputClass} value={place.lat} onChange={e => updatePlace(i, 'lat', e.target.value)} placeholder="Latitude" />
-                <input type="text" className={inputClass} value={place.lng} onChange={e => updatePlace(i, 'lng', e.target.value)} placeholder="Longitude" />
-              </div>
+              <MiniLocationPicker
+                lat={place.lat}
+                lng={place.lng}
+                label={`${place.name || `Place #${i + 1}`} location`}
+                onLocationChange={(lat, lng, locationName, district) => {
+                  updatePlace(i, 'lat', lat);
+                  updatePlace(i, 'lng', lng);
+                  if (locationName && !place.name) updatePlace(i, 'name', locationName);
+                }}
+              />
             </div>
           ))}
 
