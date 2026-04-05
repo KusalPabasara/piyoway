@@ -8,7 +8,7 @@ import dynamic from 'next/dynamic';
 import {
   X, ImageIcon, MapPin, Star, Hotel, UtensilsCrossed,
   Sparkles, Info, Shield, Plus, Landmark, Phone, Navigation,
-  Zap, ChevronLeft, ChevronRight, Check, Car,
+  ChevronLeft, ChevronRight, Check, Car,
   ExternalLink, ChevronDown, Bus, Train, Plane, ShoppingBag,
 } from 'lucide-react';
 import {
@@ -27,6 +27,15 @@ const LocationPicker = dynamic(() => import('./LocationPicker'), {
   loading: () => (
     <div className="flex items-center justify-center h-[220px] rounded-xl bg-base-100 border border-black/[0.06]">
       <span className="loading loading-spinner loading-sm text-primary" />
+    </div>
+  ),
+});
+
+const MiniLocationPicker = dynamic(() => import('./MiniLocationPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-[120px] rounded-lg bg-base-100 border border-base-300/40">
+      <span className="loading loading-spinner loading-xs text-primary" />
     </div>
   ),
 });
@@ -785,8 +794,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
           <span className="text-[13px] font-semibold text-base-content">Stays & Dining ({formStaysDining.length})</span>
         </div>
         <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillStaysDining} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'staysdining' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
-          <span className="truncate">{autoFilling === 'staysdining' ? 'Fetching hotels & restaurants...' : 'Auto-fill Hotels & Restaurants from OpenStreetMap'}</span>
+          {autoFilling === 'staysdining' && <span className="loading loading-spinner loading-xs shrink-0" />}
+          <span className="truncate">{autoFilling === 'staysdining' ? 'Fetching hotels & restaurants...' : 'Suggest Nearby Stays & Dining'}</span>
         </button>
         {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
         <div className="mt-3">
@@ -861,8 +870,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
           <span className="text-[13px] font-semibold text-base-content">Nearby Services ({nearbyServices.filter(s => !s._deleted).length})</span>
         </div>
         <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillServices} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'services' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
-          <span className="truncate">{autoFilling === 'services' ? 'Fetching nearby services...' : 'Auto-fill from OpenStreetMap'}</span>
+          {autoFilling === 'services' && <span className="loading loading-spinner loading-xs shrink-0" />}
+          <span className="truncate">{autoFilling === 'services' ? 'Fetching nearby services...' : 'Suggest Nearby Services'}</span>
         </button>
         {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
         <div className="mt-3">
@@ -923,15 +932,14 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                       <label className={labelClass}>Address</label>
                       <input type="text" className={inputClass} value={svc.address} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setNearbyServices(u); }} placeholder="123 Main Street, Galle" />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className={labelClass}>Latitude</label>
-                        <input type="number" step="any" className={inputClass} value={svc.lat} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setNearbyServices(u); }} placeholder="6.0535" />
-                      </div>
-                      <div>
-                        <label className={labelClass}>Longitude</label>
-                        <input type="number" step="any" className={inputClass} value={svc.lng} onChange={e => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setNearbyServices(u); }} placeholder="80.2210" />
-                      </div>
+                    <div>
+                      <label className={labelClass}>Location</label>
+                      <MiniLocationPicker
+                        lat={svc.lat}
+                        lng={svc.lng}
+                        label="Search location on map"
+                        onLocationChange={(lat, lng) => { const u = [...nearbyServices]; u[realIdx] = { ...u[realIdx], lat, lng }; setNearbyServices(u); }}
+                      />
                     </div>
                   </div>
                 )}
@@ -954,8 +962,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
           <span className="text-[13px] font-semibold text-base-content">Nearby Shopping ({nearbyShopping.filter(s => !s._deleted).length})</span>
         </div>
         <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillShopping} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'shopping' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
-          <span className="truncate">{autoFilling === 'shopping' ? 'Fetching nearby shopping...' : 'Auto-fill Shopping from OpenStreetMap'}</span>
+          {autoFilling === 'shopping' && <span className="loading loading-spinner loading-xs shrink-0" />}
+          <span className="truncate">{autoFilling === 'shopping' ? 'Fetching nearby shopping...' : 'Suggest Nearby Shopping'}</span>
         </button>
         {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
         <div className="mt-3">
@@ -1014,15 +1022,14 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                       <label className={labelClass}>Address</label>
                       <input type="text" className={inputClass} value={svc.address} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setNearbyShopping(u); }} placeholder="123 Main Street, Galle" />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className={labelClass}>Latitude</label>
-                        <input type="number" step="any" className={inputClass} value={svc.lat} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setNearbyShopping(u); }} placeholder="6.0535" />
-                      </div>
-                      <div>
-                        <label className={labelClass}>Longitude</label>
-                        <input type="number" step="any" className={inputClass} value={svc.lng} onChange={e => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setNearbyShopping(u); }} placeholder="80.2210" />
-                      </div>
+                    <div>
+                      <label className={labelClass}>Location</label>
+                      <MiniLocationPicker
+                        lat={svc.lat}
+                        lng={svc.lng}
+                        label="Search location on map"
+                        onLocationChange={(lat, lng) => { const u = [...nearbyShopping]; u[realIdx] = { ...u[realIdx], lat, lng }; setNearbyShopping(u); }}
+                      />
                     </div>
                   </div>
                 )}
@@ -1045,8 +1052,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
           <span className="text-[13px] font-semibold text-base-content">Transport Hubs ({transportHubs.filter(s => !s._deleted).length})</span>
         </div>
         <button type="button" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/[0.1] transition-colors disabled:opacity-50 overflow-hidden outline-none" onClick={handleAutoFillTransport} disabled={autoFilling !== null || !hasCoords}>
-          {autoFilling === 'transport' ? <span className="loading loading-spinner loading-xs shrink-0" /> : <Zap className="w-3.5 h-3.5 shrink-0" />}
-          <span className="truncate">{autoFilling === 'transport' ? 'Fetching transport hubs...' : 'Auto-fill Bus / Train / Airport from OpenStreetMap'}</span>
+          {autoFilling === 'transport' && <span className="loading loading-spinner loading-xs shrink-0" />}
+          <span className="truncate">{autoFilling === 'transport' ? 'Fetching transport hubs...' : 'Suggest Nearby Transport'}</span>
         </button>
         {!hasCoords && <p className="text-[10px] text-base-content/35 mt-1.5">Set coordinates in the Location step first</p>}
         <div className="mt-3">
@@ -1109,15 +1116,14 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                       <label className={labelClass}>Address</label>
                       <input type="text" className={inputClass} value={hub.address} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], address: e.target.value }; setTransportHubs(u); }} placeholder="Main Road, Galle" />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className={labelClass}>Latitude</label>
-                        <input type="number" step="any" className={inputClass} value={hub.lat} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], lat: e.target.value }; setTransportHubs(u); }} placeholder="6.0535" />
-                      </div>
-                      <div>
-                        <label className={labelClass}>Longitude</label>
-                        <input type="number" step="any" className={inputClass} value={hub.lng} onChange={e => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], lng: e.target.value }; setTransportHubs(u); }} placeholder="80.2210" />
-                      </div>
+                    <div>
+                      <label className={labelClass}>Location</label>
+                      <MiniLocationPicker
+                        lat={hub.lat}
+                        lng={hub.lng}
+                        label="Search location on map"
+                        onLocationChange={(lat, lng) => { const u = [...transportHubs]; u[realIdx] = { ...u[realIdx], lat, lng }; setTransportHubs(u); }}
+                      />
                     </div>
                   </div>
                 )}

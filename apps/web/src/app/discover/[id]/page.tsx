@@ -208,21 +208,21 @@ export default function DiscoverDetailPage() {
       <Header />
 
       {/* ── Hero Section ──────────────────────────────────────────────── */}
-      <section className={`relative overflow-hidden ${isAdmin ? 'h-[60vh] md:h-[75vh]' : 'h-[50vh] md:h-[66vh]'}`}>
+      <section className="relative h-[55vh] md:h-[75vh] overflow-hidden">
         <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
 
         {/* Top bar */}
-        <div className="absolute top-24 left-0 right-0 max-w-7xl mx-auto px-4 md:px-8 z-10 flex items-center justify-between">
+        <div className="absolute top-4 md:top-24 left-0 right-0 max-w-7xl mx-auto px-4 md:px-8 z-10 flex items-center justify-between">
           <button
             onClick={() => router.push("/discover")}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all"
+            className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2 ml-auto">
             {isAdmin && item?.id ? (
               <AdminDiscoverActions itemId={item.id} itemTitle={item.title} variant="detail" onRefresh={() => window.location.reload()} />
             ) : null}
@@ -236,27 +236,8 @@ export default function DiscoverDetailPage() {
           </div>
         </div>
 
-        {/* Hero text + admin bar */}
+        {/* Hero text */}
         <div className="absolute bottom-0 left-0 right-0 z-10 max-w-7xl mx-auto px-4 md:px-8 pb-8 text-white">
-          {/* Admin quick actions on hero */}
-          {isAdmin && item?.id ? (
-            <div className="mb-4 max-w-md">
-              <AdminDiscoverQuickActions
-                itemId={item.id}
-                itemTitle={item.title}
-                status={item.status}
-                onRefresh={async () => {
-                  if (!slug) return;
-                  setLoading(true);
-                  try {
-                    await loadItem(slug);
-                  } finally {
-                    setLoading(false);
-                  }
-                }}
-              />
-            </div>
-          ) : null}
           {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-white/60 text-xs mb-3">
             <button onClick={() => router.push("/discover")} className="hover:text-white/90 transition-colors">Discover</button>
@@ -276,7 +257,7 @@ export default function DiscoverDetailPage() {
 
       {/* ── Main Content ──────────────────────────────────────────────── */}
       <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12">
-        <div>
+        <div className={isAdmin ? "lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:items-start" : ""}>
           <div className="space-y-6">
 
             {/* ── Quick Info Chips ─────────────────────────────────────── */}
@@ -578,6 +559,25 @@ export default function DiscoverDetailPage() {
             ) : null}
           </div>
 
+          {/* ── Right Sidebar (Admin) ─────────────────────────────────── */}
+          {isAdmin && item?.id ? (
+            <div className="space-y-6 lg:sticky lg:top-28 lg:self-start mt-6 lg:mt-0">
+              <AdminDiscoverQuickActions
+                itemId={item.id}
+                itemTitle={item.title}
+                status={item.status}
+                onRefresh={async () => {
+                  if (!slug) return;
+                  setLoading(true);
+                  try {
+                    await loadItem(slug);
+                  } finally {
+                    setLoading(false);
+                  }
+                }}
+              />
+            </div>
+          ) : null}
         </div>
       </main>
 
