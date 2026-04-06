@@ -140,14 +140,14 @@ export const MobileExplorePage = () => {
                     <div className="flex items-center justify-between mb-3">
                         <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] cursor-pointer flex-shrink-0">
                             <Image
-                                src="/images/logo1.png"
+                                src="/images/logo1.webp"
                                 alt="Piyoway"
                                 fill
                                 className="navbar-logo-light object-contain object-left"
                                 priority
                             />
                             <Image
-                                src="/images/logo2.png"
+                                src="/images/logo2.webp"
                                 alt="Piyoway"
                                 fill
                                 className="navbar-logo-dark object-contain object-left"

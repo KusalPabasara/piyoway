@@ -94,8 +94,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Logo */}
         <div className="admin-side-logo-wrap flex flex-col items-start px-6 py-6 border-b">
           <div className="relative h-14 w-44">
-            <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
-            <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
+            <Image src="/images/logo1.webp" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
+            <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
           </div>
           <p className="admin-side-logo-subtitle mt-1 text-[10px] font-bold uppercase tracking-[0.16em]">Admin Dashboard</p>
         </div>

@@ -208,14 +208,14 @@ function LoginForm() {
           <div className="flex items-center justify-center">
             <Link href="/" className="relative mx-auto block h-20 w-full max-w-[320px]">
               <Image
-                src="/images/logo1.png"
+                src="/images/logo1.webp"
                 alt="Piyoway"
                 fill
                 className="navbar-logo-light object-contain object-center scale-[1.22]"
                 priority
               />
               <Image
-                src="/images/logo2.png"
+                src="/images/logo2.webp"
                 alt="Piyoway"
                 fill
                 className="navbar-logo-dark object-contain object-center scale-[1.22]"
@@ -384,14 +384,14 @@ function LoginForm() {
         <div className="absolute top-8 left-8 hidden lg:block">
           <Link href="/" className="relative block h-12 w-[185px]">
             <Image
-              src="/images/logo1.png"
+              src="/images/logo1.webp"
               alt="Piyoway"
               fill
               className="navbar-logo-light object-contain object-left"
               priority
             />
             <Image
-              src="/images/logo2.png"
+              src="/images/logo2.webp"
               alt="Piyoway"
               fill
               className="navbar-logo-dark object-contain object-left"

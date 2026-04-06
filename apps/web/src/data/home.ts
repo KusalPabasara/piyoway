@@ -5,11 +5,11 @@
  * 
  * SECTIONS:
  * 1. HERO_SLIDES: Main slider at the top of the home page.
- *    - Images: /public/images/home/{filename}.jpg
+ *    - Images: /public/images/home/{filename}.webp
  *    - Usage: components/home/Hero.tsx
  * 
  * 2. SEASONAL_HIGHLIGHTS: "Best Time to Visit" section.
- *    - Images: /public/images/home/{filename}.jpg
+ *    - Images: /public/images/home/{filename}.webp
  *    - Usage: components/home/SeasonalHighlights.tsx
  * 
  * 3. TRAVEL_ESSENTIALS: "Good to Know" info cards.
