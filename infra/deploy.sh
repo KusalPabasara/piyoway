@@ -94,11 +94,11 @@ done
 
 # Run Prisma migrations inside the API container
 echo "==> Running database migrations..."
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T api npx prisma migrate deploy
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T -e PRISMA_HIDE_UPDATE_MESSAGE=1 api npx prisma migrate deploy
 
 # Seed database (upsert-based — safe to run on every deploy)
 echo "==> Seeding database..."
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T api npx prisma db seed
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T -e PRISMA_HIDE_UPDATE_MESSAGE=1 api npx prisma db seed
 
 # Remove old/dangling images to save disk space (35GB VPS)
 echo "==> Cleaning up old images..."
