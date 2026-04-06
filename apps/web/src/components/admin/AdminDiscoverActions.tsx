@@ -23,7 +23,7 @@ export function AdminDiscoverActions({ itemId, itemTitle, onRefresh, variant = '
       {variant === 'card' ? (
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsModalOpen(true); }}
-          className="flex items-center gap-1.5 bg-amber-500/95 backdrop-blur-sm text-white font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-amber-600 transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-amber-500/95 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all duration-200 hover:bg-amber-600 md:opacity-0 md:group-hover:opacity-100"
           title={`Edit ${itemTitle}`}
         >
           <Pencil className="w-3 h-3" />

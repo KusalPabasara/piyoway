@@ -1,12 +1,23 @@
 'use client';
 import React, { useState } from 'react'
-import Image from 'next/image'
+import Image, { ImageLoader } from 'next/image'
 
 const ERROR_IMG_SRC =
     'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODgiIGhlaWdodD0iODgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzLjciPjxyZWN0IHg9IjE2IiB5PSIxNiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iNiIvPjxwYXRoIGQ9Im0xNiA1OCAxNi0xOCAzMiAzMiIvPjxjaXJjbGUgY3g9IjUzIiBjeT0iMzUiIHI9IjciLz48L3N2Zz4KCg=='
 
 // Tiny blur placeholder (1x1 gray pixel)
 const BLUR_DATA_URL = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCwAB//2Q=='
+
+// Cloudinary loader — lets Cloudinary CDN handle resizing/format instead of VPS
+const cloudinaryLoader: ImageLoader = ({ src, width, quality }) => {
+    // Extract the path after /upload/ and inject transformations
+    const parts = src.split('/upload/')
+    if (parts.length !== 2) return src
+    const transforms = `f_auto,q_${quality || 'auto'},w_${width},c_limit`
+    return `${parts[0]}/upload/${transforms}/${parts[1]}`
+}
+
+const isCloudinaryUrl = (src: string) => src.includes('res.cloudinary.com')
 
 interface ImageWithFallbackProps {
     src?: string;
@@ -36,6 +47,8 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
         )
     }
 
+    const useCloudinary = isCloudinaryUrl(src)
+
     return (
         <Image
             src={src}
@@ -50,6 +63,7 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
             placeholder={placeholder}
             blurDataURL={placeholder === 'blur' ? BLUR_DATA_URL : undefined}
             onError={() => setDidError(true)}
+            {...(useCloudinary ? { loader: cloudinaryLoader, unoptimized: false } : {})}
         />
     )
 }

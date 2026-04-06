@@ -6,9 +6,11 @@ import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { useAuth } from '../../context/AuthContext';
+import { AdminDiscoverActions } from '../../components/admin/AdminDiscoverActions';
 import { AdminDiscoverToolbar } from '../../components/admin/AdminDiscoverToolbar';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DiscoverCategory, DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
+import { DiscoverCategory, DiscoverContentItem, getAdminDiscoverItems, getDiscoverItems } from '../../services/discover.service';
+import { ArrowRight, Calendar, CheckSquare, Clock, Flame, MapPin, Star } from 'lucide-react';
 
 const HERO_IMAGES = [
     '/images/experiences/train.webp',
@@ -24,6 +26,15 @@ const CATEGORY_MAP: Record<string, Uppercase<DiscoverCategory>> = {
     cuisine: 'CUISINE',
     event: 'EVENT',
 };
+
+const CATEGORY_ACCENT: Record<string, { bg: string; text: string; border: string }> = {
+    experience: { bg: 'bg-emerald-500', text: 'text-emerald-600', border: 'border-emerald-200' },
+    culture: { bg: 'bg-purple-500', text: 'text-purple-600', border: 'border-purple-200' },
+    cuisine: { bg: 'bg-orange-500', text: 'text-orange-600', border: 'border-orange-200' },
+    event: { bg: 'bg-rose-500', text: 'text-rose-600', border: 'border-rose-200' },
+};
+
+const cardStagger = (i: number) => ({ delay: 0.05 * i });
 
 export default function DiscoverPage() {
     const { user, loading: authLoading } = useAuth();
@@ -48,6 +59,12 @@ export default function DiscoverPage() {
 
     const handleClearSelection = useCallback(() => {
         setSelectedIds([]);
+    }, []);
+
+    const handleItemsDeleted = useCallback((ids: string[]) => {
+        if (!ids.length) return;
+        setItems((prev) => prev.filter((item) => !ids.includes(item.id)));
+        setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
     }, []);
 
     // Initial tab from URL hash
@@ -80,7 +97,9 @@ export default function DiscoverPage() {
             setLoading(true);
             setError('');
             try {
-                const data = await getDiscoverItems(activeTab === 'all' ? undefined : CATEGORY_MAP[activeTab]);
+                const data = isAdmin
+                    ? await getAdminDiscoverItems(activeTab === 'all' ? undefined : CATEGORY_MAP[activeTab])
+                    : await getDiscoverItems(activeTab === 'all' ? undefined : CATEGORY_MAP[activeTab]);
                 if (!active) return;
                 setItems(data.items || []);
             } catch (err: any) {
@@ -95,7 +114,7 @@ export default function DiscoverPage() {
         return () => {
             active = false;
         };
-    }, [activeTab, reloadTick]);
+    }, [activeTab, isAdmin, reloadTick]);
 
     const catInfo = {
         all: {
@@ -191,6 +210,7 @@ export default function DiscoverPage() {
                     <div className="absolute top-24 right-4 z-20">
                         <AdminDiscoverToolbar
                             onRefresh={handleRefresh}
+                            onItemsDeleted={handleItemsDeleted}
                             selectedIds={selectedIds}
                             onToggleSelect={handleToggleSelect}
                             isSelectMode={isSelectMode}
@@ -215,71 +235,188 @@ export default function DiscoverPage() {
                     )}
                 </div>
 
-                {error && (
-                    <div className="mb-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {error}
+                {!loading && items.length > 0 && (
+                    <div className="mb-6 flex items-center justify-between">
+                        <p className="text-sm font-medium text-base-content/50">
+                            {items.length} {items.length === 1 ? 'discovery' : 'discoveries'} found
+                        </p>
                     </div>
                 )}
 
                 {loading ? (
-                    <div className="flex justify-center py-20">
-                        <span className="loading loading-spinner loading-lg text-primary" />
-                    </div>
-                ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {items.map((item) => (
-                        <Link
-                            key={item.id}
-                            href={`/discover/${item.slug}`}
-                            onClick={(e) => {
-                                if (!isSelectMode) return;
-                                e.preventDefault();
-                                setSelectedIds((prev) =>
-                                    prev.includes(item.id)
-                                        ? prev.filter((id) => id !== item.id)
-                                        : [...prev, item.id],
-                                );
-                            }}
-                            className="bg-base-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-base-200 group h-full flex flex-col"
-                        >
-                            <div className="aspect-[4/3] overflow-hidden relative">
-                                <ImageWithFallback
-                                    src={item.image}
-                                    alt={item.title}
-                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                />
-                                <div className="absolute top-3 left-3">
-                                    <span className="bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-white/10">
-                                        {item.category}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="p-6 flex flex-col grow">
-                                <h3 className="text-xl font-bold font-display mb-2 group-hover:text-primary transition-colors">
-                                    {item.title}
-                                </h3>
-                                <p className="text-sm text-base-content/60 leading-relaxed line-clamp-3 mb-4">
-                                    {item.shortDescription}
-                                </p>
-
-                                <div className="mt-auto flex items-center justify-between">
-                                    <div className="flex flex-wrap gap-2">
-                                        {item.tags.slice(0, 2).map((tag) => (
-                                            <span key={tag} className="text-[10px] font-bold text-base-content/40 bg-base-200 px-2 py-1 rounded-md">
-                                                #{tag}
-                                            </span>
-                                        ))}
+                        {[...Array(6)].map((_, i) => (
+                            <div key={i} className="bg-base-100 rounded-2xl overflow-hidden border border-base-200/80 shadow-sm">
+                                <div className="aspect-[16/10] bg-base-200 animate-pulse" />
+                                <div className="p-5 space-y-3">
+                                    <div className="h-3 w-16 bg-base-200 rounded-full animate-pulse" />
+                                    <div className="h-5 w-3/4 bg-base-200 rounded-lg animate-pulse" />
+                                    <div className="h-3 w-full bg-base-200 rounded-lg animate-pulse" />
+                                    <div className="h-3 w-2/3 bg-base-200 rounded-lg animate-pulse" />
+                                    <div className="flex gap-2 pt-2">
+                                        <div className="h-6 w-14 bg-base-200 rounded-md animate-pulse" />
+                                        <div className="h-6 w-14 bg-base-200 rounded-md animate-pulse" />
                                     </div>
                                 </div>
                             </div>
-                        </Link>
-                    ))}
+                        ))}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {items.map((item, idx) => {
+                        const accent = CATEGORY_ACCENT[item.category] || CATEGORY_ACCENT.culture;
+                        const isSelected = selectedIds.includes(item.id);
+
+                        return (
+                            <motion.div
+                                key={item.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={cardStagger(idx)}
+                                className="relative group"
+                            >
+                                {isSelectMode && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            setSelectedIds((prev) =>
+                                                prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id],
+                                            );
+                                        }}
+                                        className={`absolute top-3 right-3 z-20 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 ${isSelected
+                                            ? 'bg-blue-500 text-white shadow-lg'
+                                            : 'bg-white/80 text-base-content/40 hover:bg-white hover:text-base-content'
+                                            }`}
+                                    >
+                                        <CheckSquare className="w-4 h-4" />
+                                    </button>
+                                )}
+
+                                {isAdmin && !isSelectMode && (
+                                    <div className="absolute top-3 right-3 z-20">
+                                        <AdminDiscoverActions
+                                            itemId={item.id}
+                                            itemTitle={item.title}
+                                            onRefresh={handleRefresh}
+                                            variant="card"
+                                        />
+                                    </div>
+                                )}
+
+                                <Link
+                                    href={`/discover/${item.slug}`}
+                                    onClick={(e) => {
+                                        if (!isSelectMode) return;
+                                        e.preventDefault();
+                                        setSelectedIds((prev) =>
+                                            prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id],
+                                        );
+                                    }}
+                                    className={`bg-base-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border h-full flex flex-col ${isSelected
+                                        ? 'border-blue-500 ring-2 ring-blue-500/30'
+                                        : 'border-base-200/80 hover:border-base-300'
+                                        }`}
+                                >
+                                    <div className="aspect-[16/10] overflow-hidden relative">
+                                        <ImageWithFallback
+                                            src={item.image}
+                                            alt={item.title}
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+
+                                        <div className="absolute top-3 left-3">
+                                            <div className="flex items-center gap-2">
+                                                <span className={`${accent.bg} text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg`}>
+                                                    {item.category}
+                                                </span>
+                                                {isAdmin && item.status === 'DRAFT' && (
+                                                    <span className="bg-amber-500 text-white px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg">
+                                                        Draft
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                                            {item.location && (
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-black/40 backdrop-blur-md text-white text-[11px] font-semibold rounded-lg border border-white/10">
+                                                    <MapPin className="w-3 h-3" />
+                                                    {item.location}
+                                                </span>
+                                            )}
+                                            {item.rating && (
+                                                <span className="inline-flex items-center gap-1 px-2 py-1 bg-black/40 backdrop-blur-md text-white text-[11px] font-bold rounded-lg border border-white/10">
+                                                    <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                                    {item.rating}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-5 flex flex-col grow">
+                                        <h3 className="text-lg font-bold font-display mb-1.5 group-hover:text-primary transition-colors line-clamp-1">
+                                            {item.title}
+                                        </h3>
+                                        {item.subtitle && (
+                                            <p className="text-xs font-medium text-base-content/50 mb-2 line-clamp-1">{item.subtitle}</p>
+                                        )}
+                                        <p className="text-sm text-base-content/60 leading-relaxed line-clamp-2 mb-4">
+                                            {item.shortDescription}
+                                        </p>
+
+                                        <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                                            {item.duration && (
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/50 bg-base-200/60 px-2 py-1 rounded-md">
+                                                    <Clock className="w-3 h-3" />
+                                                    {item.duration}
+                                                </span>
+                                            )}
+                                            {item.bestTime && (
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/50 bg-base-200/60 px-2 py-1 rounded-md">
+                                                    <Calendar className="w-3 h-3" />
+                                                    {item.bestTime}
+                                                </span>
+                                            )}
+                                            {item.spiceLevel && (
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/50 bg-base-200/60 px-2 py-1 rounded-md">
+                                                    <Flame className="w-3 h-3" />
+                                                    {item.spiceLevel}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="mt-auto flex items-center justify-between pt-3 border-t border-base-200/60">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {item.tags.slice(0, 2).map((tag, i) => (
+                                                    <span key={`${tag}-${i}`} className="text-[10px] font-bold text-primary/60 bg-primary/5 border border-primary/10 px-2 py-0.5 rounded-md">
+                                                        #{tag}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                            {!isSelectMode && (
+                                                <span className="flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                                    Read more
+                                                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        );
+                    })}
                     </div>
                 )}
 
                 {!loading && items.length === 0 && (
-                    <div className="text-center py-20 text-base-content/40">
-                        <p>No items found in this category.</p>
+                    <div className="text-center py-24">
+                        <div className="w-16 h-16 bg-base-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <MapPin className="w-7 h-7 text-base-content/30" />
+                        </div>
+                        <h3 className="font-bold text-lg text-base-content/60 mb-1">No discoveries yet</h3>
+                        <p className="text-sm text-base-content/40">Check back soon for new content in this category.</p>
                     </div>
                 )}
 

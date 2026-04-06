@@ -56,7 +56,7 @@ export function AdminDiscoverQuickActions({
 
   return (
     <>
-      <div className="bg-amber-50 border border-amber-200/50 rounded-2xl p-4">
+      <div className="bg-amber-50/90 backdrop-blur-md border border-amber-200/50 rounded-2xl p-4 shadow-lg">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-amber-600" />

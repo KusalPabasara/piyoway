@@ -31,6 +31,30 @@ export class DiscoverService {
     return this.listItems(query);
   }
 
+  async getAdminById(id: string) {
+    const item = await this.prisma.discoverItem.findUnique({
+      where: { id },
+    });
+
+    if (!item) {
+      throw new NotFoundException("Discover item not found");
+    }
+
+    return this.toResponse(item);
+  }
+
+  async getAdminBySlug(slug: string) {
+    const item = await this.prisma.discoverItem.findFirst({
+      where: { slug },
+    });
+
+    if (!item) {
+      throw new NotFoundException("Discover item not found");
+    }
+
+    return this.toResponse(item);
+  }
+
   async create(dto: UpsertDiscoverItemDto) {
     const item = await this.prisma.discoverItem.create({
       data: this.toCreateData(dto),
@@ -130,6 +154,7 @@ export class DiscoverService {
       longDescription: dto.longDescription,
       highlights: this.normalizeStringList(dto.highlights ?? []),
       tips: this.normalizeStringList(dto.tips ?? []),
+      warnings: this.normalizeStringList(dto.warnings ?? []),
       location: dto.location,
       bestTime: dto.bestTime,
       tags: this.normalizeStringList(dto.tags ?? []),
@@ -143,6 +168,12 @@ export class DiscoverService {
       price: dto.price,
       rating: dto.rating,
       duration: dto.duration,
+      transportModes: dto.transportModes ?? [],
+      transportTips: this.normalizeStringList(dto.transportTips ?? []),
+      gettingThere: dto.gettingThere,
+      recommendations: dto.recommendations as Prisma.InputJsonValue | undefined,
+      nearbyPlaces: dto.nearbyPlaces as Prisma.InputJsonValue | undefined,
+      safety: dto.safety,
       highlighted: dto.highlighted ?? false,
       status: dto.status ?? PublishStatus.DRAFT,
     };
@@ -174,6 +205,7 @@ export class DiscoverService {
     longDescription: string;
     highlights: string[];
     tips: string[];
+    warnings: string[];
     location: string | null;
     bestTime: string | null;
     tags: string[];
@@ -187,6 +219,12 @@ export class DiscoverService {
     price: string | null;
     rating: number | null;
     duration: string | null;
+    transportModes: string[];
+    transportTips: string[];
+    gettingThere: string | null;
+    recommendations: Prisma.JsonValue | null;
+    nearbyPlaces: Prisma.JsonValue | null;
+    safety: string | null;
     highlighted: boolean;
     status: PublishStatus;
     createdAt: Date;
@@ -203,6 +241,7 @@ export class DiscoverService {
       longDescription: item.longDescription,
       highlights: item.highlights,
       tips: item.tips,
+      warnings: item.warnings,
       location: item.location,
       bestTime: item.bestTime,
       tags: item.tags,
@@ -215,6 +254,14 @@ export class DiscoverService {
       price: item.price,
       rating: item.rating,
       duration: item.duration,
+      transportModes: item.transportModes,
+      transportTips: item.transportTips,
+      gettingThere: item.gettingThere,
+      recommendations: Array.isArray(item.recommendations) ? item.recommendations : [],
+      stayRecommendations: Array.isArray(item.recommendations) ? item.recommendations : [],
+      nearbyPlaces: Array.isArray(item.nearbyPlaces) ? item.nearbyPlaces : [],
+      importantPlaces: Array.isArray(item.nearbyPlaces) ? item.nearbyPlaces : [],
+      safety: item.safety,
       highlighted: item.highlighted,
       status: item.status,
       createdAt: item.createdAt,

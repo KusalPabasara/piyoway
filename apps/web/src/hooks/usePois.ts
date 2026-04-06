@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { fetchAllPois, fetchPoiById, PoiItem } from "../services/content.service";
+import { getAdminPoi } from "../services/admin.service";
 import { POIS } from "../data/attractions";
 
 /**
@@ -57,9 +58,49 @@ export function usePois(params?: { category?: string; district?: string; highlig
 }
 
 /**
- * Hook to fetch a single POI by ID from the API with hardcoded fallback.
+ * Transform admin API response to PoiItem shape.
  */
-export function usePoi(id: string | null) {
+function transformAdminPoi(api: any): PoiItem & { nearbyServices?: any[] } {
+  return {
+    id: api.id,
+    category: api.category?.slug || api.category || '',
+    title: api.title || '',
+    subtitle: api.subtitle,
+    image: api.images?.[0] || api.image || '/images/placeholder.svg',
+    shortDescription: api.shortDesc || api.shortDescription || '',
+    longDescription: api.description || api.longDescription || '',
+    highlights: api.highlights || [],
+    tips: api.tips || [],
+    location: api.location,
+    bestTime: api.bestTime,
+    tags: api.tags?.map((t: any) => typeof t === 'string' ? t : t.tag?.name || t.name) || [],
+    coordinates:
+      api.lat != null && api.lng != null
+        ? { lat: api.lat, lng: api.lng }
+        : undefined,
+    district: api.district,
+    price: api.price,
+    rating: api.rating,
+    duration: api.duration,
+    highlighted: api.highlighted,
+    region: api.region?.name || api.region,
+    hotels: api.hotels,
+    restaurants: api.restaurants,
+    whatToCarry: api.equipment?.length ? api.equipment : undefined,
+    safety: api.warnings?.join?.('. ') || api.safety || undefined,
+    scams: api.scams,
+    transportNotes: api.transportNotes,
+    challenges: api.challenges?.length ? api.challenges : undefined,
+    status: api.status,
+    nearbyServices: api.nearbyServices || [],
+  };
+}
+
+/**
+ * Hook to fetch a single POI by ID from the API with hardcoded fallback.
+ * When isAdmin is true, uses admin endpoint so hidden/draft POIs are still visible.
+ */
+export function usePoi(id: string | null, isAdmin = false) {
   const [poi, setPoi] = useState<PoiItem | null>(null);
   const [nearbyServices, setNearbyServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,12 +119,25 @@ export function usePoi(id: string | null) {
 
     async function load() {
       try {
-        const data = await fetchPoiById(id!);
-        if (!cancelled) {
-          const { nearbyServices: ns, ...poiData } = data;
-          setPoi(poiData);
-          setNearbyServices(ns || []);
-          setError(null);
+        if (isAdmin) {
+          // Admin: fetch via admin endpoint (returns all statuses)
+          const data = await getAdminPoi(id!);
+          if (!cancelled) {
+            const transformed = transformAdminPoi(data);
+            const { nearbyServices: ns, ...poiData } = transformed;
+            setPoi(poiData);
+            setNearbyServices(ns || []);
+            setError(null);
+          }
+        } else {
+          // Tourist: fetch via public endpoint (only PUBLISHED)
+          const data = await fetchPoiById(id!);
+          if (!cancelled) {
+            const { nearbyServices: ns, ...poiData } = data;
+            setPoi(poiData);
+            setNearbyServices(ns || []);
+            setError(null);
+          }
         }
       } catch (err) {
         if (!cancelled) {
@@ -100,7 +154,7 @@ export function usePoi(id: string | null) {
 
     load();
     return () => { cancelled = true; };
-  }, [id, refetchCount]);
+  }, [id, isAdmin, refetchCount]);
 
   return { poi, nearbyServices, loading, error, refetch };
 }

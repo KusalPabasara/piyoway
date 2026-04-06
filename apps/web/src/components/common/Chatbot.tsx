@@ -71,7 +71,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         exit={{ opacity: 0, scale: 0.9, y: 20 }}
                         transition={{ type: 'spring', stiffness: 350, damping: 25 }}
                         layout
-                        className={`bg-white rounded-2xl shadow-2xl shadow-black/15 border border-base-200/80 ${chatWidth} overflow-hidden pointer-events-auto flex flex-col ${chatHeight} transition-all duration-300`}
+                        className={`bg-base-100 rounded-2xl shadow-2xl shadow-black/15 border border-base-200/80 ${chatWidth} overflow-hidden pointer-events-auto flex flex-col ${chatHeight} transition-all duration-300`}
                     >
                         {/* Header */}
                         <div className="bg-gradient-to-r from-primary via-primary to-primary/90 p-4 text-white flex justify-between items-center flex-shrink-0">
@@ -112,7 +112,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                     )}
                                     <div className={`max-w-[80%] px-3.5 py-2.5 text-sm leading-relaxed ${msg.role === 'user'
                                             ? 'bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
-                                            : 'bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
+                                            : 'bg-base-200 border border-base-300/50 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
                                         }`}>
                                         {msg.text}
                                     </div>
@@ -125,7 +125,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                     <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1">
                                         <Bot className="w-3.5 h-3.5 text-primary" />
                                     </div>
-                                    <div className="bg-white border border-base-200 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
+                                    <div className="bg-base-200 border border-base-300/50 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
                                         <div className="flex gap-1.5">
                                             <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                                             <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -142,7 +142,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                         <button
                                             key={i}
                                             onClick={() => { setInputValue(s); inputRef.current?.focus(); }}
-                                            className="text-[10px] font-semibold bg-white border border-base-200 px-3 py-1.5 rounded-xl text-primary hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm"
+                                            className="text-[10px] font-semibold bg-base-100 border border-base-300/60 px-3 py-1.5 rounded-xl text-primary hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm"
                                         >
                                             {s}
                                         </button>
@@ -154,7 +154,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         </div>
 
                         {/* Input Area */}
-                        <div className="p-3 bg-white border-t border-base-200 flex-shrink-0">
+                        <div className="p-3 bg-base-100 border-t border-base-300/50 flex-shrink-0">
                             <div className="flex items-center gap-2">
                                 <input
                                     ref={inputRef}

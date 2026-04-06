@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { AdminPoiActions } from "../../../components/admin/AdminPoiActions";
 import { AdminQuickActions } from "../../../components/admin/AdminQuickActions";
+import { useAuth } from "../../../context/AuthContext";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -98,7 +99,9 @@ export default function PoiDetailPage() {
     const { id } = useParams();
     const router = useRouter();
     const { openChat } = useChat();
+    const { user } = useAuth();
     const trips = useTripCartStore(s => s.trips);
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -119,7 +122,7 @@ export default function PoiDetailPage() {
     }, []);
 
     const poiId = typeof id === 'string' ? id : null;
-    const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId);
+    const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId, isAdmin);
 
     // Check if this POI is already in any trip
     const isInAnyTrip = poi ? trips.some(t => t.items.some(i => i.id === poi.id)) : false;
@@ -956,7 +959,7 @@ export default function PoiDetailPage() {
                     {/* ── RIGHT COLUMN: Sidebar ── */}
                     <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
 
-                        <AdminQuickActions poiId={poiId!} poiTitle={poi?.title || ''} onRefresh={refetchPoi} />
+                        <AdminQuickActions poiId={poiId!} poiTitle={poi?.title || ''} status={poi?.status} onRefresh={refetchPoi} />
 
                         {/* Quick Info Card */}
                         <motion.div

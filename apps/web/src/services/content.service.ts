@@ -26,6 +26,7 @@ interface ApiPoi {
   price?: string;
   location?: string;
   highlighted?: boolean;
+  status?: string;
   hotels?: { name: string; price: string; rating: number; image: string }[];
   restaurants?: { name: string; cuisine: string; rating: number }[];
   transportNotes?: string;
@@ -91,6 +92,7 @@ function transformPoi(api: ApiPoi): PoiItem {
     scams: api.scams,
     transportNotes: api.transportNotes,
     challenges: api.challenges?.length ? api.challenges : undefined,
+    status: api.status as PoiItem['status'],
   };
 }
 

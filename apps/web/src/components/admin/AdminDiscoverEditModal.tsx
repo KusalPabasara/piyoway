@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import {
   X, ImageIcon, MapPin, Plus,
@@ -19,6 +20,15 @@ const LocationPicker = dynamic(() => import('./LocationPicker'), {
   loading: () => (
     <div className="flex items-center justify-center h-[220px] rounded-xl bg-base-100 border border-base-300/40">
       <span className="loading loading-spinner loading-sm text-primary" />
+    </div>
+  ),
+});
+
+const MiniLocationPicker = dynamic(() => import('./MiniLocationPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-[120px] rounded-lg bg-base-100 border border-base-300/40">
+      <span className="loading loading-spinner loading-xs text-primary" />
     </div>
   ),
 });
@@ -123,6 +133,7 @@ const EMPTY_RECOMMENDATION = {
 const EMPTY_PLACE = { name: '', type: 'landmark', distance: '', description: '', lat: '', lng: '' };
 
 const EMPTY_FORM = {
+  slug: '',
   title: '',
   subtitle: '',
   discoverCategory: 'EXPERIENCE',
@@ -246,6 +257,13 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
     modes.filter((mode): mode is TransportMode => TRANSPORT_MODE_SET.has(mode as TransportMode))
   );
 
+  const slugify = (value: string) => value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
 
@@ -310,20 +328,27 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
     setErrorMsg(null);
     const loadData = async () => {
       try {
-        const [regs, tgs] = await Promise.all([getAdminRegions(), getAdminTags()]);
+        const [regs, tgs]: [
+          { id: string; name: string }[],
+          { id: string; name: string }[],
+        ] = await Promise.all([getAdminRegions(), getAdminTags()]);
         setRegions(regs);
         setTags(tgs);
         if (itemId) {
           const item = await getAdminDiscoverItem(itemId);
+          const matchedRegion = regs.find((region) =>
+            region.name.toLowerCase() === String(item.region || '').toLowerCase(),
+          );
           setForm({
+            slug: item.slug || '',
             title: item.title || '',
             subtitle: item.subtitle || '',
-            discoverCategory: item.discoverCategory || 'EXPERIENCE',
-            shortDescription: item.shortDescription || item.shortDesc || '',
+            discoverCategory: item.category ? item.category.toUpperCase() : 'EXPERIENCE',
+            shortDescription: item.shortDescription || '',
             longDescription: item.longDescription || '',
-            description: item.description || '',
-            primaryImage: item.primaryImage || item.images?.[0] || '',
-            images: item.images?.filter((_: string, i: number) => i > 0) || [],
+            description: item.longDescription || item.shortDescription || '',
+            primaryImage: item.image || '',
+            images: [],
             lat: item.coordinates?.lat?.toString() || '',
             lng: item.coordinates?.lng?.toString() || '',
             location: item.location || '',
@@ -331,7 +356,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             bestTime: item.bestTime || '',
             duration: item.duration || '',
             price: item.price || '',
-            priceLevel: item.priceLevel || 'LOW',
+            priceLevel: 'LOW',
             highlights: item.highlights || [],
             tips: item.tips || [],
             warnings: item.warnings || [],
@@ -340,11 +365,11 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             highlighted: item.highlighted || false,
             published: item.status === 'PUBLISHED',
             spiceLevel: item.spiceLevel || '',
-            eventMonth: item.eventMonth || '',
-            eventDate: item.eventDate || '',
-            startDate: item.startDate ? item.startDate.slice(0, 10) : '',
-            endDate: item.endDate ? item.endDate.slice(0, 10) : '',
-            regionId: item.regionId || '',
+            eventMonth: item.month || '',
+            eventDate: item.date || '',
+            startDate: '',
+            endDate: '',
+            regionId: matchedRegion?.id || '',
             tagIds: (item.tags || []).map((t: any) => {
               if (typeof t === 'string') {
                 const found = tgs.find((tag: any) => tag.name === t || tag.slug === t.toLowerCase().replace(/\s+/g, '-'));
@@ -396,21 +421,26 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
   const handleSave = async () => {
     if (!form.title.trim()) { setErrorMsg('Title is required'); setStep(0); return; }
     if (!form.discoverCategory) { setErrorMsg('Discover Category is required'); setStep(0); return; }
+    if (!form.primaryImage.trim()) { setErrorMsg('Cover image or image URL is required'); setStep(0); return; }
+    if (!form.shortDescription.trim()) { setErrorMsg('Short description is required'); setStep(0); return; }
+    if (!form.longDescription.trim()) { setErrorMsg('Detailed description is required'); setStep(1); return; }
     if (!form.regionId) { setErrorMsg('Region is required'); setStep(0); return; }
     setSaving(true);
     setErrorMsg(null);
     try {
-      const allImages = (form.primaryImage ? [form.primaryImage, ...form.images] : [...form.images]).filter(Boolean);
-      const allowedRecommendationTypes = new Set(RECOMMENDATION_TYPES[group].map((type) => type.value));
+      const resolvedSlug = form.slug.trim() || slugify(form.title);
+      const regionLabel = regions.find((region) => region.id === form.regionId)?.name;
+      const normalizedTags = form.tagIds
+        .map((id) => tags.find((tag) => tag.id === id)?.name)
+        .filter((value): value is string => Boolean(value));
       const payload: any = {
+        slug: resolvedSlug,
         title: form.title.trim(),
+        category: form.discoverCategory,
         subtitle: form.subtitle || undefined,
-        discoverCategory: form.discoverCategory,
-        shortDescription: form.shortDescription || undefined,
-        longDescription: form.longDescription || undefined,
-        description: form.description || form.shortDescription || form.title,
-        primaryImage: form.primaryImage || undefined,
-        images: allImages,
+        image: form.primaryImage.trim(),
+        shortDescription: form.shortDescription.trim(),
+        longDescription: form.longDescription.trim(),
         lat: toNumber(form.lat),
         lng: toNumber(form.lng),
         location: form.location || undefined,
@@ -418,51 +448,50 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
         bestTime: form.bestTime || undefined,
         duration: form.duration || undefined,
         price: form.price || undefined,
-        priceLevel: sanitizePriceLevel(form.priceLevel),
         highlights: sanitizeStringArray(form.highlights),
         tips: sanitizeStringArray(form.tips),
         warnings: sanitizeStringArray(form.warnings),
-        safety: form.safety || undefined,
         rating: toNumber(form.rating),
         highlighted: form.highlighted,
         status: form.published ? 'PUBLISHED' : 'DRAFT',
-        regionId: form.regionId || undefined,
-        tagNames: form.tagIds.map(id => tags.find(t => t.id === id)?.name).filter(Boolean),
-        transportModes: group === 'cuisine' ? [] : sanitizeTransportModes(form.transportModes),
-        transportTips: group === 'cuisine' ? [] : sanitizeStringArray(form.transportTips),
-        gettingThere: group === 'cuisine' ? undefined : (form.gettingThere || undefined),
-        recommendations: form.recommendations.filter(s => s.name.trim()).map(s => ({
-          ...s,
-          kind: recommendationKind,
-          type: allowedRecommendationTypes.has(s.type) ? s.type : 'OTHER',
-          priceLevel: sanitizePriceLevel(s.priceLevel || ''),
-          lat: toNumber(s.lat),
-          lng: toNumber(s.lng),
-          name: s.name.trim(),
-          distance: s.distance?.trim() || undefined,
-          notes: s.notes?.trim() || undefined,
-          location: s.location?.trim() || undefined,
-          district: s.district?.trim() || undefined,
-        })),
-        nearbyPlaces: form.nearbyPlaces.filter(p => p.name.trim()).map(p => ({
-          ...p,
-          name: p.name.trim(),
-          type: p.type?.trim() || 'landmark',
-          distance: p.distance?.trim() || undefined,
-          description: p.description?.trim() || undefined,
-          lat: toNumber(p.lat),
-          lng: toNumber(p.lng),
-        })),
+        regionLabel: regionLabel || undefined,
+        tags: normalizedTags,
+        transportModes: form.transportModes,
+        transportTips: sanitizeStringArray(form.transportTips),
+        gettingThere: form.gettingThere.trim() || undefined,
+        safety: form.safety.trim() || undefined,
+        recommendations: form.recommendations
+          .map((item) => ({
+            kind: item.kind,
+            type: item.type,
+            name: item.name.trim(),
+            priceLevel: sanitizePriceLevel(item.priceLevel),
+            distance: item.distance.trim() || undefined,
+            notes: item.notes.trim() || undefined,
+            lat: toNumber(item.lat),
+            lng: toNumber(item.lng),
+            location: item.location.trim() || undefined,
+            district: item.district.trim() || undefined,
+          }))
+          .filter((item) => item.name),
+        nearbyPlaces: form.nearbyPlaces
+          .map((place) => ({
+            name: place.name.trim(),
+            type: place.type,
+            distance: place.distance.trim() || undefined,
+            description: place.description.trim() || undefined,
+            lat: toNumber(place.lat),
+            lng: toNumber(place.lng),
+          }))
+          .filter((place) => place.name),
       };
 
       if (group === 'cuisine') {
         payload.spiceLevel = sanitizeSpiceLevel(form.spiceLevel || '');
       }
       if (group === 'event') {
-        payload.eventMonth = form.eventMonth || undefined;
-        payload.eventDate = form.eventDate || undefined;
-        payload.startDate = form.startDate || undefined;
-        payload.endDate = form.endDate || undefined;
+        payload.monthLabel = form.eventMonth || undefined;
+        payload.dateLabel = form.eventDate || undefined;
       }
 
       if (isCreateMode) {
@@ -643,51 +672,28 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
 
       {/* Cover Image */}
       <Section title="Cover Image" defaultOpen>
-        <div
-          className={`relative h-32 rounded-lg border border-dashed transition-all overflow-hidden group ${
-            form.primaryImage ? 'border-primary/30' : 'border-base-300/60 hover:border-primary/30'
-          } ${uploadingImage ? 'cursor-wait' : 'cursor-pointer'}
-          }`}
-          onClick={() => {
-            if (uploadingImage) return;
-            const el = document.createElement('input');
-            el.type = 'file';
-            el.accept = 'image/*';
-            el.onchange = () => { if (el.files?.[0]) handleImageUpload(el.files[0]); };
-            el.click();
-          }}
-        >
-          {form.primaryImage ? (
-            <>
-              <img
-                src={form.primaryImage}
-                alt=""
-                className={`w-full h-full object-cover transition-transform duration-300 ${
-                  uploadingImage ? 'scale-[1.02] blur-[1.5px]' : 'group-hover:scale-[1.01]'
-                }`}
-              />
-              <div
-                className={`absolute inset-0 flex items-center justify-center transition-opacity ${
-                  uploadingImage ? 'bg-black/55 opacity-100' : 'bg-black/40 opacity-0 group-hover:opacity-100'
-                }`}
-              >
-                {uploadingImage ? (
-                  <div className="flex flex-col items-center gap-2 text-white">
-                    <span className="loading loading-spinner loading-md" />
-                    <span className="text-xs font-semibold tracking-wide">Uploading image...</span>
-                  </div>
-                ) : (
-                  <span className="text-white text-xs font-semibold">Change Image</span>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center gap-1.5">
-              {uploadingImage ? <span className="loading loading-spinner loading-sm text-primary" /> : <ImageIcon className="w-5 h-5 text-base-content/20" />}
-              <span className="text-[11px] text-base-content/35">{uploadingImage ? 'Uploading...' : 'Click to upload'}</span>
-            </div>
-          )}
-        </div>
+        {form.primaryImage ? (
+          <div className="relative h-40 rounded-xl overflow-hidden border border-black/[0.06]">
+            <Image src={form.primaryImage} alt="Preview" fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
+            <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('primaryImage', '')}>
+              <X className="w-3.5 h-3.5" />
+            </button>
+            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-white transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+              {uploadingImage ? <span className="loading loading-spinner loading-xs" /> : <ImageIcon className="w-3.5 h-3.5" />}
+              {uploadingImage ? 'Uploading...' : 'Change'}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
+            </label>
+          </div>
+        ) : (
+          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-black/[0.1] bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+            {uploadingImage ? (
+              <><span className="loading loading-spinner loading-sm" /><span className="text-xs text-base-content/40">Uploading...</span></>
+            ) : (
+              <><ImageIcon className="w-6 h-6 text-base-content/20" /><span className="text-xs text-base-content/40 font-medium">Click to upload image</span></>
+            )}
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
+          </label>
+        )}
       </Section>
 
       {/* Title & Details */}
@@ -1114,14 +1120,22 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                       <input type="text" className={inputClass} value={rec.location} onChange={e => updateRecommendation(i, 'location', e.target.value)} placeholder="Location label" />
                       <input type="text" className={inputClass} value={rec.district} onChange={e => updateRecommendation(i, 'district', e.target.value)} placeholder="District" />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input type="text" className={inputClass} value={rec.lat} onChange={e => updateRecommendation(i, 'lat', e.target.value)} placeholder="Latitude" />
-                      <input type="text" className={inputClass} value={rec.lng} onChange={e => updateRecommendation(i, 'lng', e.target.value)} placeholder="Longitude" />
-                    </div>
-                    {group === 'cuisine' && (
+                    {group === 'cuisine' ? (
                       <div className="rounded-lg border border-dashed border-primary/20 bg-primary/[0.03] px-3 py-2 text-[11px] text-base-content/55">
                         Use the shared cuisine map above to place or adjust this location pin.
                       </div>
+                    ) : (
+                      <MiniLocationPicker
+                        lat={rec.lat}
+                        lng={rec.lng}
+                        label={`${rec.name || recommendationItemLabel} location`}
+                        onLocationChange={(lat, lng, locationName, district) => {
+                          updateRecommendation(i, 'lat', lat);
+                          updateRecommendation(i, 'lng', lng);
+                          if (locationName && !rec.location) updateRecommendation(i, 'location', locationName);
+                          if (district && !rec.district) updateRecommendation(i, 'district', district);
+                        }}
+                      />
                     )}
                   </div>
                 )}
@@ -1160,10 +1174,16 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                 <input type="text" className={inputClass} value={place.distance} onChange={e => updatePlace(i, 'distance', e.target.value)} placeholder="Distance" />
                 <input type="text" className={inputClass} value={place.description} onChange={e => updatePlace(i, 'description', e.target.value)} placeholder="Brief description" />
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" className={inputClass} value={place.lat} onChange={e => updatePlace(i, 'lat', e.target.value)} placeholder="Latitude" />
-                <input type="text" className={inputClass} value={place.lng} onChange={e => updatePlace(i, 'lng', e.target.value)} placeholder="Longitude" />
-              </div>
+              <MiniLocationPicker
+                lat={place.lat}
+                lng={place.lng}
+                label={`${place.name || `Place #${i + 1}`} location`}
+                onLocationChange={(lat, lng, locationName, district) => {
+                  updatePlace(i, 'lat', lat);
+                  updatePlace(i, 'lng', lng);
+                  if (locationName && !place.name) updatePlace(i, 'name', locationName);
+                }}
+              />
             </div>
           ))}
 
