@@ -196,6 +196,7 @@ export class DiscoverService {
 
   private toResponse(item: {
     id: string;
+    regionId: string | null;
     slug: string;
     category: DiscoverCategory;
     title: string;

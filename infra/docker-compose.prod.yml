@@ -20,6 +20,8 @@ services:
     deploy:
       resources:
         limits:
+          memory: 512M
+        reservations:
           memory: 256M
 
   api:
@@ -43,7 +45,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 350M
+          memory: 768M
+        reservations:
+          memory: 256M
 
   web:
     build:
@@ -70,7 +74,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 350M
+          memory: 768M
+        reservations:
+          memory: 256M
 
 volumes:
   piyoway_db_data:
