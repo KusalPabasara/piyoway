@@ -21,7 +21,7 @@ export const GUIDES = [
     {
         id: 'guide-3',
         name: 'Chaminda Jayawardena',
-        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80',
+        image: 'https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503440/piyoway/people/male-portrait-1.jpg',
         languages: ['English', 'Sinhala', 'Japanese'],
         specialization: 'Nature',
         experience: '10 Years',
@@ -31,7 +31,7 @@ export const GUIDES = [
     {
         id: 'guide-4',
         name: 'Ruwan Silva',
-        image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80',
+        image: 'https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503442/piyoway/people/male-portrait-2.jpg',
         languages: ['English', 'Sinhala'],
         specialization: 'Family',
         experience: '8 Years',
