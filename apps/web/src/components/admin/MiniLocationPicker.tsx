@@ -26,6 +26,7 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
   const [searchQuery, setSearchQuery] = useState('');
   const [reverseLoading, setReverseLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
 
@@ -146,22 +147,9 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
     </Autocomplete>
   );
 
-  return (
-    <div className="space-y-2 rounded-lg border border-primary/15 bg-primary/[0.02] p-2.5">
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-wide text-primary/60">
-          {label || 'Map Picker'}
-        </span>
-        <button
-          type="button"
-          onClick={() => setExpanded(false)}
-          className="text-[10px] font-medium text-base-content/40 hover:text-base-content/60 transition-colors"
-        >
-          Collapse
-        </button>
-      </div>
-      {searchBar}
-      <div className="relative rounded-lg overflow-hidden border border-base-300/40" style={{ height: 160 }}>
+  const mapContent = (isFullscreen: boolean) => (
+    <>
+      <div className="relative rounded-lg overflow-hidden border border-base-300/40" style={{ height: isFullscreen ? 'calc(100% - 80px)' : 160 }}>
         <GoogleMap
           mapContainerStyle={{ width: '100%', height: '100%' }}
           center={center}
@@ -190,13 +178,63 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
             Click to place marker
           </div>
         )}
+        <button
+          type="button"
+          onClick={() => setFullscreen(!fullscreen)}
+          className="absolute top-2 right-2 z-10 flex items-center justify-center w-7 h-7 rounded-lg bg-white/90 backdrop-blur-sm border border-base-300/40 shadow-sm text-base-content/50 hover:text-base-content/80 hover:bg-white transition-all"
+          title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+        >
+          {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+        </button>
       </div>
       {hasCoords && (
-        <div className="flex items-center gap-1.5 text-[10px] text-base-content/40">
+        <div className="flex items-center gap-1.5 text-[10px] text-base-content/40 mt-2">
           <MapPin className="w-2.5 h-2.5" />
           <span className="font-mono">{parsedLat.toFixed(6)}, {parsedLng.toFixed(6)}</span>
         </div>
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <>
+      <div className="space-y-2 rounded-lg border border-primary/15 bg-primary/[0.02] p-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-primary/60">
+            {label || 'Map Picker'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            className="text-[10px] font-medium text-base-content/40 hover:text-base-content/60 transition-colors"
+          >
+            Collapse
+          </button>
+        </div>
+        {searchBar}
+        {mapContent(false)}
+      </div>
+
+      {/* Fullscreen overlay */}
+      {fullscreen && (
+        <div className="fixed inset-0 z-[300] bg-white flex flex-col">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-base-300/40 shrink-0">
+            <span className="text-sm font-bold text-base-content">{label || 'Map Picker'}</span>
+            <button
+              type="button"
+              onClick={() => setFullscreen(false)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-base-200 text-xs font-semibold text-base-content/70 hover:bg-base-300 transition-colors"
+            >
+              <Minimize2 className="w-3.5 h-3.5" />
+              Exit Fullscreen
+            </button>
+          </div>
+          <div className="px-4 py-2 shrink-0">{searchBar}</div>
+          <div className="flex-1 px-4 pb-4">
+            {mapContent(true)}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

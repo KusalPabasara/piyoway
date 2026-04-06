@@ -94,7 +94,7 @@ const STEPS = [
   { id: 'nearby', label: 'Nearby', icon: Landmark },
 ] as const;
 
-const inputClass = "w-full rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all";
+const inputClass = "w-full rounded-xl border border-base-300/60 bg-base-100 px-3.5 py-2.5 text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all";
 const labelClass = "block text-[11px] font-semibold text-base-content/50 uppercase tracking-wider mb-1.5";
 
 const EMPTY_FORM = {
@@ -124,7 +124,7 @@ function Section({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border border-black/[0.06] rounded-xl overflow-hidden bg-white">
+    <div className="border border-base-300/40 rounded-xl overflow-hidden bg-base-100">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -200,7 +200,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [form, setForm] = useState({ ...EMPTY_FORM });
-  const [formStaysDining, setFormStaysDining] = useState<{ name: string; type: string; price: string; rating: string; image: string; cuisine: string }[]>([]);
+  const [formStaysDining, setFormStaysDining] = useState<{ name: string; type: string; price: string; rating: string; image: string; cuisine: string; lat: string; lng: string }[]>([]);
   const [nearbyServices, setNearbyServices] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
   const [nearbyShopping, setNearbyShopping] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
   const [transportHubs, setTransportHubs] = useState<{ id?: string; type: string; name: string; phone: string; distance: string; address: string; lat: string; lng: string; _deleted?: boolean; _new?: boolean }[]>([]);
@@ -300,8 +300,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             challenges: poi.challenges?.join(', ') || '',
           });
           setFormStaysDining([
-            ...((poi.hotels as any[])?.map((h: any) => ({ name: h.name || '', type: 'hotel', price: h.price || '', rating: h.rating?.toString() || '', image: h.image || '', cuisine: '' })) || []),
-            ...((poi.restaurants as any[])?.map((r: any) => ({ name: r.name || '', type: 'restaurant', price: '', rating: r.rating?.toString() || '', image: '', cuisine: r.cuisine || '' })) || []),
+            ...((poi.hotels as any[])?.map((h: any) => ({ name: h.name || '', type: 'hotel', price: h.price || '', rating: h.rating?.toString() || '', image: h.image || '', cuisine: '', lat: h.lat?.toString() || '', lng: h.lng?.toString() || '' })) || []),
+            ...((poi.restaurants as any[])?.map((r: any) => ({ name: r.name || '', type: 'restaurant', price: '', rating: r.rating?.toString() || '', image: '', cuisine: r.cuisine || '', lat: r.lat?.toString() || '', lng: r.lng?.toString() || '' })) || []),
           ]);
           const allServices = (services || []).map((s: any) => ({ id: s.id, type: s.type || '', name: s.name || '', phone: s.phone || '', distance: s.distance || '', address: s.address || '', lat: s.lat?.toString() || '', lng: s.lng?.toString() || '' }));
           const transportTypes = ['bus_station', 'train_station', 'taxi_stand', 'airport'];
@@ -324,7 +324,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       }
     };
     loadData();
-  }, [isOpen, poiId, onClose]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, poiId]);
 
   const handleSave = async () => {
     if (!form.title.trim()) { setErrorMsg('Title is required'); setStep(0); return; }
@@ -473,7 +474,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
     } else if (picker.type === 'staysdining') {
       const newItems = (selectedItems as StayDiningResult[]).map(r => ({
         name: r.name, type: r.type, price: r.price || '', rating: r.rating || '',
-        image: '', cuisine: r.cuisine || '',
+        image: '', cuisine: r.cuisine || '', lat: (r as any).lat?.toString() || '', lng: (r as any).lng?.toString() || '',
       }));
       setFormStaysDining(prev => [...prev, ...newItems]);
     }
@@ -849,13 +850,22 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                         )}
                       </div>
                     </div>
+                    <div>
+                      <label className={labelClass}>Location</label>
+                      <MiniLocationPicker
+                        lat={item.lat}
+                        lng={item.lng}
+                        label="Search location on map"
+                        onLocationChange={(lat, lng) => { const u = [...formStaysDining]; u[idx] = { ...u[idx], lat, lng }; setFormStaysDining(u); }}
+                      />
+                    </div>
                   </div>
                 )}
               </div>
             );
           })}
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormStaysDining([...formStaysDining, { name: '', type: 'hotel', price: '', rating: '', image: '', cuisine: '' }])}>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormStaysDining([...formStaysDining, { name: '', type: 'hotel', price: '', rating: '', image: '', cuisine: '', lat: '', lng: '' }])}>
           + Add Hotel / Restaurant
         </button>
       </div>

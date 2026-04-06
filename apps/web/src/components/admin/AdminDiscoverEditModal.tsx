@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import {
   X, ImageIcon, MapPin, Plus,
@@ -671,61 +672,28 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
 
       {/* Cover Image */}
       <Section title="Cover Image" defaultOpen>
-          <div
-            className={`relative h-32 rounded-lg border border-dashed transition-all overflow-hidden group ${
-              form.primaryImage ? 'border-primary/30' : 'border-base-300/60 hover:border-primary/30'
-          } ${uploadingImage ? 'cursor-wait' : 'cursor-pointer'}
-          }`}
-          onClick={() => {
-            if (uploadingImage) return;
-            const el = document.createElement('input');
-            el.type = 'file';
-            el.accept = 'image/*';
-            el.onchange = () => { if (el.files?.[0]) handleImageUpload(el.files[0]); };
-            el.click();
-          }}
-        >
-          {form.primaryImage ? (
-            <>
-              <img
-                src={form.primaryImage}
-                alt=""
-                className={`w-full h-full object-cover transition-transform duration-300 ${
-                  uploadingImage ? 'scale-[1.02] blur-[1.5px]' : 'group-hover:scale-[1.01]'
-                }`}
-              />
-              <div
-                className={`absolute inset-0 flex items-center justify-center transition-opacity ${
-                  uploadingImage ? 'bg-black/55 opacity-100' : 'bg-black/40 opacity-0 group-hover:opacity-100'
-                }`}
-              >
-                {uploadingImage ? (
-                  <div className="flex flex-col items-center gap-2 text-white">
-                    <span className="loading loading-spinner loading-md" />
-                    <span className="text-xs font-semibold tracking-wide">Uploading image...</span>
-                  </div>
-                ) : (
-                  <span className="text-white text-xs font-semibold">Change Image</span>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center gap-1.5">
-              {uploadingImage ? <span className="loading loading-spinner loading-sm text-primary" /> : <ImageIcon className="w-5 h-5 text-base-content/20" />}
-              <span className="text-[11px] text-base-content/35">{uploadingImage ? 'Uploading...' : 'Click to upload'}</span>
-            </div>
-          )}
-        </div>
-        <div className="mt-3">
-          <label className={labelClass}>Image URL</label>
-          <input
-            type="text"
-            className={inputClass}
-            value={form.primaryImage}
-            onChange={e => updateField('primaryImage', e.target.value)}
-            placeholder="/images/experiences/train.webp or https://..."
-          />
-        </div>
+        {form.primaryImage ? (
+          <div className="relative h-40 rounded-xl overflow-hidden border border-black/[0.06]">
+            <Image src={form.primaryImage} alt="Preview" fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
+            <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('primaryImage', '')}>
+              <X className="w-3.5 h-3.5" />
+            </button>
+            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-white transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+              {uploadingImage ? <span className="loading loading-spinner loading-xs" /> : <ImageIcon className="w-3.5 h-3.5" />}
+              {uploadingImage ? 'Uploading...' : 'Change'}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
+            </label>
+          </div>
+        ) : (
+          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-black/[0.1] bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+            {uploadingImage ? (
+              <><span className="loading loading-spinner loading-sm" /><span className="text-xs text-base-content/40">Uploading...</span></>
+            ) : (
+              <><ImageIcon className="w-6 h-6 text-base-content/20" /><span className="text-xs text-base-content/40 font-medium">Click to upload image</span></>
+            )}
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
+          </label>
+        )}
       </Section>
 
       {/* Title & Details */}
