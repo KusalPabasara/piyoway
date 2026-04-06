@@ -9,6 +9,8 @@ type User = {
     email: string;
     role: string;
     country?: string;
+    name?: string | null;
+    avatarUrl?: string | null;
 };
 
 type AuthContextType = {

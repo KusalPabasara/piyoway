@@ -24,8 +24,8 @@ export class FacebookStrategy extends PassportStrategy(Strategy, "facebook") imp
       clientID,
       clientSecret,
       callbackURL,
-      scope: ["email"],
-      profileFields: ["id", "emails", "name", "displayName", "photos"],
+      scope: ["email", "public_profile"],
+      profileFields: ["id", "email", "first_name", "last_name", "displayName", "picture.type(large)"],
     });
   }
 
@@ -53,17 +53,31 @@ export class FacebookStrategy extends PassportStrategy(Strategy, "facebook") imp
     profile: Profile,
     done: (error: Error | null, user?: FacebookProfile) => void
   ): Promise<void> {
-    const { id, emails, displayName, photos } = profile;
+    this.logger.log(`[Facebook OAuth] Raw profile: ${JSON.stringify({
+      id: profile.id,
+      displayName: profile.displayName,
+      name: profile.name,
+      emails: profile.emails,
+      photos: profile.photos,
+    })}`);
+
+    const { id, emails, displayName, name, photos } = profile;
+
+    // Build name from parts if displayName is empty
+    const fullName = displayName
+      || [name?.givenName, name?.familyName].filter(Boolean).join(" ")
+      || "";
 
     const user: FacebookProfile = {
       provider: "facebook",
       providerId: id,
       email: emails && emails.length > 0 ? emails[0].value : "",
-      name: displayName || "",
+      name: fullName,
       avatarUrl: photos && photos.length > 0 ? photos[0].value : undefined,
       accessToken,
     };
 
+    this.logger.log(`[Facebook OAuth] Extracted user: ${user.name} / ${user.email}`);
     done(null, user);
   }
 }
