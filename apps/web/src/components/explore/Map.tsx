@@ -1,4 +1,4 @@
-
+import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { REGIONS } from '../../data';
 
@@ -7,7 +7,6 @@ interface MapProps {
     allPois?: any[];
     selectedRegion?: string | null;
     selectedDistrict?: string | null;
-    onDistrictSelect?: (district: string | null) => void;
     onOpenDetail?: (poiId: string) => void;
     onAddToTrip?: (poiId: string) => void;
 }
@@ -56,11 +55,10 @@ const ExploreMap = ({
     allPois,
     selectedRegion = null,
     selectedDistrict = null,
-    onDistrictSelect,
     onOpenDetail,
     onAddToTrip,
 }: MapProps) => {
-    const mapPois = pois
+    const mapPois = useMemo(() => pois
         .map((poi: any) => {
             const latLng = toLatLng(poi);
             if (!latLng) return null;
@@ -70,6 +68,7 @@ const ExploreMap = ({
                 latitude: latLng.lat,
                 longitude: latLng.lng,
                 category: poi.category,
+                image: poi.image,
                 price: poi.price,
                 duration: poi.duration,
                 district: poi.district,
@@ -77,9 +76,9 @@ const ExploreMap = ({
                 isAdded: Boolean(poi.isAdded),
             };
         })
-        .filter(Boolean);
+        .filter(Boolean), [pois]);
 
-    const source = (allPois && allPois.length > 0 ? allPois : pois)
+    const source = useMemo(() => (allPois && allPois.length > 0 ? allPois : pois)
         .map((poi: any) => {
             const latLng = toLatLng(poi);
             if (!latLng) return null;
@@ -94,34 +93,20 @@ const ExploreMap = ({
             };
         })
         .filter(Boolean)
-        .filter((poi: any) => matchesRegion(poi, selectedRegion));
+        .filter((poi: any) => matchesRegion(poi, selectedRegion)), [allPois, pois, selectedRegion]);
 
-    const districtBuckets = source.reduce((acc: Record<string, Array<{ latitude: number; longitude: number }>>, poi: any) => {
-        const key = String(poi.district || '').trim();
-        if (!key) return acc;
-        if (!acc[key]) acc[key] = [];
-        acc[key].push({ latitude: poi.latitude, longitude: poi.longitude });
-        return acc;
-    }, {});
+    const regionFocusPoints = useMemo(
+        () => source.map((poi: any) => ({ latitude: poi.latitude, longitude: poi.longitude })),
+        [source],
+    );
 
-    const districtOverlays = Object.entries(districtBuckets).map(([district, points]) => {
-        const center = getCentroid(points);
-        return {
-            district,
-            lat: center.lat,
-            lng: center.lng,
-            count: points.length,
-        };
-    });
-
-    const regionFocusPoints = source.map((poi: any) => ({ latitude: poi.latitude, longitude: poi.longitude }));
-    const districtFocusPoints = selectedDistrict
+    const districtFocusPoints = useMemo(() => selectedDistrict
         ? source
             .filter((poi: any) => String(poi.district || '').trim().toLowerCase() === selectedDistrict.toLowerCase())
             .map((poi: any) => ({ latitude: poi.latitude, longitude: poi.longitude }))
-        : [];
+        : [], [selectedDistrict, source]);
 
-    const selectedRegionOverlay = selectedRegion && regionFocusPoints.length > 0
+    const selectedRegionOverlay = useMemo(() => selectedRegion && regionFocusPoints.length > 0
         ? (() => {
             const center = getCentroid(regionFocusPoints);
             const radius = Math.max(
@@ -135,15 +120,13 @@ const ExploreMap = ({
             );
             return { lat: center.lat, lng: center.lng, radius };
         })()
-        : null;
+        : null, [selectedRegion, regionFocusPoints]);
 
     return (
         <div className="relative w-full h-full">
             <GoogleMapView
                 pois={mapPois as any[]}
-                districtOverlays={districtOverlays}
                 selectedDistrict={selectedDistrict}
-                onDistrictSelect={onDistrictSelect}
                 selectedRegionOverlay={selectedRegionOverlay}
                 regionFocusPoints={regionFocusPoints}
                 districtFocusPoints={districtFocusPoints}

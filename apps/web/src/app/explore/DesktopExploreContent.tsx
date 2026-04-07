@@ -33,6 +33,8 @@ export default function DesktopExploreContent() {
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
+    const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState(false);
+    const [sortOption, setSortOption] = useState<'default' | 'rated' | 'visited'>('default');
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastType, setToastType] = useState<'success' | 'warning' | 'info'>('success');
     const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
@@ -164,11 +166,44 @@ export default function DesktopExploreContent() {
         });
     }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
+    const districtOptions = useMemo(() => {
+        const base = POIS.filter((item) => {
+            if (!selectedRegion) return true;
+            const regionMetadata = REGIONS.find((r) => r.id === selectedRegion);
+            if (!regionMetadata) return true;
+            const loc = (item.location || '').toLowerCase();
+            const regName = regionMetadata.name.toLowerCase();
+            const subRegs = regionMetadata.subRegions.map((s) => s.toLowerCase());
+            const itemRegion = (item.region || '').toLowerCase();
+            return loc.includes(regName) || subRegs.some((s) => loc.includes(s)) || itemRegion.includes(regName);
+        });
+
+        return Array.from(
+            new Set(
+                base
+                    .map((item) => String(item.district || '').trim())
+                    .filter(Boolean),
+            ),
+        ).sort((a, b) => a.localeCompare(b));
+    }, [POIS, selectedRegion]);
+
+    const displayedContent = useMemo(() => {
+        const list = [...filteredContent];
+        if (sortOption === 'rated') {
+            list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        }
+        // visited is UI-only for now; backend metric wiring can be added later.
+        return list;
+    }, [filteredContent, sortOption]);
+
     // Track added places to reflect marker state on map.
     const activeTrip = trips.find(t => t.id === activeTripId);
-    const addedPoiIds = new Set((activeTrip?.items || []).map(i => i.poiId));
+    const addedPoiIds = useMemo(
+        () => new Set((activeTrip?.items || []).map(i => i.poiId)),
+        [activeTrip?.items],
+    );
 
-    const mapPois = filteredContent
+    const mapPois = useMemo(() => displayedContent
         .filter((item) => item.coordinates?.lat && item.coordinates?.lng)
         .map((item) => ({
             id: item.id,
@@ -176,12 +211,13 @@ export default function DesktopExploreContent() {
             category: item.category,
             latitude: item.coordinates!.lat,
             longitude: item.coordinates!.lng,
+            image: item.image,
             district: item.district,
             location: item.location || item.region,
             duration: item.duration,
             price: item.price,
             isAdded: addedPoiIds.has(item.id),
-        }));
+        })), [displayedContent, addedPoiIds]);
 
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
@@ -197,6 +233,7 @@ export default function DesktopExploreContent() {
     const toggleRegion = (id: string) => {
         const next = selectedRegion === id ? null : id;
         setSelectedRegion(next);
+        setIsAdvancedFilterOpen(false);
         if (next === null) {
             setSelectedProvince(null);
             setSelectedDistrict(null);
@@ -208,8 +245,28 @@ export default function DesktopExploreContent() {
         setSelectedCategory(next);
     };
 
-    const handleDistrictSelectFromMap = (district: string | null) => {
-        setSelectedDistrict(district);
+    const handleRegionFromPanel = (regionId: string | null) => {
+        setSelectedRegion(regionId);
+        if (!regionId) {
+            setSelectedDistrict(null);
+            return;
+        }
+
+        const regionMetadata = REGIONS.find((r) => r.id === regionId);
+        if (!regionMetadata) {
+            setSelectedDistrict(null);
+            return;
+        }
+
+        const firstMatchingDistrict = POIS.find((item) => {
+            const loc = (item.location || '').toLowerCase();
+            const regName = regionMetadata.name.toLowerCase();
+            const subRegs = regionMetadata.subRegions.map((s) => s.toLowerCase());
+            const itemRegion = (item.region || '').toLowerCase();
+            return loc.includes(regName) || subRegs.some((s) => loc.includes(s)) || itemRegion.includes(regName);
+        })?.district;
+
+        setSelectedDistrict(firstMatchingDistrict || null);
     };
 
     const mapCategoryToType = (category: string) => {
@@ -486,41 +543,118 @@ export default function DesktopExploreContent() {
                         </div>
 
                         {/* Compact Filters */}
-                        <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
-                            <SlidersHorizontal className="w-4 h-4 text-base-content/40 mr-1 shrink-0" />
-
-                            {REGIONS.filter(r => regionsWithPois.has(r.id)).map(r => (
+                        <div className="relative">
+                            <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
                                 <button
-                                    key={r.id}
-                                    onClick={() => toggleRegion(r.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedRegion === r.id
-                                        ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
-                                        : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-primary hover:text-primary"
-                                        }`}
+                                    type="button"
+                                    onClick={() => setIsAdvancedFilterOpen((prev) => !prev)}
+                                    className="w-9 h-9 rounded-xl bg-base-100/90 border border-base-300 shadow-sm flex items-center justify-center text-base-content/55 hover:text-primary hover:border-primary/40 transition-all shrink-0"
+                                    aria-label="Open map filters"
                                 >
-                                    {r.name}
+                                    <SlidersHorizontal className="w-4 h-4" />
                                 </button>
-                            ))}
 
-                            <div className="w-px h-5 bg-base-300 mx-1 shrink-0" />
+                                {REGIONS.filter(r => regionsWithPois.has(r.id)).map(r => (
+                                    <button
+                                        key={r.id}
+                                        onClick={() => toggleRegion(r.id)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedRegion === r.id
+                                            ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                                            : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-primary hover:text-primary"
+                                            }`}
+                                    >
+                                        {r.name}
+                                    </button>
+                                ))}
 
-                            {CATEGORIES.map(c => (
-                                <button
-                                    key={c.id}
-                                    onClick={() => toggleCategory(c.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedCategory === c.id
-                                        ? "bg-secondary text-white border-secondary shadow-md shadow-secondary/20"
-                                        : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary"
-                                        }`}
-                                >
-                                    {c.name}
-                                </button>
-                            ))}
+                                <div className="w-px h-5 bg-base-300 mx-1 shrink-0" />
 
-                            {hasFilters && (
-                                <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2 shrink-0">
-                                    <X className="w-3 h-3" /> Clear
-                                </button>
+                                {CATEGORIES.map(c => (
+                                    <button
+                                        key={c.id}
+                                        onClick={() => toggleCategory(c.id)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedCategory === c.id
+                                            ? "bg-secondary text-white border-secondary shadow-md shadow-secondary/20"
+                                            : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary"
+                                            }`}
+                                    >
+                                        {c.name}
+                                    </button>
+                                ))}
+
+                                {hasFilters && (
+                                    <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2 shrink-0">
+                                        <X className="w-3 h-3" /> Clear
+                                    </button>
+                                )}
+                            </div>
+
+                            {isAdvancedFilterOpen && (
+                                <div className="absolute top-11 left-0 z-30 w-72 rounded-2xl border border-base-300 bg-base-100/95 backdrop-blur-md shadow-2xl p-4 space-y-4">
+                                    <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-2">Region</p>
+                                        <select
+                                            value={selectedRegion || ''}
+                                            onChange={(e) => handleRegionFromPanel(e.target.value || null)}
+                                            className="select select-sm w-full bg-base-100 border-base-300"
+                                        >
+                                            <option value="">All regions</option>
+                                            {REGIONS.filter((r) => regionsWithPois.has(r.id)).map((r) => (
+                                                <option key={r.id} value={r.id}>{r.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-2">District</p>
+                                        <select
+                                            value={selectedDistrict || ''}
+                                            onChange={(e) => setSelectedDistrict(e.target.value || null)}
+                                            className="select select-sm w-full bg-base-100 border-base-300"
+                                        >
+                                            <option value="">All districts</option>
+                                            {districtOptions.map((district) => (
+                                                <option key={district} value={district}>{district}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-2">Sort</p>
+                                        <div className="space-y-2">
+                                            <label className="flex items-center gap-2 text-sm cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="map-sort"
+                                                    className="radio radio-xs"
+                                                    checked={sortOption === 'default'}
+                                                    onChange={() => setSortOption('default')}
+                                                />
+                                                <span>Default</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 text-sm cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="map-sort"
+                                                    className="radio radio-xs"
+                                                    checked={sortOption === 'rated'}
+                                                    onChange={() => setSortOption('rated')}
+                                                />
+                                                <span>Most Rated</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 text-sm cursor-pointer opacity-75">
+                                                <input
+                                                    type="radio"
+                                                    name="map-sort"
+                                                    className="radio radio-xs"
+                                                    checked={sortOption === 'visited'}
+                                                    onChange={() => setSortOption('visited')}
+                                                />
+                                                <span>Most Visited (UI)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
                             )}
                         </div>
 
@@ -543,7 +677,7 @@ export default function DesktopExploreContent() {
                         <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
                             <div className="explore-results-bar mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-xl">
                                 <p className="explore-results-text text-sm font-medium text-base-content/70">
-                                    {poisLoading ? 'Loading...' : `${filteredContent.length} ${filteredContent.length === 1 ? "destination" : "destinations"} found`}
+                                    {poisLoading ? 'Loading...' : `${displayedContent.length} ${displayedContent.length === 1 ? "destination" : "destinations"} found`}
                                 </p>
                             </div>
 
@@ -555,7 +689,7 @@ export default function DesktopExploreContent() {
                                 </div>
                             ) : filteredContent.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-20">
-                                    {filteredContent.map((item, index) => (
+                                    {displayedContent.map((item, index) => (
                                         <div
                                             key={item.id}
                                             ref={el => { cardRefs.current[item.id] = el; }}
@@ -601,7 +735,6 @@ export default function DesktopExploreContent() {
                                     allPois={POIS as any}
                                     selectedRegion={selectedRegion}
                                     selectedDistrict={selectedDistrict}
-                                    onDistrictSelect={handleDistrictSelectFromMap}
                                     onOpenDetail={(poiId: string) => router.push(`/explore/${poiId}`)}
                                     onAddToTrip={(poiId: string) => {
                                         const item = POIS.find((p) => p.id === poiId);
