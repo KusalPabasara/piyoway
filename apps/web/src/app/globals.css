@@ -316,6 +316,126 @@ body {
   border-color: rgba(14, 116, 144, 0.4);
 }
 
+/* ═══════════════════ CHATBOT DARK THEME ═══════════════════ */
+
+[data-theme='sltour-dark'] .chatbot-panel {
+  background: hsl(214 34% 11%);
+  border-color: rgba(120, 146, 175, 0.2);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme='sltour-dark'] .chatbot-panel,
+[data-theme='sltour-dark'] .chatbot-panel * {
+  color-scheme: dark;
+}
+
+[data-theme='sltour-dark'] .chatbot-header {
+  background: linear-gradient(to right, hsl(198 58% 26%), hsl(198 58% 22%));
+}
+
+[data-theme='sltour-dark'] .chatbot-messages {
+  background: hsl(214 34% 9%);
+}
+
+[data-theme='sltour-dark'] .chatbot-messages::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-theme='sltour-dark'] .chatbot-messages::-webkit-scrollbar-track {
+  background: hsl(214 26% 12%);
+}
+
+[data-theme='sltour-dark'] .chatbot-messages::-webkit-scrollbar-thumb {
+  background: hsl(210 18% 30%);
+  border-radius: 999px;
+  border: 2px solid hsl(214 26% 12%);
+}
+
+[data-theme='sltour-dark'] .chatbot-messages::-webkit-scrollbar-thumb:hover {
+  background: hsl(210 20% 38%);
+}
+
+[data-theme='sltour-dark'] .chatbot-bot-msg {
+  background: hsl(214 28% 16%) !important;
+  border-color: rgba(120, 146, 175, 0.18) !important;
+  color: hsl(210 20% 88%) !important;
+}
+
+[data-theme='sltour-dark'] .chatbot-user-msg {
+  background: hsl(198 58% 33%) !important;
+  color: hsl(210 24% 98%) !important;
+}
+
+[data-theme='sltour-dark'] .chatbot-suggestion {
+  background: hsl(214 28% 14%);
+  border-color: rgba(120, 146, 175, 0.22);
+  color: hsl(198 70% 60%);
+}
+
+[data-theme='sltour-dark'] .chatbot-suggestion:hover {
+  background: hsl(198 58% 28%);
+  border-color: hsl(198 58% 28%);
+  color: hsl(210 24% 98%);
+}
+
+[data-theme='sltour-dark'] .chatbot-input-area {
+  background: hsl(214 34% 11%);
+  border-color: rgba(120, 146, 175, 0.16);
+}
+
+[data-theme='sltour-dark'] .chatbot-input {
+  background: hsl(214 28% 15%) !important;
+  border-color: rgba(120, 146, 175, 0.2) !important;
+  color: hsl(210 20% 93%);
+}
+
+[data-theme='sltour-dark'] .chatbot-input::placeholder {
+  color: hsl(210 14% 45%);
+}
+
+[data-theme='sltour-dark'] .chatbot-input:focus {
+  border-color: hsl(198 62% 40%) !important;
+  box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.2);
+}
+
+[data-theme='sltour-dark'] .chatbot-status-text {
+  color: hsl(210 16% 88%);
+}
+
+[data-theme='sltour-dark'] .chatbot-status-dot {
+  background: hsl(151 70% 55%) !important;
+}
+
+[data-theme='sltour-dark'] .chatbot-typing-dot {
+  background: hsl(210 12% 58%) !important;
+}
+
+[data-theme='sltour-dark'] .chatbot-send-btn {
+  background: hsl(198 58% 32%);
+  box-shadow: 0 10px 22px -14px rgba(14, 116, 144, 0.7);
+}
+
+[data-theme='sltour-dark'] .chatbot-send-btn:hover {
+  background: hsl(198 62% 36%);
+}
+
+[data-theme='sltour-dark'] .chatbot-send-btn:disabled {
+  background: hsl(210 16% 24%);
+  color: hsl(210 12% 58%);
+}
+
+[data-theme='sltour-dark'] .chatbot-disclaimer {
+  color: hsl(210 10% 60%) !important;
+}
+
+[data-theme='sltour-dark'] .chatbot-fab {
+  box-shadow: 0 16px 28px -16px rgba(14, 116, 144, 0.75);
+}
+
+[data-theme='sltour-dark'] .chatbot-fab-dot {
+  border-color: hsl(214 34% 11%) !important;
+}
+
 /* Subtle ambient glow for key elements */
 .glow-accent {
   box-shadow: 0 0 30px rgba(42, 157, 143, 0.08), 0 0 60px rgba(42, 157, 143, 0.04);

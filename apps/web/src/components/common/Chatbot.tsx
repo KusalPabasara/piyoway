@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { MessageCircle, X, Send, Sparkles, Maximize2, Minimize2, Bot } from 'lucide-react';
+import { MessageCircle, X, Send, Maximize2, Minimize2, Bot } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../context/ChatContext';
 
@@ -71,18 +71,18 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         exit={{ opacity: 0, scale: 0.9, y: 20 }}
                         transition={{ type: 'spring', stiffness: 350, damping: 25 }}
                         layout
-                        className={`bg-base-100 rounded-2xl shadow-2xl shadow-black/15 border border-base-200/80 ${chatWidth} overflow-hidden pointer-events-auto flex flex-col ${chatHeight} transition-all duration-300`}
+                        className={`chatbot-panel bg-base-100 rounded-2xl shadow-2xl border border-base-content/10 ${chatWidth} overflow-hidden pointer-events-auto flex flex-col ${chatHeight} transition-all duration-300`}
                     >
                         {/* Header */}
-                        <div className="bg-gradient-to-r from-primary via-primary to-primary/90 p-4 text-white flex justify-between items-center flex-shrink-0">
+                        <div className="chatbot-header bg-gradient-to-r from-primary via-primary to-primary/90 p-4 text-white flex justify-between items-center flex-shrink-0">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center backdrop-blur-sm">
                                     <Bot className="w-5 h-5" />
                                 </div>
                                 <div>
                                     <h3 className="font-bold font-display text-sm">Piyoway AI</h3>
-                                    <p className="text-[10px] opacity-80 flex items-center gap-1.5">
-                                        <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+                                    <p className="chatbot-status-text text-[10px] opacity-80 flex items-center gap-1.5">
+                                        <span className="chatbot-status-dot w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
                                         Online • Ready to help
                                     </p>
                                 </div>
@@ -102,7 +102,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         </div>
 
                         {/* Messages Area */}
-                        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-base-100/50">
+                        <div className="chatbot-messages flex-1 p-4 overflow-y-auto space-y-4">
                             {messages.map((msg, i) => (
                                 <div key={i} className={`flex items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                                     {msg.role === 'bot' && (
@@ -111,8 +111,8 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                         </div>
                                     )}
                                     <div className={`max-w-[80%] px-3.5 py-2.5 text-sm leading-relaxed ${msg.role === 'user'
-                                            ? 'bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
-                                            : 'bg-base-200 border border-base-300/50 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
+                                            ? 'chatbot-user-msg bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
+                                            : 'chatbot-bot-msg bg-base-200 border border-base-content/8 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
                                         }`}>
                                         {msg.text}
                                     </div>
@@ -125,11 +125,11 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                     <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1">
                                         <Bot className="w-3.5 h-3.5 text-primary" />
                                     </div>
-                                    <div className="bg-base-200 border border-base-300/50 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
+                                    <div className="chatbot-bot-msg bg-base-200 border border-base-content/8 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
                                         <div className="flex gap-1.5">
-                                            <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                                            <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                                            <span className="w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                                            <span className="chatbot-typing-dot w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                            <span className="chatbot-typing-dot w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                            <span className="chatbot-typing-dot w-2 h-2 bg-base-content/30 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                                         </div>
                                     </div>
                                 </div>
@@ -142,7 +142,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                         <button
                                             key={i}
                                             onClick={() => { setInputValue(s); inputRef.current?.focus(); }}
-                                            className="text-[10px] font-semibold bg-base-100 border border-base-300/60 px-3 py-1.5 rounded-xl text-primary hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm"
+                                            className="chatbot-suggestion text-[10px] font-semibold bg-base-100 border border-base-content/12 px-3 py-1.5 rounded-xl text-primary hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm"
                                         >
                                             {s}
                                         </button>
@@ -154,7 +154,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         </div>
 
                         {/* Input Area */}
-                        <div className="p-3 bg-base-100 border-t border-base-300/50 flex-shrink-0">
+                        <div className="chatbot-input-area p-3 bg-base-100 border-t border-base-content/8 flex-shrink-0">
                             <div className="flex items-center gap-2">
                                 <input
                                     ref={inputRef}
@@ -163,17 +163,17 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                     value={inputValue}
                                     onChange={(e) => setInputValue(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                                    className="flex-1 px-4 py-2.5 bg-base-100 border border-base-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-base-content/30"
+                                    className="chatbot-input flex-1 px-4 py-2.5 bg-base-200/50 border border-base-content/10 rounded-xl text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-base-content/35"
                                 />
                                 <button
                                     onClick={handleSend}
                                     disabled={!inputValue.trim()}
-                                    className="w-10 h-10 bg-primary text-white rounded-xl shadow-md hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center flex-shrink-0"
+                                    className="chatbot-send-btn w-10 h-10 bg-primary text-white rounded-xl shadow-md hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center flex-shrink-0"
                                 >
                                     <Send className="w-4 h-4" />
                                 </button>
                             </div>
-                            <p className="text-[9px] text-center text-base-content/30 mt-2">AI can make mistakes. Verify important info.</p>
+                            <p className="chatbot-disclaimer text-[9px] text-center text-base-content/30 mt-2">AI can make mistakes. Verify important info.</p>
                         </div>
                     </motion.div>
                 )}
@@ -182,7 +182,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
             {/* FAB Toggle Button */}
             <button
                 onClick={toggleChat}
-                className="group w-14 h-14 bg-primary text-white rounded-full shadow-xl shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer pointer-events-auto relative"
+                className="chatbot-fab group w-14 h-14 bg-primary text-white rounded-full shadow-xl shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer pointer-events-auto relative"
             >
                 <AnimatePresence mode="wait">
                     {isOpen ? (
@@ -196,7 +196,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                     )}
                 </AnimatePresence>
                 {!isOpen && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-error rounded-full border-2 border-white animate-pulse" />
+                    <span className="chatbot-fab-dot absolute -top-0.5 -right-0.5 w-4 h-4 bg-error rounded-full border-2 border-base-100 animate-pulse" />
                 )}
             </button>
         </div>

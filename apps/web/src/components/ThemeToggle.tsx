@@ -21,7 +21,7 @@ export function ThemeToggle({ isTransparent }: { isTransparent?: boolean }) {
     );
   }
 
-  const isDark = theme === "sltour-dark";
+  const isDark = theme === "sltour-dark" || theme === "dark";
 
   return (
     <button
