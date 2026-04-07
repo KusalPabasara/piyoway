@@ -9,6 +9,7 @@
  *
  * Distance:
  *   - Primary: OSRM (real road distance via free public API)
+ *   - Optional: Google Routes API (when configured)
  *   - Fallback: Haversine × 1.4 correction factor (approximates road distance)
  */
 
@@ -108,6 +109,18 @@ const TIME_BLOCKS: ('MORNING' | 'AFTERNOON' | 'EVENING')[] = ['MORNING', 'AFTERN
 const MAX_DAY_MINUTES = 540; // 9am-6pm
 const BUDGET_MAP: Record<string, number> = { FREE: 0, LOW: 1, MEDIUM: 2, HIGH: 3 };
 
+const MAX_DAY_TRAVEL_MIN: Record<string, number> = {
+  RELAXED: 120,
+  MODERATE: 180,
+  ACTIVE: 240,
+};
+
+const MAX_DAY_DISTANCE_KM: Record<string, number> = {
+  RELAXED: 90,
+  MODERATE: 140,
+  ACTIVE: 200,
+};
+
 // Max distance (km) between any two items on the same day, by pace
 const MAX_INTER_ITEM_KM: Record<string, number> = {
   RELAXED: 25,
@@ -117,6 +130,11 @@ const MAX_INTER_ITEM_KM: Record<string, number> = {
 
 // Hard limit: no two items on the same day can be further than this (any pace)
 const ABSOLUTE_MAX_DAY_KM = 80;
+const MAX_SUGGESTION_DISTANCE_KM: Record<string, number> = {
+  RELAXED: 90,
+  MODERATE: 140,
+  ACTIVE: 200,
+};
 const CATEGORY_TO_PREF: Record<string, string[]> = {
   heritage: ['heritage', 'culture'],
   beach: ['beach', 'beaches'],
@@ -126,6 +144,23 @@ const CATEGORY_TO_PREF: Record<string, string[]> = {
 
 // OSRM public demo server (free, rate-limited)
 const OSRM_BASE_URL = 'https://router.project-osrm.org';
+const GOOGLE_ROUTES_BASE_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
+const GOOGLE_MATRIX_MAX_POINTS = 18;
+const GOOGLE_REFINEMENT_THRESHOLD_KM = 100;
+
+type RoutingProvider = 'AUTO' | 'OSRM' | 'GOOGLE';
+
+function getRoutingProvider(): RoutingProvider {
+  const raw = (process.env.ROUTING_PROVIDER || 'AUTO').trim().toUpperCase();
+  if (raw === 'OSRM') return 'OSRM';
+  if (raw === 'GOOGLE') return 'GOOGLE';
+  return 'AUTO';
+}
+
+function getGoogleMapsApiKey(): string | undefined {
+  const key = process.env.GOOGLE_MAPS_API_KEY?.trim();
+  return key ? key : undefined;
+}
 
 // ───── Well-known Sri Lankan POI Coordinates ─────
 // Fallback when DB matching fails and no snapshotLat/snapshotLng
@@ -185,6 +220,106 @@ function cacheKey(lat1: number, lng1: number, lat2: number, lng2: number): strin
   return `${lat1.toFixed(5)},${lng1.toFixed(5)}-${lat2.toFixed(5)},${lng2.toFixed(5)}`;
 }
 
+function setDistanceCacheBothWays(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+  value: { km: number; min: number },
+) {
+  distanceCache.set(cacheKey(lat1, lng1, lat2, lng2), value);
+  distanceCache.set(cacheKey(lat2, lng2, lat1, lng1), value);
+}
+
+function fallbackRoadEstimate(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): { km: number; min: number } {
+  const straightKm = haversineKm(lat1, lng1, lat2, lng2);
+  const roadKm = Math.round(straightKm * 1.4 * 10) / 10;
+  return { km: roadKm, min: travelMinutes(roadKm) };
+}
+
+async function tryGoogleRouteDistance(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): Promise<{ km: number; min: number } | null> {
+  const apiKey = getGoogleMapsApiKey();
+  if (!apiKey) return null;
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+
+    const res = await fetch(GOOGLE_ROUTES_BASE_URL, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration',
+      },
+      body: JSON.stringify({
+        origin: { location: { latLng: { latitude: lat1, longitude: lng1 } } },
+        destination: { location: { latLng: { latitude: lat2, longitude: lng2 } } },
+        travelMode: 'DRIVE',
+        routingPreference: 'TRAFFIC_UNAWARE',
+      }),
+    });
+
+    clearTimeout(timeout);
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    const route = data?.routes?.[0];
+    if (!route || typeof route.distanceMeters !== 'number' || typeof route.duration !== 'string') {
+      return null;
+    }
+
+    const durationSec = Number(String(route.duration).replace('s', ''));
+    if (!Number.isFinite(durationSec)) return null;
+
+    return {
+      km: Math.round((route.distanceMeters / 1000) * 10) / 10,
+      min: Math.round(durationSec / 60),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function tryOsrmRouteDistance(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): Promise<{ km: number; min: number } | null> {
+  try {
+    const url = `${OSRM_BASE_URL}/route/v1/driving/${lng1},${lat1};${lng2},${lat2}?overview=false`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeout);
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.code !== 'Ok' || !data.routes?.[0]) return null;
+
+    const route = data.routes[0];
+    return {
+      km: Math.round((route.distance / 1000) * 10) / 10,
+      min: Math.round(route.duration / 60),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Get road distance/duration between two points.
  * Uses OSRM table API for batch queries, falls back to haversine × 1.4.
@@ -195,36 +330,30 @@ export async function getRoadDistance(
 ): Promise<{ km: number; min: number }> {
   const key = cacheKey(lat1, lng1, lat2, lng2);
   if (distanceCache.has(key)) return distanceCache.get(key)!;
+  const provider = getRoutingProvider();
+  const straightKm = haversineKm(lat1, lng1, lat2, lng2);
+  const shouldTryGoogle = provider === 'GOOGLE'
+    || (provider === 'AUTO' && !!getGoogleMapsApiKey() && straightKm >= GOOGLE_REFINEMENT_THRESHOLD_KM);
 
-  try {
-    const url = `${OSRM_BASE_URL}/route/v1/driving/${lng1},${lat1};${lng2},${lat2}?overview=false`;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
+  let result: { km: number; min: number } | null = null;
 
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data.code === 'Ok' && data.routes?.[0]) {
-        const route = data.routes[0];
-        const result = {
-          km: Math.round((route.distance / 1000) * 10) / 10,
-          min: Math.round(route.duration / 60),
-        };
-        distanceCache.set(key, result);
-        return result;
-      }
-    }
-  } catch {
-    // OSRM unavailable — fall through to haversine
+  if (shouldTryGoogle) {
+    result = await tryGoogleRouteDistance(lat1, lng1, lat2, lng2);
   }
 
-  // Fallback: haversine × 1.4 (road factor for Sri Lankan roads)
-  const straightKm = haversineKm(lat1, lng1, lat2, lng2);
-  const roadKm = Math.round(straightKm * 1.4 * 10) / 10;
-  const result = { km: roadKm, min: travelMinutes(roadKm) };
-  distanceCache.set(key, result);
+  if (!result && provider !== 'GOOGLE') {
+    result = await tryOsrmRouteDistance(lat1, lng1, lat2, lng2);
+  }
+
+  if (!result && provider === 'GOOGLE') {
+    result = await tryOsrmRouteDistance(lat1, lng1, lat2, lng2);
+  }
+
+  if (!result) {
+    result = fallbackRoadEstimate(lat1, lng1, lat2, lng2);
+  }
+
+  setDistanceCacheBothWays(lat1, lng1, lat2, lng2, result);
   return result;
 }
 
@@ -238,42 +367,89 @@ export async function buildDistanceMatrix(
   const n = points.length;
   const kmMatrix: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
   const minMatrix: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
+  const provider = getRoutingProvider();
 
   if (n <= 1) return { km: kmMatrix, min: minMatrix };
 
-  // Try OSRM table API (up to ~100 points)
-  try {
-    const coords = points.map(p => `${p.lng},${p.lat}`).join(';');
-    const url = `${OSRM_BASE_URL}/table/v1/driving/${coords}?annotations=distance,duration`;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
+  const canUseOsrmTable = provider !== 'GOOGLE';
+  let usedOsrmTable = false;
 
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
+  if (canUseOsrmTable) {
+    try {
+      const coords = points.map(p => `${p.lng},${p.lat}`).join(';');
+      const url = `${OSRM_BASE_URL}/table/v1/driving/${coords}?annotations=distance,duration`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
 
-    if (res.ok) {
-      const data = await res.json();
-      if (data.code === 'Ok' && data.distances && data.durations) {
-        for (let i = 0; i < n; i++) {
-          for (let j = 0; j < n; j++) {
-            kmMatrix[i][j] = Math.round((data.distances[i][j] / 1000) * 10) / 10;
-            minMatrix[i][j] = Math.round(data.durations[i][j] / 60);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.code === 'Ok' && data.distances && data.durations) {
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              kmMatrix[i][j] = Math.round((data.distances[i][j] / 1000) * 10) / 10;
+              minMatrix[i][j] = Math.round(data.durations[i][j] / 60);
+              if (i !== j) {
+                setDistanceCacheBothWays(
+                  points[i].lat,
+                  points[i].lng,
+                  points[j].lat,
+                  points[j].lng,
+                  { km: kmMatrix[i][j], min: minMatrix[i][j] },
+                );
+              }
+            }
           }
+          usedOsrmTable = true;
         }
-        return { km: kmMatrix, min: minMatrix };
       }
+    } catch {
+      // OSRM table unavailable
     }
-  } catch {
-    // OSRM table unavailable
   }
 
-  // Fallback: haversine × 1.4 for each pair
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) {
-      if (i === j) continue;
-      const straight = haversineKm(points[i].lat, points[i].lng, points[j].lat, points[j].lng);
-      kmMatrix[i][j] = Math.round(straight * 1.4 * 10) / 10;
-      minMatrix[i][j] = travelMinutes(kmMatrix[i][j]);
+  if (!usedOsrmTable) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const pair = await getRoadDistance(points[i].lat, points[i].lng, points[j].lat, points[j].lng);
+        kmMatrix[i][j] = pair.km;
+        kmMatrix[j][i] = pair.km;
+        minMatrix[i][j] = pair.min;
+        minMatrix[j][i] = pair.min;
+      }
+    }
+    return { km: kmMatrix, min: minMatrix };
+  }
+
+  // Refine longer legs with Google when available (AUTO/GOOGLE mode) and matrix size is practical.
+  const hasGoogle = !!getGoogleMapsApiKey();
+  const shouldRefineWithGoogle = hasGoogle
+    && n <= GOOGLE_MATRIX_MAX_POINTS
+    && (provider === 'GOOGLE' || provider === 'AUTO');
+
+  if (shouldRefineWithGoogle) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const shouldRefinePair = provider === 'GOOGLE' || kmMatrix[i][j] >= GOOGLE_REFINEMENT_THRESHOLD_KM;
+        if (!shouldRefinePair) continue;
+
+        const googlePair = await tryGoogleRouteDistance(
+          points[i].lat,
+          points[i].lng,
+          points[j].lat,
+          points[j].lng,
+        );
+
+        if (googlePair) {
+          kmMatrix[i][j] = googlePair.km;
+          kmMatrix[j][i] = googlePair.km;
+          minMatrix[i][j] = googlePair.min;
+          minMatrix[j][i] = googlePair.min;
+          setDistanceCacheBothWays(points[i].lat, points[i].lng, points[j].lat, points[j].lng, googlePair);
+        }
+      }
     }
   }
 
@@ -342,6 +518,63 @@ function routeCost(order: number[], distKm: number[][]): number {
     cost += distKm[order[i]][order[i + 1]];
   }
   return cost;
+}
+
+function previousDayLastIndex(
+  daySlots: OptimizeItem[][],
+  dayIdx: number,
+  allItems: OptimizeItem[],
+): number {
+  for (let d = dayIdx - 1; d >= 0; d--) {
+    const dayItems = daySlots[d];
+    if (dayItems.length > 0) {
+      return allItems.indexOf(dayItems[dayItems.length - 1]) + 1;
+    }
+  }
+  return 0;
+}
+
+function computeDayStats(
+  daySlots: OptimizeItem[][],
+  dayIdx: number,
+  allItems: OptimizeItem[],
+  distKm: number[][],
+  distMin: number[][],
+): { totalDistKm: number; totalTravelMin: number; totalActivityMin: number; totalTimeMin: number } {
+  const dayItems = daySlots[dayIdx] ?? [];
+  let totalDistKm = 0;
+  let totalTravelMin = 0;
+  let totalActivityMin = 0;
+
+  let prevIdx = previousDayLastIndex(daySlots, dayIdx, allItems);
+  for (const item of dayItems) {
+    const itemIdx = allItems.indexOf(item) + 1;
+    totalDistKm += distKm[prevIdx]?.[itemIdx] ?? 0;
+    totalTravelMin += distMin[prevIdx]?.[itemIdx] ?? 0;
+    totalActivityMin += item.durationMin;
+    prevIdx = itemIdx;
+  }
+
+  return {
+    totalDistKm: Math.round(totalDistKm * 10) / 10,
+    totalTravelMin: Math.round(totalTravelMin),
+    totalActivityMin: Math.round(totalActivityMin),
+    totalTimeMin: Math.round(totalTravelMin + totalActivityMin),
+  };
+}
+
+function dayOverflowScore(
+  stats: { totalDistKm: number; totalTravelMin: number; totalTimeMin: number },
+  pace: 'RELAXED' | 'MODERATE' | 'ACTIVE',
+): number {
+  const distLimit = MAX_DAY_DISTANCE_KM[pace] ?? MAX_DAY_DISTANCE_KM.MODERATE;
+  const travelLimit = MAX_DAY_TRAVEL_MIN[pace] ?? MAX_DAY_TRAVEL_MIN.MODERATE;
+
+  const distOver = Math.max(0, stats.totalDistKm - distLimit);
+  const travelOver = Math.max(0, stats.totalTravelMin - travelLimit);
+  const timeOver = Math.max(0, stats.totalTimeMin - MAX_DAY_MINUTES);
+
+  return distOver + travelOver + timeOver;
 }
 
 // ───── Scoring ─────
@@ -460,6 +693,8 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     `Budget: ${preferences.budget}`,
     `Days: ${preferences.daysCount}`,
     `Max day time: ${MAX_DAY_MINUTES} min (9am-6pm)`,
+    `Max day travel: ${MAX_DAY_TRAVEL_MIN[preferences.travelPace] ?? MAX_DAY_TRAVEL_MIN.MODERATE} min`,
+    `Max day distance: ${MAX_DAY_DISTANCE_KM[preferences.travelPace] ?? MAX_DAY_DISTANCE_KM.MODERATE} km`,
     `Locked items: ${lockedItemIds.length}`,
   );
 
@@ -751,6 +986,65 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     reasoning.steps.push(`Relocated ${movedCount} item(s) to geographically feasible days`);
   }
 
+  // ── Step 4.6: Enforce per-day travel/time limits with rebalancing ──
+  reasoning.steps.push('Enforcing realistic per-day travel and exploration limits...');
+  let rebalancedCount = 0;
+  const pace = preferences.travelPace;
+
+  for (let d = 0; d < daySlots.length; d++) {
+    let guard = 0;
+    while (guard < 20) {
+      guard++;
+      const currentStats = computeDayStats(daySlots, d, items, distKm, distMin);
+      const currentOverflow = dayOverflowScore(currentStats, pace);
+      if (currentOverflow <= 0) break;
+
+      const movable = daySlots[d].filter(item => !lockedSet.has(item.itemId));
+      if (movable.length === 0) {
+        reasoning.improvements.push(
+          `Day ${d + 1} is still heavy (${currentStats.totalDistKm} km, ${currentStats.totalTimeMin} min) because all items are locked`,
+        );
+        break;
+      }
+
+      let bestMove: { item: OptimizeItem; toDay: number; score: number } | null = null;
+
+      for (const candidate of movable) {
+        const fromItems = daySlots[d].filter(it => it.itemId !== candidate.itemId);
+
+        for (let td = 0; td < daySlots.length; td++) {
+          if (td === d) continue;
+          if (daySlots[td].length >= slotsPerDay) continue;
+
+          const tempSlots = daySlots.map(ds => [...ds]);
+          tempSlots[d] = fromItems;
+          tempSlots[td] = [...tempSlots[td], candidate];
+
+          const fromStats = computeDayStats(tempSlots, d, items, distKm, distMin);
+          const toStats = computeDayStats(tempSlots, td, items, distKm, distMin);
+          const combinedOverflow = dayOverflowScore(fromStats, pace) + dayOverflowScore(toStats, pace);
+
+          if (!bestMove || combinedOverflow < bestMove.score) {
+            bestMove = { item: candidate, toDay: td, score: combinedOverflow };
+          }
+        }
+      }
+
+      if (!bestMove) break;
+
+      daySlots[d] = daySlots[d].filter(it => it.itemId !== bestMove.item.itemId);
+      daySlots[bestMove.toDay].push(bestMove.item);
+      rebalancedCount++;
+      reasoning.improvements.push(
+        `Moved "${bestMove.item.title}" from Day ${d + 1} to Day ${bestMove.toDay + 1} to satisfy day travel limits`,
+      );
+    }
+  }
+
+  if (rebalancedCount > 0) {
+    reasoning.steps.push(`Rebalanced ${rebalancedCount} item(s) to keep day plans realistic`);
+  }
+
   // ── Step 5: Build final assignments with distances and reasoning ──
   reasoning.steps.push('Computing travel distances and generating reasoning...');
 
@@ -758,6 +1052,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   let totalDistanceKm = 0;
   let totalTravelMin = 0;
   const dayBreakdown: DayBreakdown[] = [];
+  let carryOverIdx = 0;
 
   for (let d = 0; d < daySlots.length; d++) {
     const dayNum = d + 1;
@@ -766,16 +1061,17 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     let dayDistKm = 0;
     let dayTimeMin = 0;
     let prevItem: OptimizeItem | undefined;
+    let prevGlobalIdx = carryOverIdx;
 
     for (let pos = 0; pos < dayItems.length; pos++) {
       const item = dayItems[pos];
       const itemGlobalIdx = items.indexOf(item) + 1;
-      const prevGlobalIdx = pos === 0
-        ? 0
+      const fromIdx = pos === 0
+        ? prevGlobalIdx
         : items.indexOf(dayItems[pos - 1]) + 1;
 
-      const travelKm = distKm[prevGlobalIdx]?.[itemGlobalIdx] ?? 0;
-      const travelMin = distMin[prevGlobalIdx]?.[itemGlobalIdx] ?? 0;
+      const travelKm = distKm[fromIdx]?.[itemGlobalIdx] ?? 0;
+      const travelMin = distMin[fromIdx]?.[itemGlobalIdx] ?? 0;
       const timeBlock = TIME_BLOCKS[Math.min(pos, TIME_BLOCKS.length - 1)];
       const score = scoreSingle(item, preferences, usedCategories);
       const isLocked = lockedSet.has(item.itemId);
@@ -823,6 +1119,11 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       totalDistanceKm += travelKm;
       totalTravelMin += travelMin;
       prevItem = item;
+      prevGlobalIdx = itemGlobalIdx;
+    }
+
+    if (dayItems.length > 0) {
+      carryOverIdx = items.indexOf(dayItems[dayItems.length - 1]) + 1;
     }
 
     dayBreakdown.push({
@@ -854,6 +1155,8 @@ export function suggestPlaces(input: SuggestInput): SuggestedPoi[] {
   const existingSet = new Set(existingPoiIds);
   const usedCategories = new Set<string>();
   const existingPois: PoiCandidate[] = [];
+  const prefSet = new Set(preferences.preferences.map(p => p.toLowerCase()));
+  const suggestionMaxKm = MAX_SUGGESTION_DISTANCE_KM[preferences.travelPace] ?? MAX_SUGGESTION_DISTANCE_KM.MODERATE;
 
   // Collect metadata about existing trip items
   for (const candidate of allCandidates) {
@@ -867,6 +1170,29 @@ export function suggestPlaces(input: SuggestInput): SuggestedPoi[] {
   const candidates = allCandidates
     .filter(c => !existingSet.has(c.id))
     .map(candidate => {
+      const interestPool = [
+        ...candidate.tags,
+        candidate.categorySlug,
+        ...(CATEGORY_TO_PREF[candidate.categorySlug] || []),
+      ].map(t => t.toLowerCase());
+      const preferenceMatches = interestPool.filter(tag => prefSet.has(tag));
+
+      if (prefSet.size > 0 && preferenceMatches.length === 0) {
+        return null;
+      }
+
+      let nearestDist = Infinity;
+      if (existingPois.length > 0) {
+        nearestDist = existingPois.reduce((min, ep) => {
+          const dist = haversineKm(candidate.lat, candidate.lng, ep.lat, ep.lng);
+          return Math.min(min, dist);
+        }, Infinity);
+      }
+
+      if (existingPois.length > 0 && nearestDist > suggestionMaxKm) {
+        return null;
+      }
+
       const score = scoreSingle(candidate, preferences, usedCategories);
 
       // Proximity bonus: closer to existing items = better complement
@@ -888,6 +1214,7 @@ export function suggestPlaces(input: SuggestInput): SuggestedPoi[] {
         totalScore: score + proximityBonus + diversityBonus,
       };
     })
+    .filter((entry): entry is { candidate: PoiCandidate; totalScore: number } => entry !== null)
     .sort((a, b) => b.totalScore - a.totalScore)
     .slice(0, limit);
 

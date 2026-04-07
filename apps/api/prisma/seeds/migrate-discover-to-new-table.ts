@@ -1,5 +1,6 @@
 import {
   PrismaClient,
+  Prisma,
   DiscoverContentCategory,
   DiscoverRecommendationKind,
   DiscoverRecommendationType,
@@ -18,6 +19,29 @@ const CATEGORY_MAP: Record<string, DiscoverContentCategory> = {
   BEACH: 'EXPERIENCE',
   EVENT: 'EVENT',
 };
+
+type TransportOptions = {
+  pickMe?: boolean;
+  uber?: boolean;
+  localBus?: boolean;
+  train?: boolean;
+  tips?: string[];
+};
+
+function asTransportOptions(value: Prisma.JsonValue | null | undefined): TransportOptions | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const data = value as Prisma.JsonObject;
+  return {
+    pickMe: data.pickMe === true,
+    uber: data.uber === true,
+    localBus: data.localBus === true,
+    train: data.train === true,
+    tips: Array.isArray(data.tips) ? data.tips.filter((item): item is string => typeof item === 'string') : [],
+  };
+}
 
 async function migrateDiscoverContent() {
   console.log('\n=== Migrate Discover Content from POI to DiscoverContent ===\n');
@@ -51,6 +75,8 @@ async function migrateDiscoverContent() {
       }
 
       // Create in new DiscoverContent table
+      const transportOptions = asTransportOptions(poi.transportOptions);
+
       const newItem = await prisma.discoverContent.create({
         data: {
           title: poi.title,
@@ -81,12 +107,12 @@ async function migrateDiscoverContent() {
           startDate: poi.startDate,
           endDate: poi.endDate,
           transportModes: [
-            poi.transportOptions?.pickMe ? DiscoverTransportMode.PICKME : null,
-            poi.transportOptions?.uber ? DiscoverTransportMode.UBER : null,
-            poi.transportOptions?.localBus ? DiscoverTransportMode.LOCAL_BUS : null,
-            poi.transportOptions?.train ? DiscoverTransportMode.TRAIN : null,
+            transportOptions?.pickMe ? DiscoverTransportMode.PICKME : null,
+            transportOptions?.uber ? DiscoverTransportMode.UBER : null,
+            transportOptions?.localBus ? DiscoverTransportMode.LOCAL_BUS : null,
+            transportOptions?.train ? DiscoverTransportMode.TRAIN : null,
           ].filter(Boolean) as DiscoverTransportMode[],
-          transportTips: poi.transportOptions?.tips || [],
+          transportTips: transportOptions?.tips || [],
           gettingThere: poi.gettingThere,
           safety: poi.safety,
           regionId: poi.regionId,

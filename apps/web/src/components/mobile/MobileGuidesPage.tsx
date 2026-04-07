@@ -385,8 +385,8 @@ export function MobileGuidesPage() {
         <div className="px-5 pb-3 pt-4">
           <div className="flex items-center justify-between">
             <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] shrink-0">
-              <Image src="/images/logo1.webp" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
-              <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
+              <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
+              <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
             </Link>
             <div className="flex items-center gap-2.5">
               <ThemeToggle />

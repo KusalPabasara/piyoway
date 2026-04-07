@@ -154,7 +154,6 @@ export class DiscoverService {
       longDescription: dto.longDescription,
       highlights: this.normalizeStringList(dto.highlights ?? []),
       tips: this.normalizeStringList(dto.tips ?? []),
-      warnings: this.normalizeStringList(dto.warnings ?? []),
       location: dto.location,
       bestTime: dto.bestTime,
       tags: this.normalizeStringList(dto.tags ?? []),
@@ -168,12 +167,6 @@ export class DiscoverService {
       price: dto.price,
       rating: dto.rating,
       duration: dto.duration,
-      transportModes: dto.transportModes ?? [],
-      transportTips: this.normalizeStringList(dto.transportTips ?? []),
-      gettingThere: dto.gettingThere,
-      recommendations: dto.recommendations as Prisma.InputJsonValue | undefined,
-      nearbyPlaces: dto.nearbyPlaces as Prisma.InputJsonValue | undefined,
-      safety: dto.safety,
       highlighted: dto.highlighted ?? false,
       status: dto.status ?? PublishStatus.DRAFT,
     };
@@ -194,43 +187,7 @@ export class DiscoverService {
     }
   }
 
-  private toResponse(item: {
-    id: string;
-    regionId: string | null;
-    slug: string;
-    category: DiscoverCategory;
-    title: string;
-    subtitle: string | null;
-    image: string;
-    shortDescription: string;
-    longDescription: string;
-    highlights: string[];
-    tips: string[];
-    warnings: string[];
-    location: string | null;
-    bestTime: string | null;
-    tags: string[];
-    spiceLevel: string | null;
-    regionLabel: string | null;
-    dateLabel: string | null;
-    monthLabel: string | null;
-    lat: number | null;
-    lng: number | null;
-    district: string | null;
-    price: string | null;
-    rating: number | null;
-    duration: string | null;
-    transportModes: string[];
-    transportTips: string[];
-    gettingThere: string | null;
-    recommendations: Prisma.JsonValue | null;
-    nearbyPlaces: Prisma.JsonValue | null;
-    safety: string | null;
-    highlighted: boolean;
-    status: PublishStatus;
-    createdAt: Date;
-    updatedAt: Date;
-  }) {
+  private toResponse(item: Prisma.DiscoverItemGetPayload<Record<string, never>>) {
     return {
       id: item.id,
       slug: item.slug,
@@ -242,7 +199,6 @@ export class DiscoverService {
       longDescription: item.longDescription,
       highlights: item.highlights,
       tips: item.tips,
-      warnings: item.warnings,
       location: item.location,
       bestTime: item.bestTime,
       tags: item.tags,
@@ -255,14 +211,15 @@ export class DiscoverService {
       price: item.price,
       rating: item.rating,
       duration: item.duration,
-      transportModes: item.transportModes,
-      transportTips: item.transportTips,
-      gettingThere: item.gettingThere,
-      recommendations: Array.isArray(item.recommendations) ? item.recommendations : [],
-      stayRecommendations: Array.isArray(item.recommendations) ? item.recommendations : [],
-      nearbyPlaces: Array.isArray(item.nearbyPlaces) ? item.nearbyPlaces : [],
-      importantPlaces: Array.isArray(item.nearbyPlaces) ? item.nearbyPlaces : [],
-      safety: item.safety,
+      warnings: [],
+      transportModes: [],
+      transportTips: [],
+      gettingThere: null,
+      recommendations: [],
+      stayRecommendations: [],
+      nearbyPlaces: [],
+      importantPlaces: [],
+      safety: null,
       highlighted: item.highlighted,
       status: item.status,
       createdAt: item.createdAt,

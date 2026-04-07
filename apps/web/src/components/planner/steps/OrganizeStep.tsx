@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Calendar, X, Loader2, Sparkles, Clock, MapPin, Check, Zap, DollarSign, Sun, CloudSun, Moon, Lock, Unlock, Route, Brain, GripVertical, Map as MapIcon } from 'lucide-react';
-import Image from 'next/image';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { TripCartItem } from '../tripCartTypes';
 import { updateItineraryItem, getItinerary, optimizeTrip } from '../../../services/trip.service';
@@ -582,7 +581,7 @@ export function OrganizeStep() {
                                             <div className="flex items-start gap-3">
                                                 <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
                                                     {item.image ? (
-                                                        <Image src={item.image} alt={item.title} width={56} height={56} className="w-full h-full object-cover" />
+                                                        <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center"><MapPin className="w-5 h-5 text-base-content/30" /></div>
                                                     )}

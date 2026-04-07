@@ -38,8 +38,8 @@ export const Header = () => {
     const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(
         (path) => pathname === path || pathname.startsWith(path + '/'),
     );
-    const lightLogoSrc = isHome ? '/images/logo3.webp' : '/images/logo1.webp';
-    const darkLogoSrc = isHome ? '/images/logo3.webp' : '/images/logo2.webp';
+    const lightLogoSrc = isHome ? '/images/logo3.png' : '/images/logo1.png';
+    const darkLogoSrc = isHome ? '/images/logo3.png' : '/images/logo2.png';
 
     return (
         <nav
@@ -105,16 +105,12 @@ export const Header = () => {
                             {user ? (
                                 <div className="dropdown dropdown-end">
                                     <div tabIndex={0} role="button" className={`flex items-center gap-2 text-xs lg:text-sm font-bold px-2 lg:px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
-                                        <div className={`avatar ${user.avatarUrl ? '' : 'placeholder'}`}>
+                                        <div className="avatar placeholder">
                                             <div className="bg-neutral text-neutral-content rounded-full w-7 lg:w-8">
-                                                {user.avatarUrl ? (
-                                                    <img src={user.avatarUrl} alt={user.name || user.email} referrerPolicy="no-referrer" />
-                                                ) : (
-                                                    <span className="text-xs">{(user.name || user.email).charAt(0).toUpperCase()}</span>
-                                                )}
+                                                <span className="text-xs">{user.email.charAt(0).toUpperCase()}</span>
                                             </div>
                                         </div>
-                                        <span className="max-w-[80px] lg:max-w-[100px] truncate text-xs lg:text-sm">{user.name?.split(' ')[0] || user.email.split('@')[0]}</span>
+                                        <span className="max-w-[80px] lg:max-w-[100px] truncate text-xs lg:text-sm">{user.email.split('@')[0]}</span>
                                     </div>
                                     <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52 mt-4 text-base-content">
                                         <li><Link href="/profile">My Profile</Link></li>
@@ -198,17 +194,13 @@ export const Header = () => {
                                 {user ? (
                                     <>
                                         <div className="flex items-center gap-3 px-4 py-3 mb-2">
-                                            <div className={`avatar ${user.avatarUrl ? '' : 'placeholder'} flex-shrink-0`}>
+                                            <div className="avatar placeholder flex-shrink-0">
                                                 <div className="bg-primary text-white rounded-full w-9">
-                                                    {user.avatarUrl ? (
-                                                        <img src={user.avatarUrl} alt={user.name || user.email} referrerPolicy="no-referrer" />
-                                                    ) : (
-                                                        <span className="text-xs font-bold">{(user.name || user.email).charAt(0).toUpperCase()}</span>
-                                                    )}
+                                                    <span className="text-xs font-bold">{user.email.charAt(0).toUpperCase()}</span>
                                                 </div>
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-sm truncate text-base-content">{user.name || user.email.split('@')[0]}</p>
+                                                <p className="font-bold text-sm truncate text-base-content">{user.email.split('@')[0]}</p>
                                                 <p className="text-xs text-base-content/60 truncate">{user.email}</p>
                                             </div>
                                         </div>
@@ -244,7 +236,7 @@ export const Footer = () => (
                 <div className="lg:col-span-1">
                     <div className="relative h-14 w-[240px] mb-5">
                         <Image
-                            src="/images/logo3.webp"
+                            src="/images/logo3.png"
                             alt="Piyoway"
                             fill
                             className="object-contain object-left"

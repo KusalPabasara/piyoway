@@ -466,7 +466,18 @@ export class ItineraryService {
     if (!itinerary) throw new NotFoundException(`Itinerary '${itineraryId}' not found.`);
     if (itinerary.userId !== userId) throw new ForbiddenException('Not your itinerary.');
 
-    const candidates = await this.fetchPoiCandidates('galle');
+    let regionSlug = 'galle';
+    if (itinerary.regionId) {
+      const region = await this.prisma.region.findUnique({
+        where: { id: itinerary.regionId },
+        select: { slug: true },
+      });
+      if (region?.slug) {
+        regionSlug = region.slug;
+      }
+    }
+
+    const candidates = await this.fetchPoiCandidates(regionSlug);
 
     if (candidates.length === 0) {
       throw new BadRequestException('No POIs available for recalculation.');
@@ -764,6 +775,9 @@ export class ItineraryService {
     const itinerary = await this.prisma.itinerary.findUnique({
       where: { id: itineraryId },
       include: {
+        region: {
+          select: { slug: true },
+        },
         items: {
           include: {
             poi: { select: { id: true } },
@@ -776,7 +790,7 @@ export class ItineraryService {
     if (itinerary.userId !== userId) throw new ForbiddenException('Not your itinerary.');
 
     // Get all available candidates
-    const candidates = await this.fetchPoiCandidates('galle');
+    const candidates = await this.fetchPoiCandidates(itinerary.region?.slug ?? 'galle');
 
     // Existing POI IDs in the trip
     const existingPoiIds = itinerary.items

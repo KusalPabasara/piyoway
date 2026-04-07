@@ -8,29 +8,20 @@ import Image from 'next/image';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { MobileBottomNav } from '../../components/mobile/MobileBottomNav';
+import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
+import { OrganizeStep } from '../../components/planner/steps/OrganizeStep';
+import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
+import { AddPlacesStep } from '../../components/planner/steps/AddPlacesStep';
+import { PreferencesStep } from '../../components/planner/steps/PreferencesStep';
+import { GuideSelectionStep } from '../../components/planner/steps/GuideSelectionStep';
+import { ReviewStep } from '../../components/planner/steps/ReviewStep';
+
 import { useTripCartStore, StoreTripData } from '../../store/tripCartStore';
 import { TripCartItem, TripCartData } from '../../components/planner/tripCartTypes';
 import { usePois } from '../../hooks/usePois';
 import { useAuth } from '../../context/AuthContext';
 import { createItinerary, getUserItineraries, updateTripStatus } from '../../services/trip.service';
 import dynamic from 'next/dynamic';
-
-function StepLoading({ label }: { label?: string }) {
-  return (
-    <div className="flex items-center justify-center py-16">
-      <span className="loading loading-spinner loading-lg text-primary"></span>
-      {label && <span className="ml-3 text-base-content/60">{label}</span>}
-    </div>
-  );
-}
-
-const TripSetupStep = dynamic(() => import('../../components/planner/steps/TripSetupStep').then(m => m.TripSetupStep), { ssr: false, loading: () => <StepLoading /> });
-const AddPlacesStep = dynamic(() => import('../../components/planner/steps/AddPlacesStep').then(m => m.AddPlacesStep), { ssr: false, loading: () => <StepLoading /> });
-const PreferencesStep = dynamic(() => import('../../components/planner/steps/PreferencesStep').then(m => m.PreferencesStep), { ssr: false, loading: () => <StepLoading /> });
-const GuideSelectionStep = dynamic(() => import('../../components/planner/steps/GuideSelectionStep').then(m => m.GuideSelectionStep), { ssr: false, loading: () => <StepLoading /> });
-const ReviewStep = dynamic(() => import('../../components/planner/steps/ReviewStep').then(m => m.ReviewStep), { ssr: false, loading: () => <StepLoading /> });
-const OrganizeStep = dynamic(() => import('../../components/planner/steps/OrganizeStep').then(m => m.OrganizeStep), { ssr: false, loading: () => <StepLoading /> });
-const ManualBuilderView = dynamic(() => import('../../components/planner/ManualBuilderView').then(m => m.ManualBuilderView), { ssr: false, loading: () => <StepLoading label="Loading builder..." /> });
 
 const isAdminRole = (role?: string) => role === 'ADMIN' || role === 'SUPERADMIN';
 
@@ -315,8 +306,8 @@ function TripPlannerContent() {
                     <div className="px-5 pb-3 pt-4">
                         <div className="flex items-center justify-between">
                             <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] shrink-0">
-                                <Image src="/images/logo1.webp" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
-                                <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
+                                <Image src="/images/logo1.png" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
+                                <Image src="/images/logo2.png" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
                             </Link>
                             <div className="flex items-center gap-2.5">
                                 <ThemeToggle />

@@ -208,14 +208,14 @@ function LoginForm() {
           <div className="flex items-center justify-center">
             <Link href="/" className="relative mx-auto block h-20 w-full max-w-[320px]">
               <Image
-                src="/images/logo1.webp"
+                src="/images/logo1.png"
                 alt="Piyoway"
                 fill
                 className="navbar-logo-light object-contain object-center scale-[1.22]"
                 priority
               />
               <Image
-                src="/images/logo2.webp"
+                src="/images/logo2.png"
                 alt="Piyoway"
                 fill
                 className="navbar-logo-dark object-contain object-center scale-[1.22]"
@@ -384,14 +384,14 @@ function LoginForm() {
         <div className="absolute top-8 left-8 hidden lg:block">
           <Link href="/" className="relative block h-12 w-[185px]">
             <Image
-              src="/images/logo1.webp"
+              src="/images/logo1.png"
               alt="Piyoway"
               fill
               className="navbar-logo-light object-contain object-left"
               priority
             />
             <Image
-              src="/images/logo2.webp"
+              src="/images/logo2.png"
               alt="Piyoway"
               fill
               className="navbar-logo-dark object-contain object-left"
@@ -428,7 +428,7 @@ function LoginForm() {
             <div className="flex -space-x-2">
               {[1, 2, 3].map(i => (
                 <div key={i} className="w-8 h-8 rounded-full border-2 border-primary bg-neutral overflow-hidden">
-                  <Image src={`https://i.pravatar.cc/100?img=${i + 10}`} alt="User" width={32} height={32} className="w-full h-full object-cover" />
+                  <img src={`https://i.pravatar.cc/100?img=${i + 10}`} alt="User" className="w-full h-full object-cover" />
                 </div>
               ))}
             </div>

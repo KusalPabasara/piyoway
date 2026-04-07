@@ -436,7 +436,6 @@ model DiscoverItem {
   longDescription  String
   highlights       String[]         @default([])
   tips             String[]         @default([])
-  warnings         String[]         @default([])
   location         String?
   bestTime         String?
   tags             String[]         @default([])
@@ -450,12 +449,6 @@ model DiscoverItem {
   price            String?
   rating           Float?
   duration         String?
-  transportModes   DiscoverTransportMode[] @default([])
-  transportTips    String[]         @default([])
-  gettingThere     String?
-  recommendations  Json?
-  nearbyPlaces     Json?
-  safety           String?
   highlighted      Boolean          @default(false)
   status           PublishStatus    @default(DRAFT)
   createdAt        DateTime         @default(now())

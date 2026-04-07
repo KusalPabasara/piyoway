@@ -6,7 +6,6 @@ import {
     Sparkles, Map, AlertTriangle, Copy, Check, Sun, CloudSun, Moon, ClipboardList, Navigation
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary, sendChatMessage, updateTripStatus } from '../../../services/trip.service';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
@@ -458,7 +457,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                                                         {/* Image */}
                                                         <div className="w-full h-24 bg-base-200 relative">
                                                             {item.image ? (
-                                                                <Image src={item.image} alt={item.title} width={96} height={96} className="w-full h-full object-cover" />
+                                                                <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                                             ) : (
                                                                 <div className="w-full h-full flex items-center justify-center">
                                                                     <MapPin className="w-6 h-6 text-base-content/20" />
