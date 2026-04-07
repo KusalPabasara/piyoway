@@ -164,40 +164,24 @@ export default function DesktopExploreContent() {
         });
     }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
-    // Show only added places (green) and the hovered place (red) 
+    // Track added places to reflect marker state on map.
     const activeTrip = trips.find(t => t.id === activeTripId);
     const addedPoiIds = new Set((activeTrip?.items || []).map(i => i.poiId));
-    
-    // Transform trip items to show as green markers
-    const tripPoisForMap = (activeTrip?.items || [])
-        .filter(item => item.latitude && item.longitude)
-        .map(item => ({
-            id: item.poiId || item.id,
+
+    const mapPois = filteredContent
+        .filter((item) => item.coordinates?.lat && item.coordinates?.lng)
+        .map((item) => ({
+            id: item.id,
             title: item.title,
-            latitude: item.latitude!,
-            longitude: item.longitude!,
             category: item.category,
-            isAdded: true
+            latitude: item.coordinates!.lat,
+            longitude: item.coordinates!.lng,
+            district: item.district,
+            location: item.location || item.region,
+            duration: item.duration,
+            price: item.price,
+            isAdded: addedPoiIds.has(item.id),
         }));
-
-    const combinedPois = [...tripPoisForMap];
-    
-    // Add the currently hovered POI as a red marker (if not already added)
-    if (hoveredPoi && !addedPoiIds.has(hoveredPoi)) {
-        const hoveredItem = filteredContent.find(p => p.id === hoveredPoi) || POIS.find(p => p.id === hoveredPoi);
-        if (hoveredItem && hoveredItem.coordinates?.lat && hoveredItem.coordinates?.lng) {
-            combinedPois.push({
-                id: hoveredItem.id,
-                title: hoveredItem.title,
-                latitude: hoveredItem.coordinates.lat,
-                longitude: hoveredItem.coordinates.lng,
-                category: hoveredItem.category,
-                isAdded: false
-            });
-        }
-    }
-
-    const googlePois = combinedPois;
 
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
@@ -222,6 +206,10 @@ export default function DesktopExploreContent() {
     const toggleCategory = (id: string) => {
         const next = selectedCategory === id ? null : id;
         setSelectedCategory(next);
+    };
+
+    const handleDistrictSelectFromMap = (district: string | null) => {
+        setSelectedDistrict(district);
     };
 
     const mapCategoryToType = (category: string) => {
@@ -609,7 +597,18 @@ export default function DesktopExploreContent() {
                         <aside className="lg:w-[35%] xl:w-[33%] shrink-0 order-1 lg:order-2 h-[40vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
                             <div className="w-full h-full rounded-2xl overflow-hidden border border-base-300 shadow-lg relative bg-base-200">
                                 <InteractiveMap
-                                    pois={googlePois as any}
+                                    pois={mapPois as any}
+                                    allPois={POIS as any}
+                                    selectedRegion={selectedRegion}
+                                    selectedDistrict={selectedDistrict}
+                                    onDistrictSelect={handleDistrictSelectFromMap}
+                                    onOpenDetail={(poiId: string) => router.push(`/explore/${poiId}`)}
+                                    onAddToTrip={(poiId: string) => {
+                                        const item = POIS.find((p) => p.id === poiId);
+                                        if (item) {
+                                            handleAddToTrip(item);
+                                        }
+                                    }}
                                 />
                             </div>
                         </aside>
