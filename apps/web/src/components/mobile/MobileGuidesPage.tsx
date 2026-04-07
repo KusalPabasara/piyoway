@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Star,
 } from 'lucide-react';
-import { ThemeToggle } from '../ThemeToggle';
 import { MobileBottomNav } from './MobileBottomNav';
 import { Chatbot } from '../layout/Navigation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
@@ -389,7 +388,12 @@ export function MobileGuidesPage() {
               <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority unoptimized />
             </Link>
             <div className="flex items-center gap-2.5">
-              <ThemeToggle />
+              <Link
+                href="/essentials"
+                className="flex h-10 w-10 items-center justify-center rounded-2xl border border-base-300/70 bg-base-100/85 text-base-content/70 shadow-sm backdrop-blur transition-colors hover:text-primary"
+              >
+                <ShieldCheck className="h-[18px] w-[18px]" />
+              </Link>
               {!authLoading && user ? (
                 <div className="relative" ref={profileMenuRef}>
                   <button

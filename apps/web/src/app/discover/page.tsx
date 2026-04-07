@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
+import { MobileDiscoverPage } from '../../components/mobile/MobileDiscoverPage';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { DiscoverLayout } from '../../components/discover/DiscoverLayout';
 import { useAuth } from '../../context/AuthContext';
@@ -37,6 +38,24 @@ const CATEGORY_ACCENT: Record<string, { bg: string; text: string; border: string
 const cardStagger = (i: number) => ({ delay: 0.05 * i });
 
 export default function DiscoverPage() {
+    const [isMobileView, setIsMobileView] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const mediaQuery = window.matchMedia('(max-width: 1023px)');
+        const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
+
+        handleMedia(mediaQuery);
+
+        if (typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', handleMedia);
+            return () => mediaQuery.removeEventListener('change', handleMedia);
+        }
+
+        mediaQuery.addListener(handleMedia);
+        return () => mediaQuery.removeListener(handleMedia);
+    }, []);
+
     const { user, loading: authLoading } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
     const [activeTab, setActiveTab] = useState('all');
@@ -138,6 +157,10 @@ export default function DiscoverPage() {
             desc: 'Colorful celebrations and seasonal events.',
         },
     }[activeTab as 'all' | 'experience' | 'culture' | 'cuisine' | 'event'];
+
+    if (isMobileView) {
+        return <MobileDiscoverPage />;
+    }
 
     return (
         <div className="min-h-screen bg-base-100 font-sans text-base-content">
