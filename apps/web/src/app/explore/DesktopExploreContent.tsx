@@ -7,6 +7,7 @@ import { PoiCard } from "../../components/explore/PoiCard";
 import { TripCartDropdown, TripCartDropdownRef } from "../../components/explore/TripCartDropdown";
 import { useTripCartStore } from "../../store/tripCartStore";
 import { REGIONS, CATEGORIES } from "../../data";
+import { REGION_TO_PROVINCES, getDistrictsForRegion } from "../../data/sriLankaGeo";
 import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
 import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
@@ -166,26 +167,14 @@ export default function DesktopExploreContent() {
         });
     }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
-    const districtOptions = useMemo(() => {
-        const base = POIS.filter((item) => {
-            if (!selectedRegion) return true;
-            const regionMetadata = REGIONS.find((r) => r.id === selectedRegion);
-            if (!regionMetadata) return true;
-            const loc = (item.location || '').toLowerCase();
-            const regName = regionMetadata.name.toLowerCase();
-            const subRegs = regionMetadata.subRegions.map((s) => s.toLowerCase());
-            const itemRegion = (item.region || '').toLowerCase();
-            return loc.includes(regName) || subRegs.some((s) => loc.includes(s)) || itemRegion.includes(regName);
-        });
+    const districtOptions = useMemo(() => getDistrictsForRegion(selectedRegion), [selectedRegion]);
 
-        return Array.from(
-            new Set(
-                base
-                    .map((item) => String(item.district || '').trim())
-                    .filter(Boolean),
-            ),
-        ).sort((a, b) => a.localeCompare(b));
-    }, [POIS, selectedRegion]);
+    useEffect(() => {
+        if (!selectedDistrict) return;
+        if (!districtOptions.includes(selectedDistrict)) {
+            setSelectedDistrict(null);
+        }
+    }, [selectedDistrict, districtOptions]);
 
     const displayedContent = useMemo(() => {
         const list = [...filteredContent];
@@ -233,6 +222,7 @@ export default function DesktopExploreContent() {
     const toggleRegion = (id: string) => {
         const next = selectedRegion === id ? null : id;
         setSelectedRegion(next);
+        setSelectedProvince(next ? REGION_TO_PROVINCES[next]?.[0] || null : null);
         setIsAdvancedFilterOpen(false);
         if (next === null) {
             setSelectedProvince(null);
@@ -247,26 +237,14 @@ export default function DesktopExploreContent() {
 
     const handleRegionFromPanel = (regionId: string | null) => {
         setSelectedRegion(regionId);
+        setSelectedProvince(regionId ? REGION_TO_PROVINCES[regionId]?.[0] || null : null);
         if (!regionId) {
             setSelectedDistrict(null);
             return;
         }
 
-        const regionMetadata = REGIONS.find((r) => r.id === regionId);
-        if (!regionMetadata) {
-            setSelectedDistrict(null);
-            return;
-        }
-
-        const firstMatchingDistrict = POIS.find((item) => {
-            const loc = (item.location || '').toLowerCase();
-            const regName = regionMetadata.name.toLowerCase();
-            const subRegs = regionMetadata.subRegions.map((s) => s.toLowerCase());
-            const itemRegion = (item.region || '').toLowerCase();
-            return loc.includes(regName) || subRegs.some((s) => loc.includes(s)) || itemRegion.includes(regName);
-        })?.district;
-
-        setSelectedDistrict(firstMatchingDistrict || null);
+        const mappedDistricts = getDistrictsForRegion(regionId);
+        setSelectedDistrict(mappedDistricts[0] || null);
     };
 
     const mapCategoryToType = (category: string) => {
