@@ -560,6 +560,13 @@ export class ItineraryService {
     userId: string,
     itineraryId: string,
     lockedItemIds: string[],
+    anchorOverrides?: {
+      startLat?: number;
+      startLng?: number;
+      endLat?: number;
+      endLng?: number;
+      transferDayMaxSightseeing?: 1 | 2;
+    },
   ) {
     const itinerary = await this.prisma.itinerary.findUnique({
       where: { id: itineraryId },
@@ -709,20 +716,57 @@ export class ItineraryService {
 
     // Build preferences from itinerary metadata
     const prefs = itinerary.preferencesSnapshot as any || {};
+    const defaultAirport = { lat: 7.1808, lng: 79.8841 };
+    const startLat = anchorOverrides?.startLat ?? prefs.startLat ?? defaultAirport.lat;
+    const startLng = anchorOverrides?.startLng ?? prefs.startLng ?? defaultAirport.lng;
+    const endLat = anchorOverrides?.endLat ?? prefs.endLat ?? defaultAirport.lat;
+    const endLng = anchorOverrides?.endLng ?? prefs.endLng ?? defaultAirport.lng;
+    const transferDayMaxSightseeing = anchorOverrides?.transferDayMaxSightseeing === 1
+      ? 1
+      : (prefs.transferDayMaxSightseeing === 1 ? 1 : 2);
+
+    if (
+      !Number.isFinite(startLat)
+      || !Number.isFinite(startLng)
+      || !Number.isFinite(endLat)
+      || !Number.isFinite(endLng)
+    ) {
+      throw new BadRequestException('Invalid start/end coordinates.');
+    }
+
+    const mergedPreferencesSnapshot = {
+      ...prefs,
+      startLat,
+      startLng,
+      endLat,
+      endLng,
+      transferDayMaxSightseeing,
+    };
+
     const preferences: GenerationInput = {
       daysCount: itinerary.daysCount,
       travelStyle: prefs.travelStyle || 'SOLO',
       preferences: prefs.preferences || [],
       budget: (itinerary.budget as any) || 'MEDIUM',
       travelPace: (itinerary.travelPace as any) || 'MODERATE',
-      startLat: prefs.startLat,
-      startLng: prefs.startLng,
+      startLat,
+      startLng,
+      endLat,
+      endLng,
     };
+
+    await this.prisma.itinerary.update({
+      where: { id: itineraryId },
+      data: {
+        preferencesSnapshot: mergedPreferencesSnapshot as any,
+      },
+    });
 
     const optimizeInput: OptimizeInput = {
       items: allItems,
       preferences,
       lockedItemIds,
+      transferDayMaxSightseeing,
     };
 
     const result = await optimizeRoute(optimizeInput);
@@ -809,6 +853,7 @@ export class ItineraryService {
         dayBreakdown: result.dayBreakdown,
         assignments: result.assignments,
         overflow: result.overflow,
+        stayRecommendations: result.stayRecommendations,
         overflowRecommendation,
       },
     };

@@ -438,6 +438,11 @@ export interface OptimizeTripResult {
             totalDistKm: number;
             totalTravelMin?: number;
             totalTimeMin?: number;
+            startTransferKm?: number;
+            startTransferMin?: number;
+            endTransferKm?: number;
+            endTransferMin?: number;
+            transferNotes?: string[];
         }>;
         assignments: Array<{
             itemId: string;
@@ -452,6 +457,13 @@ export interface OptimizeTripResult {
             reason: string;
             locked: boolean;
         }>;
+        stayRecommendations?: Array<{
+            day: number;
+            area: string;
+            lat: number;
+            lng: number;
+            reason: string;
+        }>;
         overflowRecommendation?: {
             additionalDaysNeeded: number;
             recommendedTotalDays: number;
@@ -459,11 +471,28 @@ export interface OptimizeTripResult {
     };
 }
 
-export async function optimizeTrip(itineraryId: string, lockedItemIds: string[] = []): Promise<OptimizeTripResult> {
+export async function optimizeTrip(
+    itineraryId: string,
+    lockedItemIds: string[] = [],
+    anchors?: {
+        startLat?: number;
+        startLng?: number;
+        endLat?: number;
+        endLng?: number;
+        transferDayMaxSightseeing?: 1 | 2;
+    }
+): Promise<OptimizeTripResult> {
     const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/optimize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lockedItemIds }),
+        body: JSON.stringify({
+            lockedItemIds,
+            startLat: anchors?.startLat,
+            startLng: anchors?.startLng,
+            endLat: anchors?.endLat,
+            endLng: anchors?.endLng,
+            transferDayMaxSightseeing: anchors?.transferDayMaxSightseeing,
+        }),
     });
 
     if (!response.ok) {

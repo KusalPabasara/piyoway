@@ -61,6 +61,12 @@ export interface DayBreakdown {
   items: GeneratedItem[];
   totalDistKm: number;
   totalTimeMin: number;
+  totalTravelMin?: number;
+  startTransferKm?: number;
+  startTransferMin?: number;
+  endTransferKm?: number;
+  endTransferMin?: number;
+  transferNotes?: string[];
 }
 
 // ───── Config ─────

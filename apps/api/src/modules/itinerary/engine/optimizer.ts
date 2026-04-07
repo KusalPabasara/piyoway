@@ -26,6 +26,8 @@ export interface OptimizeInput {
   preferences: GenerationInput;
   /** Items whose position (day + order) is frozen */
   lockedItemIds: string[];
+  /** Maximum sightseeing stops allowed on long-transfer days */
+  transferDayMaxSightseeing?: 1 | 2;
 }
 
 export interface OptimizeItem {
@@ -54,6 +56,15 @@ export interface OptimizeResult {
   reasoning: OptimizeReasoning;
   dayBreakdown: DayBreakdown[];
   overflow: OverflowItem[];
+  stayRecommendations: StayRecommendation[];
+}
+
+export interface StayRecommendation {
+  day: number;
+  area: string;
+  lat: number;
+  lng: number;
+  reason: string;
 }
 
 export interface OverflowItem {
@@ -118,6 +129,24 @@ const TIME_BLOCKS: ('MORNING' | 'AFTERNOON' | 'EVENING')[] = ['MORNING', 'AFTERN
 const MAX_DAY_MINUTES = 540; // 9am-6pm
 const BUDGET_MAP: Record<string, number> = { FREE: 0, LOW: 1, MEDIUM: 2, HIGH: 3 };
 
+const DEFAULT_AIRPORT = {
+  lat: 7.1808,
+  lng: 79.8841,
+};
+
+const STAY_HUBS: Array<{ area: string; lat: number; lng: number }> = [
+  { area: 'Negombo / Katunayake', lat: 7.2083, lng: 79.8358 },
+  { area: 'Colombo', lat: 6.9271, lng: 79.8612 },
+  { area: 'Galle / Unawatuna', lat: 6.0328, lng: 80.2168 },
+  { area: 'Mirissa / Weligama', lat: 5.9663, lng: 80.4298 },
+  { area: 'Tissamaharama / Yala', lat: 6.2797, lng: 81.2834 },
+  { area: 'Ella', lat: 6.8667, lng: 81.0500 },
+  { area: 'Kandy', lat: 7.2906, lng: 80.6337 },
+  { area: 'Dambulla / Sigiriya', lat: 7.8575, lng: 80.6511 },
+  { area: 'Trincomalee', lat: 8.5874, lng: 81.2152 },
+  { area: 'Jaffna', lat: 9.6615, lng: 80.0255 },
+];
+
 const MAX_DAY_TRAVEL_MIN: Record<string, number> = {
   RELAXED: 180,
   MODERATE: 300,
@@ -136,6 +165,18 @@ const MAX_INTER_ITEM_TRAVEL_MIN: Record<string, number> = {
   ACTIVE: 240,
 };
 
+const LONG_TRANSFER_MAX_KM: Record<string, number> = {
+  RELAXED: 170,
+  MODERATE: 220,
+  ACTIVE: 280,
+};
+
+const LONG_TRANSFER_MAX_MIN: Record<string, number> = {
+  RELAXED: 210,
+  MODERATE: 270,
+  ACTIVE: 330,
+};
+
 const COLOCATION_RADIUS_KM = 25;
 
 // Max distance (km) between any two items on the same day, by pace
@@ -145,8 +186,6 @@ const MAX_INTER_ITEM_KM: Record<string, number> = {
   ACTIVE: 70,
 };
 
-// Hard limit: no two items on the same day can be further than this (any pace)
-const ABSOLUTE_MAX_DAY_KM = 80;
 const MAX_SUGGESTION_DISTANCE_KM: Record<string, number> = {
   RELAXED: 90,
   MODERATE: 140,
@@ -558,20 +597,30 @@ function computeDayStats(
   allItems: OptimizeItem[],
   distKm: number[][],
   distMin: number[][],
+  endPointIdx?: number,
 ): { totalDistKm: number; totalTravelMin: number; totalActivityMin: number; totalTimeMin: number } {
   const dayItems = daySlots[dayIdx] ?? [];
   let totalDistKm = 0;
   let totalTravelMin = 0;
   let totalActivityMin = 0;
 
-  // Treat each day as starting from base/accommodation location.
-  let prevIdx = 0;
+  // Day 1 starts from selected start point; later days continue from previous day's end.
+  let prevIdx = dayIdx === 0 ? 0 : previousDayLastIndex(daySlots, dayIdx, allItems);
   for (const item of dayItems) {
     const itemIdx = allItems.indexOf(item) + 1;
     totalDistKm += distKm[prevIdx]?.[itemIdx] ?? 0;
     totalTravelMin += distMin[prevIdx]?.[itemIdx] ?? 0;
     totalActivityMin += item.durationMin;
     prevIdx = itemIdx;
+  }
+
+  // On the final day, include transfer to end point (airport by default).
+  if (dayIdx === daySlots.length - 1 && endPointIdx !== undefined) {
+    const transferFromIdx = dayItems.length > 0 ? prevIdx : previousDayLastIndex(daySlots, dayIdx, allItems);
+    if (transferFromIdx > 0 || dayIdx === 0) {
+      totalDistKm += distKm[transferFromIdx]?.[endPointIdx] ?? 0;
+      totalTravelMin += distMin[transferFromIdx]?.[endPointIdx] ?? 0;
+    }
   }
 
   return {
@@ -625,6 +674,53 @@ function cohesionScoreForDay(
   }
 
   return nearInTargetDay * 0.9 - nearInOtherDays * 0.8;
+}
+
+function canUseLongTransferDay(
+  existingItemsInDay: number,
+  maxPairDistKm: number,
+  maxPairTravelMin: number,
+  pace: 'RELAXED' | 'MODERATE' | 'ACTIVE',
+  transferDayMaxSightseeing: 1 | 2,
+): boolean {
+  // Long hops are allowed when the day is effectively a transfer day (few stops).
+  if (existingItemsInDay > transferDayMaxSightseeing - 1) return false;
+  const kmCap = LONG_TRANSFER_MAX_KM[pace] ?? LONG_TRANSFER_MAX_KM.MODERATE;
+  const minCap = LONG_TRANSFER_MAX_MIN[pace] ?? LONG_TRANSFER_MAX_MIN.MODERATE;
+  return maxPairDistKm <= kmCap && maxPairTravelMin <= minCap;
+}
+
+function nearestStayHub(lat: number, lng: number): { area: string; lat: number; lng: number; km: number } {
+  let best = STAY_HUBS[0];
+  let bestKm = haversineKm(lat, lng, best.lat, best.lng);
+  for (let i = 1; i < STAY_HUBS.length; i++) {
+    const hub = STAY_HUBS[i];
+    const km = haversineKm(lat, lng, hub.lat, hub.lng);
+    if (km < bestKm) {
+      best = hub;
+      bestKm = km;
+    }
+  }
+  return { ...best, km: Math.round(bestKm * 10) / 10 };
+}
+
+function buildStayRecommendations(daySlots: OptimizeItem[][]): StayRecommendation[] {
+  const stays: StayRecommendation[] = [];
+  for (let d = 0; d < daySlots.length; d++) {
+    const dayItems = daySlots[d];
+    if (dayItems.length === 0) continue;
+
+    const lastItem = dayItems[dayItems.length - 1];
+    const hub = nearestStayHub(lastItem.lat, lastItem.lng);
+    stays.push({
+      day: d + 1,
+      area: hub.area,
+      lat: hub.lat,
+      lng: hub.lng,
+      reason: `Closest practical overnight base after your last stop (${hub.km} km).`,
+    });
+  }
+  return stays;
 }
 
 // ───── Scoring ─────
@@ -730,13 +826,17 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       reasoning: { ...reasoning, steps: ['No items to optimize'] },
       dayBreakdown: [],
       overflow: [],
+      stayRecommendations: [],
     };
   }
 
   const slotsPerDay = PACE_SLOTS[preferences.travelPace] || 3;
   const lockedSet = new Set(lockedItemIds);
-  const startLat = preferences.startLat ?? 6.0267;
-  const startLng = preferences.startLng ?? 80.2170;
+  const startLat = preferences.startLat ?? DEFAULT_AIRPORT.lat;
+  const startLng = preferences.startLng ?? DEFAULT_AIRPORT.lng;
+  const endLat = preferences.endLat ?? DEFAULT_AIRPORT.lat;
+  const endLng = preferences.endLng ?? DEFAULT_AIRPORT.lng;
+  const transferDayMaxSightseeing: 1 | 2 = input.transferDayMaxSightseeing === 1 ? 1 : 2;
 
   // Log constraints
   reasoning.constraints.push(
@@ -746,6 +846,8 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     `Max day time: ${MAX_DAY_MINUTES} min (9am-6pm)`,
     `Max day travel: ${MAX_DAY_TRAVEL_MIN[preferences.travelPace] ?? MAX_DAY_TRAVEL_MIN.MODERATE} min`,
     `Max day distance: ${MAX_DAY_DISTANCE_KM[preferences.travelPace] ?? MAX_DAY_DISTANCE_KM.MODERATE} km`,
+    `Long-transfer day allowed: up to ${LONG_TRANSFER_MAX_KM[preferences.travelPace] ?? LONG_TRANSFER_MAX_KM.MODERATE} km with low stop count`,
+    `Transfer-day max sightseeing stops: ${transferDayMaxSightseeing}`,
     `Locked items: ${lockedItemIds.length}`,
   );
 
@@ -755,7 +857,10 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   const allPoints = [
     { lat: startLat, lng: startLng }, // index 0 = start point
     ...items.map(item => ({ lat: item.lat, lng: item.lng })),
+    { lat: endLat, lng: endLng }, // index items.length + 1 = end point
   ];
+
+  const endPointIdx = items.length + 1;
 
   const { km: distKm, min: distMin } = await buildDistanceMatrix(allPoints);
 
@@ -774,6 +879,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   const hasUserDayAssignments = itemsWithDays.length >= Math.ceil(items.length * 0.5);
   const maxInterItemKm = MAX_INTER_ITEM_KM[preferences.travelPace] || 60;
   const maxInterItemTravelMin = MAX_INTER_ITEM_TRAVEL_MIN[preferences.travelPace] || MAX_INTER_ITEM_TRAVEL_MIN.MODERATE;
+  const pace = preferences.travelPace;
 
   // ── Step 3: Build day assignments ──
 
@@ -819,8 +925,11 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
           maxDist = Math.max(maxDist, distKm[itemIdx][diIdx]);
           maxLegMin = Math.max(maxLegMin, distMin[itemIdx][diIdx]);
         }
-        if (dayItems.length > 0 && maxDist > maxInterItemKm) continue;
-        if (dayItems.length > 0 && maxLegMin > maxInterItemTravelMin) continue;
+        if (dayItems.length > 0) {
+          const canLongTransfer = canUseLongTransferDay(dayItems.length, maxDist, maxLegMin, pace, transferDayMaxSightseeing);
+          if (maxDist > maxInterItemKm && !canLongTransfer) continue;
+          if (maxLegMin > maxInterItemTravelMin && !canLongTransfer) continue;
+        }
 
         // Prefer closest + nearby-place cohesion; avoid splitting neighborhoods across days
         const emptyDaysRemaining = daySlots.filter(ds => ds.length === 0).length;
@@ -922,8 +1031,11 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
           maxDist = Math.max(maxDist, distKm[itemIdx][diIdx]);
           maxLegMin = Math.max(maxLegMin, distMin[itemIdx][diIdx]);
         }
-        if (dayItems.length > 0 && maxDist > maxInterItemKm) continue;
-        if (dayItems.length > 0 && maxLegMin > maxInterItemTravelMin) continue;
+        if (dayItems.length > 0) {
+          const canLongTransfer = canUseLongTransferDay(dayItems.length, maxDist, maxLegMin, pace, transferDayMaxSightseeing);
+          if (maxDist > maxInterItemKm && !canLongTransfer) continue;
+          if (maxLegMin > maxInterItemTravelMin && !canLongTransfer) continue;
+        }
 
         // Time constraint
         const dayDuration = dayItems.reduce((sum, di) => sum + di.durationMin, 0);
@@ -986,6 +1098,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       // Check all pairwise distances
       let worstPair: [number, number] = [-1, -1];
       let worstDist = 0;
+      let worstTravelMin = 0;
       for (let i = 0; i < current.length; i++) {
         for (let j = i + 1; j < current.length; j++) {
           const iIdx = items.indexOf(current[i]) + 1;
@@ -993,13 +1106,18 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
           const dist = distKm[iIdx][jIdx];
           if (dist > worstDist) {
             worstDist = dist;
+            worstTravelMin = distMin[iIdx][jIdx];
             worstPair = [i, j];
           }
         }
       }
 
-      // If worst pair exceeds hard limit, evict the outlier
-      if (worstDist > ABSOLUTE_MAX_DAY_KM && worstPair[0] >= 0) {
+      const tooFarForNormalDay = worstDist > maxInterItemKm || worstTravelMin > maxInterItemTravelMin;
+      const isValidTransferDay = current.length <= transferDayMaxSightseeing
+        && canUseLongTransferDay(Math.max(0, current.length - 1), worstDist, worstTravelMin, pace, transferDayMaxSightseeing);
+
+      // If day is infeasible and not a valid transfer-style day, evict the outlier.
+      if (tooFarForNormalDay && !isValidTransferDay && worstPair[0] >= 0) {
         // Determine which item is the outlier (farther from the rest of the day)
         const [a, b] = worstPair;
         const avgDistA = current.reduce((sum, it, idx) => {
@@ -1030,7 +1148,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
           for (const tdi of tdItems) {
             maxD = Math.max(maxD, distKm[oIdx][items.indexOf(tdi) + 1]);
           }
-          if (tdItems.length > 0 && maxD > ABSOLUTE_MAX_DAY_KM) continue;
+          if (tdItems.length > 0 && maxD > maxInterItemKm) continue;
           const prox = tdItems.length > 0 ? -maxD : -500;
           if (prox > targetScore) { targetScore = prox; targetDay = td; }
         }
@@ -1057,13 +1175,12 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   // ── Step 4.6: Enforce per-day travel/time limits with rebalancing ──
   reasoning.steps.push('Enforcing realistic per-day travel and exploration limits...');
   let rebalancedCount = 0;
-  const pace = preferences.travelPace;
 
   for (let d = 0; d < daySlots.length; d++) {
     let guard = 0;
     while (guard < 20) {
       guard++;
-      const currentStats = computeDayStats(daySlots, d, items, distKm, distMin);
+      const currentStats = computeDayStats(daySlots, d, items, distKm, distMin, endPointIdx);
       const currentOverflow = dayOverflowScore(currentStats, pace);
       if (currentOverflow <= 0) break;
 
@@ -1088,8 +1205,8 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
           tempSlots[d] = fromItems;
           tempSlots[td] = [...tempSlots[td], candidate];
 
-          const fromStats = computeDayStats(tempSlots, d, items, distKm, distMin);
-          const toStats = computeDayStats(tempSlots, td, items, distKm, distMin);
+          const fromStats = computeDayStats(tempSlots, d, items, distKm, distMin, endPointIdx);
+          const toStats = computeDayStats(tempSlots, td, items, distKm, distMin, endPointIdx);
           const combinedOverflow = dayOverflowScore(fromStats, pace) + dayOverflowScore(toStats, pace);
 
           if (!bestMove || combinedOverflow < bestMove.score) {
@@ -1122,7 +1239,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     let guard = 0;
     while (guard < 20) {
       guard++;
-      const beforeStats = computeDayStats(daySlots, d, items, distKm, distMin);
+      const beforeStats = computeDayStats(daySlots, d, items, distKm, distMin, endPointIdx);
       const beforeOverflow = dayOverflowScore(beforeStats, pace);
       if (beforeOverflow <= 0) break;
 
@@ -1141,7 +1258,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
         const tempSlots = daySlots.map(ds => [...ds]);
         tempSlots[d] = tempSlots[d].filter(it => it.itemId !== candidate.itemId);
 
-        const afterStats = computeDayStats(tempSlots, d, items, distKm, distMin);
+        const afterStats = computeDayStats(tempSlots, d, items, distKm, distMin, endPointIdx);
         const afterOverflow = dayOverflowScore(afterStats, pace);
         const overflowReduction = beforeOverflow - afterOverflow;
 
@@ -1185,8 +1302,14 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     const dayGeneratedItems: GeneratedItem[] = [];
     let dayDistKm = 0;
     let dayTimeMin = 0;
+    let dayTravelMin = 0;
+    let dayStartTransferKm = 0;
+    let dayStartTransferMin = 0;
+    let dayEndTransferKm = 0;
+    let dayEndTransferMin = 0;
+    const transferNotes: string[] = [];
     let prevItem: OptimizeItem | undefined;
-    let prevGlobalIdx = 0;
+    let prevGlobalIdx = d === 0 ? 0 : previousDayLastIndex(daySlots, d, items);
 
     for (let pos = 0; pos < dayItems.length; pos++) {
       const item = dayItems[pos];
@@ -1241,10 +1364,45 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
 
       dayDistKm += travelKm;
       dayTimeMin += travelMin + item.durationMin;
+      dayTravelMin += travelMin;
       totalDistanceKm += travelKm;
       totalTravelMin += travelMin;
+      if (pos === 0) {
+        dayStartTransferKm = travelKm;
+        dayStartTransferMin = travelMin;
+      }
       prevItem = item;
       prevGlobalIdx = itemGlobalIdx;
+    }
+
+    if (d === daySlots.length - 1) {
+      const finalTransferFromIdx = dayItems.length > 0
+        ? prevGlobalIdx
+        : previousDayLastIndex(daySlots, d, items);
+      const transferKm = distKm[finalTransferFromIdx]?.[endPointIdx] ?? 0;
+      const transferMin = distMin[finalTransferFromIdx]?.[endPointIdx] ?? 0;
+      if (transferKm > 0 || transferMin > 0) {
+        dayDistKm += transferKm;
+        dayTimeMin += transferMin;
+        dayTravelMin += transferMin;
+        totalDistanceKm += transferKm;
+        totalTravelMin += transferMin;
+        dayEndTransferKm = transferKm;
+        dayEndTransferMin = transferMin;
+        transferNotes.push(`Return to selected end point: ${Math.round(transferKm * 10) / 10} km (${Math.round(transferMin)} min).`);
+      }
+    }
+
+    if (dayItems.length > 0) {
+      if (d === 0) {
+        transferNotes.unshift(`Start from selected start point: ${Math.round(dayStartTransferKm * 10) / 10} km (${Math.round(dayStartTransferMin)} min) to first stop.`);
+      } else {
+        transferNotes.unshift(`Start from previous day end / overnight base: ${Math.round(dayStartTransferKm * 10) / 10} km (${Math.round(dayStartTransferMin)} min) to first stop.`);
+      }
+    } else if (d === daySlots.length - 1) {
+      transferNotes.push('Departure / airport transfer buffer day (no sightseeing scheduled).');
+    } else {
+      transferNotes.push('Open day for rest or transfer (no sightseeing scheduled).');
     }
 
     dayBreakdown.push({
@@ -1252,6 +1410,12 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       items: dayGeneratedItems,
       totalDistKm: Math.round(dayDistKm * 10) / 10,
       totalTimeMin: Math.round(dayTimeMin),
+      totalTravelMin: Math.round(dayTravelMin),
+      startTransferKm: Math.round(dayStartTransferKm * 10) / 10,
+      startTransferMin: Math.round(dayStartTransferMin),
+      endTransferKm: Math.round(dayEndTransferKm * 10) / 10,
+      endTransferMin: Math.round(dayEndTransferMin),
+      transferNotes,
     });
   }
 
@@ -1276,6 +1440,8 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     );
   }
 
+  const stayRecommendations = buildStayRecommendations(daySlots);
+
   reasoning.steps.push(
     `Final route: ${totalDistanceKm} km total, ${assignments.length} destinations across ${preferences.daysCount} days`,
   );
@@ -1287,6 +1453,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     reasoning,
     dayBreakdown,
     overflow,
+    stayRecommendations,
   };
 }
 

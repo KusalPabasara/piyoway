@@ -68,6 +68,35 @@ function formatKm(value: unknown): string {
     return Number.isFinite(n) ? n.toFixed(1) : '0.0';
 }
 
+const LOCATION_PRESETS: Record<string, { label: string; lat: number; lng: number }> = {
+    KATUNAYAKE_AIRPORT: { label: 'Katunayake Airport (CMB)', lat: 7.1808, lng: 79.8841 },
+    COLOMBO: { label: 'Colombo', lat: 6.9271, lng: 79.8612 },
+    GALLE: { label: 'Galle', lat: 6.0328, lng: 80.2168 },
+    MIRISSA: { label: 'Mirissa', lat: 5.9483, lng: 80.4528 },
+    YALA: { label: 'Yala / Tissamaharama', lat: 6.2797, lng: 81.2834 },
+    ELLA: { label: 'Ella', lat: 6.8667, lng: 81.0500 },
+    KANDY: { label: 'Kandy', lat: 7.2906, lng: 80.6337 },
+    DAMBULLA: { label: 'Dambulla', lat: 7.8575, lng: 80.6511 },
+    TRINCOMALEE: { label: 'Trincomalee', lat: 8.5874, lng: 81.2152 },
+    JAFFNA: { label: 'Jaffna', lat: 9.6615, lng: 80.0255 },
+};
+
+const DEFAULT_START_END_KEY = 'KATUNAYAKE_AIRPORT';
+
+function isNear(a: number, b: number, eps = 0.02): boolean {
+    return Math.abs(a - b) <= eps;
+}
+
+function detectPresetKey(lat?: number, lng?: number): string {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return DEFAULT_START_END_KEY;
+    for (const [key, preset] of Object.entries(LOCATION_PRESETS)) {
+        if (isNear(lat!, preset.lat) && isNear(lng!, preset.lng)) {
+            return key;
+        }
+    }
+    return 'CUSTOM';
+}
+
 interface BackendItem {
     id: string;
     snapshotTitle?: string;
@@ -163,6 +192,13 @@ export function OrganizeStep() {
     const [lockedIds, setLockedIds] = useState<Set<string>>(new Set());
     const [showMap, setShowMap] = useState(false);
     const [activeItemId, setActiveItemId] = useState<string | null>(null);
+    const [startKey, setStartKey] = useState<string>(DEFAULT_START_END_KEY);
+    const [endKey, setEndKey] = useState<string>(DEFAULT_START_END_KEY);
+    const [startLat, setStartLat] = useState<number>(LOCATION_PRESETS[DEFAULT_START_END_KEY].lat);
+    const [startLng, setStartLng] = useState<number>(LOCATION_PRESETS[DEFAULT_START_END_KEY].lng);
+    const [endLat, setEndLat] = useState<number>(LOCATION_PRESETS[DEFAULT_START_END_KEY].lat);
+    const [endLng, setEndLng] = useState<number>(LOCATION_PRESETS[DEFAULT_START_END_KEY].lng);
+    const [transferDayMaxSightseeing, setTransferDayMaxSightseeing] = useState<1 | 2>(2);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -179,6 +215,26 @@ export function OrganizeStep() {
                 if (itinerary?.items) setBackendItems(itinerary.items);
                 if (typeof itinerary?.daysCount === 'number' && itinerary.daysCount > 0) {
                     setCurrentDays(itinerary.daysCount);
+                }
+                const prefs = itinerary?.preferencesSnapshot || {};
+                const pStartLat = Number(prefs.startLat);
+                const pStartLng = Number(prefs.startLng);
+                const pEndLat = Number(prefs.endLat);
+                const pEndLng = Number(prefs.endLng);
+                const pTransferCap = Number(prefs.transferDayMaxSightseeing);
+
+                if (Number.isFinite(pStartLat) && Number.isFinite(pStartLng)) {
+                    setStartLat(pStartLat);
+                    setStartLng(pStartLng);
+                    setStartKey(detectPresetKey(pStartLat, pStartLng));
+                }
+                if (Number.isFinite(pEndLat) && Number.isFinite(pEndLng)) {
+                    setEndLat(pEndLat);
+                    setEndLng(pEndLng);
+                    setEndKey(detectPresetKey(pEndLat, pEndLng));
+                }
+                if (pTransferCap === 1 || pTransferCap === 2) {
+                    setTransferDayMaxSightseeing(pTransferCap);
                 }
             } catch (err: any) {
                 console.error('Failed to load itinerary:', err);
@@ -356,13 +412,37 @@ export function OrganizeStep() {
         });
     };
 
+    const handleStartPresetChange = (value: string) => {
+        setStartKey(value);
+        if (value !== 'CUSTOM') {
+            setStartLat(LOCATION_PRESETS[value].lat);
+            setStartLng(LOCATION_PRESETS[value].lng);
+        }
+    };
+
+    const handleEndPresetChange = (value: string) => {
+        setEndKey(value);
+        if (value !== 'CUSTOM') {
+            setEndLat(LOCATION_PRESETS[value].lat);
+            setEndLng(LOCATION_PRESETS[value].lng);
+        }
+    };
+
+    const anchorPayload = {
+        startLat: Number.isFinite(startLat) ? startLat : LOCATION_PRESETS[DEFAULT_START_END_KEY].lat,
+        startLng: Number.isFinite(startLng) ? startLng : LOCATION_PRESETS[DEFAULT_START_END_KEY].lng,
+        endLat: Number.isFinite(endLat) ? endLat : LOCATION_PRESETS[DEFAULT_START_END_KEY].lat,
+        endLng: Number.isFinite(endLng) ? endLng : LOCATION_PRESETS[DEFAULT_START_END_KEY].lng,
+        transferDayMaxSightseeing,
+    };
+
     const handleOptimize = async (fromSuggestions = false) => {
         if (!backendItineraryId) return;
         setIsOptimizing(true);
         setOptimizeResult(null);
         setOptimizeError(null);
         try {
-            const result = await optimizeTrip(backendItineraryId, Array.from(lockedIds));
+            const result = await optimizeTrip(backendItineraryId, Array.from(lockedIds), anchorPayload);
             setOptimizeResult(result);
             const itinerary = await getItinerary(backendItineraryId);
             if (itinerary?.items) setBackendItems(itinerary.items);
@@ -564,6 +644,59 @@ export function OrganizeStep() {
                 </div>
             )}
 
+            <div className="bg-base-100 rounded-xl border border-base-300/70 p-4 space-y-3 shadow-sm">
+                <p className="text-sm font-semibold text-base-content">Trip anchors (used by optimizer)</p>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                        <label className="text-xs text-base-content/60">Start point (Day 1)</label>
+                        <select className="select select-bordered select-sm rounded-xl w-full" value={startKey} onChange={(e) => handleStartPresetChange(e.target.value)}>
+                            {Object.entries(LOCATION_PRESETS).map(([key, preset]) => (
+                                <option key={key} value={key}>{preset.label}</option>
+                            ))}
+                            <option value="CUSTOM">Custom coordinates</option>
+                        </select>
+                        {startKey === 'CUSTOM' && (
+                            <div className="grid grid-cols-2 gap-2">
+                                <input type="number" step="0.0001" className="input input-bordered input-sm rounded-xl" value={startLat}
+                                    onChange={(e) => setStartLat(Number(e.target.value))} placeholder="Start lat" />
+                                <input type="number" step="0.0001" className="input input-bordered input-sm rounded-xl" value={startLng}
+                                    onChange={(e) => setStartLng(Number(e.target.value))} placeholder="Start lng" />
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="text-xs text-base-content/60">End point (final day)</label>
+                        <select className="select select-bordered select-sm rounded-xl w-full" value={endKey} onChange={(e) => handleEndPresetChange(e.target.value)}>
+                            {Object.entries(LOCATION_PRESETS).map(([key, preset]) => (
+                                <option key={key} value={key}>{preset.label}</option>
+                            ))}
+                            <option value="CUSTOM">Custom coordinates</option>
+                        </select>
+                        {endKey === 'CUSTOM' && (
+                            <div className="grid grid-cols-2 gap-2">
+                                <input type="number" step="0.0001" className="input input-bordered input-sm rounded-xl" value={endLat}
+                                    onChange={(e) => setEndLat(Number(e.target.value))} placeholder="End lat" />
+                                <input type="number" step="0.0001" className="input input-bordered input-sm rounded-xl" value={endLng}
+                                    onChange={(e) => setEndLng(Number(e.target.value))} placeholder="End lng" />
+                            </div>
+                        )}
+                    </div>
+                </div>
+                <div className="pt-1">
+                    <label className="text-xs text-base-content/60">Max sightseeing places on long-transfer day only (not daily cap)</label>
+                    <select
+                        className="select select-bordered select-sm rounded-xl w-full mt-1"
+                        value={transferDayMaxSightseeing}
+                        onChange={(e) => setTransferDayMaxSightseeing(Number(e.target.value) as 1 | 2)}
+                    >
+                        <option value={1}>1 place when the day includes a long hop</option>
+                        <option value={2}>2 places when the day includes a long hop</option>
+                    </select>
+                </div>
+                <p className="text-xs text-base-content/50">Default is Katunayake Airport for both start and end if you do not change this. Normal nearby days can still have more places based on pace.</p>
+            </div>
+
             {/* Progress + Controls */}
             <div className="flex items-center justify-between bg-base-100 rounded-xl border border-base-300/70 p-4 flex-wrap gap-3 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -577,7 +710,7 @@ export function OrganizeStep() {
                     <button onClick={() => setShowMap(!showMap)} className="btn btn-outline btn-sm rounded-xl gap-1">
                         <MapIcon className="w-4 h-4" /> {showMap ? 'Hide Map' : 'Show Map'}
                     </button>
-                    <button onClick={handleOptimize} disabled={isOptimizing || items.length < 2} className="btn btn-primary btn-sm rounded-xl gap-1">
+                    <button onClick={() => handleOptimize(false)} disabled={isOptimizing || items.length < 2} className="btn btn-primary btn-sm rounded-xl gap-1">
                         {isOptimizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Route className="w-4 h-4" />} Optimize Route
                     </button>
                 </div>
@@ -600,7 +733,7 @@ export function OrganizeStep() {
 
             {/* Optimize Result */}
             {optimizeResult?.optimization && (
-                <div className="bg-gradient-to-br from-success/5 to-accent/5 rounded-2xl border border-success/20 p-5">
+                <div className="bg-base-100 rounded-2xl border border-base-300 p-5 shadow-sm">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 bg-success/10 rounded-xl flex items-center justify-center">
                             <Brain className="w-5 h-5 text-success" />
@@ -627,18 +760,33 @@ export function OrganizeStep() {
                     {optimizeResult.optimization.dayBreakdown?.length > 0 && (
                         <div className="mt-3 space-y-1">
                             {optimizeResult.optimization.dayBreakdown.map((day: any) => (
-                                <div key={day.day} className="flex items-center gap-2 text-xs text-base-content/60">
-                                    <span className="font-semibold">Day {day.day}:</span>
-                                    <span>{day.items?.length || 0} places &bull; {formatKm(day.totalDistKm)} km &bull; ~{day.totalTravelMin || day.totalTimeMin} min travel</span>
+                                <div key={day.day} className="text-xs text-base-content/60">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-semibold">Day {day.day}:</span>
+                                        <span>{day.items?.length || 0} places &bull; {formatKm(day.totalDistKm)} km &bull; ~{day.totalTravelMin || day.totalTimeMin} min travel</span>
+                                    </div>
+                                    {Array.isArray(day.transferNotes) && day.transferNotes.length > 0 && (
+                                        <div className="mt-0.5 text-[11px] text-base-content/50">{day.transferNotes[0]}</div>
+                                    )}
                                 </div>
                             ))}
                         </div>
                     )}
+                    {Array.isArray(optimizeResult.optimization.stayRecommendations) && optimizeResult.optimization.stayRecommendations.length > 0 && (
+                        <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-info/30 dark:bg-info/10">
+                            <p className="text-sm font-semibold text-sky-900 mb-1 dark:text-info">Where to stay each night</p>
+                            <ul className="space-y-1 text-xs text-sky-800 dark:text-info/90">
+                                {optimizeResult.optimization.stayRecommendations.map((s: any) => (
+                                    <li key={`stay-${s.day}`}>Day {s.day}: Stay in {s.area}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     {Array.isArray(optimizeResult.optimization.overflow) && optimizeResult.optimization.overflow.length > 0 && (
-                        <div className="mt-3 rounded-xl border border-warning/30 bg-warning/10 p-3">
-                            <p className="text-sm font-semibold text-warning mb-1">{optimizeResult.optimization.overflow.length} place(s) not feasible in current days</p>
-                            <p className="text-xs text-warning/90 mb-2">Drop some places or increase days, then optimize again.</p>
-                            <ul className="space-y-1 text-xs text-warning/90">
+                        <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-warning/30 dark:bg-warning/10">
+                            <p className="text-sm font-semibold text-amber-900 mb-1 dark:text-warning">{optimizeResult.optimization.overflow.length} place(s) not feasible in current days</p>
+                            <p className="text-xs text-amber-800 mb-2 dark:text-warning/90">Drop some places or increase days, then optimize again.</p>
+                            <ul className="space-y-1 text-xs text-amber-800 dark:text-warning/90">
                                 {optimizeResult.optimization.overflow.slice(0, 6).map((o: any) => (
                                     <li key={o.itemId}>• {o.title}</li>
                                 ))}
@@ -735,6 +883,14 @@ export function OrganizeStep() {
                                 const dayItemIds = dayItems.map(i => i.id);
 
                                 const dayBreakdown = optimizeResult?.optimization?.dayBreakdown?.find((d: any) => d.day === dayNum);
+                                const stayRec = optimizeResult?.optimization?.stayRecommendations?.find((s: any) => s.day === dayNum);
+                                const isFinalDay = dayNum === currentDays;
+                                const startTransferKm = Number(dayBreakdown?.startTransferKm || 0);
+                                const startTransferMin = Number(dayBreakdown?.startTransferMin || 0);
+                                const endTransferKm = Number(dayBreakdown?.endTransferKm || 0);
+                                const endTransferMin = Number(dayBreakdown?.endTransferMin || 0);
+                                const showStartTransfer = dayItems.length > 0 && startTransferMin > 0;
+                                const showEndTransfer = isFinalDay && (endTransferMin > 0 || dayItems.length === 0);
 
                                 return (
                                     <div key={dayNum} className="bg-base-100 rounded-2xl border border-base-300/70 overflow-hidden">
@@ -753,6 +909,16 @@ export function OrganizeStep() {
                                             </div>
                                         </div>
                                         <div className="p-3">
+                                            {stayRec && (
+                                                <div className="mb-2 text-[11px] rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-sky-900 dark:border-info/25 dark:bg-info/10 dark:text-info">
+                                                    Stay tonight: <span className="font-semibold">{stayRec.area}</span>
+                                                </div>
+                                            )}
+                                            {showStartTransfer && (
+                                                <div className="mb-2 text-[11px] rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-blue-900 dark:border-primary/25 dark:bg-primary/10 dark:text-primary-content/90">
+                                                    Transfer in: {formatKm(startTransferKm)} km ({Math.round(startTransferMin)} min) from selected start point
+                                                </div>
+                                            )}
                                             <SortableContext items={dayItemIds} strategy={verticalListSortingStrategy}>
                                                 {dayItems.length === 0 ? (
                                                     <div className="text-center py-5 text-xs text-base-content/30 border-2 border-dashed border-base-200 rounded-xl">
@@ -773,6 +939,13 @@ export function OrganizeStep() {
                                                     </div>
                                                 )}
                                             </SortableContext>
+                                            {showEndTransfer && (
+                                                <div className="mt-2 text-[11px] rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1.5 text-orange-900 dark:border-secondary/25 dark:bg-secondary/10 dark:text-secondary-content/90">
+                                                    {dayItems.length === 0
+                                                        ? 'Transfer day / airport buffer day (no sightseeing scheduled)'
+                                                        : `Transfer out: ${formatKm(endTransferKm)} km (${Math.round(endTransferMin)} min) to selected end point`}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 );
