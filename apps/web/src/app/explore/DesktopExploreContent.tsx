@@ -7,10 +7,10 @@ import { PoiCard } from "../../components/explore/PoiCard";
 import { TripCartDropdown, TripCartDropdownRef } from "../../components/explore/TripCartDropdown";
 import { useTripCartStore } from "../../store/tripCartStore";
 import { REGIONS, CATEGORIES } from "../../data";
-import { REGION_TO_PROVINCES, getDistrictsForRegion } from "../../data/sriLankaGeo";
+import { REGION_TO_DISTRICTS, getDistrictsForRegion } from "../../data/sriLankaGeo";
 import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
-import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
+import { Search, X, SlidersHorizontal, ShoppingBag, ChevronDown, Check } from "lucide-react";
 import { PoiItem } from "../../services/content.service";
 import { useAuth } from "../../context/AuthContext";
 import { AdminToolbar } from "../../components/admin/AdminToolbar";
@@ -27,15 +27,20 @@ export default function DesktopExploreContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const filterPopoverRef = useRef<HTMLDivElement | null>(null);
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get("region") || null);
-    const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
     const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
     const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState(false);
     const [sortOption, setSortOption] = useState<'default' | 'rated' | 'visited'>('default');
+    const [panelRegion, setPanelRegion] = useState<string | null>(selectedRegion);
+    const [panelDistrict, setPanelDistrict] = useState<string | null>(selectedDistrict);
+    const [panelCategory, setPanelCategory] = useState<string | null>(selectedCategory);
+    const [panelSort, setPanelSort] = useState<'default' | 'rated' | 'visited'>(sortOption);
+    const [isDistrictDropdownOpen, setIsDistrictDropdownOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastType, setToastType] = useState<'success' | 'warning' | 'info'>('success');
     const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
@@ -73,6 +78,32 @@ export default function DesktopExploreContent() {
         setIsSelectMode(false);
     }, []);
 
+    useEffect(() => {
+        if (!isAdvancedFilterOpen) return;
+
+        setPanelRegion(selectedRegion);
+        setPanelDistrict(selectedDistrict);
+        setPanelCategory(selectedCategory);
+        setPanelSort(sortOption);
+
+        const handleOutsideClick = (event: MouseEvent) => {
+            const target = event.target as Node;
+            if (!filterPopoverRef.current) return;
+            if (!filterPopoverRef.current.contains(target)) {
+                setIsAdvancedFilterOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleOutsideClick);
+        return () => document.removeEventListener('mousedown', handleOutsideClick);
+    }, [isAdvancedFilterOpen, selectedRegion, selectedDistrict, selectedCategory, sortOption]);
+
+    useEffect(() => {
+        if (!isAdvancedFilterOpen) {
+            setIsDistrictDropdownOpen(false);
+        }
+    }, [isAdvancedFilterOpen]);
+
     // Load "don't ask again" preference from localStorage
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -101,23 +132,6 @@ export default function DesktopExploreContent() {
         }, 0);
         return () => clearTimeout(timer);
     }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
-
-    // Compute which region IDs actually have POIs so we only show those in the filter
-    const regionsWithPois = useMemo(() => {
-        const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
-        const available = POIS.filter(item => !EXCLUDED_CATEGORIES.includes(item.category));
-        return new Set(
-            REGIONS.filter(r => {
-                const regName = r.name.toLowerCase();
-                const subRegs = r.subRegions.map(s => s.toLowerCase());
-                return available.some(item => {
-                    const loc = (item.location || '').toLowerCase();
-                    const itemRegion = (item.region || '').toLowerCase();
-                    return loc.includes(regName) || subRegs.some(s => loc.includes(s)) || itemRegion.includes(regName);
-                });
-            }).map(r => r.id)
-        );
-    }, [POIS]);
 
     const filteredContent = useMemo(() => {
         // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
@@ -168,6 +182,13 @@ export default function DesktopExploreContent() {
     }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
     const districtOptions = useMemo(() => getDistrictsForRegion(selectedRegion), [selectedRegion]);
+    const panelDistrictOptions = useMemo(() => getDistrictsForRegion(panelRegion), [panelRegion]);
+
+    const regionDistrictCount = useMemo(() => {
+        return Object.fromEntries(
+            Object.entries(REGION_TO_DISTRICTS).map(([regionId, districts]) => [regionId, districts.length]),
+        ) as Record<string, number>;
+    }, []);
 
     useEffect(() => {
         if (!selectedDistrict) return;
@@ -212,7 +233,6 @@ export default function DesktopExploreContent() {
 
     const clearFilters = () => {
         setSelectedRegion(null);
-        setSelectedProvince(null);
         setSelectedDistrict(null);
         setSelectedCategory(null);
         setSearchQuery("");
@@ -222,30 +242,48 @@ export default function DesktopExploreContent() {
     const toggleRegion = (id: string) => {
         const next = selectedRegion === id ? null : id;
         setSelectedRegion(next);
-        setSelectedProvince(next ? REGION_TO_PROVINCES[next]?.[0] || null : null);
         setIsAdvancedFilterOpen(false);
         if (next === null) {
-            setSelectedProvince(null);
             setSelectedDistrict(null);
         }
     };
 
-    const toggleCategory = (id: string) => {
-        const next = selectedCategory === id ? null : id;
-        setSelectedCategory(next);
+    const togglePanelCategory = (id: string) => {
+        const next = panelCategory === id ? null : id;
+        setPanelCategory(next);
     };
 
     const handleRegionFromPanel = (regionId: string | null) => {
-        setSelectedRegion(regionId);
-        setSelectedProvince(regionId ? REGION_TO_PROVINCES[regionId]?.[0] || null : null);
+        setPanelRegion(regionId);
         if (!regionId) {
-            setSelectedDistrict(null);
+            setPanelDistrict(null);
             return;
         }
 
         const mappedDistricts = getDistrictsForRegion(regionId);
-        setSelectedDistrict(mappedDistricts[0] || null);
+        setPanelDistrict(mappedDistricts[0] || null);
     };
+
+    const clearPanelFilters = () => {
+        setPanelRegion(null);
+        setPanelDistrict(null);
+        setPanelCategory(null);
+        setPanelSort('default');
+    };
+
+    const applyAdvancedFilters = () => {
+        setSelectedRegion(panelRegion);
+        setSelectedDistrict(panelDistrict);
+        setSelectedCategory(panelCategory);
+        setSortOption(panelSort);
+        setIsAdvancedFilterOpen(false);
+    };
+
+    const hasPendingFilterChanges =
+        panelRegion !== selectedRegion ||
+        panelDistrict !== selectedDistrict ||
+        panelCategory !== selectedCategory ||
+        panelSort !== sortOption;
 
     const mapCategoryToType = (category: string) => {
         if (category === 'restaurant' || category === 'food') return 'restaurant';
@@ -521,7 +559,7 @@ export default function DesktopExploreContent() {
                         </div>
 
                         {/* Compact Filters */}
-                        <div className="relative">
+                        <div className="relative" ref={filterPopoverRef}>
                             <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
                                 <button
                                     type="button"
@@ -532,7 +570,7 @@ export default function DesktopExploreContent() {
                                     <SlidersHorizontal className="w-4 h-4" />
                                 </button>
 
-                                {REGIONS.filter(r => regionsWithPois.has(r.id)).map(r => (
+                                {REGIONS.map(r => (
                                     <button
                                         key={r.id}
                                         onClick={() => toggleRegion(r.id)}
@@ -545,21 +583,6 @@ export default function DesktopExploreContent() {
                                     </button>
                                 ))}
 
-                                <div className="w-px h-5 bg-base-300 mx-1 shrink-0" />
-
-                                {CATEGORIES.map(c => (
-                                    <button
-                                        key={c.id}
-                                        onClick={() => toggleCategory(c.id)}
-                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedCategory === c.id
-                                            ? "bg-secondary text-white border-secondary shadow-md shadow-secondary/20"
-                                            : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary"
-                                            }`}
-                                    >
-                                        {c.name}
-                                    </button>
-                                ))}
-
                                 {hasFilters && (
                                     <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2 shrink-0">
                                         <X className="w-3 h-3" /> Clear
@@ -568,70 +591,158 @@ export default function DesktopExploreContent() {
                             </div>
 
                             {isAdvancedFilterOpen && (
-                                <div className="absolute top-11 left-0 z-30 w-72 rounded-2xl border border-base-300 bg-base-100/95 backdrop-blur-md shadow-2xl p-4 space-y-4">
+                                <div className="absolute top-11 left-0 z-30 w-[360px] rounded-2xl border border-base-300 bg-base-100/95 backdrop-blur-md shadow-2xl p-3 space-y-3">
                                     <div>
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-2">Region</p>
-                                        <select
-                                            value={selectedRegion || ''}
-                                            onChange={(e) => handleRegionFromPanel(e.target.value || null)}
-                                            className="select select-sm w-full bg-base-100 border-base-300"
-                                        >
-                                            <option value="">All regions</option>
-                                            {REGIONS.filter((r) => regionsWithPois.has(r.id)).map((r) => (
-                                                <option key={r.id} value={r.id}>{r.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-2">District</p>
-                                        <select
-                                            value={selectedDistrict || ''}
-                                            onChange={(e) => setSelectedDistrict(e.target.value || null)}
-                                            className="select select-sm w-full bg-base-100 border-base-300"
-                                        >
-                                            <option value="">All districts</option>
-                                            {districtOptions.map((district) => (
-                                                <option key={district} value={district}>{district}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-2">Sort</p>
-                                        <div className="space-y-2">
-                                            <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="map-sort"
-                                                    className="radio radio-xs"
-                                                    checked={sortOption === 'default'}
-                                                    onChange={() => setSortOption('default')}
-                                                />
-                                                <span>Default</span>
-                                            </label>
-                                            <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="map-sort"
-                                                    className="radio radio-xs"
-                                                    checked={sortOption === 'rated'}
-                                                    onChange={() => setSortOption('rated')}
-                                                />
-                                                <span>Most Rated</span>
-                                            </label>
-                                            <label className="flex items-center gap-2 text-sm cursor-pointer opacity-75">
-                                                <input
-                                                    type="radio"
-                                                    name="map-sort"
-                                                    className="radio radio-xs"
-                                                    checked={sortOption === 'visited'}
-                                                    onChange={() => setSortOption('visited')}
-                                                />
-                                                <span>Most Visited (UI)</span>
-                                            </label>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">Main Regions</p>
+                                        <div className="grid grid-cols-3 gap-1.5">
+                                            {REGIONS.map((r) => {
+                                                const active = panelRegion === r.id;
+                                                return (
+                                                    <button
+                                                        key={r.id}
+                                                        type="button"
+                                                        onClick={() => handleRegionFromPanel(active ? null : r.id)}
+                                                        className={`rounded-lg border px-2.5 py-2 text-left transition-all ${active
+                                                            ? 'border-primary bg-primary/10 text-primary'
+                                                            : 'border-base-300 bg-base-100 text-base-content/70 hover:border-primary/35'
+                                                            }`}
+                                                    >
+                                                        <p className="text-[12px] font-semibold leading-tight">{r.name}</p>
+                                                        <p className="text-[10px] opacity-60 mt-0.5">
+                                                            {regionDistrictCount[r.id] || 0} districts
+                                                        </p>
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
                                     </div>
+
+                                    <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">Categories</p>
+                                        <div className="grid grid-cols-2 gap-1.5">
+                                            {CATEGORIES.map((c) => {
+                                                const active = panelCategory === c.id;
+                                                return (
+                                                    <button
+                                                        key={c.id}
+                                                        type="button"
+                                                        onClick={() => togglePanelCategory(c.id)}
+                                                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all text-left ${active
+                                                            ? 'bg-secondary text-white border-secondary shadow-md shadow-secondary/20'
+                                                            : 'bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary'
+                                                            }`}
+                                                    >
+                                                        {c.name}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">District</p>
+                                            <div className="relative">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsDistrictDropdownOpen((prev) => !prev)}
+                                                    className="w-full h-9 rounded-xl border border-base-300 bg-base-100 px-3 text-left text-sm font-medium text-base-content/80 flex items-center justify-between"
+                                                >
+                                                    <span className="truncate">{panelDistrict || 'All districts'}</span>
+                                                    <ChevronDown className={`w-4 h-4 text-base-content/50 transition-transform ${isDistrictDropdownOpen ? 'rotate-180' : ''}`} />
+                                                </button>
+
+                                                {isDistrictDropdownOpen && (
+                                                    <div className="absolute left-0 right-0 mt-1 z-40 rounded-xl border border-base-300 bg-base-100 shadow-xl">
+                                                        <div className="max-h-44 overflow-y-auto py-1">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setPanelDistrict(null);
+                                                                    setIsDistrictDropdownOpen(false);
+                                                                }}
+                                                                className="w-full px-3 py-2 text-left text-sm hover:bg-base-200/70 flex items-center gap-2"
+                                                            >
+                                                                <Check className={`w-4 h-4 ${panelDistrict === null ? 'opacity-100' : 'opacity-0'}`} />
+                                                                <span>All districts</span>
+                                                            </button>
+
+                                                            {panelDistrictOptions.map((district) => {
+                                                                const active = panelDistrict === district;
+                                                                return (
+                                                                    <button
+                                                                        key={district}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setPanelDistrict(district);
+                                                                            setIsDistrictDropdownOpen(false);
+                                                                        }}
+                                                                        className="w-full px-3 py-2 text-left text-sm hover:bg-base-200/70 flex items-center gap-2"
+                                                                    >
+                                                                        <Check className={`w-4 h-4 ${active ? 'opacity-100 text-primary' : 'opacity-0'}`} />
+                                                                        <span>{district}</span>
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">Sort</p>
+                                            <div className="space-y-1.5">
+                                                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                                                    <input
+                                                        type="radio"
+                                                        name="map-sort"
+                                                        className="radio radio-xs"
+                                                        checked={panelSort === 'default'}
+                                                        onChange={() => setPanelSort('default')}
+                                                    />
+                                                    <span>Default</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                                                    <input
+                                                        type="radio"
+                                                        name="map-sort"
+                                                        className="radio radio-xs"
+                                                        checked={panelSort === 'rated'}
+                                                        onChange={() => setPanelSort('rated')}
+                                                    />
+                                                    <span>Most Rated</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 text-sm cursor-pointer opacity-75">
+                                                    <input
+                                                        type="radio"
+                                                        name="map-sort"
+                                                        className="radio radio-xs"
+                                                        checked={panelSort === 'visited'}
+                                                        onChange={() => setPanelSort('visited')}
+                                                    />
+                                                    <span>Most Visited (UI)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-base-300/70">
+                                        <button
+                                            type="button"
+                                            onClick={clearPanelFilters}
+                                            className="btn btn-ghost btn-sm"
+                                        >
+                                            Reset
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={applyAdvancedFilters}
+                                            className="btn btn-primary btn-sm"
+                                        >
+                                            Show Results
+                                        </button>
+                                    </div>
+                                    {hasPendingFilterChanges && <div className="h-0.5" />}
                                 </div>
                             )}
                         </div>

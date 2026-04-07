@@ -111,8 +111,8 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                         </div>
                                     )}
                                     <div className={`max-w-[80%] px-3.5 py-2.5 text-sm leading-relaxed ${msg.role === 'user'
-                                            ? 'chatbot-user-msg bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
-                                            : 'chatbot-bot-msg bg-base-200 border border-base-content/8 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
+                                        ? 'chatbot-user-msg bg-primary text-white rounded-2xl rounded-br-md shadow-sm'
+                                        : 'chatbot-bot-msg bg-base-200 border border-base-content/8 rounded-2xl rounded-bl-md shadow-sm text-base-content/80'
                                         }`}>
                                         {msg.text}
                                     </div>
