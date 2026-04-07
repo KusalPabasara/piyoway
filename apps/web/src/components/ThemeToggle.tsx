@@ -21,16 +21,15 @@ export function ThemeToggle({ isTransparent }: { isTransparent?: boolean }) {
     );
   }
 
-  const isDark = theme === "sltour-dark";
+  const isDark = theme === "sltour-dark" || theme === "dark";
 
   return (
     <button
       onClick={() => setTheme(isDark ? "sltour" : "sltour-dark")}
-      className={`p-2 rounded-xl border transition-all duration-300 ${
-        isTransparent
+      className={`p-2 rounded-xl border transition-all duration-300 ${isTransparent
           ? "border-white/20 text-white hover:bg-white/10"
           : "border-base-300/60 bg-base-200/70 text-base-content/70 hover:text-primary hover:bg-base-300/80"
-      }`}
+        }`}
       aria-label="Toggle theme"
     >
       {isDark ? (

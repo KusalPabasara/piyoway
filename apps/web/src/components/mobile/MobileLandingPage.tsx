@@ -90,6 +90,7 @@ export const MobileLandingPage = () => {
                             fill
                             className="navbar-logo-light object-contain object-left"
                             priority
+                            unoptimized
                         />
                         <Image
                             src="/images/logo2.webp"
@@ -97,6 +98,7 @@ export const MobileLandingPage = () => {
                             fill
                             className="navbar-logo-dark object-contain object-left"
                             priority
+                            unoptimized
                         />
                     </Link>
                     <div className="flex items-center gap-2.5">

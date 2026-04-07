@@ -7,9 +7,10 @@ import { PoiCard } from "../../components/explore/PoiCard";
 import { TripCartDropdown, TripCartDropdownRef } from "../../components/explore/TripCartDropdown";
 import { useTripCartStore } from "../../store/tripCartStore";
 import { REGIONS, CATEGORIES } from "../../data";
+import { REGION_TO_DISTRICTS, getDistrictsForRegion } from "../../data/sriLankaGeo";
 import { usePois } from "../../hooks/usePois";
 import { Header, Footer, Chatbot } from "../../components/layout/Navigation";
-import { Search, X, SlidersHorizontal, ShoppingBag } from "lucide-react";
+import { Search, X, SlidersHorizontal, ShoppingBag, ChevronDown, Check } from "lucide-react";
 import { PoiItem } from "../../services/content.service";
 import { useAuth } from "../../context/AuthContext";
 import { AdminToolbar } from "../../components/admin/AdminToolbar";
@@ -26,13 +27,20 @@ export default function DesktopExploreContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const filterPopoverRef = useRef<HTMLDivElement | null>(null);
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get("region") || null);
-    const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
     const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
+    const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState(false);
+    const [sortOption, setSortOption] = useState<'default' | 'rated' | 'visited'>('default');
+    const [panelRegion, setPanelRegion] = useState<string | null>(selectedRegion);
+    const [panelDistrict, setPanelDistrict] = useState<string | null>(selectedDistrict);
+    const [panelCategory, setPanelCategory] = useState<string | null>(selectedCategory);
+    const [panelSort, setPanelSort] = useState<'default' | 'rated' | 'visited'>(sortOption);
+    const [isDistrictDropdownOpen, setIsDistrictDropdownOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastType, setToastType] = useState<'success' | 'warning' | 'info'>('success');
     const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
@@ -70,6 +78,32 @@ export default function DesktopExploreContent() {
         setIsSelectMode(false);
     }, []);
 
+    useEffect(() => {
+        if (!isAdvancedFilterOpen) return;
+
+        setPanelRegion(selectedRegion);
+        setPanelDistrict(selectedDistrict);
+        setPanelCategory(selectedCategory);
+        setPanelSort(sortOption);
+
+        const handleOutsideClick = (event: MouseEvent) => {
+            const target = event.target as Node;
+            if (!filterPopoverRef.current) return;
+            if (!filterPopoverRef.current.contains(target)) {
+                setIsAdvancedFilterOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleOutsideClick);
+        return () => document.removeEventListener('mousedown', handleOutsideClick);
+    }, [isAdvancedFilterOpen, selectedRegion, selectedDistrict, selectedCategory, sortOption]);
+
+    useEffect(() => {
+        if (!isAdvancedFilterOpen) {
+            setIsDistrictDropdownOpen(false);
+        }
+    }, [isAdvancedFilterOpen]);
+
     // Load "don't ask again" preference from localStorage
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -98,23 +132,6 @@ export default function DesktopExploreContent() {
         }, 0);
         return () => clearTimeout(timer);
     }, [isAuthenticated]); // Only run on auth change, not on every activeTripId change
-
-    // Compute which region IDs actually have POIs so we only show those in the filter
-    const regionsWithPois = useMemo(() => {
-        const EXCLUDED_CATEGORIES = ['cuisine', 'culture', 'event'];
-        const available = POIS.filter(item => !EXCLUDED_CATEGORIES.includes(item.category));
-        return new Set(
-            REGIONS.filter(r => {
-                const regName = r.name.toLowerCase();
-                const subRegs = r.subRegions.map(s => s.toLowerCase());
-                return available.some(item => {
-                    const loc = (item.location || '').toLowerCase();
-                    const itemRegion = (item.region || '').toLowerCase();
-                    return loc.includes(regName) || subRegs.some(s => loc.includes(s)) || itemRegion.includes(regName);
-                });
-            }).map(r => r.id)
-        );
-    }, [POIS]);
 
     const filteredContent = useMemo(() => {
         // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
@@ -164,46 +181,58 @@ export default function DesktopExploreContent() {
         });
     }, [POIS, selectedRegion, selectedCategory, searchQuery, selectedDistrict]);
 
-    // Show only added places (green) and the hovered place (red) 
-    const activeTrip = trips.find(t => t.id === activeTripId);
-    const addedPoiIds = new Set((activeTrip?.items || []).map(i => i.poiId));
-    
-    // Transform trip items to show as green markers
-    const tripPoisForMap = (activeTrip?.items || [])
-        .filter(item => item.latitude && item.longitude)
-        .map(item => ({
-            id: item.poiId || item.id,
-            title: item.title,
-            latitude: item.latitude!,
-            longitude: item.longitude!,
-            category: item.category,
-            isAdded: true
-        }));
+    const districtOptions = useMemo(() => getDistrictsForRegion(selectedRegion), [selectedRegion]);
+    const panelDistrictOptions = useMemo(() => getDistrictsForRegion(panelRegion), [panelRegion]);
 
-    const combinedPois = [...tripPoisForMap];
-    
-    // Add the currently hovered POI as a red marker (if not already added)
-    if (hoveredPoi && !addedPoiIds.has(hoveredPoi)) {
-        const hoveredItem = filteredContent.find(p => p.id === hoveredPoi) || POIS.find(p => p.id === hoveredPoi);
-        if (hoveredItem && hoveredItem.coordinates?.lat && hoveredItem.coordinates?.lng) {
-            combinedPois.push({
-                id: hoveredItem.id,
-                title: hoveredItem.title,
-                latitude: hoveredItem.coordinates.lat,
-                longitude: hoveredItem.coordinates.lng,
-                category: hoveredItem.category,
-                isAdded: false
-            });
+    const regionDistrictCount = useMemo(() => {
+        return Object.fromEntries(
+            Object.entries(REGION_TO_DISTRICTS).map(([regionId, districts]) => [regionId, districts.length]),
+        ) as Record<string, number>;
+    }, []);
+
+    useEffect(() => {
+        if (!selectedDistrict) return;
+        if (!districtOptions.includes(selectedDistrict)) {
+            setSelectedDistrict(null);
         }
-    }
+    }, [selectedDistrict, districtOptions]);
 
-    const googlePois = combinedPois;
+    const displayedContent = useMemo(() => {
+        const list = [...filteredContent];
+        if (sortOption === 'rated') {
+            list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        }
+        // visited is UI-only for now; backend metric wiring can be added later.
+        return list;
+    }, [filteredContent, sortOption]);
+
+    // Track added places to reflect marker state on map.
+    const activeTrip = trips.find(t => t.id === activeTripId);
+    const addedPoiIds = useMemo(
+        () => new Set((activeTrip?.items || []).map(i => i.poiId)),
+        [activeTrip?.items],
+    );
+
+    const mapPois = useMemo(() => displayedContent
+        .filter((item) => item.coordinates?.lat && item.coordinates?.lng)
+        .map((item) => ({
+            id: item.id,
+            title: item.title,
+            category: item.category,
+            latitude: item.coordinates!.lat,
+            longitude: item.coordinates!.lng,
+            image: item.image,
+            district: item.district,
+            location: item.location || item.region,
+            duration: item.duration,
+            price: item.price,
+            isAdded: addedPoiIds.has(item.id),
+        })), [displayedContent, addedPoiIds]);
 
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
     const clearFilters = () => {
         setSelectedRegion(null);
-        setSelectedProvince(null);
         setSelectedDistrict(null);
         setSelectedCategory(null);
         setSearchQuery("");
@@ -213,16 +242,48 @@ export default function DesktopExploreContent() {
     const toggleRegion = (id: string) => {
         const next = selectedRegion === id ? null : id;
         setSelectedRegion(next);
+        setIsAdvancedFilterOpen(false);
         if (next === null) {
-            setSelectedProvince(null);
             setSelectedDistrict(null);
         }
     };
 
-    const toggleCategory = (id: string) => {
-        const next = selectedCategory === id ? null : id;
-        setSelectedCategory(next);
+    const togglePanelCategory = (id: string) => {
+        const next = panelCategory === id ? null : id;
+        setPanelCategory(next);
     };
+
+    const handleRegionFromPanel = (regionId: string | null) => {
+        setPanelRegion(regionId);
+        if (!regionId) {
+            setPanelDistrict(null);
+            return;
+        }
+
+        const mappedDistricts = getDistrictsForRegion(regionId);
+        setPanelDistrict(mappedDistricts[0] || null);
+    };
+
+    const clearPanelFilters = () => {
+        setPanelRegion(null);
+        setPanelDistrict(null);
+        setPanelCategory(null);
+        setPanelSort('default');
+    };
+
+    const applyAdvancedFilters = () => {
+        setSelectedRegion(panelRegion);
+        setSelectedDistrict(panelDistrict);
+        setSelectedCategory(panelCategory);
+        setSortOption(panelSort);
+        setIsAdvancedFilterOpen(false);
+    };
+
+    const hasPendingFilterChanges =
+        panelRegion !== selectedRegion ||
+        panelDistrict !== selectedDistrict ||
+        panelCategory !== selectedCategory ||
+        panelSort !== sortOption;
 
     const mapCategoryToType = (category: string) => {
         if (category === 'restaurant' || category === 'food') return 'restaurant';
@@ -498,41 +559,191 @@ export default function DesktopExploreContent() {
                         </div>
 
                         {/* Compact Filters */}
-                        <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
-                            <SlidersHorizontal className="w-4 h-4 text-base-content/40 mr-1 shrink-0" />
-
-                            {REGIONS.filter(r => regionsWithPois.has(r.id)).map(r => (
+                        <div className="relative" ref={filterPopoverRef}>
+                            <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
                                 <button
-                                    key={r.id}
-                                    onClick={() => toggleRegion(r.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedRegion === r.id
-                                        ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
-                                        : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-primary hover:text-primary"
-                                        }`}
+                                    type="button"
+                                    onClick={() => setIsAdvancedFilterOpen((prev) => !prev)}
+                                    className="w-9 h-9 rounded-xl bg-base-100/90 border border-base-300 shadow-sm flex items-center justify-center text-base-content/55 hover:text-primary hover:border-primary/40 transition-all shrink-0"
+                                    aria-label="Open map filters"
                                 >
-                                    {r.name}
+                                    <SlidersHorizontal className="w-4 h-4" />
                                 </button>
-                            ))}
 
-                            <div className="w-px h-5 bg-base-300 mx-1 shrink-0" />
+                                {REGIONS.map(r => (
+                                    <button
+                                        key={r.id}
+                                        onClick={() => toggleRegion(r.id)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedRegion === r.id
+                                            ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                                            : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-primary hover:text-primary"
+                                            }`}
+                                    >
+                                        {r.name}
+                                    </button>
+                                ))}
 
-                            {CATEGORIES.map(c => (
-                                <button
-                                    key={c.id}
-                                    onClick={() => toggleCategory(c.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap shrink-0 ${selectedCategory === c.id
-                                        ? "bg-secondary text-white border-secondary shadow-md shadow-secondary/20"
-                                        : "bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary"
-                                        }`}
-                                >
-                                    {c.name}
-                                </button>
-                            ))}
+                                {hasFilters && (
+                                    <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2 shrink-0">
+                                        <X className="w-3 h-3" /> Clear
+                                    </button>
+                                )}
+                            </div>
 
-                            {hasFilters && (
-                                <button onClick={clearFilters} className="text-xs text-error/70 hover:text-error font-semibold flex items-center gap-1 ml-2 shrink-0">
-                                    <X className="w-3 h-3" /> Clear
-                                </button>
+                            {isAdvancedFilterOpen && (
+                                <div className="absolute top-11 left-0 z-30 w-[360px] rounded-2xl border border-base-300 bg-base-100/95 backdrop-blur-md shadow-2xl p-3 space-y-3">
+                                    <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">Main Regions</p>
+                                        <div className="grid grid-cols-3 gap-1.5">
+                                            {REGIONS.map((r) => {
+                                                const active = panelRegion === r.id;
+                                                return (
+                                                    <button
+                                                        key={r.id}
+                                                        type="button"
+                                                        onClick={() => handleRegionFromPanel(active ? null : r.id)}
+                                                        className={`rounded-lg border px-2.5 py-2 text-left transition-all ${active
+                                                            ? 'border-primary bg-primary/10 text-primary'
+                                                            : 'border-base-300 bg-base-100 text-base-content/70 hover:border-primary/35'
+                                                            }`}
+                                                    >
+                                                        <p className="text-[12px] font-semibold leading-tight">{r.name}</p>
+                                                        <p className="text-[10px] opacity-60 mt-0.5">
+                                                            {regionDistrictCount[r.id] || 0} districts
+                                                        </p>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">Categories</p>
+                                        <div className="grid grid-cols-2 gap-1.5">
+                                            {CATEGORIES.map((c) => {
+                                                const active = panelCategory === c.id;
+                                                return (
+                                                    <button
+                                                        key={c.id}
+                                                        type="button"
+                                                        onClick={() => togglePanelCategory(c.id)}
+                                                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all text-left ${active
+                                                            ? 'bg-secondary text-white border-secondary shadow-md shadow-secondary/20'
+                                                            : 'bg-base-100 text-base-content/60 border-base-300/70 hover:border-secondary hover:text-secondary'
+                                                            }`}
+                                                    >
+                                                        {c.name}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">District</p>
+                                            <div className="relative">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsDistrictDropdownOpen((prev) => !prev)}
+                                                    className="w-full h-9 rounded-xl border border-base-300 bg-base-100 px-3 text-left text-sm font-medium text-base-content/80 flex items-center justify-between"
+                                                >
+                                                    <span className="truncate">{panelDistrict || 'All districts'}</span>
+                                                    <ChevronDown className={`w-4 h-4 text-base-content/50 transition-transform ${isDistrictDropdownOpen ? 'rotate-180' : ''}`} />
+                                                </button>
+
+                                                {isDistrictDropdownOpen && (
+                                                    <div className="absolute left-0 right-0 mt-1 z-40 rounded-xl border border-base-300 bg-base-100 shadow-xl">
+                                                        <div className="max-h-44 overflow-y-auto py-1">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setPanelDistrict(null);
+                                                                    setIsDistrictDropdownOpen(false);
+                                                                }}
+                                                                className="w-full px-3 py-2 text-left text-sm hover:bg-base-200/70 flex items-center gap-2"
+                                                            >
+                                                                <Check className={`w-4 h-4 ${panelDistrict === null ? 'opacity-100' : 'opacity-0'}`} />
+                                                                <span>All districts</span>
+                                                            </button>
+
+                                                            {panelDistrictOptions.map((district) => {
+                                                                const active = panelDistrict === district;
+                                                                return (
+                                                                    <button
+                                                                        key={district}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setPanelDistrict(district);
+                                                                            setIsDistrictDropdownOpen(false);
+                                                                        }}
+                                                                        className="w-full px-3 py-2 text-left text-sm hover:bg-base-200/70 flex items-center gap-2"
+                                                                    >
+                                                                        <Check className={`w-4 h-4 ${active ? 'opacity-100 text-primary' : 'opacity-0'}`} />
+                                                                        <span>{district}</span>
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/45 mb-1.5">Sort</p>
+                                            <div className="space-y-1.5">
+                                                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                                                    <input
+                                                        type="radio"
+                                                        name="map-sort"
+                                                        className="radio radio-xs"
+                                                        checked={panelSort === 'default'}
+                                                        onChange={() => setPanelSort('default')}
+                                                    />
+                                                    <span>Default</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                                                    <input
+                                                        type="radio"
+                                                        name="map-sort"
+                                                        className="radio radio-xs"
+                                                        checked={panelSort === 'rated'}
+                                                        onChange={() => setPanelSort('rated')}
+                                                    />
+                                                    <span>Most Rated</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 text-sm cursor-pointer opacity-75">
+                                                    <input
+                                                        type="radio"
+                                                        name="map-sort"
+                                                        className="radio radio-xs"
+                                                        checked={panelSort === 'visited'}
+                                                        onChange={() => setPanelSort('visited')}
+                                                    />
+                                                    <span>Most Visited (UI)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-base-300/70">
+                                        <button
+                                            type="button"
+                                            onClick={clearPanelFilters}
+                                            className="btn btn-ghost btn-sm"
+                                        >
+                                            Reset
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={applyAdvancedFilters}
+                                            className="btn btn-primary btn-sm"
+                                        >
+                                            Show Results
+                                        </button>
+                                    </div>
+                                    {hasPendingFilterChanges && <div className="h-0.5" />}
+                                </div>
                             )}
                         </div>
 
@@ -555,7 +766,7 @@ export default function DesktopExploreContent() {
                         <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
                             <div className="explore-results-bar mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-xl">
                                 <p className="explore-results-text text-sm font-medium text-base-content/70">
-                                    {poisLoading ? 'Loading...' : `${filteredContent.length} ${filteredContent.length === 1 ? "destination" : "destinations"} found`}
+                                    {poisLoading ? 'Loading...' : `${displayedContent.length} ${displayedContent.length === 1 ? "destination" : "destinations"} found`}
                                 </p>
                             </div>
 
@@ -567,7 +778,7 @@ export default function DesktopExploreContent() {
                                 </div>
                             ) : filteredContent.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-20">
-                                    {filteredContent.map((item, index) => (
+                                    {displayedContent.map((item, index) => (
                                         <div
                                             key={item.id}
                                             ref={el => { cardRefs.current[item.id] = el; }}
@@ -609,7 +820,17 @@ export default function DesktopExploreContent() {
                         <aside className="lg:w-[35%] xl:w-[33%] shrink-0 order-1 lg:order-2 h-[40vh] lg:h-[calc(100vh-140px)] sticky top-24 lg:top-24">
                             <div className="w-full h-full rounded-2xl overflow-hidden border border-base-300 shadow-lg relative bg-base-200">
                                 <InteractiveMap
-                                    pois={googlePois as any}
+                                    pois={mapPois as any}
+                                    allPois={POIS as any}
+                                    selectedRegion={selectedRegion}
+                                    selectedDistrict={selectedDistrict}
+                                    onOpenDetail={(poiId: string) => router.push(`/explore/${poiId}`)}
+                                    onAddToTrip={(poiId: string) => {
+                                        const item = POIS.find((p) => p.id === poiId);
+                                        if (item) {
+                                            handleAddToTrip(item);
+                                        }
+                                    }}
                                 />
                             </div>
                         </aside>
