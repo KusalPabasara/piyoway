@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
-import { ThemeToggle } from "../../components/ThemeToggle";
 import { CATEGORIES, HERO_SLIDES } from "../../data";
 import {
     Save, MapPin, Compass, Calendar,
-    ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3
+    ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3,
+    Sun, Moon, Monitor
 } from "lucide-react";
+import { useTheme } from "next-themes";
 import { authenticatedFetch, getApiBaseUrl } from "../../lib/api-client";
 import { updateTripStatus } from "../../services/trip.service";
 import Link from "next/link";
@@ -42,9 +43,18 @@ type UserData = {
     itineraries: Itinerary[];
 };
 
+const THEME_OPTIONS = [
+    { id: 'sltour', label: 'Light', icon: Sun, preview: { bg: '#f8f9fa', card: '#ffffff', text: '#212529', accent: '#2a9d8f' } },
+    { id: 'sltour-dark', label: 'Dark', icon: Moon, preview: { bg: '#0f1215', card: '#151a1e', text: '#f0f4f8', accent: '#2a9d8f' } },
+] as const;
+
 export default function ProfilePage() {
     const { user, loading } = useAuth();
     const router = useRouter();
+    const { theme, setTheme } = useTheme();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => { setMounted(true); }, []);
     const [userData, setUserData] = useState<UserData | null>(null);
     const [profile, setProfile] = useState<UserProfile>({
         fullName: "",
@@ -170,7 +180,7 @@ export default function ProfilePage() {
                         <span className="hidden sm:inline">Back</span>
                     </Link>
                     <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Profile</p>
-                    <ThemeToggle />
+                    <div className="w-10" />
                 </div>
             </div>
 
@@ -557,6 +567,65 @@ export default function ProfilePage() {
                                             </div>
                                         </div>
                                     </div>
+
+                                    {/* Theme Preference */}
+                                    {mounted && (
+                                        <div className="form-control mt-2">
+                                            <label className="label">
+                                                <span className="label-text font-semibold">Appearance</span>
+                                            </label>
+                                            <p className="text-xs text-base-content/50 mb-3">Choose your preferred theme. This applies across the entire app.</p>
+                                            <div className="grid grid-cols-2 gap-3 max-w-md">
+                                                {THEME_OPTIONS.map((opt) => {
+                                                    const Icon = opt.icon;
+                                                    const isActive = theme === opt.id;
+                                                    return (
+                                                        <button
+                                                            type="button"
+                                                            key={opt.id}
+                                                            onClick={() => setTheme(opt.id)}
+                                                            className={`group relative flex flex-col items-center gap-3 rounded-2xl border-2 p-4 transition-all duration-200 ${
+                                                                isActive
+                                                                    ? 'border-primary bg-primary/5 shadow-md shadow-primary/10'
+                                                                    : 'border-base-300/60 hover:border-base-300 hover:bg-base-200/40'
+                                                            }`}
+                                                        >
+                                                            {/* Mini preview */}
+                                                            <div
+                                                                className="w-full aspect-[4/3] rounded-lg overflow-hidden border border-base-300/40 shadow-sm"
+                                                                style={{ backgroundColor: opt.preview.bg }}
+                                                            >
+                                                                <div className="h-2.5 w-full" style={{ backgroundColor: opt.preview.accent }} />
+                                                                <div className="p-2 space-y-1.5">
+                                                                    <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: opt.preview.text, opacity: 0.6 }} />
+                                                                    <div className="h-1.5 w-1/2 rounded-full" style={{ backgroundColor: opt.preview.text, opacity: 0.3 }} />
+                                                                    <div className="flex gap-1 mt-1">
+                                                                        <div className="h-3 w-6 rounded" style={{ backgroundColor: opt.preview.card, border: `1px solid ${opt.preview.text}22` }} />
+                                                                        <div className="h-3 w-6 rounded" style={{ backgroundColor: opt.preview.card, border: `1px solid ${opt.preview.text}22` }} />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-2">
+                                                                <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-base-content/50'}`} />
+                                                                <span className={`text-sm font-semibold ${isActive ? 'text-primary' : 'text-base-content/70'}`}>
+                                                                    {opt.label}
+                                                                </span>
+                                                            </div>
+
+                                                            {isActive && (
+                                                                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                                                                    <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                    </svg>
+                                                                </div>
+                                                            )}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
 
                                     {message && (
                                         <div className="alert alert-success mt-6 py-2 text-sm rounded-lg">

@@ -4,9 +4,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
-    MapPin, ArrowRight, Search, Waves, Landmark, PawPrint, Mountain,
+    MapPin, ArrowRight, Waves, Landmark, PawPrint, Mountain,
     UtensilsCrossed, Star, Plane, Quote, Sun, Flame, Umbrella, TreePine, Compass,
-    Calendar
+    Calendar, ShieldCheck
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { FEATURED_EXPERIENCES, UNIQUE_EXPERIENCES } from '../../data/experiences';
@@ -15,7 +15,6 @@ import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '.
 import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
-import { ThemeToggle } from '../ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 
 const STAT_ICONS: Record<string, React.ReactNode> = {
@@ -102,10 +101,12 @@ export const MobileLandingPage = () => {
                         />
                     </Link>
                     <div className="flex items-center gap-2.5">
-                        <button className="w-10 h-10 rounded-2xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70">
-                            <Search className="w-[18px] h-[18px]" />
-                        </button>
-                        <ThemeToggle />
+                        <Link
+                            href="/essentials"
+                            className="w-10 h-10 rounded-2xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70"
+                        >
+                            <ShieldCheck className="w-[18px] h-[18px]" />
+                        </Link>
                         {!loading && user ? (
                             <div className="relative" ref={profileMenuRef}>
                                 <button

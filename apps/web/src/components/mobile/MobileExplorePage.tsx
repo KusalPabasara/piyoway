@@ -7,14 +7,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search, X, MapPin, Star, Clock, SlidersHorizontal,
-    Umbrella, Landmark, TreePine, Compass, ChevronDown
+    Umbrella, Landmark, TreePine, Compass, ChevronDown, ShieldCheck
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { usePois } from '../../hooks/usePois';
 import { REGIONS } from '../../data/regions';
 import { CATEGORIES } from '../../data/categories';
 import { MobileBottomNav } from './MobileBottomNav';
-import { ThemeToggle } from '../ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -157,7 +156,12 @@ export const MobileExplorePage = () => {
                             />
                         </Link>
                         <div className="flex items-center gap-2.5">
-                            <ThemeToggle />
+                            <Link
+                                href="/essentials"
+                                className="w-10 h-10 rounded-2xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70"
+                            >
+                                <ShieldCheck className="w-[18px] h-[18px]" />
+                            </Link>
                             {!loading && user ? (
                                 <div className="relative" ref={profileMenuRef}>
                                     <button
