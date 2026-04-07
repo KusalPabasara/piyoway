@@ -169,6 +169,7 @@ function RegisterForm() {
                 fill
                 className="navbar-logo-light object-contain object-center scale-[1.22]"
                 priority
+                unoptimized
               />
               <Image
                 src="/images/logo2.webp"
@@ -176,6 +177,7 @@ function RegisterForm() {
                 fill
                 className="navbar-logo-dark object-contain object-center scale-[1.22]"
                 priority
+                unoptimized
               />
             </Link>
           </div>
@@ -385,6 +387,7 @@ function RegisterForm() {
               fill
               className="navbar-logo-light object-contain object-left"
               priority
+              unoptimized
             />
             <Image
               src="/images/logo2.webp"
@@ -392,6 +395,7 @@ function RegisterForm() {
               fill
               className="navbar-logo-dark object-contain object-left"
               priority
+              unoptimized
             />
           </Link>
         </div>

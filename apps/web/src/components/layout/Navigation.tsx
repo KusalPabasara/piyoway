@@ -53,8 +53,8 @@ export const Header = () => {
             <div className="max-w-7xl mx-auto w-full">
                 <div className="flex justify-between items-center h-16 sm:h-20 px-4 sm:px-6 lg:px-8 gap-4">
                     <Link href="/" className="navbar-brand-logo relative block h-12 sm:h-14 w-[160px] sm:w-[200px] md:w-[250px] cursor-pointer flex-shrink-0">
-                        <Image src={lightLogoSrc} alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority />
-                        <Image src={darkLogoSrc} alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority />
+                        <Image src={lightLogoSrc} alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority unoptimized />
+                        <Image src={darkLogoSrc} alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority unoptimized />
                     </Link>
 
                     <div className="hidden md:flex items-center gap-2 lg:gap-4 flex-shrink-0">
@@ -248,6 +248,7 @@ export const Footer = () => (
                             alt="Piyoway"
                             fill
                             className="object-contain object-left"
+                            unoptimized
                         />
                     </div>
                     <p className="text-white/60 text-sm leading-relaxed mb-6">
