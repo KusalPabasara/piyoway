@@ -448,7 +448,7 @@ export function OrganizeStep() {
                         <button onClick={() => setShowSuggestions(false)} className="btn btn-ghost btn-sm"><X className="w-4 h-4" /></button>
                     </div>
 
-                    <div className="bg-white rounded-xl p-4 mb-4 space-y-3">
+                    <div className="bg-base-100/90 border border-base-300/60 rounded-xl p-4 mb-4 space-y-3">
                         {suggestions.plan.map(day => (
                             <div key={day.day}>
                                 <p className="font-semibold text-accent text-sm mb-1">Day {day.day}: {day.label}</p>
@@ -486,7 +486,7 @@ export function OrganizeStep() {
             )}
 
             {/* Progress + Controls */}
-            <div className="flex items-center justify-between bg-white rounded-xl border border-base-200 p-4 flex-wrap gap-3">
+            <div className="flex items-center justify-between bg-base-100 rounded-xl border border-base-300/70 p-4 flex-wrap gap-3 shadow-sm">
                 <div className="flex items-center gap-3">
                     <Calendar className="w-5 h-5 text-primary" />
                     <span className="font-medium">{scheduledCount} of {items.length} places scheduled</span>
@@ -536,7 +536,7 @@ export function OrganizeStep() {
                         </div>
                     </div>
                     {optimizeResult.optimization.reasoning?.overall && (
-                        <p className="text-sm text-base-content/70 bg-white/60 p-3 rounded-xl">{optimizeResult.optimization.reasoning.overall}</p>
+                        <p className="text-sm text-base-content/75 bg-base-100/80 border border-base-300/50 p-3 rounded-xl">{optimizeResult.optimization.reasoning.overall}</p>
                     )}
                     {optimizeResult.optimization.dayBreakdown?.length > 0 && (
                         <div className="mt-3 space-y-1">
@@ -577,7 +577,7 @@ export function OrganizeStep() {
                                 unscheduledItems.map(item => {
                                     const meta = getItemMeta(item);
                                     return (
-                                        <div key={item.id} className="bg-white p-4 rounded-2xl border-2 border-base-200 transition-all">
+                                        <div key={item.id} className="bg-base-100 p-4 rounded-2xl border border-base-300/70 transition-all hover:border-primary/40">
                                             <div className="flex items-start gap-3">
                                                 <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
                                                     {item.image ? (
@@ -623,8 +623,8 @@ export function OrganizeStep() {
                                 const dayBreakdown = optimizeResult?.optimization?.dayBreakdown?.find((d: any) => d.day === dayNum);
 
                                 return (
-                                    <div key={dayNum} className="bg-white rounded-2xl border border-base-200 overflow-hidden">
-                                        <div className="flex items-center justify-between px-4 py-3 border-b border-base-100 bg-base-200/20">
+                                    <div key={dayNum} className="bg-base-100 rounded-2xl border border-base-300/70 overflow-hidden">
+                                        <div className="flex items-center justify-between px-4 py-3 border-b border-base-300/60 bg-base-200/50">
                                             <div className="flex items-center gap-2.5">
                                                 <span className="w-7 h-7 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center shadow-sm">{dayNum}</span>
                                                 <h4 className="font-bold text-sm text-base-content">Day {dayNum}</h4>
@@ -673,7 +673,7 @@ export function OrganizeStep() {
                         const item = items.find(i => i.id === activeItemId);
                         if (!item) return null;
                         return (
-                            <div className="bg-white p-3 rounded-xl border-2 border-primary shadow-lg">
+                            <div className="bg-base-100 p-3 rounded-xl border-2 border-primary shadow-lg">
                                 <span className="font-semibold text-sm">{item.title}</span>
                             </div>
                         );

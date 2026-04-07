@@ -113,32 +113,32 @@ export function GuideSelectionStep() {
                 </button>
                 {showInfo && (
                     <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
+                        <div className="flex items-start gap-3 p-3 bg-base-100/85 border border-base-300/60 rounded-xl">
                             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><Map className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Hidden Gems</p>
-                                <p className="text-xs text-base-content/60">Discover places tourists don&apos;t know about</p>
+                                <p className="text-xs text-base-content/75">Discover places tourists don&apos;t know about</p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
+                        <div className="flex items-start gap-3 p-3 bg-base-100/85 border border-base-300/60 rounded-xl">
                             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><MessageCircle className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">No Language Barriers</p>
-                                <p className="text-xs text-base-content/60">Navigate and communicate easily</p>
+                                <p className="text-xs text-base-content/75">Navigate and communicate easily</p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
+                        <div className="flex items-start gap-3 p-3 bg-base-100/85 border border-base-300/60 rounded-xl">
                             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><BookOpen className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Cultural Insights</p>
-                                <p className="text-xs text-base-content/60">Learn authentic stories and history</p>
+                                <p className="text-xs text-base-content/75">Learn authentic stories and history</p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-3 p-3 bg-white/60 rounded-xl">
+                        <div className="flex items-start gap-3 p-3 bg-base-100/85 border border-base-300/60 rounded-xl">
                             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><Car className="w-4 h-4 text-accent" /></div>
                             <div>
                                 <p className="font-semibold text-sm">Transportation Included</p>
-                                <p className="text-xs text-base-content/60">Most guides handle all transport</p>
+                                <p className="text-xs text-base-content/75">Most guides handle all transport</p>
                             </div>
                         </div>
                     </div>
@@ -147,7 +147,7 @@ export function GuideSelectionStep() {
 
             {/* Selected Guide Preview */}
             {selectedGuide && (
-                <div className="bg-white rounded-2xl border-2 border-primary shadow-lg shadow-primary/10 p-5">
+                <div className="bg-base-100 rounded-2xl border-2 border-primary shadow-lg shadow-primary/10 p-5">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2 text-primary font-semibold">
                             <Check className="w-5 h-5" />
@@ -174,13 +174,13 @@ export function GuideSelectionStep() {
                         </div>
                         <div className="flex-1">
                             <h3 className="font-bold text-xl">{selectedGuide.name}</h3>
-                            <p className="text-sm text-base-content/60">{selectedGuide.specialization}</p>
+                            <p className="text-sm text-base-content/75">{selectedGuide.specialization}</p>
                             <div className="flex items-center gap-4 mt-2 text-sm">
                                 <span className="flex items-center gap-1 text-warning">
                                     <Star className="w-4 h-4 fill-current" />
                                     {selectedGuide.rating}
                                 </span>
-                                <span className="flex items-center gap-1 text-base-content/50">
+                                <span className="flex items-center gap-1 text-base-content/70">
                                     <Clock className="w-4 h-4" />
                                     {selectedGuide.experience}
                                 </span>
@@ -213,7 +213,7 @@ export function GuideSelectionStep() {
                             return (
                                 <div
                                     key={guide.id}
-                                    className={`bg-white rounded-2xl border-2 transition-all overflow-hidden ${isSelected
+                                    className={`bg-base-100 rounded-2xl border-2 transition-all overflow-hidden ${isSelected
                                         ? 'border-primary shadow-lg shadow-primary/10'
                                         : 'border-base-200 hover:border-primary/30 hover:shadow-md'
                                         }`}
@@ -237,26 +237,26 @@ export function GuideSelectionStep() {
                                             {/* Info */}
                                             <div className="flex-1 min-w-0">
                                                 <h4 className="font-bold text-lg truncate">{guide.name}</h4>
-                                                <p className="text-sm text-base-content/60 truncate">{guide.specialization}</p>
+                                                <p className="text-sm text-base-content/75 truncate">{guide.specialization}</p>
                                                 <div className="flex items-center gap-3 mt-1.5">
                                                     <span className="flex items-center gap-1 text-sm text-warning font-medium">
                                                         <Star className="w-4 h-4 fill-current" />
                                                         {guide.rating}
                                                     </span>
-                                                    <span className="text-sm text-base-content/50">{guide.experience}</span>
+                                                    <span className="text-sm text-base-content/70">{guide.experience}</span>
                                                 </div>
                                             </div>
 
                                             {/* Price */}
                                             <div className="text-right">
                                                 <p className="font-bold text-lg text-primary">{guide.pricingRange}</p>
-                                                <p className="text-xs text-base-content/50">per day</p>
+                                                <p className="text-xs text-base-content/70">per day</p>
                                             </div>
                                         </div>
 
                                         {/* Languages */}
                                         {guide.languages && guide.languages.length > 0 && (
-                                            <div className="mt-3 flex items-center gap-2 text-xs text-base-content/60">
+                                            <div className="mt-3 flex items-center gap-2 text-xs text-base-content/75">
                                                 <Languages className="w-4 h-4" />
                                                 <span>{guide.languages.join(', ')}</span>
                                             </div>
@@ -268,14 +268,14 @@ export function GuideSelectionStep() {
                                         <>
                                             <button
                                                 onClick={() => setExpandedGuideId(isExpanded ? null : guide.id)}
-                                                className="w-full px-4 py-2 text-xs text-primary hover:bg-primary/5 flex items-center justify-center gap-1 border-t border-base-100"
+                                                className="w-full px-4 py-2 text-xs text-primary hover:bg-primary/5 flex items-center justify-center gap-1 border-t border-base-300/60"
                                             >
                                                 {isExpanded ? 'Show less' : 'Read more'}
                                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                                             </button>
                                             {isExpanded && (
                                                 <div className="px-4 pb-4">
-                                                    <p className="text-sm text-base-content/70 leading-relaxed">
+                                                    <p className="text-sm text-base-content/80 leading-relaxed">
                                                         {guide.description}
                                                     </p>
                                                 </div>
@@ -312,7 +312,7 @@ export function GuideSelectionStep() {
             <div className="text-center pt-4">
                 <button
                     onClick={handleSkip}
-                    className="text-base-content/50 hover:text-base-content/70 transition-colors text-sm"
+                    className="text-base-content/70 hover:text-base-content transition-colors text-sm"
                 >
                     Skip - I&apos;ll explore on my own →
                 </button>
