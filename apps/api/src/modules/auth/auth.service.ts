@@ -79,7 +79,7 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
-      include: { profile: true }
+      include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } }
     });
 
     if (!user) {
@@ -115,7 +115,7 @@ export class AuthService {
       },
       include: {
         user: {
-          include: { profile: true }
+          include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } }
         }
       }
     });
@@ -138,7 +138,7 @@ export class AuthService {
     const existingUser = profile.email
       ? await this.prisma.user.findUnique({
         where: { email: profile.email },
-        include: { profile: true }
+        include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } }
       })
       : null;
 
@@ -183,7 +183,7 @@ export class AuthService {
           }
         }
       },
-      include: { profile: true }
+      include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } }
     });
 
     return this.createAuthResponse(user);
@@ -224,7 +224,7 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      include: { profile: true }
+      include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } }
     });
     if (!user) {
       throw new UnauthorizedException("User not found");
@@ -233,7 +233,7 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
-  private async createAuthResponse(user: User & { profile?: { country?: string | null } | null }) {
+  private async createAuthResponse(user: User & { profile?: { fullName?: string | null; country?: string | null } | null; oauthAccounts?: { avatarUrl?: string | null }[] }) {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -274,7 +274,9 @@ export class AuthService {
         id: user.id,
         email: user.email,
         role: user.role,
-        country: user.profile?.country || null
+        country: user.profile?.country || null,
+        name: user.profile?.fullName || null,
+        avatarUrl: user.oauthAccounts?.[0]?.avatarUrl || null,
       },
       accessToken,
       refreshToken

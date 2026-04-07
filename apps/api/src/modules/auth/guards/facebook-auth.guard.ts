@@ -33,12 +33,12 @@ export class FacebookAuthGuard extends AuthGuard("facebook") {
       throw new UnauthorizedException(request.query.error_description || request.query.error);
     }
 
-    if (!user) {
-      this.logger.error("[Facebook OAuth] Guard: No user returned");
-      throw new UnauthorizedException("Facebook authentication failed");
+    if (user) {
+      this.logger.log("[Facebook OAuth] Guard: User authenticated successfully");
+      return user;
     }
 
-    this.logger.log("[Facebook OAuth] Guard: User authenticated successfully");
-    return user;
+    this.logger.error("[Facebook OAuth] Guard: No user returned");
+    throw new UnauthorizedException("Facebook authentication failed");
   }
 }
