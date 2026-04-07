@@ -466,7 +466,18 @@ export class ItineraryService {
     if (!itinerary) throw new NotFoundException(`Itinerary '${itineraryId}' not found.`);
     if (itinerary.userId !== userId) throw new ForbiddenException('Not your itinerary.');
 
-    const candidates = await this.fetchPoiCandidates('galle');
+    let regionSlug = 'galle';
+    if (itinerary.regionId) {
+      const region = await this.prisma.region.findUnique({
+        where: { id: itinerary.regionId },
+        select: { slug: true },
+      });
+      if (region?.slug) {
+        regionSlug = region.slug;
+      }
+    }
+
+    const candidates = await this.fetchPoiCandidates(regionSlug);
 
     if (candidates.length === 0) {
       throw new BadRequestException('No POIs available for recalculation.');
@@ -549,6 +560,13 @@ export class ItineraryService {
     userId: string,
     itineraryId: string,
     lockedItemIds: string[],
+    anchorOverrides?: {
+      startLat?: number;
+      startLng?: number;
+      endLat?: number;
+      endLng?: number;
+      transferDayMaxSightseeing?: 1 | 2;
+    },
   ) {
     const itinerary = await this.prisma.itinerary.findUnique({
       where: { id: itineraryId },
@@ -575,7 +593,12 @@ export class ItineraryService {
 
     // Build OptimizeItem[] from itinerary items
     const optimizeItems: OptimizeItem[] = itinerary.items
-      .filter(item => item.poi) // only items with real POI data
+      .filter(item => (
+        item.poi
+        && Number.isFinite(item.poi.lat)
+        && Number.isFinite(item.poi.lng)
+        && Number.isFinite(item.poi.durationMin)
+      )) // only items with complete real POI data
       .map(item => ({
         itemId: item.id,
         poiId: item.poi!.id,
@@ -651,7 +674,7 @@ export class ItineraryService {
             },
           });
         }
-        if (matchedPoi && matchedPoi.lat && matchedPoi.lng) {
+        if (matchedPoi && matchedPoi.lat != null && matchedPoi.lng != null) {
           lat = matchedPoi.lat;
           lng = matchedPoi.lng;
           durationMin = matchedPoi.durationMin ?? 90;
@@ -693,23 +716,88 @@ export class ItineraryService {
 
     // Build preferences from itinerary metadata
     const prefs = itinerary.preferencesSnapshot as any || {};
+    const defaultAirport = { lat: 7.1808, lng: 79.8841 };
+    const startLat = anchorOverrides?.startLat ?? prefs.startLat ?? defaultAirport.lat;
+    const startLng = anchorOverrides?.startLng ?? prefs.startLng ?? defaultAirport.lng;
+    const endLat = anchorOverrides?.endLat ?? prefs.endLat ?? defaultAirport.lat;
+    const endLng = anchorOverrides?.endLng ?? prefs.endLng ?? defaultAirport.lng;
+    const transferDayMaxSightseeing = anchorOverrides?.transferDayMaxSightseeing === 1
+      ? 1
+      : (prefs.transferDayMaxSightseeing === 1 ? 1 : 2);
+
+    if (
+      !Number.isFinite(startLat)
+      || !Number.isFinite(startLng)
+      || !Number.isFinite(endLat)
+      || !Number.isFinite(endLng)
+    ) {
+      throw new BadRequestException('Invalid start/end coordinates.');
+    }
+
+    const mergedPreferencesSnapshot = {
+      ...prefs,
+      startLat,
+      startLng,
+      endLat,
+      endLng,
+      transferDayMaxSightseeing,
+    };
+
     const preferences: GenerationInput = {
       daysCount: itinerary.daysCount,
       travelStyle: prefs.travelStyle || 'SOLO',
       preferences: prefs.preferences || [],
       budget: (itinerary.budget as any) || 'MEDIUM',
       travelPace: (itinerary.travelPace as any) || 'MODERATE',
-      startLat: prefs.startLat,
-      startLng: prefs.startLng,
+      startLat,
+      startLng,
+      endLat,
+      endLng,
     };
+
+    await this.prisma.itinerary.update({
+      where: { id: itineraryId },
+      data: {
+        preferencesSnapshot: mergedPreferencesSnapshot as any,
+      },
+    });
 
     const optimizeInput: OptimizeInput = {
       items: allItems,
       preferences,
       lockedItemIds,
+      transferDayMaxSightseeing,
     };
 
     const result = await optimizeRoute(optimizeInput);
+
+    let overflowRecommendation: {
+      additionalDaysNeeded: number;
+      recommendedTotalDays: number;
+    } | null = null;
+
+    if (result.overflow.length > 0) {
+      const currentDays = preferences.daysCount;
+      const maxDaysToTry = Math.min(14, currentDays + 7);
+
+      for (let suggestedDays = currentDays + 1; suggestedDays <= maxDaysToTry; suggestedDays++) {
+        const simulated = await optimizeRoute({
+          ...optimizeInput,
+          preferences: {
+            ...preferences,
+            daysCount: suggestedDays,
+          },
+        });
+
+        if (simulated.overflow.length === 0) {
+          overflowRecommendation = {
+            additionalDaysNeeded: suggestedDays - currentDays,
+            recommendedTotalDays: suggestedDays,
+          };
+          break;
+        }
+      }
+    }
 
     // Apply assignments back to DB
     for (const assignment of result.assignments) {
@@ -720,6 +808,23 @@ export class ItineraryService {
           timeBlock: assignment.timeBlock,
           sortOrder: assignment.sortOrder,
           notes: assignment.reason,
+        },
+      });
+    }
+
+    const assignmentIds = new Set(result.assignments.map(a => a.itemId));
+    const overflowReasonByItemId = new Map(result.overflow.map(o => [o.itemId, o.reason]));
+
+    for (const item of itinerary.items) {
+      if (assignmentIds.has(item.id)) continue;
+
+      await this.prisma.itineraryItem.update({
+        where: { id: item.id },
+        data: {
+          dayNumber: 0,
+          timeBlock: 'MORNING',
+          sortOrder: 0,
+          notes: overflowReasonByItemId.get(item.id) || 'Not feasible with current constraints',
         },
       });
     }
@@ -747,6 +852,9 @@ export class ItineraryService {
         reasoning: result.reasoning,
         dayBreakdown: result.dayBreakdown,
         assignments: result.assignments,
+        overflow: result.overflow,
+        stayRecommendations: result.stayRecommendations,
+        overflowRecommendation,
       },
     };
   }
@@ -764,6 +872,9 @@ export class ItineraryService {
     const itinerary = await this.prisma.itinerary.findUnique({
       where: { id: itineraryId },
       include: {
+        region: {
+          select: { slug: true },
+        },
         items: {
           include: {
             poi: { select: { id: true } },
@@ -776,7 +887,7 @@ export class ItineraryService {
     if (itinerary.userId !== userId) throw new ForbiddenException('Not your itinerary.');
 
     // Get all available candidates
-    const candidates = await this.fetchPoiCandidates('galle');
+    const candidates = await this.fetchPoiCandidates(itinerary.region?.slug ?? 'galle');
 
     // Existing POI IDs in the trip
     const existingPoiIds = itinerary.items

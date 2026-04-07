@@ -427,15 +427,22 @@ export interface OptimizeTripResult {
         totalDistanceKm: number;
         totalTravelMin: number;
         reasoning: {
-            overall: string;
-            perItem: Array<{ itemId: string; reason: string }>;
+            algorithm: string;
+            steps: string[];
+            improvements: string[];
+            constraints: string[];
         };
         dayBreakdown: Array<{
             day: number;
-            itemIds: string[];
+            items?: Array<{ title: string }>;
             totalDistKm: number;
-            totalTravelMin: number;
-            totalActivityMin: number;
+            totalTravelMin?: number;
+            totalTimeMin?: number;
+            startTransferKm?: number;
+            startTransferMin?: number;
+            endTransferKm?: number;
+            endTransferMin?: number;
+            transferNotes?: string[];
         }>;
         assignments: Array<{
             itemId: string;
@@ -444,14 +451,48 @@ export interface OptimizeTripResult {
             sortOrder: number;
             reason: string;
         }>;
+        overflow?: Array<{
+            itemId: string;
+            title: string;
+            reason: string;
+            locked: boolean;
+        }>;
+        stayRecommendations?: Array<{
+            day: number;
+            area: string;
+            lat: number;
+            lng: number;
+            reason: string;
+        }>;
+        overflowRecommendation?: {
+            additionalDaysNeeded: number;
+            recommendedTotalDays: number;
+        } | null;
     };
 }
 
-export async function optimizeTrip(itineraryId: string, lockedItemIds: string[] = []): Promise<OptimizeTripResult> {
+export async function optimizeTrip(
+    itineraryId: string,
+    lockedItemIds: string[] = [],
+    anchors?: {
+        startLat?: number;
+        startLng?: number;
+        endLat?: number;
+        endLng?: number;
+        transferDayMaxSightseeing?: 1 | 2;
+    }
+): Promise<OptimizeTripResult> {
     const response = await authenticatedFetch(`${getApiBaseUrl()}/itineraries/${itineraryId}/optimize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lockedItemIds }),
+        body: JSON.stringify({
+            lockedItemIds,
+            startLat: anchors?.startLat,
+            startLng: anchors?.startLng,
+            endLat: anchors?.endLat,
+            endLng: anchors?.endLng,
+            transferDayMaxSightseeing: anchors?.transferDayMaxSightseeing,
+        }),
     });
 
     if (!response.ok) {

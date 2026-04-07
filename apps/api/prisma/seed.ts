@@ -8,7 +8,6 @@ import {
 } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { seedDiscoverContent } from "./seeds/discover-content.seed";
-import { seedDiscoverItems } from "./seeds/discover-item.seed";
 
 const prisma = new PrismaClient();
 
@@ -437,7 +436,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 5.9650, lng: 80.4389,
     tags: ["outdoor", "budget", "beach"],
-    images: ["https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503445/piyoway/pois/dalawella-beach.jpg"],
+    images: ["https://res.cloudinary.com/dfpz2s0rk/image/upload/v1773076958/piyoway/pois/dalawella-beach-swing.jpg"],
     rating: 4.5,
     duration: "1-2 Hours",
     price: "Free",
@@ -684,7 +683,7 @@ const listingSeeds: Array<{
       contact: "+94-77-100-1004",
       pricingRange: "$30 / day",
       description: "Experienced heritage guide specializing in Galle Fort history and colonial architecture.",
-      image: "https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503448/piyoway/people/male-portrait-3.jpg",
+      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
       languages: ["English", "Sinhala", "German"],
       specialization: "Heritage",
       experience: "12 Years",
@@ -697,7 +696,7 @@ const listingSeeds: Array<{
       contact: "+94-77-100-1005",
       pricingRange: "$25 / day",
       description: "Wildlife and safari specialist with extensive knowledge of Yala and Bundala parks.",
-      image: "https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503451/piyoway/people/female-portrait-1.jpg",
+      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
       languages: ["English", "Sinhala", "French"],
       specialization: "Safari",
       experience: "5 Years",
@@ -710,7 +709,7 @@ const listingSeeds: Array<{
       contact: "+94-77-100-1006",
       pricingRange: "$20 / day",
       description: "Family-friendly guide perfect for travelers with children, focusing on educational and fun experiences.",
-      image: "https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503442/piyoway/people/male-portrait-2.jpg",
+      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
       languages: ["English", "Sinhala"],
       specialization: "Family",
       experience: "8 Years",
@@ -723,7 +722,7 @@ const listingSeeds: Array<{
       contact: "+94-77-100-1011",
       pricingRange: "$35 / day",
       description: "Nature and photography specialist, ideal for capturing Sri Lanka's stunning landscapes.",
-      image: "https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503440/piyoway/people/male-portrait-1.jpg",
+      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
       languages: ["English", "Sinhala", "Japanese"],
       specialization: "Nature",
       experience: "10 Years",
@@ -1176,7 +1175,6 @@ async function main() {
   });
 
   await seedDiscoverContent(prisma);
-  await seedDiscoverItems(prisma);
   await seedEssentialsData();
 }
 

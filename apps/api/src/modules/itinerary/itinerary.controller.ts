@@ -178,12 +178,26 @@ export class ItineraryController {
     async optimize(
         @CurrentUser() user: { id: string },
         @Param('id') id: string,
-        @Body() body: { lockedItemIds?: string[] },
+        @Body() body: {
+            lockedItemIds?: string[];
+            startLat?: number;
+            startLng?: number;
+            endLat?: number;
+            endLng?: number;
+            transferDayMaxSightseeing?: 1 | 2;
+        },
     ) {
         const result = await this.itineraryService.optimizeItineraryRoute(
             user.id,
             id,
             body.lockedItemIds ?? [],
+            {
+                startLat: body.startLat,
+                startLng: body.startLng,
+                endLat: body.endLat,
+                endLng: body.endLng,
+                transferDayMaxSightseeing: body.transferDayMaxSightseeing,
+            },
         );
         return result;
     }
