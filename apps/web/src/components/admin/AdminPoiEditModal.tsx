@@ -25,7 +25,7 @@ import {
 const LocationPicker = dynamic(() => import('./LocationPicker'), {
   ssr: false,
   loading: () => (
-    <div className="flex items-center justify-center h-[220px] rounded-xl bg-base-100 border border-black/[0.06]">
+    <div className="flex items-center justify-center h-[220px] rounded-xl bg-base-100 border border-base-300/40">
       <span className="loading loading-spinner loading-sm text-primary" />
     </div>
   ),
@@ -146,7 +146,7 @@ function Section({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 pt-1 border-t border-black/[0.05]">
+            <div className="px-4 pb-4 pt-1 border-t border-base-300/30">
               {children}
             </div>
           </motion.div>
@@ -324,7 +324,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       }
     };
     loadData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, poiId]);
 
   const handleSave = async () => {
@@ -506,7 +506,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
         {items.length > 0 && (
           <div className="space-y-1">
             {items.map((item, idx) => (
-              <div key={`${field}-${idx}`} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-base-200/40 border border-black/[0.05] group/item">
+              <div key={`${field}-${idx}`} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-base-200/40 border border-base-300/40 group/item">
                 <span className="text-[10px] font-bold text-base-content/25 w-4 shrink-0">{idx + 1}.</span>
                 <span className="flex-1 text-sm text-base-content/70 truncate">{item}</span>
                 <button
@@ -537,7 +537,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
           <button
             type="button"
             onClick={() => addCommaListItem(field, inputValue, setInputValue)}
-            className="shrink-0 w-10 h-10 rounded-xl border border-black/[0.08] bg-white text-base-content/40 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary transition-all"
+            className="shrink-0 w-10 h-10 rounded-xl border border-base-300/60 bg-base-100 text-base-content/40 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary transition-all"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -553,7 +553,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
       {/* Image */}
       <div>
         {form.imageUrl ? (
-          <div className="relative h-40 rounded-xl overflow-hidden border border-black/[0.06]">
+          <div className="relative h-40 rounded-xl overflow-hidden border border-base-300/40">
             <Image src={form.imageUrl} alt="Preview" fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
             <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('imageUrl', '')}>
               <X className="w-3.5 h-3.5" />
@@ -707,13 +707,11 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                 return (
                   <label
                     key={option.key}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${
-                      active ? 'bg-green-50 border-green-200/60' : 'bg-white border-black/[0.08]'
-                    }`}
+                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${active ? 'bg-emerald-500/12 border-emerald-500/35' : 'bg-base-100 border-base-300/50'
+                      }`}
                   >
-                    <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all ${
-                      active ? 'bg-green-500 border-green-500' : 'border-base-content/20'
-                    }`}>
+                    <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all ${active ? 'bg-emerald-500 border-emerald-500' : 'border-base-content/20'
+                      }`}>
                       {active && <Check className="w-2.5 h-2.5 text-white" />}
                     </div>
                     <input
@@ -722,8 +720,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                       checked={active}
                       onChange={() => toggleTransportMode(option.key)}
                     />
-                    <option.icon className={`w-3.5 h-3.5 ${active ? 'text-green-600' : 'text-base-content/35'}`} />
-                    <span className={`text-xs font-semibold ${active ? 'text-green-700' : 'text-base-content/50'}`}>{option.label}</span>
+                    <option.icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-400' : 'text-base-content/35'}`} />
+                    <span className={`text-xs font-semibold ${active ? 'text-emerald-300' : 'text-base-content/50'}`}>{option.label}</span>
                   </label>
                 );
               })}
@@ -806,7 +804,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             const typeLabel = STAY_DINING_TYPES.find(t => t.value === item.type)?.label || item.type;
             const isStay = ['hotel', 'guest_house', 'hostel'].includes(item.type);
             return (
-              <div key={idx} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <div key={idx} className="rounded-xl bg-base-100 border border-base-300/40 mb-2 overflow-hidden">
                 <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
                   <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   <div className="flex-1 min-w-0 flex items-center gap-2">
@@ -818,7 +816,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                   <span className="text-[11px] text-red-400 hover:text-red-600 font-medium transition-colors shrink-0" onClick={(e) => { e.stopPropagation(); setFormStaysDining(formStaysDining.filter((_, i) => i !== idx)); }}>Remove</span>
                 </button>
                 {isExpanded && (
-                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-base-300/30">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className={labelClass}>Name *</label>
@@ -865,13 +863,13 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             );
           })}
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormStaysDining([...formStaysDining, { name: '', type: 'hotel', price: '', rating: '', image: '', cuisine: '', lat: '', lng: '' }])}>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-base-300/60 text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setFormStaysDining([...formStaysDining, { name: '', type: 'hotel', price: '', rating: '', image: '', cuisine: '', lat: '', lng: '' }])}>
           + Add Hotel / Restaurant
         </button>
       </div>
 
       {/* Divider */}
-      <div className="border-t border-black/[0.06]" />
+      <div className="border-t border-base-300/40" />
 
       {/* Nearby Services (Emergency / Essential only) */}
       <div>
@@ -891,7 +889,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             const isExpanded = expandedCards.has(cardKey);
             const typeLabel = SERVICE_TYPES.find(t => t.value === svc.type)?.label || svc.type;
             return (
-              <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-base-300/40 mb-2 overflow-hidden">
                 <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
                   <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   <div className="flex-1 min-w-0 flex items-center gap-2">
@@ -908,7 +906,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                   }}>Remove</span>
                 </button>
                 {isExpanded && (
-                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-base-300/30">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className={labelClass}>Type</label>
@@ -957,13 +955,13 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             );
           })}
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyServices([...nearbyServices, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-base-300/60 text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyServices([...nearbyServices, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
           + Add Service
         </button>
       </div>
 
       {/* Divider */}
-      <div className="border-t border-black/[0.06]" />
+      <div className="border-t border-base-300/40" />
 
       {/* Nearby Shopping */}
       <div>
@@ -983,7 +981,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             const isExpanded = expandedCards.has(cardKey);
             const typeLabel = SHOPPING_TYPES.find(t => t.value === svc.type)?.label || svc.type;
             return (
-              <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <div key={svc.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-base-300/40 mb-2 overflow-hidden">
                 <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
                   <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   <div className="flex-1 min-w-0 flex items-center gap-2">
@@ -1001,7 +999,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                   }}>Remove</span>
                 </button>
                 {isExpanded && (
-                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-base-300/30">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className={labelClass}>Type</label>
@@ -1047,13 +1045,13 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             );
           })}
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyShopping([...nearbyShopping, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-base-300/60 text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setNearbyShopping([...nearbyShopping, { type: '', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
           + Add Shopping Place
         </button>
       </div>
 
       {/* Divider */}
-      <div className="border-t border-black/[0.06]" />
+      <div className="border-t border-base-300/40" />
 
       {/* Transport Hubs — own section with own list */}
       <div>
@@ -1074,7 +1072,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             const typeLabel = TRANSPORT_TYPES.find(t => t.value === hub.type)?.label || hub.type;
             const TypeIcon = hub.type === 'train_station' ? Train : hub.type === 'airport' ? Plane : Bus;
             return (
-              <div key={hub.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-black/[0.04] mb-2 overflow-hidden">
+              <div key={hub.id || `new-${idx}`} className="rounded-xl bg-base-100 border border-base-300/40 mb-2 overflow-hidden">
                 <button type="button" onClick={() => toggleCard(cardKey)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-base-200/30 transition-colors">
                   <ChevronDown className={`w-3.5 h-3.5 text-base-content/30 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   <div className="flex-1 min-w-0 flex items-center gap-2">
@@ -1092,7 +1090,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                   }}>Remove</span>
                 </button>
                 {isExpanded && (
-                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-black/[0.04]">
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-base-300/30">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className={labelClass}>Type</label>
@@ -1141,7 +1139,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             );
           })}
         </div>
-        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-black/[0.08] text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setTransportHubs([...transportHubs, { type: 'bus_station', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
+        <button type="button" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border-2 border-dashed border-base-300/60 text-sm text-base-content/40 font-medium hover:border-primary/30 hover:text-primary/60 hover:bg-primary/[0.02] transition-all" onClick={() => setTransportHubs([...transportHubs, { type: 'bus_station', name: '', phone: '', distance: '', address: '', lat: '', lng: '', _new: true }])}>
           + Add Transport Hub
         </button>
       </div>
@@ -1206,13 +1204,12 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                           key={s.id}
                           type="button"
                           onClick={() => setStep(idx)}
-                          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[11px] font-bold transition-all ${
-                            isActive
+                          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[11px] font-bold transition-all ${isActive
                               ? 'bg-primary text-white'
                               : isDone
                                 ? 'text-primary/60 hover:bg-primary/5'
                                 : 'text-base-content/30 hover:text-base-content/50 hover:bg-base-200/60'
-                          }`}
+                            }`}
                         >
                           {isDone && <Check className="w-3 h-3" />}
                           <span>{s.label}</span>
@@ -1265,8 +1262,8 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                           <div
                             key={idx}
                             className={`rounded-xl border transition-all ${isChecked
-                                ? 'bg-primary/[0.03] border-primary/20'
-                                : 'bg-white border-black/[0.06]'
+                              ? 'bg-primary/[0.03] border-primary/20'
+                              : 'bg-base-100 border-base-300/50'
                               }`}
                           >
                             <button
@@ -1368,7 +1365,7 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                   </div>
 
                   {/* Picker footer */}
-                  <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-black/[0.06] bg-[#fafbfc] rounded-b-2xl">
+                  <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-base-300/40 bg-base-100 rounded-b-2xl">
                     <button className="px-4 py-2.5 rounded-xl text-sm font-medium text-base-content/50 hover:bg-base-200/50 transition-all" onClick={() => setPicker(null)}>
                       Cancel
                     </button>
@@ -1401,14 +1398,14 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
 
                   {/* Error message */}
                   {errorMsg && (
-                    <div className="mx-6 mb-0 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
-                      <X className="w-4 h-4 mt-0.5 shrink-0 cursor-pointer hover:text-red-900" onClick={() => setErrorMsg(null)} />
+                    <div className="mx-6 mb-0 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-sm flex items-start gap-2">
+                      <X className="w-4 h-4 mt-0.5 shrink-0 cursor-pointer hover:text-red-200" onClick={() => setErrorMsg(null)} />
                       <span>{errorMsg}</span>
                     </div>
                   )}
 
                   {/* Footer with navigation */}
-                  <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-black/[0.06] bg-[#fafbfc] rounded-b-2xl">
+                  <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-base-300/40 bg-base-100 rounded-b-2xl">
                     <div className="flex items-center gap-2">
                       {step > 0 ? (
                         <button className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium text-base-content/50 hover:bg-base-200/50 transition-all" onClick={() => setStep(step - 1)}>
