@@ -586,7 +586,12 @@ export class ItineraryService {
 
     // Build OptimizeItem[] from itinerary items
     const optimizeItems: OptimizeItem[] = itinerary.items
-      .filter(item => item.poi) // only items with real POI data
+      .filter(item => (
+        item.poi
+        && Number.isFinite(item.poi.lat)
+        && Number.isFinite(item.poi.lng)
+        && Number.isFinite(item.poi.durationMin)
+      )) // only items with complete real POI data
       .map(item => ({
         itemId: item.id,
         poiId: item.poi!.id,
@@ -662,7 +667,7 @@ export class ItineraryService {
             },
           });
         }
-        if (matchedPoi && matchedPoi.lat && matchedPoi.lng) {
+        if (matchedPoi && matchedPoi.lat != null && matchedPoi.lng != null) {
           lat = matchedPoi.lat;
           lng = matchedPoi.lng;
           durationMin = matchedPoi.durationMin ?? 90;
@@ -722,6 +727,34 @@ export class ItineraryService {
 
     const result = await optimizeRoute(optimizeInput);
 
+    let overflowRecommendation: {
+      additionalDaysNeeded: number;
+      recommendedTotalDays: number;
+    } | null = null;
+
+    if (result.overflow.length > 0) {
+      const currentDays = preferences.daysCount;
+      const maxDaysToTry = Math.min(14, currentDays + 7);
+
+      for (let suggestedDays = currentDays + 1; suggestedDays <= maxDaysToTry; suggestedDays++) {
+        const simulated = await optimizeRoute({
+          ...optimizeInput,
+          preferences: {
+            ...preferences,
+            daysCount: suggestedDays,
+          },
+        });
+
+        if (simulated.overflow.length === 0) {
+          overflowRecommendation = {
+            additionalDaysNeeded: suggestedDays - currentDays,
+            recommendedTotalDays: suggestedDays,
+          };
+          break;
+        }
+      }
+    }
+
     // Apply assignments back to DB
     for (const assignment of result.assignments) {
       await this.prisma.itineraryItem.update({
@@ -776,6 +809,7 @@ export class ItineraryService {
         dayBreakdown: result.dayBreakdown,
         assignments: result.assignments,
         overflow: result.overflow,
+        overflowRecommendation,
       },
     };
   }

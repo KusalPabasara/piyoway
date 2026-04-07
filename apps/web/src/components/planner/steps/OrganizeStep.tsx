@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Calendar, X, Loader2, Sparkles, Clock, MapPin, Check, Zap, DollarSign, Sun, CloudSun, Moon, Lock, Unlock, Route, Brain, GripVertical, Map as MapIcon } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { TripCartItem } from '../tripCartTypes';
-import { updateItineraryItem, getItinerary, optimizeTrip } from '../../../services/trip.service';
+import { updateItineraryItem, getItinerary, optimizeTrip, deleteItineraryItem, updateItinerary } from '../../../services/trip.service';
 import { useChat } from '../../../context/ChatContext';
 import {
     DndContext,
@@ -31,6 +31,42 @@ const TripMap = dynamic(() => import('../TripMap').then(m => m.TripMap), {
     ssr: false,
     loading: () => <div className="h-full w-full bg-base-100 flex items-center justify-center animate-pulse"><span className="loading loading-spinner loading-md text-primary"></span></div>
 });
+
+const LEGACY_POI_IMAGE_MAP: Record<string, string> = {
+    '/images/pois/galle-fort.jpg': '/images/attractions/Galle_Fort.webp',
+    '/images/pois/unawatuna.jpg': '/images/attractions/Unawatuna_Beach.webp',
+    '/images/pois/peace-pagoda.jpg': '/images/attractions/peace_pagoda.webp',
+    '/images/pois/jungle-beach.jpg': '/images/attractions/jungle_beach.webp',
+    '/images/pois/maritime-museum.jpg': '/images/attractions/Maritime_Museum.webp',
+    '/images/pois/rumassala.jpg': '/images/attractions/rumathsala.webp',
+    '/images/pois/turtle-hatchery.jpg': '/images/attractions/Koggala_Sea_Turtle.webp',
+    '/images/pois/galle-lighthouse.jpg': '/images/attractions/galle_lighthouse.webp',
+    '/images/pois/moon-bastion.jpg': '/images/attractions/Galle_Fort.webp',
+    '/images/pois/hikkaduwa-coral.jpg': '/images/attractions/Coral_Reef.webp',
+    '/images/pois/mirissa-whales.jpg': '/images/attractions/Mirissa_beach.webp',
+    '/images/pois/mirissa-beach.jpg': '/images/attractions/Mirissa_beach.webp',
+    '/images/pois/weligama-surf.jpg': '/images/attractions/Weligama_bay.webp',
+    '/images/pois/stilt-fishermen.jpg': '/images/experiences/stilt_fishing.webp',
+    '/images/pois/tea-estate.jpg': '/images/attractions/Tea_estate.webp',
+    '/images/pois/dambulla.jpg': '/images/attractions/polonaruwa.webp',
+    '/images/pois/sigiriya.jpg': '/images/attractions/polonaruwa.webp',
+    '/images/pois/sinharaja.jpg': '/images/attractions/rumathsala.webp',
+    '/images/pois/kandy-temple.jpg': '/images/placeholder.svg',
+    '/images/pois/yala-safari.jpg': '/images/placeholder.svg',
+    '/images/pois/galle-food.jpg': '/images/placeholder.svg',
+};
+
+function resolvePlannerImagePath(path?: string): string | undefined {
+    if (!path) return undefined;
+    if (LEGACY_POI_IMAGE_MAP[path]) return LEGACY_POI_IMAGE_MAP[path];
+    if (path.startsWith('/images/pois/')) return '/images/placeholder.svg';
+    return path;
+}
+
+function formatKm(value: unknown): string {
+    const n = Number(value);
+    return Number.isFinite(n) ? n.toFixed(1) : '0.0';
+}
 
 interface BackendItem {
     id: string;
@@ -112,16 +148,18 @@ export function OrganizeStep() {
     const { openChat } = useChat();
     const { activeTripId, trips } = useTripCartStore();
     const activeTrip = trips.find(t => t.id === activeTripId);
-    const duration = activeTrip?.durationDays || 3;
+    const initialDuration = activeTrip?.durationDays || 3;
     const backendItineraryId = activeTrip?.backendItineraryId || activeTrip?.id;
 
     const [backendItems, setBackendItems] = useState<BackendItem[]>([]);
+    const [currentDays, setCurrentDays] = useState(initialDuration);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [showSuggestions, setShowSuggestions] = useState(true);
     const [isOptimizing, setIsOptimizing] = useState(false);
     const [optimizeResult, setOptimizeResult] = useState<any>(null);
     const [optimizeError, setOptimizeError] = useState<string | null>(null);
+    const [isDroppingOverflow, setIsDroppingOverflow] = useState(false);
     const [lockedIds, setLockedIds] = useState<Set<string>>(new Set());
     const [showMap, setShowMap] = useState(false);
     const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -139,6 +177,9 @@ export function OrganizeStep() {
             try {
                 const itinerary = await getItinerary(backendItineraryId);
                 if (itinerary?.items) setBackendItems(itinerary.items);
+                if (typeof itinerary?.daysCount === 'number' && itinerary.daysCount > 0) {
+                    setCurrentDays(itinerary.daysCount);
+                }
             } catch (err: any) {
                 console.error('Failed to load itinerary:', err);
                 // We do not delete the trip here anymore because "Failed to fetch itinerary" 
@@ -163,7 +204,7 @@ export function OrganizeStep() {
             type: (item.snapshotCategory === 'experience' ? 'experience' : 'destination') as any,
             title: item.snapshotTitle || 'Untitled',
             location: item.snapshotLocation || 'Sri Lanka',
-            image: item.snapshotImageUrl || localPoi?.image || undefined,
+            image: resolvePlannerImagePath(item.snapshotImageUrl) || resolvePlannerImagePath(localPoi?.image) || undefined,
             day: item.dayNumber > 0 ? item.dayNumber : undefined,
             time: item.timeBlock || undefined,
             sortOrder: item.sortOrder,
@@ -251,11 +292,11 @@ export function OrganizeStep() {
                 const timeBlocks = ['MORNING', 'AFTERNOON', 'EVENING'];
                 const timeBlock = timeBlocks[plan[currentDay - 1].places.length % 3];
                 plan[currentDay - 1].places.push({ item, timeBlock });
-                if (plan[currentDay - 1].places.length >= 3 && currentDay < duration) currentDay++;
+                if (plan[currentDay - 1].places.length >= 3 && currentDay < currentDays) currentDay++;
             });
         });
         return { plan: plan.filter(d => d.places.length > 0), budget: budgetEstimate, unscheduledCount: unscheduled.length };
-    }, [items, duration, budgetEstimate]);
+    }, [items, currentDays, budgetEstimate]);
 
     // Apply AI suggestions
     const applySuggestions = async () => {
@@ -333,6 +374,58 @@ export function OrganizeStep() {
             setOptimizeError(err?.message || 'Optimization failed. Please try again.');
         }
         finally { setIsOptimizing(false); }
+    };
+
+    const handleDropOverflowAndReoptimize = async () => {
+        if (!backendItineraryId) return;
+        const overflow = Array.isArray(optimizeResult?.optimization?.overflow)
+            ? optimizeResult.optimization.overflow
+            : [];
+
+        if (overflow.length === 0) return;
+
+        setIsDroppingOverflow(true);
+        setOptimizeError(null);
+        try {
+            for (const item of overflow) {
+                if (item?.itemId) {
+                    await deleteItineraryItem(backendItineraryId, item.itemId);
+                }
+            }
+
+            const refreshed = await getItinerary(backendItineraryId);
+            if (refreshed?.items) {
+                setBackendItems(refreshed.items);
+            }
+
+            await handleOptimize(false);
+        } catch (err: any) {
+            console.error('Failed to drop overflow items:', err);
+            setOptimizeError(err?.message || 'Failed to drop overflow places. Please try again.');
+        } finally {
+            setIsDroppingOverflow(false);
+        }
+    };
+
+    const handleAddDaysAndReoptimize = async () => {
+        if (!backendItineraryId) return;
+
+        const recommendation = optimizeResult?.optimization?.overflowRecommendation;
+        const suggestedTotalDays = recommendation?.recommendedTotalDays;
+        if (!suggestedTotalDays || suggestedTotalDays <= currentDays) return;
+
+        setIsOptimizing(true);
+        setOptimizeError(null);
+        try {
+            await updateItinerary(backendItineraryId, { daysCount: suggestedTotalDays });
+            setCurrentDays(suggestedTotalDays);
+            await handleOptimize(false);
+        } catch (err: any) {
+            console.error('Failed to add days and re-optimize:', err);
+            setOptimizeError(err?.message || 'Failed to apply additional days. Please try again.');
+        } finally {
+            setIsOptimizing(false);
+        }
     };
 
     // Drag and drop handlers
@@ -443,7 +536,7 @@ export function OrganizeStep() {
                     <div className="bg-base-100/90 border border-base-300/60 rounded-xl p-4 mb-4 space-y-3">
                         <div>
                             <p className="font-semibold text-accent text-sm mb-1">Feasibility-first optimization</p>
-                            <p className="text-sm text-base-content/70">The engine will maximize feasible visits across {duration} day(s), respect locks, and unschedule overflow places with clear reasons.</p>
+                            <p className="text-sm text-base-content/70">The engine will maximize feasible visits across {currentDays} day(s), respect locks, and unschedule overflow places with clear reasons.</p>
                         </div>
                         {budgetEstimate.high > 0 && (
                             <div className="pt-3 border-t border-base-100 flex justify-between text-sm">
@@ -515,7 +608,7 @@ export function OrganizeStep() {
                         <div>
                             <h3 className="font-bold text-success">Route Optimized!</h3>
                             <p className="text-xs text-success/70">
-                                {optimizeResult.optimization.totalDistanceKm?.toFixed(1)} km total
+                                {formatKm(optimizeResult.optimization.totalDistanceKm)} km total
                                 {' \u2022 '}
                                 {Math.round(optimizeResult.optimization.totalTravelMin || 0)} min travel
                             </p>
@@ -536,7 +629,7 @@ export function OrganizeStep() {
                             {optimizeResult.optimization.dayBreakdown.map((day: any) => (
                                 <div key={day.day} className="flex items-center gap-2 text-xs text-base-content/60">
                                     <span className="font-semibold">Day {day.day}:</span>
-                                    <span>{day.items?.length || 0} places &bull; {day.totalDistKm?.toFixed(1)} km &bull; ~{day.totalTravelMin || day.totalTimeMin} min travel</span>
+                                    <span>{day.items?.length || 0} places &bull; {formatKm(day.totalDistKm)} km &bull; ~{day.totalTravelMin || day.totalTimeMin} min travel</span>
                                 </div>
                             ))}
                         </div>
@@ -550,6 +643,23 @@ export function OrganizeStep() {
                                     <li key={o.itemId}>• {o.title}</li>
                                 ))}
                             </ul>
+                            <button
+                                onClick={handleDropOverflowAndReoptimize}
+                                disabled={isDroppingOverflow || isOptimizing}
+                                className="mt-3 btn btn-warning btn-sm rounded-lg"
+                            >
+                                {isDroppingOverflow ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                                Drop Overflow And Re-Optimize
+                            </button>
+                            {optimizeResult.optimization.overflowRecommendation?.additionalDaysNeeded > 0 && (
+                                <button
+                                    onClick={handleAddDaysAndReoptimize}
+                                    disabled={isOptimizing || isDroppingOverflow}
+                                    className="mt-2 ml-2 btn btn-outline btn-warning btn-sm rounded-lg"
+                                >
+                                    +{optimizeResult.optimization.overflowRecommendation.additionalDaysNeeded} Day(s) And Re-Optimize All
+                                </button>
+                            )}
                         </div>
                     )}
                     {budgetEstimate.high > 0 && (
@@ -605,7 +715,7 @@ export function OrganizeStep() {
                                                 <select className="select select-bordered select-sm rounded-xl" value=""
                                                     onChange={(e) => { const d = parseInt(e.target.value); if (d) handleAssignDay(item, d); }}>
                                                     <option value="" disabled>Add to...</option>
-                                                    {Array.from({ length: duration }).map((_, i) => <option key={i + 1} value={i + 1}>Day {i + 1}</option>)}
+                                                    {Array.from({ length: currentDays }).map((_, i) => <option key={i + 1} value={i + 1}>Day {i + 1}</option>)}
                                                 </select>
                                             </div>
                                         </div>
@@ -619,7 +729,7 @@ export function OrganizeStep() {
                     <div className="space-y-4">
                         <h3 className="font-bold text-lg flex items-center gap-2"><Calendar className="w-5 h-5 text-primary" /> Your Itinerary</h3>
                         <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-                            {Array.from({ length: duration }).map((_, idx) => {
+                            {Array.from({ length: currentDays }).map((_, idx) => {
                                 const dayNum = idx + 1;
                                 const dayItems = items.filter(i => i.day === dayNum).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
                                 const dayItemIds = dayItems.map(i => i.id);
@@ -636,7 +746,7 @@ export function OrganizeStep() {
                                             <div className="flex items-center gap-2">
                                                 {dayBreakdown && (
                                                     <span className="text-[10px] text-base-content/40 flex items-center gap-1">
-                                                        <Route className="w-3 h-3" /> {dayBreakdown.totalDistKm?.toFixed(1)} km
+                                                        <Route className="w-3 h-3" /> {formatKm(dayBreakdown.totalDistKm)} km
                                                     </span>
                                                 )}
                                                 <span className="text-[11px] text-base-content/40 font-medium">{dayItems.length} {dayItems.length === 1 ? 'place' : 'places'}</span>

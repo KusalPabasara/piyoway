@@ -38,8 +38,8 @@ export const Header = () => {
     const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(
         (path) => pathname === path || pathname.startsWith(path + '/'),
     );
-    const lightLogoSrc = isHome ? '/images/logo3.png' : '/images/logo1.png';
-    const darkLogoSrc = isHome ? '/images/logo3.png' : '/images/logo2.png';
+    const lightLogoSrc = isHome ? '/images/logo3.webp' : '/images/logo1.webp';
+    const darkLogoSrc = isHome ? '/images/logo3.webp' : '/images/logo2.webp';
 
     return (
         <nav
@@ -236,7 +236,7 @@ export const Footer = () => (
                 <div className="lg:col-span-1">
                     <div className="relative h-14 w-[240px] mb-5">
                         <Image
-                            src="/images/logo3.png"
+                            src="/images/logo3.webp"
                             alt="Piyoway"
                             fill
                             className="object-contain object-left"

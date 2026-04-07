@@ -119,16 +119,24 @@ const MAX_DAY_MINUTES = 540; // 9am-6pm
 const BUDGET_MAP: Record<string, number> = { FREE: 0, LOW: 1, MEDIUM: 2, HIGH: 3 };
 
 const MAX_DAY_TRAVEL_MIN: Record<string, number> = {
-  RELAXED: 120,
-  MODERATE: 180,
-  ACTIVE: 240,
+  RELAXED: 180,
+  MODERATE: 300,
+  ACTIVE: 420,
 };
 
 const MAX_DAY_DISTANCE_KM: Record<string, number> = {
-  RELAXED: 90,
-  MODERATE: 140,
-  ACTIVE: 200,
+  RELAXED: 140,
+  MODERATE: 220,
+  ACTIVE: 320,
 };
+
+const MAX_INTER_ITEM_TRAVEL_MIN: Record<string, number> = {
+  RELAXED: 120,
+  MODERATE: 170,
+  ACTIVE: 240,
+};
+
+const COLOCATION_RADIUS_KM = 25;
 
 // Max distance (km) between any two items on the same day, by pace
 const MAX_INTER_ITEM_KM: Record<string, number> = {
@@ -226,7 +234,8 @@ export function lookupKnownCoordinates(title: string): { lat: number; lng: numbe
 const distanceCache = new Map<string, { km: number; min: number }>();
 
 function cacheKey(lat1: number, lng1: number, lat2: number, lng2: number): string {
-  return `${lat1.toFixed(5)},${lng1.toFixed(5)}-${lat2.toFixed(5)},${lng2.toFixed(5)}`;
+  const safe = (value: number) => (Number.isFinite(value) ? value : 0).toFixed(5);
+  return `${safe(lat1)},${safe(lng1)}-${safe(lat2)},${safe(lng2)}`;
 }
 
 function setDistanceCacheBothWays(
@@ -555,7 +564,8 @@ function computeDayStats(
   let totalTravelMin = 0;
   let totalActivityMin = 0;
 
-  let prevIdx = previousDayLastIndex(daySlots, dayIdx, allItems);
+  // Treat each day as starting from base/accommodation location.
+  let prevIdx = 0;
   for (const item of dayItems) {
     const itemIdx = allItems.indexOf(item) + 1;
     totalDistKm += distKm[prevIdx]?.[itemIdx] ?? 0;
@@ -584,6 +594,37 @@ function dayOverflowScore(
   const timeOver = Math.max(0, stats.totalTimeMin - MAX_DAY_MINUTES);
 
   return distOver + travelOver + timeOver;
+}
+
+function cohesionScoreForDay(
+  candidate: OptimizeItem,
+  candidateIdx: number,
+  targetDayIdx: number,
+  daySlots: OptimizeItem[][],
+  allItems: OptimizeItem[],
+  distKm: number[][],
+): number {
+  const targetDayItems = daySlots[targetDayIdx] ?? [];
+  let nearInTargetDay = 0;
+  for (const dayItem of targetDayItems) {
+    const dayItemIdx = allItems.indexOf(dayItem) + 1;
+    if (dayItemIdx > 0 && distKm[candidateIdx]?.[dayItemIdx] <= COLOCATION_RADIUS_KM) {
+      nearInTargetDay++;
+    }
+  }
+
+  let nearInOtherDays = 0;
+  for (let d = 0; d < daySlots.length; d++) {
+    if (d === targetDayIdx) continue;
+    for (const dayItem of daySlots[d]) {
+      const dayItemIdx = allItems.indexOf(dayItem) + 1;
+      if (dayItemIdx > 0 && distKm[candidateIdx]?.[dayItemIdx] <= COLOCATION_RADIUS_KM) {
+        nearInOtherDays++;
+      }
+    }
+  }
+
+  return nearInTargetDay * 0.9 - nearInOtherDays * 0.8;
 }
 
 // ───── Scoring ─────
@@ -732,6 +773,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   const itemsWithDays = items.filter(i => i.currentDay && i.currentDay > 0);
   const hasUserDayAssignments = itemsWithDays.length >= Math.ceil(items.length * 0.5);
   const maxInterItemKm = MAX_INTER_ITEM_KM[preferences.travelPace] || 60;
+  const maxInterItemTravelMin = MAX_INTER_ITEM_TRAVEL_MIN[preferences.travelPace] || MAX_INTER_ITEM_TRAVEL_MIN.MODERATE;
 
   // ── Step 3: Build day assignments ──
 
@@ -771,15 +813,24 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
 
         // Check distance constraint
         let maxDist = 0;
+        let maxLegMin = 0;
         for (const di of dayItems) {
           const diIdx = items.indexOf(di) + 1;
           maxDist = Math.max(maxDist, distKm[itemIdx][diIdx]);
+          maxLegMin = Math.max(maxLegMin, distMin[itemIdx][diIdx]);
         }
         if (dayItems.length > 0 && maxDist > maxInterItemKm) continue;
+        if (dayItems.length > 0 && maxLegMin > maxInterItemTravelMin) continue;
 
-        // Prefer days with closest items; empty days as last resort
-        const proximity = dayItems.length > 0 ? -maxDist : -9999;
-        if (proximity > bestScore) { bestScore = proximity; bestDay = d; }
+        // Prefer closest + nearby-place cohesion; avoid splitting neighborhoods across days
+        const emptyDaysRemaining = daySlots.filter(ds => ds.length === 0).length;
+        const proximity = dayItems.length > 0 ? -maxDist : 0;
+        const cohesion = cohesionScoreForDay(item, itemIdx, d, daySlots, items, distKm);
+        const emptyDayBonus = dayItems.length === 0 && emptyDaysRemaining > 0 && cohesion <= 0 ? 0.2 : 0;
+        const avoidPackingPenalty = dayItems.length > 0 && emptyDaysRemaining > 0 ? -0.15 : 0;
+        const score = proximity + cohesion + emptyDayBonus + avoidPackingPenalty;
+
+        if (score > bestScore) { bestScore = score; bestDay = d; }
       }
 
       if (bestDay < 0) {
@@ -865,11 +916,14 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
 
         // Distance constraint: check max distance to any existing item on this day
         let maxDist = 0;
+        let maxLegMin = 0;
         for (const di of dayItems) {
           const diIdx = items.indexOf(di) + 1;
           maxDist = Math.max(maxDist, distKm[itemIdx][diIdx]);
+          maxLegMin = Math.max(maxLegMin, distMin[itemIdx][diIdx]);
         }
         if (dayItems.length > 0 && maxDist > maxInterItemKm) continue;
+        if (dayItems.length > 0 && maxLegMin > maxInterItemTravelMin) continue;
 
         // Time constraint
         const dayDuration = dayItems.reduce((sum, di) => sum + di.durationMin, 0);
@@ -879,9 +933,13 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
         if (dayDuration + travelEst + item.durationMin > MAX_DAY_MINUTES) continue;
 
         // Score: prefer proximity, slightly prefer filling existing days
+        const emptyDaysRemaining = daySlots.filter(ds => ds.length === 0).length;
         const proximity = dayItems.length > 0 ? -maxDist : 0;
-        const fillBonus = dayItems.length * 0.1;
-        const score = proximity + fillBonus;
+        const cohesion = cohesionScoreForDay(item, itemIdx, d, daySlots, items, distKm);
+        const fillBonus = dayItems.length * 0.05;
+        const emptyDayBonus = dayItems.length === 0 && emptyDaysRemaining > 0 && cohesion <= 0 ? 0.2 : 0;
+        const avoidPackingPenalty = dayItems.length > 0 && emptyDaysRemaining > 0 ? -0.15 : 0;
+        const score = proximity + cohesion + fillBonus + emptyDayBonus + avoidPackingPenalty;
         if (score > bestScore) { bestScore = score; bestDay = d; }
       }
 
@@ -1055,6 +1113,64 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     reasoning.steps.push(`Rebalanced ${rebalancedCount} item(s) to keep day plans realistic`);
   }
 
+  // ── Step 4.7: If a day is still infeasible, trim worst-fit items to overflow ──
+  reasoning.steps.push('Trimming infeasible day overload into overflow when required...');
+  const overflowReasonByItemId = new Map<string, string>();
+  let trimmedToOverflow = 0;
+
+  for (let d = 0; d < daySlots.length; d++) {
+    let guard = 0;
+    while (guard < 20) {
+      guard++;
+      const beforeStats = computeDayStats(daySlots, d, items, distKm, distMin);
+      const beforeOverflow = dayOverflowScore(beforeStats, pace);
+      if (beforeOverflow <= 0) break;
+
+      const removable = daySlots[d].filter(item => !lockedSet.has(item.itemId));
+      if (removable.length === 0) {
+        reasoning.improvements.push(
+          `Day ${d + 1} remains infeasible (${beforeStats.totalDistKm} km, ${beforeStats.totalTimeMin} min) because all items are locked`,
+        );
+        break;
+      }
+
+      let bestCandidate: OptimizeItem | null = null;
+      let bestGain = -Infinity;
+
+      for (const candidate of removable) {
+        const tempSlots = daySlots.map(ds => [...ds]);
+        tempSlots[d] = tempSlots[d].filter(it => it.itemId !== candidate.itemId);
+
+        const afterStats = computeDayStats(tempSlots, d, items, distKm, distMin);
+        const afterOverflow = dayOverflowScore(afterStats, pace);
+        const overflowReduction = beforeOverflow - afterOverflow;
+
+        // Prefer removals that reduce infeasibility the most; tie-break by longer activity duration.
+        const gain = overflowReduction + candidate.durationMin / 1000;
+        if (gain > bestGain) {
+          bestGain = gain;
+          bestCandidate = candidate;
+        }
+      }
+
+      if (!bestCandidate) break;
+
+      daySlots[d] = daySlots[d].filter(it => it.itemId !== bestCandidate.itemId);
+      trimmedToOverflow++;
+      overflowReasonByItemId.set(
+        bestCandidate.itemId,
+        `Removed from Day ${d + 1}: not feasible within travel/time limits for selected pace.`,
+      );
+      reasoning.improvements.push(
+        `Moved "${bestCandidate.title}" to overflow from Day ${d + 1} to keep plan realistic`,
+      );
+    }
+  }
+
+  if (trimmedToOverflow > 0) {
+    reasoning.steps.push(`Trimmed ${trimmedToOverflow} item(s) to overflow due to hard feasibility limits`);
+  }
+
   // ── Step 5: Build final assignments with distances and reasoning ──
   reasoning.steps.push('Computing travel distances and generating reasoning...');
 
@@ -1062,7 +1178,6 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   let totalDistanceKm = 0;
   let totalTravelMin = 0;
   const dayBreakdown: DayBreakdown[] = [];
-  let carryOverIdx = 0;
 
   for (let d = 0; d < daySlots.length; d++) {
     const dayNum = d + 1;
@@ -1071,7 +1186,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     let dayDistKm = 0;
     let dayTimeMin = 0;
     let prevItem: OptimizeItem | undefined;
-    let prevGlobalIdx = carryOverIdx;
+    let prevGlobalIdx = 0;
 
     for (let pos = 0; pos < dayItems.length; pos++) {
       const item = dayItems[pos];
@@ -1132,10 +1247,6 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       prevGlobalIdx = itemGlobalIdx;
     }
 
-    if (dayItems.length > 0) {
-      carryOverIdx = items.indexOf(dayItems[dayItems.length - 1]) + 1;
-    }
-
     dayBreakdown.push({
       day: dayNum,
       items: dayGeneratedItems,
@@ -1154,9 +1265,9 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       poiId: item.poiId,
       title: item.title,
       locked: lockedSet.has(item.itemId),
-      reason: lockedSet.has(item.itemId)
+      reason: overflowReasonByItemId.get(item.itemId) || (lockedSet.has(item.itemId)
         ? 'Locked item could not be scheduled within current day/time limits.'
-        : 'Not feasible within selected days and pace. Remove this place or increase days.',
+        : 'Not feasible within selected days and pace. Remove this place or increase days.'),
     }));
 
   if (overflow.length > 0) {

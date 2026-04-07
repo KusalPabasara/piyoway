@@ -452,6 +452,10 @@ export interface OptimizeTripResult {
             reason: string;
             locked: boolean;
         }>;
+        overflowRecommendation?: {
+            additionalDaysNeeded: number;
+            recommendedTotalDays: number;
+        } | null;
     };
 }
 
