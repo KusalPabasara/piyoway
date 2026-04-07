@@ -427,15 +427,17 @@ export interface OptimizeTripResult {
         totalDistanceKm: number;
         totalTravelMin: number;
         reasoning: {
-            overall: string;
-            perItem: Array<{ itemId: string; reason: string }>;
+            algorithm: string;
+            steps: string[];
+            improvements: string[];
+            constraints: string[];
         };
         dayBreakdown: Array<{
             day: number;
-            itemIds: string[];
+            items?: Array<{ title: string }>;
             totalDistKm: number;
-            totalTravelMin: number;
-            totalActivityMin: number;
+            totalTravelMin?: number;
+            totalTimeMin?: number;
         }>;
         assignments: Array<{
             itemId: string;
@@ -443,6 +445,12 @@ export interface OptimizeTripResult {
             timeBlock: string;
             sortOrder: number;
             reason: string;
+        }>;
+        overflow?: Array<{
+            itemId: string;
+            title: string;
+            reason: string;
+            locked: boolean;
         }>;
     };
 }

@@ -735,6 +735,23 @@ export class ItineraryService {
       });
     }
 
+    const assignmentIds = new Set(result.assignments.map(a => a.itemId));
+    const overflowReasonByItemId = new Map(result.overflow.map(o => [o.itemId, o.reason]));
+
+    for (const item of itinerary.items) {
+      if (assignmentIds.has(item.id)) continue;
+
+      await this.prisma.itineraryItem.update({
+        where: { id: item.id },
+        data: {
+          dayNumber: 0,
+          timeBlock: 'MORNING',
+          sortOrder: 0,
+          notes: overflowReasonByItemId.get(item.id) || 'Not feasible with current constraints',
+        },
+      });
+    }
+
     // Fetch updated itinerary
     const updated = await this.prisma.itinerary.findUnique({
       where: { id: itineraryId },
@@ -758,6 +775,7 @@ export class ItineraryService {
         reasoning: result.reasoning,
         dayBreakdown: result.dayBreakdown,
         assignments: result.assignments,
+        overflow: result.overflow,
       },
     };
   }

@@ -53,6 +53,15 @@ export interface OptimizeResult {
   totalTravelMin: number;
   reasoning: OptimizeReasoning;
   dayBreakdown: DayBreakdown[];
+  overflow: OverflowItem[];
+}
+
+export interface OverflowItem {
+  itemId: string;
+  poiId: string;
+  title: string;
+  reason: string;
+  locked: boolean;
 }
 
 export interface DayAssignment {
@@ -679,6 +688,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
       totalTravelMin: 0,
       reasoning: { ...reasoning, steps: ['No items to optimize'] },
       dayBreakdown: [],
+      overflow: [],
     };
   }
 
@@ -1135,6 +1145,26 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
   }
 
   totalDistanceKm = Math.round(totalDistanceKm * 10) / 10;
+
+  const assignedItemIds = new Set(assignments.map(a => a.itemId));
+  const overflow: OverflowItem[] = items
+    .filter(item => !assignedItemIds.has(item.itemId))
+    .map(item => ({
+      itemId: item.itemId,
+      poiId: item.poiId,
+      title: item.title,
+      locked: lockedSet.has(item.itemId),
+      reason: lockedSet.has(item.itemId)
+        ? 'Locked item could not be scheduled within current day/time limits.'
+        : 'Not feasible within selected days and pace. Remove this place or increase days.',
+    }));
+
+  if (overflow.length > 0) {
+    reasoning.improvements.push(
+      `${overflow.length} place(s) left unscheduled because they are not feasible within current constraints`,
+    );
+  }
+
   reasoning.steps.push(
     `Final route: ${totalDistanceKm} km total, ${assignments.length} destinations across ${preferences.daysCount} days`,
   );
@@ -1145,6 +1175,7 @@ export async function optimizeRoute(input: OptimizeInput): Promise<OptimizeResul
     totalTravelMin: Math.round(totalTravelMin),
     reasoning,
     dayBreakdown,
+    overflow,
   };
 }
 

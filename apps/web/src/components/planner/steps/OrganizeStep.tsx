@@ -121,6 +121,7 @@ export function OrganizeStep() {
     const [showSuggestions, setShowSuggestions] = useState(true);
     const [isOptimizing, setIsOptimizing] = useState(false);
     const [optimizeResult, setOptimizeResult] = useState<any>(null);
+    const [optimizeError, setOptimizeError] = useState<string | null>(null);
     const [lockedIds, setLockedIds] = useState<Set<string>>(new Set());
     const [showMap, setShowMap] = useState(false);
     const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -253,29 +254,13 @@ export function OrganizeStep() {
                 if (plan[currentDay - 1].places.length >= 3 && currentDay < duration) currentDay++;
             });
         });
-        return { plan: plan.filter(d => d.places.length > 0), budget: budgetEstimate };
+        return { plan: plan.filter(d => d.places.length > 0), budget: budgetEstimate, unscheduledCount: unscheduled.length };
     }, [items, duration, budgetEstimate]);
 
     // Apply AI suggestions
     const applySuggestions = async () => {
-        if (!suggestions || !backendItineraryId) return;
-        setIsSaving(true);
-        try {
-            for (const day of suggestions.plan) {
-                for (const { item, timeBlock } of day.places) {
-                    if (item.backendItemId) {
-                        await updateItineraryItem(backendItineraryId, item.backendItemId, {
-                            dayNumber: day.day,
-                            timeBlock: timeBlock as 'MORNING' | 'AFTERNOON' | 'EVENING',
-                        });
-                    }
-                }
-            }
-            const itinerary = await getItinerary(backendItineraryId);
-            if (itinerary?.items) setBackendItems(itinerary.items);
-            setShowSuggestions(false);
-        } catch (err) { console.error('Failed to apply suggestions:', err); }
-        finally { setIsSaving(false); }
+        if (!backendItineraryId) return;
+        await handleOptimize(true);
     };
 
     // Assign item to day
@@ -330,16 +315,23 @@ export function OrganizeStep() {
         });
     };
 
-    const handleOptimize = async () => {
+    const handleOptimize = async (fromSuggestions = false) => {
         if (!backendItineraryId) return;
         setIsOptimizing(true);
         setOptimizeResult(null);
+        setOptimizeError(null);
         try {
             const result = await optimizeTrip(backendItineraryId, Array.from(lockedIds));
             setOptimizeResult(result);
             const itinerary = await getItinerary(backendItineraryId);
             if (itinerary?.items) setBackendItems(itinerary.items);
-        } catch (err) { console.error('Failed to optimize:', err); }
+            if (fromSuggestions) {
+                setShowSuggestions(false);
+            }
+        } catch (err: any) {
+            console.error('Failed to optimize:', err);
+            setOptimizeError(err?.message || 'Optimization failed. Please try again.');
+        }
         finally { setIsOptimizing(false); }
     };
 
@@ -441,47 +433,41 @@ export function OrganizeStep() {
                                 <Sparkles className="w-5 h-5 text-accent" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-lg text-accent">AI Recommendation</h3>
-                                <p className="text-sm text-accent/80">Based on your {items.length} places</p>
+                                <h3 className="font-bold text-lg text-accent">AI Route Recommendation</h3>
+                                <p className="text-sm text-accent/80">Run optimizer on your {items.length} places with travel constraints</p>
                             </div>
                         </div>
                         <button onClick={() => setShowSuggestions(false)} className="btn btn-ghost btn-sm"><X className="w-4 h-4" /></button>
                     </div>
 
                     <div className="bg-base-100/90 border border-base-300/60 rounded-xl p-4 mb-4 space-y-3">
-                        {suggestions.plan.map(day => (
-                            <div key={day.day}>
-                                <p className="font-semibold text-accent text-sm mb-1">Day {day.day}: {day.label}</p>
-                                <ul className="ml-4 space-y-1">
-                                    {day.places.map(({ item, timeBlock }) => (
-                                        <li key={item.id} className="text-sm text-base-content/70 flex items-center gap-2">
-                                            <span className="text-xs">
-                                                {timeBlock === 'MORNING' && <Sun className="w-3.5 h-3.5 text-warning" />}
-                                                {timeBlock === 'AFTERNOON' && <CloudSun className="w-3.5 h-3.5 text-secondary" />}
-                                                {timeBlock === 'EVENING' && <Moon className="w-3.5 h-3.5 text-primary" />}
-                                            </span>
-                                            <span>{item.title}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
+                        <div>
+                            <p className="font-semibold text-accent text-sm mb-1">Feasibility-first optimization</p>
+                            <p className="text-sm text-base-content/70">The engine will maximize feasible visits across {duration} day(s), respect locks, and unschedule overflow places with clear reasons.</p>
+                        </div>
                         {budgetEstimate.high > 0 && (
                             <div className="pt-3 border-t border-base-100 flex justify-between text-sm">
                                 <span className="text-base-content/50 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> Est. Budget:</span>
                                 <span className="font-semibold text-base-content/70">${budgetEstimate.low} - ${budgetEstimate.high}</span>
                             </div>
                         )}
+                        <p className="text-xs text-base-content/60">Unscheduled right now: {suggestions.unscheduledCount}</p>
                     </div>
 
                     <div className="flex gap-3">
                         <button onClick={applySuggestions} disabled={isSaving} className="flex-1 btn btn-primary rounded-xl">
-                            {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />} Apply This Plan
+                            {isOptimizing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />} Run AI Optimization
                         </button>
                         <button onClick={() => openChat()} className="flex-1 btn btn-outline btn-primary rounded-xl border-primary bg-primary/5 hover:bg-primary hover:text-white">
                             <Sparkles className="w-4 h-4 mr-2" /> Ask with AI
                         </button>
                     </div>
+                </div>
+            )}
+
+            {optimizeError && (
+                <div className="bg-error/10 border border-error/30 rounded-xl p-3 text-sm text-error">
+                    {optimizeError}
                 </div>
             )}
 
@@ -535,9 +521,16 @@ export function OrganizeStep() {
                             </p>
                         </div>
                     </div>
-                    {optimizeResult.optimization.reasoning?.overall && (
-                        <p className="text-sm text-base-content/75 bg-base-100/80 border border-base-300/50 p-3 rounded-xl">{optimizeResult.optimization.reasoning.overall}</p>
-                    )}
+                    <div className="space-y-2">
+                        {Array.isArray(optimizeResult.optimization.reasoning?.improvements) && optimizeResult.optimization.reasoning.improvements.length > 0 && (
+                            <p className="text-sm text-base-content/75 bg-base-100/80 border border-base-300/50 p-3 rounded-xl">
+                                {optimizeResult.optimization.reasoning.improvements[0]}
+                            </p>
+                        )}
+                        {Array.isArray(optimizeResult.optimization.reasoning?.steps) && optimizeResult.optimization.reasoning.steps.length > 0 && (
+                            <p className="text-xs text-base-content/60 px-1">{optimizeResult.optimization.reasoning.steps[optimizeResult.optimization.reasoning.steps.length - 1]}</p>
+                        )}
+                    </div>
                     {optimizeResult.optimization.dayBreakdown?.length > 0 && (
                         <div className="mt-3 space-y-1">
                             {optimizeResult.optimization.dayBreakdown.map((day: any) => (
@@ -546,6 +539,17 @@ export function OrganizeStep() {
                                     <span>{day.items?.length || 0} places &bull; {day.totalDistKm?.toFixed(1)} km &bull; ~{day.totalTravelMin || day.totalTimeMin} min travel</span>
                                 </div>
                             ))}
+                        </div>
+                    )}
+                    {Array.isArray(optimizeResult.optimization.overflow) && optimizeResult.optimization.overflow.length > 0 && (
+                        <div className="mt-3 rounded-xl border border-warning/30 bg-warning/10 p-3">
+                            <p className="text-sm font-semibold text-warning mb-1">{optimizeResult.optimization.overflow.length} place(s) not feasible in current days</p>
+                            <p className="text-xs text-warning/90 mb-2">Drop some places or increase days, then optimize again.</p>
+                            <ul className="space-y-1 text-xs text-warning/90">
+                                {optimizeResult.optimization.overflow.slice(0, 6).map((o: any) => (
+                                    <li key={o.itemId}>• {o.title}</li>
+                                ))}
+                            </ul>
                         </div>
                     )}
                     {budgetEstimate.high > 0 && (
