@@ -1,0 +1,57 @@
+language: node_js
+node_js:
+  - "20"
+
+services:
+  - postgresql
+
+addons:
+  postgresql: "16"
+
+cache:
+  directories:
+    - node_modules
+    - apps/api/node_modules
+    - apps/web/node_modules
+
+env:
+  global:
+    - DATABASE_URL=postgresql://postgres@localhost/piyoway_test?schema=public
+    - DIRECT_URL=postgresql://postgres@localhost/piyoway_test?schema=public
+    - PORT=4000
+    - NODE_ENV=test
+    - FRONTEND_URL=http://localhost:3000
+    - JWT_ACCESS_SECRET=ci_access_secret_placeholder_32_chars_min
+    - JWT_REFRESH_SECRET=ci_refresh_secret_placeholder_32_chars_min
+    - CLOUDINARY_CLOUD_NAME=dummy
+    - CLOUDINARY_API_KEY=dummy
+    - CLOUDINARY_API_SECRET=dummy
+    - GEMINI_API_KEY=dummy
+    - GROQ_API_KEY=dummy
+    - WEATHER_API_KEY=dummy
+    - GOOGLE_CLIENT_ID=dummy
+    - GOOGLE_CLIENT_SECRET=dummy
+    - FACEBOOK_APP_ID=dummy
+    - FACEBOOK_APP_SECRET=dummy
+
+before_install:
+  - psql -c "CREATE DATABASE piyoway_test;" -U postgres
+
+install:
+  - npm install
+
+before_script:
+  - cd apps/api
+  - npx prisma generate
+  - npx prisma migrate deploy
+  - cd ../..
+
+script:
+  - npm run lint
+  - npm run test
+  - npm --workspace @piyoway/api run build
+
+notifications:
+  email:
+    on_success: never
+    on_failure: always
