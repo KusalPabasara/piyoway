@@ -1,4 +1,8 @@
-language: node_js
+# Travis CI is disabled — org repos require a paid Travis CI plan.
+# CI/CD is handled by GitHub Actions (.github/workflows/deploy.yml)
+# which is free for private org repos (2000 min/month).
+
+# language: node_js
 node_js:
   - "20"
 

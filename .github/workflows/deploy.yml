@@ -1,0 +1,113 @@
+name: CI & Deploy
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+
+jobs:
+  lint-test-build:
+    name: Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: piyoway_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/piyoway_test?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/piyoway_test?schema=public
+      JWT_ACCESS_SECRET: ci-test-access-secret-not-used-in-prod-32chars
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-not-used-in-prod-32chars
+      PORT: 4000
+      FRONTEND_URL: http://localhost:3000
+      CLOUDINARY_CLOUD_NAME: doklq5pq6
+      CLOUDINARY_API_KEY: dummy
+      CLOUDINARY_API_SECRET: dummy
+      GEMINI_API_KEY: dummy
+      GROQ_API_KEY: dummy
+      WEATHERAPI_KEY: dummy
+      GOOGLE_CLIENT_ID: dummy
+      GOOGLE_CLIENT_SECRET: dummy
+      FACEBOOK_APP_ID: dummy
+      FACEBOOK_APP_SECRET: dummy
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prisma generate
+        run: npm --workspace @piyoway/api run prisma:generate
+
+      - name: Prisma migrate
+        run: npm --workspace @piyoway/api run prisma:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/piyoway_test?schema=public
+
+      - name: Lint (API)
+        run: npm --workspace @piyoway/api run lint
+
+      - name: Lint (Web)
+        run: npm --workspace @piyoway/web run lint
+
+      - name: Test (API)
+        run: npm --workspace @piyoway/api run test
+
+      - name: Build (API)
+        run: npm --workspace @piyoway/api run build
+
+      - name: Build (Web)
+        run: npm --workspace @piyoway/web run build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://piyoway.com/api/v1
+          NEXT_PUBLIC_API_URL: https://piyoway.com
+          NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: doklq5pq6
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+
+  deploy:
+    name: Deploy to VPS
+    needs: lint-test-build
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 22
+          command_timeout: 20m
+          script: |
+            set -e
+            bash /home/deploy/app/infra/deploy.sh
+
+      - name: Notify success
+        if: success()
+        run: echo "Deploy to piyoway.com succeeded!"
+
+      - name: Notify failure
+        if: failure()
+        run: echo "Deploy FAILED — check VPS logs"
