@@ -1,7 +1,7 @@
 #!/bin/bash
 # Piyoway Production Deploy Script
 # Runs on VPS as the deploy user
-# Called by GitHub Actions CI/CD pipeline
+# Called by Travis CI via infra/travis-deploy.sh
 
 set -e
 

@@ -21,11 +21,10 @@ env:
     - PORT=4000
     - NODE_ENV=test
     - FRONTEND_URL=http://localhost:3000
-    - JWT_ACCESS_SECRET=ci_access_secret_placeholder_32_chars_min
-    - JWT_REFRESH_SECRET=ci_refresh_secret_placeholder_32_chars_min
-    - CLOUDINARY_CLOUD_NAME=dummy
-    - CLOUDINARY_API_KEY=dummy
-    - CLOUDINARY_API_SECRET=dummy
+    # Secrets below are set via Travis CI env var settings (not hardcoded here)
+    # JWT_ACCESS_SECRET, JWT_REFRESH_SECRET
+    # CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+    # VPS_HOST, VPS_USER, VPS_SSH_KEY
     - GEMINI_API_KEY=dummy
     - GROQ_API_KEY=dummy
     - WEATHER_API_KEY=dummy
@@ -33,6 +32,9 @@ env:
     - GOOGLE_CLIENT_SECRET=dummy
     - FACEBOOK_APP_ID=dummy
     - FACEBOOK_APP_SECRET=dummy
+    - NEXT_PUBLIC_API_BASE_URL=https://piyoway.com/api/v1
+    - NEXT_PUBLIC_API_URL=https://piyoway.com
+    - NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=doklq5pq6
 
 before_install:
   - psql -c "CREATE DATABASE piyoway_test;" -U postgres
@@ -50,6 +52,13 @@ script:
   - npm run lint
   - npm run test
   - npm --workspace @piyoway/api run build
+  - npm --workspace @piyoway/web run build
+
+deploy:
+  provider: script
+  script: bash infra/travis-deploy.sh
+  on:
+    branch: dev
 
 notifications:
   email:
