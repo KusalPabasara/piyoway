@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { DiscoverCategory, Prisma, PublishStatus } from "@prisma/client";
+import { Prisma, PublishStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { ListDiscoverItemsDto } from "./dto/list-discover-items.dto";
 import { UpsertDiscoverItemDto } from "./dto/upsert-discover-item.dto";
