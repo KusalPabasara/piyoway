@@ -1,7 +1,7 @@
 #!/bin/bash
 # Piyoway Production Deploy Script
 # Runs on VPS as the deploy user
-# Called by Travis CI via infra/travis-deploy.sh
+# Pulls pre-built Docker images from GHCR (no building on VPS)
 
 set -e
 
@@ -9,6 +9,7 @@ APP_DIR="/home/deploy/app"
 COMPOSE_FILE="infra/docker-compose.prod.yml"
 ENV_FILE="infra/.env.prod"
 BRANCH="dev"
+REGISTRY="ghcr.io"
 
 echo "==> [$(date)] Starting deploy from branch: $BRANCH"
 
@@ -19,19 +20,25 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
-# Ensure deploy user owns everything (root may have touched .git/objects)
+# Ensure deploy user owns everything
 chown -R deploy:deploy "$APP_DIR" 2>/dev/null || true
 
-# Sync to latest dev — reset hard to avoid merge conflicts
+# Sync to latest dev
 echo "==> Syncing code..."
 git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
 
-# Rebuild images from source (no Docker Hub — build on VPS)
-echo "==> Building Docker images..."
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build --no-cache
+# Log in to GHCR (use a PAT stored on VPS, or ghcr.io allows anonymous reads for public packages)
+if [ -f "/home/deploy/.ghcr-token" ]; then
+  echo "==> Logging in to GHCR..."
+  cat /home/deploy/.ghcr-token | docker login ghcr.io -u deploy --password-stdin 2>/dev/null || true
+fi
 
-# Start DB first and wait for it to be ready (prevents auth race on fresh volume)
+# Pull pre-built images (built in GitHub Actions CI — no build on VPS)
+echo "==> Pulling pre-built images from GHCR..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull api web
+
+# Start DB first and wait for it to be ready
 echo "==> Starting database..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d db
 echo "==> Waiting for PostgreSQL..."
@@ -48,11 +55,10 @@ for i in $(seq 1 40); do
   sleep 2
 done
 
-# Stop and remove old containers so new images are used cleanly
+# Stop and remove old containers so new images are used
 echo "==> Stopping old containers..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop api web 2>/dev/null || true
 
-# Force remove containers with retry to handle race conditions
 echo "==> Removing old containers..."
 for attempt in 1 2 3; do
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f api web 2>/dev/null && break
@@ -60,10 +66,9 @@ for attempt in 1 2 3; do
   sleep 3
 done
 
-# Extra wait to ensure Docker daemon has fully released resources
 sleep 2
 
-# Start new containers with retry logic
+# Start new containers
 echo "==> Starting new containers..."
 for attempt in 1 2 3; do
   if docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d api web 2>&1; then
@@ -71,7 +76,6 @@ for attempt in 1 2 3; do
     break
   fi
   echo "WARNING: Container start attempt $attempt failed, retrying in 5s..."
-  # Force stop any partially started containers
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop api web 2>/dev/null || true
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f api web 2>/dev/null || true
   sleep 5

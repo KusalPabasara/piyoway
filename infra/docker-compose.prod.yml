@@ -1,5 +1,6 @@
 # Production Docker Compose — piyoway.com
-# Builds images on VPS directly (no Docker Hub)
+# Uses pre-built images from GitHub Container Registry (GHCR)
+# No Docker builds on VPS — images are built in CI
 # PostgreSQL runs on VPS in a container, internal network only
 # Nginx runs on host (not container) for SSL termination
 
@@ -16,7 +17,6 @@ services:
       - piyoway_db_data:/var/lib/postgresql/data
     networks:
       - piyoway_internal
-    # No external port — only accessible within Docker network
     deploy:
       resources:
         limits:
@@ -25,9 +25,7 @@ services:
           memory: 256M
 
   api:
-    build:
-      context: ../apps/api
-      dockerfile: Dockerfile
+    image: ${API_IMAGE:-ghcr.io/gmora-codethefuture/piyoway-api:latest}
     container_name: piyoway-api
     restart: always
     env_file:
@@ -50,16 +48,7 @@ services:
           memory: 256M
 
   web:
-    build:
-      context: ../apps/web
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://piyoway.com/api/v1}
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://piyoway.com}
-        NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME:-dfpz2s0rk}
-        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
-        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
-        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+    image: ${WEB_IMAGE:-ghcr.io/gmora-codethefuture/piyoway-web:latest}
     container_name: piyoway-web
     restart: always
     env_file:
