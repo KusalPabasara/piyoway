@@ -380,22 +380,19 @@ export default function GoogleMapView({
         </>
       )}
 
-      {pois.map((poi) => (
-        <MarkerF
-          key={poi.id}
-          position={{ lat: poi.latitude, lng: poi.longitude }}
-          icon={{
-            url:
-              poi.id === highlightedPoiId
-                ? "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
-                : poi.isAdded
-                  ? "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
-                  : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
-          }}
-          zIndex={poi.id === highlightedPoiId ? 10 : 1}
-          onClick={() => setActivePoiId(poi.id)}
-        />
-      ))}
+      {pois
+        .filter((poi) => poi.id === highlightedPoiId || poi.id === activePoiId)
+        .map((poi) => (
+          <MarkerF
+            key={poi.id}
+            position={{ lat: poi.latitude, lng: poi.longitude }}
+            icon={{
+              url: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+            }}
+            zIndex={10}
+            onClick={() => setActivePoiId(poi.id)}
+          />
+        ))}
       {pois.map((poi) =>
         activePoiId === poi.id ? (
           <InfoWindowF
