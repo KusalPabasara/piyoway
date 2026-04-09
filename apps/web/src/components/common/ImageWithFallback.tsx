@@ -67,7 +67,7 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
             blurDataURL={placeholder === 'blur' ? BLUR_DATA_URL : undefined}
             onError={() => setDidError(true)}
             unoptimized={isLocalStatic}
-            {...(useCloudinary ? { loader: cloudinaryLoader, unoptimized: false } : {})}
+            {...(useCloudinary ? { loader: cloudinaryLoader } : {})}
         />
     )
 }
