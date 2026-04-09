@@ -24,8 +24,8 @@ ENV NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=$NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
 ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
-# Limit Node.js memory during build — Sentry source maps need more headroom
-ENV NODE_OPTIONS="--max-old-space-size=1024"
+# Limit Node.js memory during build to stay within VPS swap limits
+ENV NODE_OPTIONS="--max-old-space-size=768"
 RUN npm run build
 
 FROM node:20-alpine AS runner

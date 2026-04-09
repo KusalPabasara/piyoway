@@ -38,15 +38,23 @@ const nextConfig = {
   },
 };
 
+// Only enable heavy source map processing when an auth token is present.
+// On VPS Docker builds (no token), disable source map upload to save memory.
+const hasSentryToken = Boolean(process.env.SENTRY_AUTH_TOKEN);
+
 export default withSentryConfig(nextConfig, {
   org: "university-of-moratuwa-44",
   project: "javascript-nextjs",
 
-  // Upload source maps for readable stack traces in Sentry
-  silent: !process.env.CI,
+  // Suppress build output except in CI where SENTRY_AUTH_TOKEN is set
+  silent: !hasSentryToken,
 
-  // Wider instrumentation for server-side tracing
-  widenClientFileUpload: true,
+  // Upload source maps only when auth token is available
+  widenClientFileUpload: hasSentryToken,
+
+  // Skip source map generation entirely when not uploading (saves ~300 MB build RAM)
+  disableServerWebpackPlugin: !hasSentryToken,
+  disableClientWebpackPlugin: !hasSentryToken,
 
   // Hides Sentry source maps from browser devtools
   hideSourceMaps: true,
