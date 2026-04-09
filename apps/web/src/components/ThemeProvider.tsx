@@ -10,7 +10,6 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     "sltour-dark": "sltour-dark",
     light: "sltour",
     dark: "sltour-dark",
-    system: "sltour", // resolved at runtime by next-themes based on OS preference
     ...(props.value ?? {}),
   };
 

@@ -9,6 +9,7 @@ interface MapProps {
     selectedDistrict?: string | null;
     onOpenDetail?: (poiId: string) => void;
     onAddToTrip?: (poiId: string) => void;
+    highlightedPoiId?: string | null;
 }
 
 const GoogleMapView = dynamic(() => import("../map/GoogleMapView"), { ssr: false });
@@ -57,6 +58,7 @@ const ExploreMap = ({
     selectedDistrict = null,
     onOpenDetail,
     onAddToTrip,
+    highlightedPoiId = null,
 }: MapProps) => {
     const mapPois = useMemo(() => pois
         .map((poi: any) => {
@@ -132,6 +134,7 @@ const ExploreMap = ({
                 districtFocusPoints={districtFocusPoints}
                 onOpenDetail={onOpenDetail}
                 onAddToTrip={onAddToTrip}
+                highlightedPoiId={highlightedPoiId}
             />
         </div>
     );

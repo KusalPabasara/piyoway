@@ -29,6 +29,7 @@ type Props = {
   districtFocusPoints?: FocusPoint[];
   onOpenDetail?: (poiId: string) => void;
   onAddToTrip?: (poiId: string) => void;
+  highlightedPoiId?: string | null;
 };
 
 const containerStyle: React.CSSProperties = {
@@ -58,6 +59,7 @@ export default function GoogleMapView({
   districtFocusPoints = [],
   onOpenDetail,
   onAddToTrip,
+  highlightedPoiId = null,
 }: Props) {
   const [activePoiId, setActivePoiId] = useState<string | null>(null);
   const [regionHaloRadius, setRegionHaloRadius] = useState<number | null>(null);
@@ -256,6 +258,14 @@ export default function GoogleMapView({
   ]);
 
   useEffect(() => {
+    if (!highlightedPoiId || !mapRef.current || typeof google === "undefined") return;
+    const poi = pois.find((p) => p.id === highlightedPoiId);
+    if (!poi) return;
+    const currentZoom = mapRef.current.getZoom() ?? 10;
+    animateCameraTo({ lat: poi.latitude, lng: poi.longitude }, currentZoom, 350);
+  }, [highlightedPoiId, pois, animateCameraTo]);
+
+  useEffect(() => {
     return () => {
       if (cameraAnimationRef.current) cancelAnimationFrame(cameraAnimationRef.current);
       if (haloAnimationRef.current) cancelAnimationFrame(haloAnimationRef.current);
@@ -375,10 +385,14 @@ export default function GoogleMapView({
           key={poi.id}
           position={{ lat: poi.latitude, lng: poi.longitude }}
           icon={{
-            url: poi.isAdded
-              ? "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
-              : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+            url:
+              poi.id === highlightedPoiId
+                ? "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                : poi.isAdded
+                  ? "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+                  : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
           }}
+          zIndex={poi.id === highlightedPoiId ? 10 : 1}
           onClick={() => setActivePoiId(poi.id)}
         />
       ))}

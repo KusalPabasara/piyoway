@@ -824,6 +824,7 @@ export default function DesktopExploreContent() {
                                     allPois={POIS as any}
                                     selectedRegion={selectedRegion}
                                     selectedDistrict={selectedDistrict}
+                                    highlightedPoiId={hoveredPoi}
                                     onOpenDetail={(poiId: string) => router.push(`/explore/${poiId}`)}
                                     onAddToTrip={(poiId: string) => {
                                         const item = POIS.find((p) => p.id === poiId);

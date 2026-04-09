@@ -49,6 +49,7 @@ export const MobileExplorePage = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [showFilters, setShowFilters] = useState(false);
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+    const [highlightedPoiId, setHighlightedPoiId] = useState<string | null>(null);
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
     const { pois, loading: poisLoading } = usePois();
@@ -354,7 +355,7 @@ export const MobileExplorePage = () => {
                             <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
                         </div>
                         <div className="h-[220px] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
-                            <InteractiveMap pois={mapPois as any} />
+                            <InteractiveMap pois={mapPois as any} highlightedPoiId={highlightedPoiId} />
                         </div>
                     </section>
                 )}
@@ -369,6 +370,8 @@ export const MobileExplorePage = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.04 }}
+                                onPointerEnter={() => setHighlightedPoiId(item.id)}
+                                onPointerLeave={() => setHighlightedPoiId(null)}
                             >
                                 <Link
                                     href={`/explore/${item.id}`}
