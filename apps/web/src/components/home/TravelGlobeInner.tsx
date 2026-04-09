@@ -137,13 +137,16 @@ export default function TravelGlobeInner({ origin, originName, alignRight = true
     useEffect(() => {
         if (!globeReady || !globeRef.current) return;
 
-        // Shift the camera view so the globe sphere renders on the right side of the canvas
+        // Shift the camera view so the globe sphere renders on the right side of the canvas.
+        // The offset scales down at tablet/mobile widths so the globe stays fully visible.
         const camera = globeRef.current.camera();
         if (camera) {
             camera.fov = 85;
-            // setViewOffset shifts what part of the scene the camera shows:
-            // by offsetting X negatively, the globe appears shifted to the right
-            const offsetX = alignRight ? Math.round(globeSize * 0.2) : 0;
+            // >1200px desktop: 20% right-shift; 768-1200px tablet: 8%; <768px mobile: centered
+            const shiftFactor = alignRight
+                ? (width > 1200 ? 0.2 : width > 768 ? 0.08 : 0)
+                : 0;
+            const offsetX = Math.round(globeSize * shiftFactor);
             const offsetY = Math.round(globeSize * -0.01);
             camera.setViewOffset(globeSize, globeSize, -offsetX, offsetY, globeSize, globeSize);
             camera.updateProjectionMatrix();
@@ -350,7 +353,7 @@ export default function TravelGlobeInner({ origin, originName, alignRight = true
                 trailLineRef.current = null;
             }
         };
-    }, [origin, globeReady, alignRight]);
+    }, [origin, globeReady, alignRight, width, globeSize]);
 
     // Pre-compute the Bezier curve that matches the arc's internal curve
     const arcCurve = useMemo(() => {
