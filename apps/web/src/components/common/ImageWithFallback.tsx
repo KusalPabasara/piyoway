@@ -48,6 +48,9 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
     }
 
     const useCloudinary = isCloudinaryUrl(src)
+    // Local static files (public/) are already .webp — skip VPS-side optimization
+    // to avoid 504 timeouts on single-CPU VPS during cold-cache resizing.
+    const isLocalStatic = src.startsWith('/') && !src.startsWith('//')
 
     return (
         <Image
@@ -63,6 +66,7 @@ export function ImageWithFallback({ src, alt, className, style, priority, sizes,
             placeholder={placeholder}
             blurDataURL={placeholder === 'blur' ? BLUR_DATA_URL : undefined}
             onError={() => setDidError(true)}
+            unoptimized={isLocalStatic}
             {...(useCloudinary ? { loader: cloudinaryLoader, unoptimized: false } : {})}
         />
     )
