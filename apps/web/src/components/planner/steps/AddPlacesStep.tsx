@@ -4,6 +4,7 @@ import { MapPin, Trash2, Plus, RefreshCw, Sparkles, Star, Clock, Lightbulb, Mess
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary, deleteItineraryItem, getTripSuggestions, addItineraryItem } from '../../../services/trip.service';
 import { useChat } from '../../../context/ChatContext';
+import { logger } from '../../../lib/logger';
 import { enrichItineraryItem } from '../../../lib/poiLookup';
 import { usePois } from '../../../hooks/usePois';
 import Image from 'next/image';
@@ -67,7 +68,7 @@ export const AddPlacesStep = () => {
             const data = await getItinerary(activeTripId);
             setTripData(data);
         } catch (err: any) {
-            console.error('Failed to fetch trip:', err);
+            logger.error(err, { context: 'Failed to fetch trip' });
             // We ignore the error and DO NOT delete the trip, so the user can continue with local data.
             // If we throw/set error here, the AddPlacesStep goes into an error view, blocking the UI.
             // setError('Failed to load trip details'); 
@@ -140,7 +141,7 @@ export const AddPlacesStep = () => {
             const data = await getItinerary(activeTripId);
             setTripData(data);
         } catch (err) {
-            console.error('Failed to add suggestion:', err);
+            logger.error(err, { context: 'Failed to add suggestion' });
         } finally {
             setAddingId(null);
         }
@@ -153,7 +154,7 @@ export const AddPlacesStep = () => {
                 await deleteItineraryItem(activeTripId, itemId);
                 setTripData(prev => prev ? { ...prev, items: prev.items.filter(item => item.id !== itemId) } : null);
                 useTripCartStore.getState().removeItem(itemId, activeTripId);
-            } catch (err) { console.error('Failed to delete item:', err); }
+            } catch (err) { logger.error(err, { context: 'Failed to delete item' }); }
             setDeletingItemId(null);
         } else {
             setDeletingItemId(itemId);
@@ -182,7 +183,7 @@ export const AddPlacesStep = () => {
             const data = await getItinerary(activeTripId);
             setTripData(data);
         } catch (err) {
-            console.error('Failed to add place:', err);
+            logger.error(err, { context: 'Failed to add place' });
         } finally {
             setBrowseAddingId(null);
         }
@@ -299,7 +300,7 @@ export const AddPlacesStep = () => {
                         </div>
                         <div className="grid sm:grid-cols-2 gap-3">
                             {suggestions.map(place => (
-                                <div key={place.id} className="bg-white rounded-xl p-3 border border-base-200 flex items-start gap-3 group hover:border-primary/30 transition-all">
+                                <div key={place.id} className="bg-base-100 rounded-xl p-3 border border-base-200 flex items-start gap-3 group hover:border-primary/30 transition-all">
                                     <div className="w-14 h-14 rounded-lg overflow-hidden bg-base-200 flex-shrink-0">
                                         <img
                                             src={place.image}

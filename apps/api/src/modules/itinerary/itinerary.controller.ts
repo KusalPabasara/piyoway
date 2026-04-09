@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Delete, Patch, Body, Param, UseGuards, Query, ConflictException } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Patch, Body, Param, UseGuards, Query, ConflictException, Logger } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -11,6 +11,8 @@ import { GenerateTripDto, RecalculateTripDto } from './dto/generate-trip.dto';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class ItineraryController {
+    private readonly logger = new Logger(ItineraryController.name);
+
     constructor(private readonly itineraryService: ItineraryService) { }
 
     @Post()
@@ -24,7 +26,7 @@ export class ItineraryController {
             // Return just the data - interceptor wraps with { success, data }
             return { id: itinerary.id };
         } catch (error) {
-            console.error("ITINERARY CREATE ERROR: ", error);
+            this.logger.error('ITINERARY CREATE ERROR', error);
             throw error;
         }
     }
@@ -91,7 +93,7 @@ export class ItineraryController {
             const item = await this.itineraryService.addItem(user.id, id, dto);
             return { id: item.id };
         } catch (error) {
-            console.error("ITINERARY ADD ITEM ERROR: ", error);
+            this.logger.error('ITINERARY ADD ITEM ERROR', error);
             throw error;
         }
     }

@@ -29,10 +29,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") impleme
     });
 
     // Log configuration (without secrets)
-    console.log("[GoogleStrategy] Initializing with config:");
-    console.log(`  - Client ID: ${clientID ? `${clientID.substring(0, 20)}...` : "NOT SET"}`);
-    console.log(`  - Client Secret: ${clientSecret ? "SET (hidden)" : "NOT SET"}`);
-    console.log(`  - Callback URL: ${callbackURL}`);
+    this.logger.log(`[GoogleStrategy] Initializing — Client ID: ${clientID ? `${clientID.substring(0, 20)}...` : 'NOT SET'}, Secret: ${clientSecret ? 'SET' : 'NOT SET'}, Callback: ${callbackURL}`);
   }
 
   onModuleInit() {

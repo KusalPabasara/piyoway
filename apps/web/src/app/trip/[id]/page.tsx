@@ -15,6 +15,7 @@ import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
 import { useAuth } from '../../../context/AuthContext';
 import { usePois } from '../../../hooks/usePois';
 import type { PoiItem } from '../../../services/content.service';
+import { logger } from '../../../lib/logger';
 
 // ── Types ──
 
@@ -440,7 +441,7 @@ export default function ActiveTripPage() {
                     setExpandedDay(resumeDay);
                 }
             } catch (err) {
-                console.error('Failed to load trip:', err);
+                logger.error(err, { context: 'Failed to load trip' });
             } finally {
                 setIsLoading(false);
             }

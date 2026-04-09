@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Banknote, Sun, Train, ShieldCheck, Wifi, Globe, Loader2, CheckCircle2, Sparkles, Navigation, Clock, MapPin, Search, X, ChevronDown, Phone, Languages } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { MobileEssentialsPage } from '../../components/mobile/MobileEssentialsPage';
+import { logger } from '../../lib/logger';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
@@ -290,7 +291,7 @@ export default function EssentialsPage() {
                 if (loc.success) setLocationsData(loc.data);
                 if (ph.success) setPhrasesData(ph.data);
             } catch (error) {
-                console.error("Failed to fetch DB essentials:", error);
+                logger.error(error, { context: 'Failed to fetch DB essentials' });
             }
         };
         fetchDbEssentials();
@@ -312,7 +313,7 @@ export default function EssentialsPage() {
                     setEssentials(TRAVEL_ESSENTIALS);
                 }
             } catch (error) {
-                console.error("Failed to fetch custom essentials:", error);
+                logger.error(error, { context: 'Failed to fetch custom essentials' });
                 setEssentials(TRAVEL_ESSENTIALS);
             } finally {
                 setIsLoading(false);

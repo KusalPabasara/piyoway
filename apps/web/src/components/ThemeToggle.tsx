@@ -5,7 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 export function ThemeToggle({ isTransparent }: { isTransparent?: boolean }) {
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
   // useEffect only runs on the client, so now we can safely show the UI
@@ -21,7 +21,9 @@ export function ThemeToggle({ isTransparent }: { isTransparent?: boolean }) {
     );
   }
 
-  const isDark = theme === "sltour-dark" || theme === "dark";
+  // resolvedTheme handles the "system" case by returning the actual applied theme
+  const activeTheme = resolvedTheme || theme;
+  const isDark = activeTheme === "sltour-dark" || activeTheme === "dark";
 
   return (
     <button

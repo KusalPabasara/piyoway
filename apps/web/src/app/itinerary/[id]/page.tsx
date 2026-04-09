@@ -9,8 +9,8 @@ import { REGIONS } from "../../../data";
 import type { PoiItem } from "../../../services/content.service";
 import { Calendar, MapPin, Clock, Star, Share2, Printer, ArrowLeft } from "lucide-react";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
-
 import { toast } from "react-hot-toast";
+import { logger } from "../../../lib/logger";
 
 type SavedItinerary = {
     id: string;
@@ -35,7 +35,7 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
             try {
                 allSaved = JSON.parse(localStorage.getItem("saved_itineraries") || "[]");
             } catch (e) {
-                console.error("Failed to parse itineraries", e);
+                logger.error(e, { context: 'Failed to parse itineraries' });
             }
             const found = allSaved.find((it: SavedItinerary) => it.id === params.id && it.userId === user.id);
 
@@ -68,7 +68,7 @@ export default function ItineraryDetailPage({ params }: { params: { id: string }
             try {
                 await navigator.share(shareData);
             } catch (err) {
-                console.log("Error sharing:", err);
+                logger.error(err, { context: 'Error sharing' });
             }
         } else {
             navigator.clipboard.writeText(`${shareText}${window.location.href}`);

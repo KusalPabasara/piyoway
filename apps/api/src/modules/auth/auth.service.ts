@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { User, UserRole, OAuthProvider } from "@prisma/client";
 import * as bcrypt from "bcrypt";
@@ -20,6 +20,8 @@ type OAuthProfileInput = GoogleProfile | FacebookProfile;
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService
@@ -71,8 +73,7 @@ export class AuthService {
       }
     });
 
-    console.log(`[Auth] ADMIN created: ${dto.email} by SUPERADMIN: ${creatorId}`);
-
+    this.logger.log(`[Auth] ADMIN created: ${dto.email} by SUPERADMIN: ${creatorId}`);
     return this.createAuthResponse(user);
   }
 

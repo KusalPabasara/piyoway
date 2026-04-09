@@ -84,6 +84,10 @@ jobs:
           NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: doklq5pq6
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: university-of-moratuwa-44
+          SENTRY_PROJECT: javascript-nextjs
 
   deploy:
     name: Deploy to VPS

@@ -436,7 +436,7 @@ const poiSeeds: SeedPoi[] = [
     priceLevel: PriceLevel.LOW,
     lat: 5.9650, lng: 80.4389,
     tags: ["outdoor", "budget", "beach"],
-    images: ["https://res.cloudinary.com/dfpz2s0rk/image/upload/v1773076958/piyoway/pois/dalawella-beach-swing.jpg"],
+    images: ["https://res.cloudinary.com/dfpz2s0rk/image/upload/v1773076883/piyoway/pois/unawatuna-beach.jpg"],
     rating: 4.5,
     duration: "1-2 Hours",
     price: "Free",

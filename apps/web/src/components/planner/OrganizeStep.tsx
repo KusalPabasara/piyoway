@@ -4,6 +4,7 @@ import { Users, Gauge, Clock, DollarSign, UserCheck, ChevronDown, ChevronUp, X, 
 import { useTripCartStore } from '../../store/tripCartStore';
 import { TripCartItem, CART_ITEM_CONFIG } from './tripCartTypes';
 import { updateItinerary, getGuides, Guide, updateItineraryItem, getItinerary } from '../../services/trip.service';
+import { logger } from '../../lib/logger';
 
 type TravelPace = 'RELAXED' | 'MODERATE' | 'ACTIVE';
 type BudgetRange = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -92,7 +93,7 @@ export function OrganizeStep() {
                     }
                 }
             } catch (err) {
-                console.error('Failed to load itinerary:', err);
+                logger.error(err, { context: 'Failed to load itinerary' });
             } finally {
                 setIsLoadingItems(false);
             }
@@ -120,7 +121,7 @@ export function OrganizeStep() {
                 const data = await getGuides('galle');
                 setGuides(data);
             } catch (err) {
-                console.error('Failed to load guides:', err);
+                logger.error(err, { context: 'Failed to load guides' });
             } finally {
                 setLoadingGuides(false);
             }
@@ -142,7 +143,7 @@ export function OrganizeStep() {
                 guideId: newPrefs.guideId !== undefined ? newPrefs.guideId : preferences.guideId,
             });
         } catch (err) {
-            console.error('Failed to save preferences:', err);
+            logger.error(err, { context: 'Failed to save preferences' });
         } finally {
             setIsSaving(false);
         }
@@ -176,7 +177,7 @@ export function OrganizeStep() {
                     dayNumber: dayNum,
                 });
             } catch (err) {
-                console.error('Failed to update item day:', err);
+                logger.error(err, { context: 'Failed to update item day' });
                 // Revert on error
                 setBackendItems(prev => prev.map(i =>
                     i.id === item.backendItemId ? { ...i, dayNumber: item.day } : i
@@ -199,7 +200,7 @@ export function OrganizeStep() {
                     dayNumber: 0,
                 });
             } catch (err) {
-                console.error('Failed to unassign item:', err);
+                logger.error(err, { context: 'Failed to unassign item' });
             }
         }
     };

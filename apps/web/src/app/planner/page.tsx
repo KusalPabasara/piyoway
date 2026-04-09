@@ -22,6 +22,7 @@ import { usePois } from '../../hooks/usePois';
 import { useAuth } from '../../context/AuthContext';
 import { createItinerary, getUserItineraries, updateTripStatus } from '../../services/trip.service';
 import dynamic from 'next/dynamic';
+import { logger } from '../../lib/logger';
 
 const isAdminRole = (role?: string) => role === 'ADMIN' || role === 'SUPERADMIN';
 
@@ -92,7 +93,7 @@ function TripPlannerContent() {
                 setActiveTrip(tripIdParam);
                 setTripStep(3, tripIdParam);
             }
-        }).catch(console.error);
+        }).catch((err) => logger.error(err, { context: 'Failed to load trip from ?trip param' }));
     }, [searchParams, isAuthenticated]);
 
     // The Currently Selected Trip
@@ -266,13 +267,12 @@ function TripPlannerContent() {
                 try {
                     await updateTripStatus(activeTrip.backendItineraryId, 'COMPLETED');
                 } catch (err) {
-                    console.error('Failed to update trip status to COMPLETED:', err);
+                    logger.error(err, { context: 'Failed to update trip status to COMPLETED' });
                 }
             }
             setActiveTrip(null);
             router.push('/profile');
         } else if (currentStep < 6) {
-            console.log('DEBUG: Step > 1, advancing to step', currentStep + 1);
             if (activeTripId) {
                 setTripStep(currentStep + 1, activeTripId);
                 window.scrollTo({ top: 0, behavior: 'smooth' });

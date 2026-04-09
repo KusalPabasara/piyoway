@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-base-100 text-base-content">
-        <ThemeProvider attribute="data-theme" defaultTheme="sltour" enableSystem={false} disableTransitionOnChange>
+        <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem={true} disableTransitionOnChange>
           <AuthProvider>
             <ChatProvider>
               {children}

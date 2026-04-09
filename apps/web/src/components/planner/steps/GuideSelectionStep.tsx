@@ -4,6 +4,7 @@ import { UserCheck, Star, MapPin, Languages, Clock, DollarSign, Loader2, Check, 
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getGuides, Guide, updateItinerary, getItinerary } from '../../../services/trip.service';
 import Image from 'next/image';
+import { logger } from '../../../lib/logger';
 
 export function GuideSelectionStep() {
     const { activeTripId, trips } = useTripCartStore();
@@ -40,11 +41,11 @@ export function GuideSelectionStep() {
                             setSelectedGuide(itinerary.guide);
                         }
                     } catch (err: any) {
-                        console.error('Failed to load itinerary for guide selection:', err);
+                        logger.error(err, { context: 'Failed to load itinerary for guide selection' });
                     }
                 }
             } catch (err) {
-                console.error('Failed to load guides:', err);
+                logger.error(err, { context: 'Failed to load guides' });
             } finally {
                 setIsLoading(false);
             }
@@ -60,7 +61,7 @@ export function GuideSelectionStep() {
         try {
             await updateItinerary(backendItineraryId, { guideId });
         } catch (err) {
-            console.error('Failed to save guide:', err);
+            logger.error(err, { context: 'Failed to save guide' });
         } finally {
             setIsSaving(false);
         }

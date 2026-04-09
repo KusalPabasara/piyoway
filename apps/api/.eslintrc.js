@@ -13,6 +13,7 @@ module.exports = {
   },
   ignorePatterns: [".eslintrc.js", "dist"],
   rules: {
-    "@typescript-eslint/no-explicit-any": "off"
+    "@typescript-eslint/no-explicit-any": "off",
+    "no-console": "error"
   }
 };

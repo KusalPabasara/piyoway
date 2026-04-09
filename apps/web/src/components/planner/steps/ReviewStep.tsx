@@ -9,16 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getItinerary, sendChatMessage, updateTripStatus } from '../../../services/trip.service';
 import { TripCartItem, CART_ITEM_CONFIG } from '../tripCartTypes';
-
-// Place metadata for context
-const PLACE_META: Record<string, { duration: string; cost: string; bestTime?: string; warning?: string }> = {
-    'Galle Lighthouse': { duration: '30 min', cost: 'Free', bestTime: 'Sunset' },
-    'Japanese Peace Pagoda': { duration: '45 min', cost: 'Free', bestTime: 'Morning' },
-    'Yala National Park': { duration: 'Full day', cost: '$$$', bestTime: 'Early morning', warning: '4+ hours from Galle' },
-    'Sigiriya Lion Rock': { duration: '3 hours', cost: '$$', warning: 'Far from Southern Coast' },
-    'National Maritime Museum': { duration: '1 hour', cost: '$' },
-    'Galle Fort': { duration: '2-3 hours', cost: 'Free' },
-};
+import { logger } from '../../../lib/logger';
 
 const PACE_LABELS: Record<string, string> = {
     relaxed: 'Relaxed pace - plenty of rest time',
@@ -43,11 +34,15 @@ interface BackendItem {
     dayNumber: number;
     timeBlock?: string;
     sortOrder?: number;
+    poi?: {
+        priceLevel?: string;
+    };
 }
 
 interface Itinerary {
     id: string;
     title?: string;
+    daysCount?: number;
     startDate?: string;
     endDate?: string;
     travelers?: number;
@@ -86,7 +81,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 const data = await getItinerary(backendItineraryId);
                 setItinerary(data);
             } catch (err: any) {
-                console.error('Failed to load itinerary:', err);
+                logger.error(err, { context: 'Failed to load itinerary' });
             } finally {
                 setIsLoading(false);
             }
@@ -141,6 +136,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 image: mappedImage || undefined,
                 day: item.dayNumber > 0 ? item.dayNumber : undefined,
                 time: item.timeBlock || undefined,
+                priceLevel: item.poi?.priceLevel,
             };
         });
     }, [itinerary]);
@@ -158,16 +154,20 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
     }, [items]);
 
     const unscheduledItems = items.filter(i => !i.day || i.day === 0);
-    const totalDays = Math.max(...Object.keys(dayGroups).map(Number), 0);
+    // Use backend daysCount as authoritative duration; fall back to highest scheduled day number
+    const maxScheduledDay = dayGroups && Object.keys(dayGroups).length > 0
+        ? Math.max(...Object.keys(dayGroups).map(Number))
+        : 0;
+    const totalDays = itinerary?.daysCount || maxScheduledDay;
 
-    // Calculate budget estimate
+    // Calculate budget estimate from POI price levels
     const budgetEstimate = useMemo(() => {
         let low = 0, high = 0;
         items.forEach(item => {
-            const meta = PLACE_META[item.title];
-            if (meta?.cost === '$$$') { low += 40; high += 80; }
-            else if (meta?.cost === '$$') { low += 15; high += 30; }
-            else if (meta?.cost === '$') { low += 5; high += 15; }
+            const pl = (item.priceLevel || 'FREE').toUpperCase();
+            if (pl === 'HIGH') { low += 40; high += 80; }
+            else if (pl === 'MEDIUM') { low += 15; high += 30; }
+            else if (pl === 'LOW') { low += 5; high += 15; }
         });
         return { low, high };
     }, [items]);
@@ -242,7 +242,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
-            console.error('Failed to copy:', err);
+            logger.error(err, { context: 'Failed to copy' });
         }
     };
 
@@ -278,7 +278,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 const cleanJsonStr = response.reply.replace(/```json/g, '').replace(/```/g, '').trim();
                 insights = JSON.parse(cleanJsonStr);
             } catch (err) {
-                console.error("Failed to fetch or parse AI insights", err);
+                logger.error(err, { context: 'Failed to fetch or parse AI insights' });
                 // Fallback to default insights initialized above
             }
 
@@ -305,7 +305,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
             a.click();
             URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Export failed:', error);
+            logger.error(error, { context: 'Export failed' });
         } finally {
             setIsExporting(false);
         }
@@ -415,10 +415,10 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                         // Calculate day stats
                         let dayBudget = 0;
                         dayItems.forEach(item => {
-                            const meta = PLACE_META[item.title];
-                            if (meta?.cost === '$$$') dayBudget += 60;
-                            else if (meta?.cost === '$$') dayBudget += 20;
-                            else if (meta?.cost === '$') dayBudget += 10;
+                            const pl = (item.priceLevel || 'FREE').toUpperCase();
+                            if (pl === 'HIGH') dayBudget += 60;
+                            else if (pl === 'MEDIUM') dayBudget += 20;
+                            else if (pl === 'LOW') dayBudget += 10;
                         });
 
                         return (
@@ -449,7 +449,8 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                                     <div className="px-5 pb-5 border-t border-base-300/60 pt-4">
                                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                                             {dayItems.map(item => {
-                                                const meta = PLACE_META[item.title] || { duration: '1-2 hours', cost: '$' };
+                                                const pl = (item.priceLevel || 'FREE').toUpperCase();
+                                                const costSymbol = pl === 'HIGH' ? '$$$' : pl === 'MEDIUM' ? '$$' : pl === 'LOW' ? '$' : 'Free';
                                                 const timeLabel = item.time === 'MORNING' ? 'Morning' : item.time === 'AFTERNOON' ? 'Afternoon' : item.time === 'EVENING' ? 'Evening' : null;
 
                                                 return (
@@ -475,8 +476,8 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                                                             <p className="font-semibold text-xs leading-tight truncate">{item.title}</p>
                                                             <p className="text-[10px] text-base-content/65 mt-0.5 truncate">{item.location}</p>
                                                             <div className="flex items-center gap-2 mt-1.5 text-[10px] text-base-content/70">
-                                                                <span className="flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" />{meta.duration}</span>
-                                                                <span className="flex items-center gap-0.5"><DollarSign className="w-2.5 h-2.5" />{meta.cost}</span>
+                                                                <span className="flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" />1–2 hrs</span>
+                                                                <span className="flex items-center gap-0.5"><DollarSign className="w-2.5 h-2.5" />{costSymbol}</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -495,8 +496,11 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                 <div className="bg-warning/10 border border-warning/20 rounded-2xl p-4 flex items-start gap-3">
                     <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
                     <div>
-                        <p className="font-semibold text-warning">{unscheduledItems.length} places not scheduled</p>
+                        <p className="font-semibold text-warning">{unscheduledItems.length} place{unscheduledItems.length > 1 ? 's' : ''} not assigned to a day</p>
                         <p className="text-sm text-warning/80 mt-1">
+                            Go back to the <strong>Organize</strong> step to drag these into a day slot:
+                        </p>
+                        <p className="text-sm text-warning/70 mt-0.5">
                             {unscheduledItems.map(i => i.title).join(', ')}
                         </p>
                     </div>

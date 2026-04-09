@@ -5,6 +5,7 @@ import { useTripCartStore } from '../../../store/tripCartStore';
 import { TripCartItem } from '../tripCartTypes';
 import { updateItineraryItem, getItinerary, optimizeTrip, deleteItineraryItem, updateItinerary } from '../../../services/trip.service';
 import { useChat } from '../../../context/ChatContext';
+import { logger } from '../../../lib/logger';
 import {
     DndContext,
     closestCenter,
@@ -237,9 +238,7 @@ export function OrganizeStep() {
                     setTransferDayMaxSightseeing(pTransferCap);
                 }
             } catch (err: any) {
-                console.error('Failed to load itinerary:', err);
-                // We do not delete the trip here anymore because "Failed to fetch itinerary" 
-                // is thrown on ANY !response.ok and it breaks the creation stream.
+                logger.error(err, { context: 'Failed to load itinerary' });
             }
             finally { setIsLoading(false); }
         }
@@ -376,7 +375,7 @@ export function OrganizeStep() {
                 const itinerary = await getItinerary(backendItineraryId);
                 if (itinerary?.items) setBackendItems(itinerary.items);
             } catch (err) {
-                console.error('Failed to update item:', err);
+                logger.error(err, { context: 'Failed to update item' });
                 setBackendItems(prev => prev.map(i =>
                     i.id === item.backendItemId ? { ...i, dayNumber: item.day || 0, timeBlock: item.time || 'MORNING' } : i
                 ));
@@ -395,7 +394,7 @@ export function OrganizeStep() {
                 const itinerary = await getItinerary(backendItineraryId);
                 if (itinerary?.items) setBackendItems(itinerary.items);
             } catch (err) {
-                console.error('Failed to unassign:', err);
+                logger.error(err, { context: 'Failed to unassign item' });
                 setBackendItems(prev => prev.map(i =>
                     i.id === item.backendItemId ? { ...i, dayNumber: item.day || 1, timeBlock: item.time || 'MORNING' } : i
                 ));
@@ -450,7 +449,7 @@ export function OrganizeStep() {
                 setShowSuggestions(false);
             }
         } catch (err: any) {
-            console.error('Failed to optimize:', err);
+            logger.error(err, { context: 'Failed to optimize' });
             setOptimizeError(err?.message || 'Optimization failed. Please try again.');
         }
         finally { setIsOptimizing(false); }
@@ -480,7 +479,7 @@ export function OrganizeStep() {
 
             await handleOptimize(false);
         } catch (err: any) {
-            console.error('Failed to drop overflow items:', err);
+            logger.error(err, { context: 'Failed to drop overflow items' });
             setOptimizeError(err?.message || 'Failed to drop overflow places. Please try again.');
         } finally {
             setIsDroppingOverflow(false);
@@ -501,7 +500,7 @@ export function OrganizeStep() {
             setCurrentDays(suggestedTotalDays);
             await handleOptimize(false);
         } catch (err: any) {
-            console.error('Failed to add days and re-optimize:', err);
+            logger.error(err, { context: 'Failed to add days and re-optimize' });
             setOptimizeError(err?.message || 'Failed to apply additional days. Please try again.');
         } finally {
             setIsOptimizing(false);
@@ -550,7 +549,7 @@ export function OrganizeStep() {
                 }
                 const itinerary = await getItinerary(backendItineraryId!);
                 if (itinerary?.items) setBackendItems(itinerary.items);
-            } catch (err) { console.error('Reorder failed:', err); }
+            } catch (err) { logger.error(err, { context: 'Reorder failed' }); }
             finally { setIsSaving(false); }
         } else {
             // Move to different day
@@ -566,7 +565,7 @@ export function OrganizeStep() {
                     });
                     const itinerary = await getItinerary(backendItineraryId);
                     if (itinerary?.items) setBackendItems(itinerary.items);
-                } catch (err) { console.error('Move failed:', err); }
+                } catch (err) { logger.error(err, { context: 'Move failed' }); }
                 finally { setIsSaving(false); }
             }
         }
@@ -602,7 +601,7 @@ export function OrganizeStep() {
                 <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 p-6">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                            <div className="w-10 h-10 bg-base-100 rounded-xl flex items-center justify-center shadow-sm">
                                 <Sparkles className="w-5 h-5 text-accent" />
                             </div>
                             <div>
@@ -773,9 +772,9 @@ export function OrganizeStep() {
                         </div>
                     )}
                     {Array.isArray(optimizeResult.optimization.stayRecommendations) && optimizeResult.optimization.stayRecommendations.length > 0 && (
-                        <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-info/30 dark:bg-info/10">
-                            <p className="text-sm font-semibold text-sky-900 mb-1 dark:text-info">Where to stay each night</p>
-                            <ul className="space-y-1 text-xs text-sky-800 dark:text-info/90">
+                        <div className="mt-3 rounded-xl border border-info/30 bg-info/10 p-3">
+                            <p className="text-sm font-semibold text-info mb-1">Where to stay each night</p>
+                            <ul className="space-y-1 text-xs text-info/90">
                                 {optimizeResult.optimization.stayRecommendations.map((s: any) => (
                                     <li key={`stay-${s.day}`}>Day {s.day}: Stay in {s.area}</li>
                                 ))}
@@ -783,10 +782,10 @@ export function OrganizeStep() {
                         </div>
                     )}
                     {Array.isArray(optimizeResult.optimization.overflow) && optimizeResult.optimization.overflow.length > 0 && (
-                        <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-warning/30 dark:bg-warning/10">
-                            <p className="text-sm font-semibold text-amber-900 mb-1 dark:text-warning">{optimizeResult.optimization.overflow.length} place(s) not feasible in current days</p>
-                            <p className="text-xs text-amber-800 mb-2 dark:text-warning/90">Drop some places or increase days, then optimize again.</p>
-                            <ul className="space-y-1 text-xs text-amber-800 dark:text-warning/90">
+                        <div className="mt-3 rounded-xl border border-warning/30 bg-warning/10 p-3">
+                            <p className="text-sm font-semibold text-warning mb-1">{optimizeResult.optimization.overflow.length} place(s) not feasible in current days</p>
+                            <p className="text-xs text-warning/80 mb-2">Drop some places or increase days, then optimize again.</p>
+                            <ul className="space-y-1 text-xs text-warning/80">
                                 {optimizeResult.optimization.overflow.slice(0, 6).map((o: any) => (
                                     <li key={o.itemId}>• {o.title}</li>
                                 ))}
@@ -910,12 +909,12 @@ export function OrganizeStep() {
                                         </div>
                                         <div className="p-3">
                                             {stayRec && (
-                                                <div className="mb-2 text-[11px] rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-sky-900 dark:border-info/25 dark:bg-info/10 dark:text-info">
+                                                <div className="mb-2 text-[11px] rounded-lg border border-info/25 bg-info/10 px-2.5 py-1.5 text-info">
                                                     Stay tonight: <span className="font-semibold">{stayRec.area}</span>
                                                 </div>
                                             )}
                                             {showStartTransfer && (
-                                                <div className="mb-2 text-[11px] rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-blue-900 dark:border-primary/25 dark:bg-primary/10 dark:text-primary-content/90">
+                                                <div className="mb-2 text-[11px] rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1.5 text-primary">
                                                     Transfer in: {formatKm(startTransferKm)} km ({Math.round(startTransferMin)} min) from selected start point
                                                 </div>
                                             )}
@@ -940,7 +939,7 @@ export function OrganizeStep() {
                                                 )}
                                             </SortableContext>
                                             {showEndTransfer && (
-                                                <div className="mt-2 text-[11px] rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1.5 text-orange-900 dark:border-secondary/25 dark:bg-secondary/10 dark:text-secondary-content/90">
+                                                <div className="mt-2 text-[11px] rounded-lg border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-warning">
                                                     {dayItems.length === 0
                                                         ? 'Transfer day / airport buffer day (no sightseeing scheduled)'
                                                         : `Transfer out: ${formatKm(endTransferKm)} km (${Math.round(endTransferMin)} min) to selected end point`}

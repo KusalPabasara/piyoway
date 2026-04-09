@@ -13,6 +13,7 @@ export interface TripCartItem {
     image?: string;
     rating?: number;
     price?: string;
+    priceLevel?: string; // POI price level: FREE | LOW | MEDIUM | HIGH
     category?: string;
     time?: string; // timeBlock from backend
     latitude?: number;

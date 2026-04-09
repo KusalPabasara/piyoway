@@ -9,6 +9,7 @@ import { ThemeToggle } from "../../components/ThemeToggle";
 import { getUserItineraries, deleteItinerary } from "../../services/trip.service";
 import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft, Plus, Loader2, Users, Navigation as NavIcon } from "lucide-react";
 import { usePois } from "../../hooks/usePois";
+import { logger } from "../../lib/logger";
 
 type BackendItinerary = {
   id: string;
@@ -90,7 +91,7 @@ export default function ItineraryListPage() {
       const data = await getUserItineraries();
       setItineraries(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error("Failed to load trips:", err);
+      logger.error(err, { context: 'Failed to load trips' });
       setItineraries([]);
     } finally {
       setIsLoading(false);
@@ -103,7 +104,7 @@ export default function ItineraryListPage() {
         await deleteItinerary(id);
         setItineraries(prev => prev.filter(it => it.id !== id));
       } catch (err) {
-        console.error("Failed to delete trip:", err);
+        logger.error(err, { context: 'Failed to delete trip' });
       }
       setDeletingId(null);
     } else {

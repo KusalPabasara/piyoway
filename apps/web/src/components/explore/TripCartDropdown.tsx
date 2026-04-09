@@ -6,6 +6,7 @@ import { ShoppingBag, Plus, Check, Calendar, MapPin, LogIn, ChevronDown, X } fro
 import { useAuth } from "../../context/AuthContext";
 import { useTripCartStore, StoreTripData } from "../../store/tripCartStore";
 import { getUserItineraries, createItinerary } from "../../services/trip.service";
+import { logger } from "../../lib/logger";
 
 export interface TripCartDropdownRef {
     open: () => void;
@@ -83,7 +84,7 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                     }
                 })
                 .catch((err) => {
-                    console.error('Failed to fetch trips:', err);
+                    logger.error(err, { context: 'Failed to fetch trips' });
                     setTrips([]);
                 })
                 .finally(() => setIsLoading(false));

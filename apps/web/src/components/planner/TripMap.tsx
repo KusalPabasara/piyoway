@@ -12,6 +12,7 @@ interface TripMapProps {
 }
 
 import { GOOGLE_MAPS_LOADER_OPTIONS } from '../../lib/google-maps';
+import { logger } from '../../lib/logger';
 
 const mapContainerStyle = {
     width: '100%',
@@ -53,7 +54,7 @@ export const TripMap = ({ markers, collapsed = false, onToggleCollapse, fullHeig
                     if (map.getZoom()! > 14) map.setZoom(14);
                 });
             } catch (err) {
-                console.error('FitBounds failed:', err);
+                logger.error(err, { context: 'FitBounds failed' });
             }
         }
     }, [map, markers, isLoaded]);

@@ -1,3 +1,5 @@
+import { withSentryConfig } from "@sentry/nextjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -36,4 +38,22 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "university-of-moratuwa-44",
+  project: "javascript-nextjs",
+
+  // Upload source maps for readable stack traces in Sentry
+  silent: !process.env.CI,
+
+  // Wider instrumentation for server-side tracing
+  widenClientFileUpload: true,
+
+  // Hides Sentry source maps from browser devtools
+  hideSourceMaps: true,
+
+  // Reduces bundle size by tree-shaking debug code
+  disableLogger: true,
+
+  // Automatically tree-shake unneeded Sentry code
+  automaticVercelMonitors: false,
+});

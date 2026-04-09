@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Compass } from "lucide-react";
+import { logger } from "../../../lib/logger";
 
 function OAuthCallbackContent() {
   const searchParams = useSearchParams();
@@ -18,12 +19,10 @@ function OAuthCallbackContent() {
 
     const handleCallback = () => {
       try {
-        console.log("[OAuth Callback] Processing...");
 
         // Check for error first
         const errorParam = searchParams.get("error");
         if (errorParam) {
-          console.log("[OAuth Callback] Error param found:", errorParam);
           setError("OAuth login failed. Please try again.");
           setTimeout(() => {
             window.location.href = "/login?error=oauth_failed";
@@ -36,12 +35,6 @@ function OAuthCallbackContent() {
         const refreshToken = searchParams.get("refreshToken");
         const userParam = searchParams.get("user");
 
-        console.log("[OAuth Callback] Tokens received:", {
-          hasAccessToken: !!accessToken,
-          hasRefreshToken: !!refreshToken,
-          hasUser: !!userParam,
-        });
-
         if (!accessToken || !refreshToken || !userParam) {
           setError("Missing authentication data. Please try again.");
           setTimeout(() => {
@@ -52,7 +45,6 @@ function OAuthCallbackContent() {
 
         // Parse user data
         const user = JSON.parse(decodeURIComponent(userParam));
-        console.log("[OAuth Callback] User parsed:", user.email);
 
         // Store tokens in localStorage (directly, not via context to avoid re-renders)
         setStatus("Saving credentials...");
@@ -61,13 +53,10 @@ function OAuthCallbackContent() {
         localStorage.setItem("user", JSON.stringify(user));
         document.cookie = `role=${user.role}; Path=/; Max-Age=86400; SameSite=Lax`;
 
-        console.log("[OAuth Callback] Credentials saved");
-
         // Check for stored redirect URL
         const sessionRedirect = sessionStorage.getItem("redirectAfterLogin");
         if (sessionRedirect) {
           sessionStorage.removeItem("redirectAfterLogin");
-          console.log("[OAuth Callback] Redirecting to:", sessionRedirect);
           setStatus("Redirecting...");
           window.location.href = sessionRedirect;
           return;
@@ -75,12 +64,11 @@ function OAuthCallbackContent() {
 
         // Redirect based on role
         const redirectUrl = (user.role === "ADMIN" || user.role === "SUPERADMIN") ? "/admin" : "/";
-        console.log("[OAuth Callback] Redirecting to:", redirectUrl);
         setStatus("Redirecting...");
         window.location.href = redirectUrl;
 
       } catch (err) {
-        console.error("[OAuth Callback] Error:", err);
+        logger.error(err, { context: "[OAuth Callback]" });
         setError("Failed to process login. Please try again.");
         setTimeout(() => {
           window.location.href = "/login?error=oauth_failed";

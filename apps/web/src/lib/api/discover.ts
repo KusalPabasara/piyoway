@@ -1,5 +1,6 @@
 import { DiscoverItem } from '../../data/types';
 import { authenticatedFetch, getApiBaseUrl } from '../api-client';
+import { logger } from '../logger';
 
 const API_BASE_URL = () => `${getApiBaseUrl()}`;
 const DISCOVER_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -86,7 +87,7 @@ export async function getDiscoverContent(category?: string, options?: FetchOptio
       return Array.isArray(data) ? data : (data.items ?? []);
     }, options);
   } catch (error) {
-    console.error('[Discover API] Error fetching discover content:', error);
+    logger.error(error, { context: '[Discover API] Error fetching discover content' });
     throw error;
   }
 }
@@ -106,7 +107,7 @@ export async function getDiscoverItem(id: string, options?: FetchOptions): Promi
       return parseResponse<DiscoverItem>(response, 'Failed to fetch discover item');
     }, options);
   } catch (error) {
-    console.error('[Discover API] Error fetching discover item:', error);
+    logger.error(error, { context: '[Discover API] Error fetching discover item' });
     throw error;
   }
 }

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTripCartStore } from "../store/tripCartStore";
+import { logger } from "../lib/logger";
 
 type User = {
     id: string;
@@ -37,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             try {
                 setUser(JSON.parse(storedUser));
             } catch (error) {
-                console.error("Failed to parse user from localStorage", error);
+                logger.error(error, { context: "Failed to parse user from localStorage" });
                 localStorage.removeItem("user");
                 localStorage.removeItem("accessToken");
             }

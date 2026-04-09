@@ -43,7 +43,7 @@ export const ManualBuilderView = ({
                     {cart.items.filter(i => !i.day).map((item) => {
                         const config = CART_ITEM_CONFIG[item.type];
                         return (
-                            <div key={item.id} className="bg-white p-4 rounded-2xl border border-base-200 shadow-sm flex items-center justify-between gap-4">
+                            <div key={item.id} className="bg-base-100 p-4 rounded-2xl border border-base-200 shadow-sm flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <span className="text-xl">{config?.icon || '📍'}</span>
                                     <div className="min-w-0">
@@ -92,7 +92,7 @@ export const ManualBuilderView = ({
                                         {dayItems.map((item) => {
                                             const config = CART_ITEM_CONFIG[item.type];
                                             return (
-                                                <div key={item.id} className="bg-white px-3 py-2 rounded-xl flex items-center justify-between group shadow-sm border border-base-200">
+                                                <div key={item.id} className="bg-base-100 px-3 py-2 rounded-xl flex items-center justify-between group shadow-sm border border-base-200">
                                                     <div className="flex items-center gap-2 min-w-0">
                                                         <span className="text-base">{config?.icon || '📍'}</span>
                                                         <span className="text-xs font-bold truncate pr-2">{item.title}</span>

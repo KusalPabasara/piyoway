@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { CATEGORIES, HERO_SLIDES } from "../../data";
+import { logger } from "../../lib/logger";
 import {
     Save, MapPin, Compass, Calendar,
     ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3,
@@ -95,7 +96,7 @@ export default function ProfilePage() {
                 });
             }
         } catch (error) {
-            console.error("Failed to fetch user data", error);
+            logger.error(error, { context: 'Failed to fetch user data' });
         } finally {
             setIsLoadingData(false);
         }
@@ -136,8 +137,7 @@ export default function ProfilePage() {
             // Refresh local data
             fetchUserData();
         } catch (error) {
-            console.error(error);
-            setMessage("Failed to save profile.");
+            logger.error(error);
         } finally {
             setIsSaving(false);
         }
@@ -149,7 +149,7 @@ export default function ProfilePage() {
             await updateTripStatus(tripId, 'ACTIVE');
             router.push(`/trip/${tripId}`);
         } catch (err) {
-            console.error('Failed to start trip:', err);
+            logger.error(err, { context: 'Failed to start trip' });
         } finally {
             setStartingTrip(false);
         }

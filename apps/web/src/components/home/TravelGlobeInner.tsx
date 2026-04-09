@@ -1,6 +1,19 @@
 'use client';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useWindowSize } from 'usehooks-ts';
+
+// Suppress THREE.Clock deprecation warning from globe.gl / three-render-objects internals.
+// This is a third-party library warning that cannot be fixed via upgrade (globe.gl latest still uses THREE.Clock).
+if (typeof window !== 'undefined') {
+    // eslint-disable-next-line no-console
+    const _origWarn = console.warn.bind(console);
+    // eslint-disable-next-line no-console
+    console.warn = (...args: any[]) => {
+        if (typeof args[0] === 'string' && args[0].includes('THREE.THREE.Clock')) return;
+        _origWarn(...args);
+    };
+}
+
 import Globe from 'react-globe.gl';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

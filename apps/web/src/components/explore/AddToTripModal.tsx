@@ -6,6 +6,7 @@ import { useTripCartStore, StoreTripData } from "../../store/tripCartStore";
 import { CartItemType } from "../planner/tripCartTypes";
 import { useAuth } from "../../context/AuthContext";
 import { getUserItineraries, createItinerary, addItineraryItem } from "../../services/trip.service";
+import { logger } from "../../lib/logger";
 
 interface AddToTripModalProps {
     isOpen: boolean;
@@ -61,7 +62,7 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                 if (mappedTrips.length > 0 || trips.length > 0) {
                     setTrips(mappedTrips);
                 }
-            }).catch(console.error).finally(() => setIsLoadingTrips(false));
+            }).catch((err) => logger.error(err, { context: 'Failed to load trips' })).finally(() => setIsLoadingTrips(false));
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, isAuthenticated]);

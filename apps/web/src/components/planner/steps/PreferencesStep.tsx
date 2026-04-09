@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Users, User, UserCheck, UsersRound, Gauge, Clock, Loader2, Check, Zap, Rocket, TreePalm, Sun, Sunrise, CloudSun, Coins, Wallet, Crown, Gem, Baby } from 'lucide-react';
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { updateItinerary, getItinerary } from '../../../services/trip.service';
+import { logger } from '../../../lib/logger';
 
 type TravelPace = 'RELAXED' | 'MODERATE' | 'ACTIVE';
 type BudgetRange = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -76,7 +77,7 @@ export function PreferencesStep() {
                     });
                 }
             } catch (err: any) {
-                console.error('Failed to load preferences:', err);
+                logger.error(err, { context: 'Failed to load preferences' });
                 // We do not delete the trip here anymore because "Failed to fetch itinerary" 
                 // is thrown on ANY !response.ok and it breaks the creation stream 
                 // if there is a transient backend issue or missing offline sync.
@@ -98,7 +99,7 @@ export function PreferencesStep() {
             setSavedField(key);
             setTimeout(() => setSavedField(null), 1500);
         } catch (err) {
-            console.error('Failed to save preference:', err);
+            logger.error(err, { context: 'Failed to save preference' });
         } finally {
             setIsSaving(false);
         }

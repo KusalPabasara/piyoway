@@ -4,6 +4,7 @@ import { Minus, Plus, Calendar, MapPin, CheckCircle2, Navigation, Trash2, Edit3,
 import { useAuth } from '../../../context/AuthContext';
 import { getUserItineraries, deleteItinerary, updateItinerary, checkDuplicateTripName } from '../../../services/trip.service';
 import { StoreTripData } from '../../../store/tripCartStore';
+import { logger } from '../../../lib/logger';
 
 interface TripSetupStepProps {
     initialName?: string;
@@ -26,7 +27,7 @@ export const TripSetupStep = ({
     isCreating = false,
     onViewModeChange
 }: TripSetupStepProps) => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
 
     // Form State
     const [name, setName] = useState(initialName);
@@ -54,6 +55,7 @@ export const TripSetupStep = ({
 
     // Fetch Trips on Mount
     useEffect(() => {
+        if (loading) return; // Wait for auth state to be resolved from localStorage
         if (isAuthenticated) {
             setIsLoadingTrips(true);
             getUserItineraries().then((responsePayload: any) => {
@@ -79,12 +81,17 @@ export const TripSetupStep = ({
                 setBackendTrips(mappedTrips);
 
                 // Default to list mode
-            }).catch(console.error).finally(() => setIsLoadingTrips(false));
+            }).catch((err: any) => {
+                // Silently ignore auth errors (401) — user will be redirected by api-client
+                if (!String(err?.message).includes('401') && !String(err?.message).includes('Session expired') && !String(err?.message).includes('logged in')) {
+                    logger.error(err, { context: 'Failed to load trips' });
+                }
+            }).finally(() => setIsLoadingTrips(false));
         } else {
             setIsLoadingTrips(false);
             // Default to list mode
         }
-    }, [isAuthenticated]);
+    }, [isAuthenticated, loading]);
 
     const handleNameChange = (newName: string) => {
         setName(newName);
@@ -139,7 +146,7 @@ export const TripSetupStep = ({
             }));
             setBackendTrips(mappedTrips);
         } catch (err) {
-            console.error('Failed to refetch trips:', err);
+            logger.error(err, { context: 'Failed to refetch trips' });
         } finally {
             setIsLoadingTrips(false);
         }
@@ -160,7 +167,7 @@ export const TripSetupStep = ({
                 }
                 await refetchTrips();
             } catch (err) {
-                console.error('Failed to delete trip:', err);
+                logger.error(err, { context: 'Failed to delete trip' });
             } finally {
                 setIsDeleting(false);
                 setDeletingTripId(null);
@@ -215,7 +222,7 @@ export const TripSetupStep = ({
             setDuplicateError(null);
             await refetchTrips();
         } catch (err) {
-            console.error('Failed to update trip:', err);
+            logger.error(err, { context: 'Failed to update trip' });
         } finally {
             setIsUpdating(false);
         }
@@ -235,7 +242,7 @@ export const TripSetupStep = ({
                     setDuplicateError('A trip with this name already exists');
                 }
             } catch (err) {
-                console.error('Failed to check duplicate:', err);
+                logger.error(err, { context: 'Failed to check duplicate name on input' });
             } finally {
                 setIsCheckingDuplicate(false);
             }
@@ -255,7 +262,7 @@ export const TripSetupStep = ({
             }
             if (onCreateSubmit) onCreateSubmit();
         } catch (err) {
-            console.error('Failed to check duplicate:', err);
+            logger.error(err, { context: 'Failed to check duplicate name on submit' });
         } finally {
             setIsCheckingDuplicate(false);
         }
