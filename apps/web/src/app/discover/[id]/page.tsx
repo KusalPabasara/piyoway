@@ -209,7 +209,7 @@ export default function DiscoverDetailPage() {
 
       {/* ── Hero Section ──────────────────────────────────────────────── */}
       <section className="relative h-[55vh] md:h-[75vh] overflow-hidden">
-        <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
+        <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" sizes="100vw" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
 
         {/* Top bar */}

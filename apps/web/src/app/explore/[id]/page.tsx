@@ -297,6 +297,8 @@ export default function PoiDetailPage() {
                         src={poi.image}
                         alt={poi.title}
                         className="w-full h-full object-cover"
+                        sizes="100vw"
+                        priority
                     />
                 </motion.div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />

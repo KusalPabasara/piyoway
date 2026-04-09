@@ -132,9 +132,9 @@ export default function EditCustomizeStep({ result, onRecalculate, onDone, onRem
                     </button>
 
                     {/* Image */}
-                    <div className="w-12 h-12 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
+                    <div className="w-12 h-12 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden relative">
                       {item.images && item.images.length > 0 ? (
-                        <Image src={item.images[0]} alt={item.title} width={48} height={48} className="w-full h-full object-cover" />
+                        <Image src={item.images[0]} alt={item.title} fill sizes="48px" className="object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-400">
                           <MapPin className="w-4 h-4" />

@@ -4,6 +4,7 @@ import { UserCheck, Star, MapPin, Languages, Clock, DollarSign, Loader2, Check, 
 import { useTripCartStore } from '../../../store/tripCartStore';
 import { getGuides, Guide, updateItinerary, getItinerary } from '../../../services/trip.service';
 import Image from 'next/image';
+import { ImageWithFallback } from '../../common/ImageWithFallback';
 import { logger } from '../../../lib/logger';
 
 export function GuideSelectionStep() {
@@ -164,10 +165,11 @@ export function GuideSelectionStep() {
                     <div className="flex items-center gap-4">
                         <div className="w-20 h-20 rounded-full overflow-hidden bg-base-200 flex-shrink-0">
                             {selectedGuide.image ? (
-                                <img
+                                <ImageWithFallback
                                     src={selectedGuide.image}
                                     alt={selectedGuide.name}
                                     className="w-full h-full object-cover"
+                                    sizes="80px"
                                 />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center"><User className="w-8 h-8 text-base-content/30" /></div>
@@ -225,10 +227,11 @@ export function GuideSelectionStep() {
                                             {/* Photo */}
                                             <div className="w-16 h-16 rounded-full overflow-hidden bg-base-200 flex-shrink-0">
                                                 {guide.image ? (
-                                                    <img
+                                                    <ImageWithFallback
                                                         src={guide.image}
                                                         alt={guide.name}
                                                         className="w-full h-full object-cover"
+                                                        sizes="64px"
                                                     />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center"><User className="w-7 h-7 text-base-content/30" /></div>

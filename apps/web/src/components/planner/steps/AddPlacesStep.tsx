@@ -384,7 +384,7 @@ export const AddPlacesStep = () => {
                                         >
                                             <div className="w-14 h-14 rounded-lg overflow-hidden bg-base-200 flex-shrink-0 relative">
                                                 {enriched.image ? (
-                                                    <Image src={enriched.image} alt={enriched.title} width={56} height={56} className="w-full h-full object-cover" />
+                                                    <Image src={enriched.image} alt={enriched.title} fill sizes="56px" className="object-cover" />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center">
                                                         <MapPin className="w-6 h-6 text-base-content/30" />

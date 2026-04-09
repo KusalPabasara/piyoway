@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
+import { ImageWithFallback } from '../../common/ImageWithFallback';
 import {
     Download, Share2, Calendar, MapPin, Users, Clock, DollarSign,
     CheckCircle2, Loader2, ExternalLink, ChevronDown, ChevronUp,
@@ -458,7 +459,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                                                         {/* Image */}
                                                         <div className="w-full h-24 bg-base-200 relative">
                                                             {item.image ? (
-                                                                <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                                                                <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
                                                             ) : (
                                                                 <div className="w-full h-full flex items-center justify-center">
                                                                     <MapPin className="w-6 h-6 text-base-content/20" />

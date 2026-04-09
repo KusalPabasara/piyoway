@@ -192,9 +192,9 @@ function ItemCard({ item, index }: { item: GeneratedItemResult; index: number })
       className="flex gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100"
     >
       {/* Image or placeholder */}
-      <div className="w-16 h-16 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
+      <div className="w-16 h-16 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden relative">
         {item.images && item.images.length > 0 ? (
-          <Image src={item.images[0]} alt={item.title} width={64} height={64} className="w-full h-full object-cover" />
+          <Image src={item.images[0]} alt={item.title} fill sizes="64px" className="object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400">
             <MapPin className="w-6 h-6" />
