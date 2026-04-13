@@ -45,6 +45,9 @@ export const PoiCard = ({
     index = 0,
 }: PoiCardProps) => {
     const { openChat } = useChat();
+    const MAX_VISIBLE_TAGS = 2;
+    const visibleTags = tags.slice(0, MAX_VISIBLE_TAGS);
+    const remainingTags = Math.max(tags.length - MAX_VISIBLE_TAGS, 0);
 
     const handleAskAI = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -154,18 +157,20 @@ export const PoiCard = ({
                     </div>
                 </div>
 
-                {tags.length > 0 && (
-                    <div className="flex gap-2 mt-3 flex-wrap">
-                        {tags.slice(0, 2).map((tag) => (
-                            <span key={tag} className="explore-poi-tag text-[10px] bg-base-200/50 text-base-content/60 px-2 py-0.5 rounded-full border border-base-200/50">
-                                {tag}
-                            </span>
-                        ))}
-                        {tags.length > 2 && (
-                            <span className="explore-poi-more text-[10px] text-base-content/50 px-1 py-0.5">+{tags.length - 2} more</span>
-                        )}
-                    </div>
-                )}
+                <div className="mt-3 flex items-center gap-2 min-h-[22px] flex-nowrap overflow-hidden">
+                    {visibleTags.map((tag) => (
+                        <span
+                            key={tag}
+                            className="explore-poi-tag text-[10px] bg-base-200/50 text-base-content/60 px-2 py-0.5 rounded-full border border-base-200/50 truncate max-w-[110px] whitespace-nowrap"
+                            title={tag}
+                        >
+                            {tag}
+                        </span>
+                    ))}
+                    {remainingTags > 0 && (
+                        <span className="explore-poi-more text-[10px] text-base-content/50 px-1 py-0.5 whitespace-nowrap">+{remainingTags} more</span>
+                    )}
+                </div>
             </div>
         </motion.div>
     );
