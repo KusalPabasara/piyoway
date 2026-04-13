@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CircleF, GoogleMap, InfoWindowF, MarkerF, useJsApiLoader } from "@react-google-maps/api";
 import { useTheme } from "next-themes";
+import districtGeoJson from "../../data/geo/districts.json";
 
 type Poi = {
   id: string;
@@ -66,6 +67,7 @@ export default function GoogleMapView({
   const [activePoiId, setActivePoiId] = useState<string | null>(null);
   const [regionHaloRadius, setRegionHaloRadius] = useState<number | null>(null);
   const [wavePhase, setWavePhase] = useState(0);
+  const [mapReady, setMapReady] = useState(false);
   const mapRef = useRef<google.maps.Map | null>(null);
   const cameraAnimationRef = useRef<number | null>(null);
   const haloAnimationRef = useRef<number | null>(null);
@@ -74,6 +76,28 @@ export default function GoogleMapView({
   const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { isLoaded } = useJsApiLoader(GOOGLE_MAPS_LOADER_OPTIONS);
+  const activeTheme = resolvedTheme || theme;
+  const isDarkTheme = activeTheme === "sltour-dark" || activeTheme === "dark";
+
+  const popupCardClass = isDarkTheme
+    ? "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-slate-700/90 bg-gradient-to-b from-slate-900 to-slate-950 p-2.5 text-slate-100 shadow-[0_18px_44px_rgba(2,6,23,0.65)]"
+    : "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-sky-100/80 bg-gradient-to-b from-white to-slate-50 p-2.5 text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18)]";
+
+  const imageWrapClass = isDarkTheme
+    ? "relative h-28 w-full overflow-hidden rounded-xl border border-slate-700/80"
+    : "relative h-28 w-full overflow-hidden rounded-xl border border-slate-200/90";
+
+  const chipClass = isDarkTheme
+    ? "rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1"
+    : "rounded-full border border-sky-100 bg-sky-50 px-2.5 py-1";
+
+  const detailBtnClass = isDarkTheme
+    ? "rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-slate-100 transition-colors hover:bg-slate-700"
+    : "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100";
+
+  const addBtnClass = isDarkTheme
+    ? "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-500 hover:bg-blue-400"
+    : "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-600 hover:bg-blue-500";
 
   const clearHoverCloseTimer = useCallback(() => {
     if (hoverCloseTimerRef.current) {
@@ -289,32 +313,42 @@ export default function GoogleMapView({
     };
   }, [clearHoverCloseTimer]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!isLoaded || !mapReady || !map || typeof google === "undefined") return;
+
+    map.data.forEach((feature) => {
+      map.data.remove(feature);
+    });
+
+    map.data.addGeoJson(districtGeoJson as unknown as google.maps.Data.GeoJson);
+    map.data.setStyle((feature) => {
+      const districtName = feature.getProperty("shapeName") as string | undefined;
+      const isSelectedDistrict = selectedDistrict
+        ? Boolean(districtName?.toLowerCase().includes(selectedDistrict.toLowerCase()))
+        : false;
+
+      return {
+        fillColor: "transparent",
+        fillOpacity: 0,
+        strokeColor: isSelectedDistrict ? (isDarkTheme ? "#93c5fd" : "#2563eb") : (isDarkTheme ? "#64748b" : "#1d4ed8"),
+        strokeOpacity: isSelectedDistrict ? 0.95 : (isDarkTheme ? 0.55 : 0.42),
+        strokeWeight: isSelectedDistrict ? 2 : 1,
+        clickable: false,
+        zIndex: isSelectedDistrict ? 2 : 1,
+      };
+    });
+
+    return () => {
+      map.data.forEach((feature) => {
+        map.data.remove(feature);
+      });
+    };
+  }, [isLoaded, mapReady, selectedDistrict, isDarkTheme]);
+
   if (!isLoaded) {
     return <div className="w-full h-full min-h-[400px] rounded-xl bg-base-200 animate-pulse" />;
   }
-
-  const activeTheme = resolvedTheme || theme;
-  const isDarkTheme = activeTheme === "sltour-dark" || activeTheme === "dark";
-
-  const popupCardClass = isDarkTheme
-    ? "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-slate-700/90 bg-gradient-to-b from-slate-900 to-slate-950 p-2.5 text-slate-100 shadow-[0_18px_44px_rgba(2,6,23,0.65)]"
-    : "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-sky-100/80 bg-gradient-to-b from-white to-slate-50 p-2.5 text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18)]";
-
-  const imageWrapClass = isDarkTheme
-    ? "relative h-28 w-full overflow-hidden rounded-xl border border-slate-700/80"
-    : "relative h-28 w-full overflow-hidden rounded-xl border border-slate-200/90";
-
-  const chipClass = isDarkTheme
-    ? "rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1"
-    : "rounded-full border border-sky-100 bg-sky-50 px-2.5 py-1";
-
-  const detailBtnClass = isDarkTheme
-    ? "rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-slate-100 transition-colors hover:bg-slate-700"
-    : "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100";
-
-  const addBtnClass = isDarkTheme
-    ? "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-500 hover:bg-blue-400"
-    : "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-600 hover:bg-blue-500";
 
   return (
     <GoogleMap
@@ -323,6 +357,7 @@ export default function GoogleMapView({
       zoom={8}
       onLoad={(map) => {
         mapRef.current = map;
+        setMapReady(true);
       }}
       onClick={() => {
         clearHoverCloseTimer();
