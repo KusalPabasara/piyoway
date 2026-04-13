@@ -74,6 +74,43 @@ body {
 
 /* ═══════════════════ MODERNIZATION UTILITIES ═══════════════════ */
 
+/* Line clamp utilities (fallback without Tailwind plugin) */
+.line-clamp-1,
+.line-clamp-2,
+.line-clamp-3,
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-1 {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.line-clamp-2 {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.line-clamp-3 {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.line-clamp-4 {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.line-clamp-none {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
 /* Card hover lift — subtle scale + shadow boost */
 .card-hover-lift {
   transition: transform 200ms ease-out, box-shadow 200ms ease-out;

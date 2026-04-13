@@ -4,7 +4,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   Banknote,
   ChevronDown,
   CheckCircle2,
@@ -23,8 +25,6 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import { ThemeToggle } from '../ThemeToggle';
-import { MobileBottomNav } from './MobileBottomNav';
 import { TRAVEL_ESSENTIALS } from '../../data';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
@@ -170,6 +170,7 @@ function CountryDropdown({ value, onChange }: { value: string; onChange: (v: str
 }
 
 export function MobileEssentialsPage() {
+  const router = useRouter();
   const { user, loading, logout } = useAuth();
   const { openChat } = useChat();
 
@@ -264,16 +265,25 @@ export function MobileEssentialsPage() {
   const displayOther = topCards.length === 2 ? otherCards : essentials.slice(2);
 
   return (
-    <div className="min-h-screen bg-base-200/30 pb-28 font-sans">
+    <div className="min-h-screen bg-base-200/30 pb-10 font-sans">
       <div className="sticky top-0 z-40 border-b border-base-300/40 bg-base-100/85 backdrop-blur-2xl">
         <div className="px-5 pb-3 pt-4">
           <div className="flex items-center justify-between">
-            <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] shrink-0">
-              <Image src="/images/logo1.webp" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority unoptimized />
-              <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority unoptimized />
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
+                aria-label="Go back"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-base-300/70 bg-base-100 text-base-content/75 shadow-sm active:scale-95 transition-transform"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] shrink-0">
+                <Image src="/images/logo1.webp" alt="Piyoway" fill className="navbar-logo-light object-contain object-left" priority unoptimized />
+                <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority unoptimized />
+              </Link>
+            </div>
             <div className="flex items-center gap-2.5">
-              <ThemeToggle />
               {!loading && user ? (
                 <div className="relative" ref={profileMenuRef}>
                   <button
@@ -464,7 +474,6 @@ export function MobileEssentialsPage() {
       </main>
 
       <Chatbot currentPage="essentials" />
-      <MobileBottomNav />
     </div>
   );
 }

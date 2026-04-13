@@ -14,7 +14,12 @@ import { logger } from '../../lib/logger';
 
 const isAdminRole = (role?: string) => role === 'ADMIN' || role === 'SUPERADMIN';
 
-export const Header = () => {
+type HeaderProps = {
+    hideThemeToggle?: boolean;
+    hideMobileMenu?: boolean;
+};
+
+export const Header = ({ hideThemeToggle = false, hideMobileMenu = false }: HeaderProps = {}) => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
@@ -137,8 +142,8 @@ export const Header = () => {
                     </div>
 
                     <div className="md:hidden flex items-center gap-1">
-                        <ThemeToggle isTransparent={isTransparent} />
-                        <button
+                        {!hideThemeToggle && <ThemeToggle isTransparent={isTransparent} />}
+                        {!hideMobileMenu && <button
                             onClick={() => setIsOpen(!isOpen)}
                             className={`p-2.5 rounded-lg transition-all ${isTransparent
                                 ? 'text-white hover:bg-white/15 active:bg-white/20'
@@ -147,7 +152,7 @@ export const Header = () => {
                             aria-label={isOpen ? 'Close menu' : 'Open menu'}
                         >
                             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                        </button>
+                        </button>}
                     </div>
                 </div>
             </div>
@@ -312,7 +317,10 @@ export const Footer = () => (
     </footer>
 );
 
+const MOBILE_CHATBOT_PAGES = new Set(['landing', 'explore']);
+
 export const Chatbot = ({ currentPage }: { currentPage: string }) => {
+    const hideOnMobile = !MOBILE_CHATBOT_PAGES.has(currentPage);
     const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();
     const { user } = useAuth();
     const { activeTripId } = useTripCartStore();
@@ -563,7 +571,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
+                        className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm items-center justify-center p-4 md:p-8 ${hideOnMobile ? 'hidden md:flex' : 'flex'}`}
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -579,7 +587,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
             </AnimatePresence>
 
             {/* Compact Floating Panel + FAB */}
-            <div className="fixed bottom-24 md:bottom-6 right-6 z-50 flex flex-col items-end gap-4 pointer-events-none">
+            <div className={`fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex-col items-end gap-4 pointer-events-none ${hideOnMobile ? 'hidden md:flex' : 'flex'}`}>
                 <AnimatePresence>
                     {isOpen && !isMaximized && (
                         <motion.div
@@ -588,7 +596,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
                             transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                            className="chatbot-panel bg-base-100 rounded-xl shadow-2xl border border-base-content/10 w-80 md:w-96 overflow-hidden pointer-events-auto flex flex-col max-h-[600px]"
+                            className="chatbot-panel bg-base-100 rounded-xl shadow-2xl border border-base-content/10 w-[calc(100vw-2rem)] max-w-sm md:w-96 md:max-w-none overflow-hidden pointer-events-auto flex flex-col max-h-[70vh] md:max-h-[600px]"
                         >
                             {renderChatContent(false)}
                         </motion.div>

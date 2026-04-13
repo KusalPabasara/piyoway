@@ -176,11 +176,11 @@ export default function DiscoverDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-base-100 font-sans text-base-content">
-        <Header />
+        <Header hideThemeToggle hideMobileMenu />
         <div className="flex min-h-[60vh] items-center justify-center">
           <span className="loading loading-spinner loading-lg text-primary" />
         </div>
-        <Footer />
+        <div className="hidden md:block"><Footer /></div>
       </div>
     );
   }
@@ -188,7 +188,7 @@ export default function DiscoverDetailPage() {
   if (!item) {
     return (
       <div className="min-h-screen bg-base-100 font-sans text-base-content">
-        <Header />
+        <Header hideThemeToggle hideMobileMenu />
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
           <h1 className="text-2xl font-bold font-display">Not Found</h1>
           <p className="text-sm text-base-content/60">This discover content could not be found.</p>
@@ -196,7 +196,7 @@ export default function DiscoverDetailPage() {
             Back to Discover
           </button>
         </div>
-        <Footer />
+        <div className="hidden md:block"><Footer /></div>
       </div>
     );
   }
@@ -205,7 +205,7 @@ export default function DiscoverDetailPage() {
 
   return (
     <div className="min-h-screen bg-base-100 font-sans text-base-content">
-      <Header />
+      <Header hideThemeToggle hideMobileMenu />
 
       {/* ── Hero Section ──────────────────────────────────────────────── */}
       <section className="relative h-[55vh] md:h-[75vh] overflow-hidden">
@@ -213,22 +213,22 @@ export default function DiscoverDetailPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
 
         {/* Top bar */}
-        <div className="absolute top-4 md:top-24 left-0 right-0 max-w-7xl mx-auto px-4 md:px-8 z-10 flex items-center justify-between">
+        <div className="absolute top-20 md:top-24 left-0 right-0 max-w-7xl mx-auto px-4 md:px-8 z-10 flex items-center justify-between">
           <button
             onClick={() => router.push("/discover")}
-            className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all"
+            className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-xs md:text-sm font-semibold hover:bg-white/20 transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
           </button>
 
-          <div className="hidden md:flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2 ml-auto">
             {isAdmin && item?.id ? (
               <AdminDiscoverActions itemId={item.id} itemTitle={item.title} variant="detail" onRefresh={() => window.location.reload()} />
             ) : null}
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-sm font-semibold hover:bg-white/20 transition-all"
+              className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2.5 bg-white/10 backdrop-blur-xl border border-white/20 text-white rounded-2xl text-xs md:text-sm font-semibold hover:bg-white/20 transition-all"
             >
               <Share2 className="w-4 h-4" />
               Share
@@ -581,7 +581,7 @@ export default function DiscoverDetailPage() {
         </div>
       </main>
 
-      <Footer />
+      <div className="hidden md:block"><Footer /></div>
       <Chatbot currentPage="discover" />
     </div>
   );
