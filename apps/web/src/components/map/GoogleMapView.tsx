@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CircleF, GoogleMap, InfoWindowF, MarkerF, useJsApiLoader } from "@react-google-maps/api";
+import { useTheme } from "next-themes";
 
 type Poi = {
   id: string;
@@ -61,6 +62,7 @@ export default function GoogleMapView({
   onAddToTrip,
   highlightedPoiId = null,
 }: Props) {
+  const { theme, resolvedTheme } = useTheme();
   const [activePoiId, setActivePoiId] = useState<string | null>(null);
   const [regionHaloRadius, setRegionHaloRadius] = useState<number | null>(null);
   const [wavePhase, setWavePhase] = useState(0);
@@ -82,15 +84,15 @@ export default function GoogleMapView({
 
   const openPoiPopup = useCallback((poiId: string) => {
     clearHoverCloseTimer();
-    setActivePoiId(poiId);
+    setActivePoiId((prev) => (prev === poiId ? prev : poiId));
   }, [clearHoverCloseTimer]);
 
   const schedulePoiPopupClose = useCallback(() => {
     clearHoverCloseTimer();
     hoverCloseTimerRef.current = setTimeout(() => {
-      setActivePoiId(null);
+      setActivePoiId((prev) => (prev === null ? prev : null));
       hoverCloseTimerRef.current = null;
-    }, 140);
+    }, 260);
   }, [clearHoverCloseTimer]);
 
   const center = useMemo(() => {
@@ -299,6 +301,29 @@ export default function GoogleMapView({
     return <div className="w-full h-full min-h-[400px] rounded-xl bg-base-200 animate-pulse" />;
   }
 
+  const activeTheme = resolvedTheme || theme;
+  const isDarkTheme = activeTheme === "sltour-dark" || activeTheme === "dark";
+
+  const popupCardClass = isDarkTheme
+    ? "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-slate-700/90 bg-gradient-to-b from-slate-900 to-slate-950 p-2.5 text-slate-100 shadow-[0_18px_44px_rgba(2,6,23,0.65)]"
+    : "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-sky-100/80 bg-gradient-to-b from-white to-slate-50 p-2.5 text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18)]";
+
+  const imageWrapClass = isDarkTheme
+    ? "relative h-28 w-full overflow-hidden rounded-xl border border-slate-700/80"
+    : "relative h-28 w-full overflow-hidden rounded-xl border border-slate-200/90";
+
+  const chipClass = isDarkTheme
+    ? "rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1"
+    : "rounded-full border border-sky-100 bg-sky-50 px-2.5 py-1";
+
+  const detailBtnClass = isDarkTheme
+    ? "rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-slate-100 transition-colors hover:bg-slate-700"
+    : "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100";
+
+  const addBtnClass = isDarkTheme
+    ? "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-500 hover:bg-blue-400"
+    : "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-600 hover:bg-blue-500";
+
   return (
     <GoogleMap
       mapContainerStyle={containerStyle}
@@ -432,45 +457,51 @@ export default function GoogleMapView({
           <InfoWindowF
             key={`info-${poi.id}`}
             position={{ lat: poi.latitude, lng: poi.longitude }}
+            options={{ maxWidth: 286 }}
             onCloseClick={() => {
               clearHoverCloseTimer();
               setActivePoiId(null);
             }}
           >
             <div
-              className="w-[280px] space-y-3 text-slate-900"
+              className={popupCardClass}
               onMouseEnter={clearHoverCloseTimer}
               onMouseLeave={schedulePoiPopupClose}
             >
               {poi.image && (
-                <div className="h-28 w-full overflow-hidden rounded-lg border border-slate-200">
+                <div className={imageWrapClass}>
                   <img
                     src={poi.image}
                     alt={poi.title}
                     className="h-full w-full object-cover"
                     loading="lazy"
                   />
+                  <div className={`absolute inset-0 ${isDarkTheme ? 'bg-gradient-to-t from-slate-950/60 via-slate-900/20 to-transparent' : 'bg-gradient-to-t from-slate-900/40 via-slate-900/10 to-transparent'}`} />
+                  {poi.category && (
+                    <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize shadow-sm backdrop-blur-sm ${isDarkTheme ? 'border border-slate-700 bg-slate-900/85 text-slate-100' : 'border border-white/70 bg-white/90 text-slate-700'}`}>
+                      {poi.category}
+                    </span>
+                  )}
                 </div>
               )}
 
               <div className="space-y-1">
-                <p className="text-base font-semibold leading-tight text-slate-800">{poi.title}</p>
-                <p className="text-[11px] text-slate-600">
+                <p className={`text-base font-semibold leading-tight ${isDarkTheme ? 'text-slate-100' : 'text-slate-800'}`}>{poi.title}</p>
+                <p className={`text-[11px] ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
                   {[poi.location, poi.district].filter(Boolean).join(" • ") || "Sri Lanka"}
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-2 text-[11px] text-slate-700">
-                {poi.duration && <span className="rounded-full bg-slate-100 px-2.5 py-1">{poi.duration}</span>}
-                {poi.price && <span className="rounded-full bg-slate-100 px-2.5 py-1">{poi.price}</span>}
-                {poi.category && <span className="rounded-full bg-slate-100 px-2.5 py-1 capitalize">{poi.category}</span>}
+              <div className={`flex flex-wrap gap-1.5 text-[11px] ${isDarkTheme ? 'text-slate-200' : 'text-slate-700'}`}>
+                {poi.duration && <span className={chipClass}>{poi.duration}</span>}
+                {poi.price && <span className={chipClass}>{poi.price}</span>}
               </div>
 
-              <div className="flex gap-2 pt-1">
+              <div className="flex gap-2 pt-0.5">
                 {onOpenDetail && (
                   <button
                     type="button"
-                    className="rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-700"
+                    className={detailBtnClass}
                     onClick={() => {
                       clearHoverCloseTimer();
                       setActivePoiId(null);
@@ -483,7 +514,7 @@ export default function GoogleMapView({
                 {onAddToTrip && (
                   <button
                     type="button"
-                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors ${poi.isAdded ? 'bg-emerald-500 cursor-not-allowed' : 'bg-sky-700 hover:bg-sky-600'}`}
+                    className={poi.isAdded ? 'rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-emerald-500/95 cursor-not-allowed' : addBtnClass}
                     onClick={() => {
                       if (poi.isAdded) return;
                       clearHoverCloseTimer();
@@ -502,4 +533,41 @@ export default function GoogleMapView({
       )}
     </GoogleMap>
   );
+}
+
+// Remove default Google Maps InfoWindow white shell and padding.
+// This makes the custom card the only visible popup container.
+if (typeof document !== "undefined") {
+  const styleId = "piyoway-map-infowindow-reset";
+  if (!document.getElementById(styleId)) {
+    const style = document.createElement("style");
+    style.id = styleId;
+    style.innerHTML = `
+      .gm-style .gm-style-iw-c {
+        padding: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .gm-style .gm-style-iw-d {
+        overflow: hidden !important;
+      }
+      .gm-style .gm-style-iw-tc::after {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .gm-style .gm-ui-hover-effect {
+        top: 6px !important;
+        right: 6px !important;
+      }
+      .gm-style .gm-ui-hover-effect > span {
+        background-color: #64748b;
+      }
+      [data-theme="sltour-dark"] .gm-style .gm-ui-hover-effect > span,
+      [data-theme="dark"] .gm-style .gm-ui-hover-effect > span {
+        background-color: #cbd5e1;
+      }
+    `;
+    document.head.appendChild(style);
+  }
 }
