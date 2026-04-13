@@ -543,17 +543,12 @@ export default function GoogleMapView({
       {pois.map((poi) => {
         const isActive = activePoiId === poi.id;
         const isHighlighted = highlightedPoiId === poi.id;
-        const iconUrl = isActive || isHighlighted
-          ? "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
-          : poi.isAdded
-            ? "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
-            : "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
 
         return (
           <MarkerF
             key={poi.id}
             position={{ lat: poi.latitude, lng: poi.longitude }}
-            icon={{ url: iconUrl }}
+            title={poi.title}
             zIndex={isActive ? 20 : isHighlighted ? 15 : 1}
             onMouseOver={() => openPoiPopup(poi.id)}
             onClick={() => openPoiPopup(poi.id)}
