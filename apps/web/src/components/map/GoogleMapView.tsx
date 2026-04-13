@@ -69,8 +69,29 @@ export default function GoogleMapView({
   const haloAnimationRef = useRef<number | null>(null);
   const waveAnimationRef = useRef<number | null>(null);
   const regionHaloRadiusRef = useRef<number | null>(null);
+  const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { isLoaded } = useJsApiLoader(GOOGLE_MAPS_LOADER_OPTIONS);
+
+  const clearHoverCloseTimer = useCallback(() => {
+    if (hoverCloseTimerRef.current) {
+      clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const openPoiPopup = useCallback((poiId: string) => {
+    clearHoverCloseTimer();
+    setActivePoiId(poiId);
+  }, [clearHoverCloseTimer]);
+
+  const schedulePoiPopupClose = useCallback(() => {
+    clearHoverCloseTimer();
+    hoverCloseTimerRef.current = setTimeout(() => {
+      setActivePoiId(null);
+      hoverCloseTimerRef.current = null;
+    }, 140);
+  }, [clearHoverCloseTimer]);
 
   const center = useMemo(() => {
     if (!pois.length) return { lat: 6.0535, lng: 80.2210 }; // fallback: Galle
@@ -270,8 +291,9 @@ export default function GoogleMapView({
       if (cameraAnimationRef.current) cancelAnimationFrame(cameraAnimationRef.current);
       if (haloAnimationRef.current) cancelAnimationFrame(haloAnimationRef.current);
       if (waveAnimationRef.current) cancelAnimationFrame(waveAnimationRef.current);
+      clearHoverCloseTimer();
     };
-  }, []);
+  }, [clearHoverCloseTimer]);
 
   if (!isLoaded) {
     return <div className="w-full h-full min-h-[400px] rounded-xl bg-base-200 animate-pulse" />;
@@ -285,7 +307,10 @@ export default function GoogleMapView({
       onLoad={(map) => {
         mapRef.current = map;
       }}
-      onClick={() => setActivePoiId(null)}
+      onClick={() => {
+        clearHoverCloseTimer();
+        setActivePoiId(null);
+      }}
       options={{
         streetViewControl: false,
         mapTypeControl: false,
@@ -380,29 +405,45 @@ export default function GoogleMapView({
         </>
       )}
 
-      {pois
-        .filter((poi) => poi.id === highlightedPoiId || poi.id === activePoiId)
-        .map((poi) => (
+      {pois.map((poi) => {
+        const isActive = activePoiId === poi.id;
+        const isHighlighted = highlightedPoiId === poi.id;
+        const iconUrl = isActive || isHighlighted
+          ? "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+          : poi.isAdded
+            ? "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+            : "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
+
+        return (
           <MarkerF
             key={poi.id}
             position={{ lat: poi.latitude, lng: poi.longitude }}
-            icon={{
-              url: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png",
-            }}
-            zIndex={10}
-            onClick={() => setActivePoiId(poi.id)}
+            icon={{ url: iconUrl }}
+            zIndex={isActive ? 20 : isHighlighted ? 15 : 1}
+            onMouseOver={() => openPoiPopup(poi.id)}
+            onMouseOut={schedulePoiPopupClose}
+            onClick={() => openPoiPopup(poi.id)}
           />
-        ))}
+        );
+      })}
+
       {pois.map((poi) =>
         activePoiId === poi.id ? (
           <InfoWindowF
             key={`info-${poi.id}`}
             position={{ lat: poi.latitude, lng: poi.longitude }}
-            onCloseClick={() => setActivePoiId(null)}
+            onCloseClick={() => {
+              clearHoverCloseTimer();
+              setActivePoiId(null);
+            }}
           >
-            <div className="w-[240px] space-y-2.5 text-slate-900">
+            <div
+              className="w-[280px] space-y-3 text-slate-900"
+              onMouseEnter={clearHoverCloseTimer}
+              onMouseLeave={schedulePoiPopupClose}
+            >
               {poi.image && (
-                <div className="h-24 w-full overflow-hidden rounded-md border border-slate-200">
+                <div className="h-28 w-full overflow-hidden rounded-lg border border-slate-200">
                   <img
                     src={poi.image}
                     alt={poi.title}
@@ -411,29 +452,49 @@ export default function GoogleMapView({
                   />
                 </div>
               )}
-              <p className="text-base font-semibold leading-tight text-slate-800">{poi.title}</p>
-              <p className="text-[11px] text-slate-600">
-                {[poi.location, poi.district].filter(Boolean).join(" • ") || "Sri Lanka"}
-              </p>
-              <div className="flex gap-2 text-[11px] text-slate-700">
-                {poi.duration && <span className="rounded bg-slate-100 px-2 py-0.5">{poi.duration}</span>}
-                {poi.price && <span className="rounded bg-slate-100 px-2 py-0.5">{poi.price}</span>}
+
+              <div className="space-y-1">
+                <p className="text-base font-semibold leading-tight text-slate-800">{poi.title}</p>
+                <p className="text-[11px] text-slate-600">
+                  {[poi.location, poi.district].filter(Boolean).join(" • ") || "Sri Lanka"}
+                </p>
               </div>
+
+              <div className="flex flex-wrap gap-2 text-[11px] text-slate-700">
+                {poi.duration && <span className="rounded-full bg-slate-100 px-2.5 py-1">{poi.duration}</span>}
+                {poi.price && <span className="rounded-full bg-slate-100 px-2.5 py-1">{poi.price}</span>}
+                {poi.category && <span className="rounded-full bg-slate-100 px-2.5 py-1 capitalize">{poi.category}</span>}
+              </div>
+
               <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  className="rounded bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-700"
-                  onClick={() => onOpenDetail?.(poi.id)}
-                >
-                  Details
-                </button>
-                <button
-                  type="button"
-                  className="rounded bg-sky-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-600"
-                  onClick={() => onAddToTrip?.(poi.id)}
-                >
-                  Add to Trip
-                </button>
+                {onOpenDetail && (
+                  <button
+                    type="button"
+                    className="rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-700"
+                    onClick={() => {
+                      clearHoverCloseTimer();
+                      setActivePoiId(null);
+                      onOpenDetail(poi.id);
+                    }}
+                  >
+                    Details
+                  </button>
+                )}
+                {onAddToTrip && (
+                  <button
+                    type="button"
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors ${poi.isAdded ? 'bg-emerald-500 cursor-not-allowed' : 'bg-sky-700 hover:bg-sky-600'}`}
+                    onClick={() => {
+                      if (poi.isAdded) return;
+                      clearHoverCloseTimer();
+                      setActivePoiId(null);
+                      onAddToTrip(poi.id);
+                    }}
+                    disabled={poi.isAdded}
+                  >
+                    {poi.isAdded ? 'Added' : 'Add to Cart'}
+                  </button>
+                )}
               </div>
             </div>
           </InfoWindowF>

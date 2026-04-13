@@ -1,3 +1,0 @@
--- AlterTable
-ALTER TABLE "ItineraryItem" ALTER COLUMN "dayNumber" SET DEFAULT 0,
-ALTER COLUMN "timeBlock" SET DEFAULT 'MORNING';
