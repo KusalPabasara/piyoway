@@ -397,7 +397,7 @@ export const MobileDiscoverPage = () => {
                                             >
                                                 <Link
                                                     href={`/discover/${item.slug}`}
-                                                    className="flex bg-base-100 rounded-3xl shadow-[0_6px_24px_rgba(0,0,0,0.08)] overflow-hidden h-[136px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
+                                                    className="flex bg-base-100 rounded-3xl shadow-[0_6px_24px_rgba(0,0,0,0.08)] overflow-hidden min-h-[136px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
                                                 >
                                                     {/* Thumbnail */}
                                                     <div className="w-[120px] shrink-0 relative rounded-2xl overflow-hidden">
@@ -486,7 +486,7 @@ export const MobileDiscoverPage = () => {
                                             >
                                                 <Link
                                                     href={`/discover/${item.slug}`}
-                                                    className="flex bg-base-100 rounded-3xl shadow-[0_6px_24px_rgba(0,0,0,0.08)] overflow-hidden h-[136px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
+                                                    className="flex bg-base-100 rounded-3xl shadow-[0_6px_24px_rgba(0,0,0,0.08)] overflow-hidden min-h-[136px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
                                                 >
                                                     <div className="w-[120px] shrink-0 relative rounded-2xl overflow-hidden">
                                                         <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
