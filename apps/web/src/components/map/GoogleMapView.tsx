@@ -54,6 +54,41 @@ const latRad = (lat: number) => {
   return Math.max(Math.min(radX2, Math.PI), -Math.PI) / 2;
 };
 
+const normalizeDistrictName = (value: string | null | undefined) =>
+  String(value || "").replace(/\s+District$/i, "").trim().toLowerCase();
+
+const hashString = (value: string) => {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash << 5) - hash + value.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+};
+
+const getDistrictStrokeColor = (
+  districtName: string | null | undefined,
+  isDarkTheme: boolean,
+  variant: "base" | "selected" | "hover",
+) => {
+  const normalized = normalizeDistrictName(districtName);
+  if (!normalized) {
+    return isDarkTheme ? "#94a3b8" : "#2563eb";
+  }
+
+  const hue = hashString(normalized) % 360;
+  const saturation = isDarkTheme ? 72 : 78;
+
+  let lightness = isDarkTheme ? 58 : 44;
+  if (variant === "selected") {
+    lightness = isDarkTheme ? 68 : 36;
+  } else if (variant === "hover") {
+    lightness = isDarkTheme ? 76 : 52;
+  }
+
+  return `hsl(${hue} ${saturation}% ${lightness}%)`;
+};
+
 export default function GoogleMapView({
   pois,
   selectedDistrict = null,
@@ -324,16 +359,23 @@ export default function GoogleMapView({
     });
 
     map.data.addGeoJson(districtGeoJson as unknown as google.maps.Data.GeoJson);
+    const selectedDistrictNormalized = normalizeDistrictName(selectedDistrict);
+
     map.data.setStyle((feature) => {
       const districtName = feature.getProperty("shapeName") as string | undefined;
-      const isSelectedDistrict = selectedDistrict
-        ? Boolean(districtName?.toLowerCase().includes(selectedDistrict.toLowerCase()))
-        : false;
+      const districtNormalized = normalizeDistrictName(districtName);
+      const isSelectedDistrict =
+        selectedDistrictNormalized.length > 0 && districtNormalized === selectedDistrictNormalized;
+      const strokeColor = getDistrictStrokeColor(
+        districtName,
+        isDarkTheme,
+        isSelectedDistrict ? "selected" : "base",
+      );
 
       return {
         fillColor: "transparent",
         fillOpacity: 0,
-        strokeColor: isSelectedDistrict ? (isDarkTheme ? "#93c5fd" : "#2563eb") : (isDarkTheme ? "#64748b" : "#1d4ed8"),
+        strokeColor,
         strokeOpacity: isSelectedDistrict ? 0.95 : (isDarkTheme ? 0.55 : 0.42),
         strokeWeight: isSelectedDistrict ? 2 : 1,
         clickable: true,
@@ -341,7 +383,30 @@ export default function GoogleMapView({
       };
     });
 
+    const hoverInListener = map.data.addListener("mouseover", (event) => {
+      const districtName = event.feature?.getProperty("shapeName") as string | undefined;
+      const hoverColor = getDistrictStrokeColor(districtName, isDarkTheme, "hover");
+
+      map.data.overrideStyle(event.feature, {
+        strokeColor: hoverColor,
+        strokeOpacity: 1,
+        strokeWeight: 4,
+        fillColor: hoverColor,
+        fillOpacity: 0.12,
+        zIndex: 4,
+      });
+      map.getDiv().style.cursor = "pointer";
+    });
+
+    const hoverOutListener = map.data.addListener("mouseout", (event) => {
+      map.data.revertStyle(event.feature);
+      map.getDiv().style.cursor = "";
+    });
+
     return () => {
+      google.maps.event.removeListener(hoverInListener);
+      google.maps.event.removeListener(hoverOutListener);
+      map.getDiv().style.cursor = "";
       map.data.forEach((feature) => {
         map.data.remove(feature);
       });
