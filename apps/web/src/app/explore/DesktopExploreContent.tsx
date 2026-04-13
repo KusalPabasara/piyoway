@@ -184,6 +184,11 @@ export default function DesktopExploreContent() {
     const districtOptions = useMemo(() => getDistrictsForRegion(selectedRegion), [selectedRegion]);
     const panelDistrictOptions = useMemo(() => getDistrictsForRegion(panelRegion), [panelRegion]);
 
+    const normalizeDistrictName = useCallback((name: string | null | undefined) => {
+        if (!name) return '';
+        return name.replace(/\s+District$/i, '').trim().toLowerCase();
+    }, []);
+
     const regionDistrictCount = useMemo(() => {
         return Object.fromEntries(
             Object.entries(REGION_TO_DISTRICTS).map(([regionId, districts]) => [regionId, districts.length]),
@@ -192,10 +197,12 @@ export default function DesktopExploreContent() {
 
     useEffect(() => {
         if (!selectedDistrict) return;
-        if (!districtOptions.includes(selectedDistrict)) {
+        const selectedNormalized = normalizeDistrictName(selectedDistrict);
+        const hasMatch = districtOptions.some((option) => normalizeDistrictName(option) === selectedNormalized);
+        if (!hasMatch) {
             setSelectedDistrict(null);
         }
-    }, [selectedDistrict, districtOptions]);
+    }, [selectedDistrict, districtOptions, normalizeDistrictName]);
 
     const displayedContent = useMemo(() => {
         const list = [...filteredContent];
@@ -270,6 +277,21 @@ export default function DesktopExploreContent() {
         setPanelCategory(null);
         setPanelSort('default');
     };
+
+    const handleMapDistrictSelect = useCallback((districtName: string | null) => {
+        if (!districtName) {
+            setSelectedDistrict(null);
+            return;
+        }
+
+        setSelectedRegion(null);
+        setSelectedCategory(null);
+        setSearchQuery("");
+        setPanelRegion(null);
+        setPanelDistrict(districtName);
+        setPanelCategory(null);
+        setSelectedDistrict(districtName);
+    }, []);
 
     const applyAdvancedFilters = () => {
         setSelectedRegion(panelRegion);
@@ -825,6 +847,7 @@ export default function DesktopExploreContent() {
                                     selectedRegion={selectedRegion}
                                     selectedDistrict={selectedDistrict}
                                     highlightedPoiId={hoveredPoi}
+                                    onSelectDistrict={handleMapDistrictSelect}
                                     onOpenDetail={(poiId: string) => router.push(`/explore/${poiId}`)}
                                     onAddToTrip={(poiId: string) => {
                                         const item = POIS.find((p) => p.id === poiId);

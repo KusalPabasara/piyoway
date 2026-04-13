@@ -31,6 +31,7 @@ type Props = {
   districtFocusPoints?: FocusPoint[];
   onOpenDetail?: (poiId: string) => void;
   onAddToTrip?: (poiId: string) => void;
+  onSelectDistrict?: (districtName: string | null) => void;
   highlightedPoiId?: string | null;
 };
 
@@ -61,6 +62,7 @@ export default function GoogleMapView({
   districtFocusPoints = [],
   onOpenDetail,
   onAddToTrip,
+  onSelectDistrict,
   highlightedPoiId = null,
 }: Props) {
   const { theme, resolvedTheme } = useTheme();
@@ -334,7 +336,7 @@ export default function GoogleMapView({
         strokeColor: isSelectedDistrict ? (isDarkTheme ? "#93c5fd" : "#2563eb") : (isDarkTheme ? "#64748b" : "#1d4ed8"),
         strokeOpacity: isSelectedDistrict ? 0.95 : (isDarkTheme ? 0.55 : 0.42),
         strokeWeight: isSelectedDistrict ? 2 : 1,
-        clickable: false,
+        clickable: true,
         zIndex: isSelectedDistrict ? 2 : 1,
       };
     });
@@ -345,6 +347,22 @@ export default function GoogleMapView({
       });
     };
   }, [isLoaded, mapReady, selectedDistrict, isDarkTheme]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!isLoaded || !mapReady || !map || typeof google === "undefined" || !onSelectDistrict) return;
+
+    const clickListener = map.data.addListener("click", (event) => {
+      const districtName = event.feature?.getProperty("shapeName");
+      if (typeof districtName === "string" && districtName.trim()) {
+        onSelectDistrict(districtName);
+      }
+    });
+
+    return () => {
+      google.maps.event.removeListener(clickListener);
+    };
+  }, [isLoaded, mapReady, onSelectDistrict]);
 
   if (!isLoaded) {
     return <div className="w-full h-full min-h-[400px] rounded-xl bg-base-200 animate-pulse" />;

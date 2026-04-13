@@ -9,6 +9,7 @@ interface MapProps {
     selectedDistrict?: string | null;
     onOpenDetail?: (poiId: string) => void;
     onAddToTrip?: (poiId: string) => void;
+    onSelectDistrict?: (districtName: string | null) => void;
     highlightedPoiId?: string | null;
 }
 
@@ -20,6 +21,9 @@ const toLatLng = (poi: any) => {
     if (typeof lat !== 'number' || typeof lng !== 'number') return null;
     return { lat, lng };
 };
+
+const normalizeDistrictName = (value: string | null | undefined) =>
+    String(value || '').replace(/\s+District$/i, '').trim().toLowerCase();
 
 const matchesRegion = (poi: any, regionId: string | null | undefined) => {
     if (!regionId) return true;
@@ -58,6 +62,7 @@ const ExploreMap = ({
     selectedDistrict = null,
     onOpenDetail,
     onAddToTrip,
+    onSelectDistrict,
     highlightedPoiId = null,
 }: MapProps) => {
     const mapPois = useMemo(() => pois
@@ -104,7 +109,7 @@ const ExploreMap = ({
 
     const districtFocusPoints = useMemo(() => selectedDistrict
         ? source
-            .filter((poi: any) => String(poi.district || '').trim().toLowerCase() === selectedDistrict.toLowerCase())
+            .filter((poi: any) => normalizeDistrictName(poi.district) === normalizeDistrictName(selectedDistrict))
             .map((poi: any) => ({ latitude: poi.latitude, longitude: poi.longitude }))
         : [], [selectedDistrict, source]);
 
@@ -134,6 +139,7 @@ const ExploreMap = ({
                 districtFocusPoints={districtFocusPoints}
                 onOpenDetail={onOpenDetail}
                 onAddToTrip={onAddToTrip}
+                onSelectDistrict={onSelectDistrict}
                 highlightedPoiId={highlightedPoiId}
             />
         </div>
