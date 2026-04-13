@@ -10,6 +10,8 @@ interface MapProps {
     onOpenDetail?: (poiId: string) => void;
     onAddToTrip?: (poiId: string) => void;
     onSelectDistrict?: (districtName: string | null) => void;
+    onClearFilters?: () => void;
+    showClearFilters?: boolean;
     highlightedPoiId?: string | null;
 }
 
@@ -63,6 +65,8 @@ const ExploreMap = ({
     onOpenDetail,
     onAddToTrip,
     onSelectDistrict,
+    onClearFilters,
+    showClearFilters = false,
     highlightedPoiId = null,
 }: MapProps) => {
     const mapPois = useMemo(() => pois
@@ -142,6 +146,15 @@ const ExploreMap = ({
                 onSelectDistrict={onSelectDistrict}
                 highlightedPoiId={highlightedPoiId}
             />
+            {showClearFilters && onClearFilters && (
+                <button
+                    type="button"
+                    onClick={onClearFilters}
+                    className="btn btn-sm btn-error absolute bottom-9 left-2 z-20 rounded-full shadow-lg"
+                >
+                    Clear Filters
+                </button>
+            )}
         </div>
     );
 };

@@ -848,6 +848,8 @@ export default function DesktopExploreContent() {
                                     selectedDistrict={selectedDistrict}
                                     highlightedPoiId={hoveredPoi}
                                     onSelectDistrict={handleMapDistrictSelect}
+                                    onClearFilters={clearFilters}
+                                    showClearFilters={Boolean(selectedRegion || selectedDistrict || selectedCategory || searchQuery)}
                                     onOpenDetail={(poiId: string) => router.push(`/explore/${poiId}`)}
                                     onAddToTrip={(poiId: string) => {
                                         const item = POIS.find((p) => p.id === poiId);
