@@ -87,14 +87,6 @@ export default function GoogleMapView({
     setActivePoiId((prev) => (prev === poiId ? prev : poiId));
   }, [clearHoverCloseTimer]);
 
-  const schedulePoiPopupClose = useCallback(() => {
-    clearHoverCloseTimer();
-    hoverCloseTimerRef.current = setTimeout(() => {
-      setActivePoiId((prev) => (prev === null ? prev : null));
-      hoverCloseTimerRef.current = null;
-    }, 260);
-  }, [clearHoverCloseTimer]);
-
   const center = useMemo(() => {
     if (!pois.length) return { lat: 6.0535, lng: 80.2210 }; // fallback: Galle
     const lat = pois.reduce((s, p) => s + p.latitude, 0) / pois.length;
@@ -446,7 +438,6 @@ export default function GoogleMapView({
             icon={{ url: iconUrl }}
             zIndex={isActive ? 20 : isHighlighted ? 15 : 1}
             onMouseOver={() => openPoiPopup(poi.id)}
-            onMouseOut={schedulePoiPopupClose}
             onClick={() => openPoiPopup(poi.id)}
           />
         );
@@ -466,7 +457,10 @@ export default function GoogleMapView({
             <div
               className={popupCardClass}
               onMouseEnter={clearHoverCloseTimer}
-              onMouseLeave={schedulePoiPopupClose}
+              onMouseLeave={() => {
+                clearHoverCloseTimer();
+                setActivePoiId(null);
+              }}
             >
               {poi.image && (
                 <div className={imageWrapClass}>
