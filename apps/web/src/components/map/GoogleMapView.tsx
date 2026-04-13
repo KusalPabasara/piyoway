@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CircleF, GoogleMap, InfoWindowF, MarkerF, useJsApiLoader } from "@react-google-maps/api";
 import { useTheme } from "next-themes";
 import districtGeoJson from "../../data/geo/districts.json";
@@ -543,16 +543,49 @@ export default function GoogleMapView({
       {pois.map((poi) => {
         const isActive = activePoiId === poi.id;
         const isHighlighted = highlightedPoiId === poi.id;
+        const showGlow = isActive || isHighlighted;
 
         return (
-          <MarkerF
-            key={poi.id}
-            position={{ lat: poi.latitude, lng: poi.longitude }}
-            title={poi.title}
-            zIndex={isActive ? 20 : isHighlighted ? 15 : 1}
-            onMouseOver={() => openPoiPopup(poi.id)}
-            onClick={() => openPoiPopup(poi.id)}
-          />
+          <Fragment key={poi.id}>
+            {showGlow && (
+              <>
+                <MarkerF
+                  position={{ lat: poi.latitude, lng: poi.longitude }}
+                  icon={{
+                    path: google.maps.SymbolPath.CIRCLE,
+                    scale: isActive ? 20 : 16,
+                    fillColor: "#2563eb",
+                    fillOpacity: isActive ? 0.2 : 0.14,
+                    strokeOpacity: 0,
+                  }}
+                  zIndex={isActive ? 8 : 6}
+                  clickable={false}
+                />
+                <MarkerF
+                  position={{ lat: poi.latitude, lng: poi.longitude }}
+                  icon={{
+                    path: google.maps.SymbolPath.CIRCLE,
+                    scale: isActive ? 13 : 11,
+                    fillColor: "#1d4ed8",
+                    fillOpacity: isActive ? 0.26 : 0.2,
+                    strokeColor: "#1e3a8a",
+                    strokeOpacity: 0.95,
+                    strokeWeight: isActive ? 2.2 : 1.8,
+                  }}
+                  zIndex={isActive ? 9 : 7}
+                  clickable={false}
+                />
+              </>
+            )}
+
+            <MarkerF
+              position={{ lat: poi.latitude, lng: poi.longitude }}
+              title={poi.title}
+              zIndex={isActive ? 20 : isHighlighted ? 15 : 1}
+              onMouseOver={() => openPoiPopup(poi.id)}
+              onClick={() => openPoiPopup(poi.id)}
+            />
+          </Fragment>
         );
       })}
 
