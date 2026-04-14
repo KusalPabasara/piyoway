@@ -317,10 +317,8 @@ export const Footer = () => (
     </footer>
 );
 
-const MOBILE_CHATBOT_PAGES = new Set(['landing', 'explore']);
-
 export const Chatbot = ({ currentPage }: { currentPage: string }) => {
-    const hideOnMobile = !MOBILE_CHATBOT_PAGES.has(currentPage);
+    const hideOnMobile = false;
     const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();
     const { user } = useAuth();
     const { activeTripId } = useTripCartStore();
@@ -587,7 +585,7 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
             </AnimatePresence>
 
             {/* Compact Floating Panel + FAB */}
-            <div className={`fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex-col items-end gap-4 pointer-events-none ${hideOnMobile ? 'hidden md:flex' : 'flex'}`}>
+            <div className={`fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[120] flex-col items-end gap-4 pointer-events-none ${hideOnMobile ? 'hidden md:flex' : 'flex'}`}>
                 <AnimatePresence>
                     {isOpen && !isMaximized && (
                         <motion.div

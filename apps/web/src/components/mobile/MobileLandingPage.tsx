@@ -16,6 +16,7 @@ import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth } from '../../context/AuthContext';
+import { Chatbot } from '../common/Chatbot';
 
 const STAT_ICONS: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-5 h-5" />,
@@ -595,6 +596,7 @@ export const MobileLandingPage = () => {
 
             </main>
 
+            <Chatbot currentPage="landing" />
             <MobileBottomNav />
         </div>
     );
