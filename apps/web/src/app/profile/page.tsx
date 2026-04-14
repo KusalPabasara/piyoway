@@ -7,7 +7,7 @@ import { CATEGORIES, HERO_SLIDES } from "../../data";
 import { logger } from "../../lib/logger";
 import {
     Save, MapPin, Compass, Calendar,
-    ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3,
+    ArrowRight, Settings, Camera, Award, Globe, Link as LinkIcon, Edit3, Users,
     Sun, Moon, Monitor
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -35,6 +35,7 @@ type Itinerary = {
     status?: string; // PLANNING, ACTIVE, COMPLETED
     startDate: string;
     daysCount: number;
+    travelers?: number;
     createdAt: string;
     itemsCount?: number;
     _count?: { items: number };
@@ -542,8 +543,26 @@ export default function ProfilePage() {
                                     return (
                                         <div className="card bg-base-100 border border-base-200 shadow-sm overflow-hidden">
                                             <div className="grid grid-cols-1 md:grid-cols-3">
-                                                <div className="h-48 md:h-auto bg-neutral/10 relative">
-                                                    <Image src="/images/placeholder.svg" alt="Sri Lanka" fill unoptimized className="object-cover" />
+                                                <div className="h-48 md:h-auto relative overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(42,157,143,0.24),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_36%),linear-gradient(145deg,#091016,#111827_48%,#0b1220)]">
+                                                    <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+
+                                                    <div className="absolute left-5 top-5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-base-content/70 backdrop-blur-md">
+                                                        Travel plan
+                                                    </div>
+
+                                                    <div className="absolute inset-0 flex items-center justify-center px-6">
+                                                        
+                                                    </div>
+
+                                                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3 backdrop-blur-md">
+                                                        <div>
+                                                            <p className="text-[10px] uppercase tracking-[0.28em] text-base-content/45">Status</p>
+                                                            <p className="mt-0.5 text-sm font-semibold text-primary-content/90">Trip ready to explore</p>
+                                                        </div>
+                                                        <div className="h-9 w-9 rounded-full border border-white/10 bg-white/5 flex items-center justify-center">
+                                                            <Compass className="h-4.5 w-4.5 text-primary-content/80" />
+                                                        </div>
+                                                    </div>
                                                 </div>
                                                 <div className="col-span-2 p-6 flex flex-col justify-between">
                                                     <div>
