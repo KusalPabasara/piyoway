@@ -513,7 +513,7 @@ export const MobileLandingPage = () => {
                         <h2 className="text-xl font-black text-base-content font-display tracking-tight">Explore by Category</h2>
                         <p className="text-xs text-base-content/50 mt-0.5">Find what excites you</p>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
                         {CATEGORIES.map((cat, i) => (
                             <motion.div
                                 key={cat.id}
@@ -524,12 +524,12 @@ export const MobileLandingPage = () => {
                             >
                                 <Link
                                     href={`/explore?category=${cat.id}`}
-                                    className="flex flex-col items-center gap-2 bg-base-100 rounded-2xl p-5 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] border border-base-300/50 active:scale-95 transition-transform"
+                                    className="flex min-h-[172px] flex-col items-center justify-center gap-2.5 bg-base-100 rounded-2xl p-4 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] border border-base-300/50 active:scale-95 transition-transform"
                                 >
                                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                                         {CATEGORY_ICONS[cat.icon] || <Compass className="w-6 h-6" />}
                                     </div>
-                                    <span className="text-sm font-bold text-base-content">{cat.name}</span>
+                                    <span className="text-center text-sm font-bold leading-tight text-base-content">{cat.name}</span>
                                 </Link>
                             </motion.div>
                         ))}
