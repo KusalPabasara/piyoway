@@ -45,6 +45,43 @@ import { GOOGLE_MAPS_LOADER_OPTIONS } from "../../lib/google-maps";
 
 const MIN_ZOOM = 6;
 
+const MAX_LABEL_CHARS = 10;
+
+const truncateLabel = (value: string) => {
+  const text = value.trim();
+  if (text.length <= MAX_LABEL_CHARS) return text;
+  return `${text.slice(0, MAX_LABEL_CHARS - 1)}…`;
+};
+
+const getPillLabelIcon = (title: string) => {
+  const text = truncateLabel(title);
+  const charWidth = 4.6;
+  const horizontalPadding = 8;
+  const width = Math.max(48, Math.min(100, Math.round(text.length * charWidth + horizontalPadding)));
+  const height = 20;
+  const radius = 10;
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <defs>
+        <linearGradient id="piyowayLabelGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#016e36"/>
+          <stop offset="100%" stop-color="#2b6b5b"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="url(#piyowayLabelGradient)"/>
+      <text x="${width / 2}" y="${height / 2 + 0.5}" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" font-size="8" font-weight="400" font-family="Inter, Segoe UI, Arial, sans-serif" letter-spacing="0.2">${text}</text>
+    </svg>
+  `;
+
+  return {
+    url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+    size: new google.maps.Size(width, height),
+    scaledSize: new google.maps.Size(width, height),
+    anchor: new google.maps.Point(width / 2, height + 40),
+  };
+};
+
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -588,6 +625,15 @@ export default function GoogleMapView({
               onMouseOver={() => openPoiPopup(poi.id)}
               onClick={() => openPoiPopup(poi.id)}
             />
+
+            {isHighlighted && (
+              <MarkerF
+                position={{ lat: poi.latitude, lng: poi.longitude }}
+                zIndex={28}
+                clickable={false}
+                icon={getPillLabelIcon(poi.title)}
+              />
+            )}
           </Fragment>
         );
       })}
