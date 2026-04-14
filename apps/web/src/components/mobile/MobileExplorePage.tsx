@@ -472,7 +472,7 @@ export const MobileExplorePage = () => {
                             <MapPin className="h-4 w-4 text-primary" />
                             <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
                         </div>
-                        <div className="relative z-30 h-[360px] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
+                        <div className="relative z-30 h-[clamp(260px,42dvh,420px)] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
                             <InteractiveMap
                                 pois={mapPois as any}
                                 selectedDistrict={selectedDistrict}
