@@ -400,7 +400,7 @@ export const MobileDiscoverPage = () => {
                                                     className="flex bg-base-100 rounded-3xl shadow-[0_6px_24px_rgba(0,0,0,0.08)] overflow-hidden min-h-[136px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
                                                 >
                                                     {/* Thumbnail */}
-                                                    <div className="w-[120px] shrink-0 relative rounded-2xl overflow-hidden">
+                                                    <div className="w-[106px] sm:w-[120px] shrink-0 relative rounded-2xl overflow-hidden">
                                                         <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                                         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
 
@@ -419,12 +419,12 @@ export const MobileDiscoverPage = () => {
 
                                                     {/* Details */}
                                                     <div className="p-3 pl-3.5 flex flex-col justify-center flex-1 min-w-0">
-                                                        <div className="flex items-center gap-1.5 mb-1.5">
-                                                            <span className={`bg-gradient-to-r ${accent.gradient} text-white px-2 py-0.5 rounded-md text-[7px] font-bold uppercase tracking-wider`}>
+                                                        <div className="flex items-center gap-1.5 mb-1.5 min-w-0">
+                                                            <span className={`shrink-0 bg-gradient-to-r ${accent.gradient} text-white px-2 py-0.5 rounded-md text-[7px] font-bold uppercase tracking-wider`}>
                                                                 {item.category}
                                                             </span>
                                                             {item.location && (
-                                                                <span className="flex items-center gap-0.5 text-[9px] text-base-content/40 font-medium truncate">
+                                                                <span className="min-w-0 max-w-[52%] flex items-center gap-0.5 text-[9px] text-base-content/40 font-medium truncate">
                                                                     <MapPin className="w-2.5 h-2.5 shrink-0" /> {item.location}
                                                                 </span>
                                                             )}
@@ -438,18 +438,22 @@ export const MobileDiscoverPage = () => {
                                                             {item.shortDescription}
                                                         </p>
 
-                                                        <div className="flex items-center gap-2 mt-auto">
-                                                            {item.duration && (
-                                                                <span className="inline-flex items-center gap-0.5 text-[8px] font-semibold text-base-content/40 bg-base-200/70 px-1.5 py-0.5 rounded-md">
-                                                                    <Clock className="w-2.5 h-2.5" /> {item.duration}
-                                                                </span>
-                                                            )}
-                                                            {item.bestTime && (
-                                                                <span className="inline-flex items-center gap-0.5 text-[8px] font-semibold text-base-content/40 bg-base-200/70 px-1.5 py-0.5 rounded-md">
-                                                                    <Calendar className="w-2.5 h-2.5" /> {item.bestTime}
-                                                                </span>
-                                                            )}
-                                                            <ArrowRight className="w-3.5 h-3.5 text-primary ml-auto shrink-0" />
+                                                        <div className="grid grid-cols-[1fr_auto] items-center gap-2 mt-auto min-w-0">
+                                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                                {item.duration && (
+                                                                    <span className="inline-flex items-center gap-0.5 text-[8px] font-semibold text-base-content/40 bg-base-200/70 px-1.5 py-0.5 rounded-md shrink-0">
+                                                                        <Clock className="w-2.5 h-2.5" />
+                                                                        <span className="truncate">{item.duration}</span>
+                                                                    </span>
+                                                                )}
+                                                                {item.bestTime && (
+                                                                    <span className="inline-flex items-center gap-0.5 text-[8px] font-semibold text-base-content/40 bg-base-200/70 px-1.5 py-0.5 rounded-md min-w-0 max-w-[120px]">
+                                                                        <Calendar className="w-2.5 h-2.5 shrink-0" />
+                                                                        <span className="truncate">{item.bestTime}</span>
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0" />
                                                         </div>
                                                     </div>
                                                 </Link>
@@ -488,7 +492,7 @@ export const MobileDiscoverPage = () => {
                                                     href={`/discover/${item.slug}`}
                                                     className="flex bg-base-100 rounded-3xl shadow-[0_6px_24px_rgba(0,0,0,0.08)] overflow-hidden min-h-[136px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
                                                 >
-                                                    <div className="w-[120px] shrink-0 relative rounded-2xl overflow-hidden">
+                                                    <div className="w-[106px] sm:w-[120px] shrink-0 relative rounded-2xl overflow-hidden">
                                                         <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                                         {item.rating && (
                                                             <div className="absolute top-1.5 left-1.5 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-1.5 py-0.5 rounded-lg flex items-center gap-0.5">
