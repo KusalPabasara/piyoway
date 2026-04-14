@@ -69,6 +69,7 @@ export default function ProfilePage() {
     });
     const [activeTab, setActiveTab] = useState<"trips" | "reviews" | "photos" | "settings">("trips");
     const [isSaving, setIsSaving] = useState(false);
+    const [isThemeSaving, setIsThemeSaving] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [message, setMessage] = useState("");
     const [startingTrip, setStartingTrip] = useState(false);
@@ -114,6 +115,53 @@ export default function ProfilePage() {
                 ? prev.interests.filter(i => i !== id)
                 : [...prev.interests, id]
         }));
+    };
+
+    const handleThemePreferenceChange = async (nextPreference: ThemePreference) => {
+        if (!user || isThemeSaving || profile.themePreference === nextPreference) {
+            return;
+        }
+
+        const previousPreference = profile.themePreference;
+        setIsThemeSaving(true);
+        setProfile((prev) => ({ ...prev, themePreference: nextPreference }));
+        setTheme(themePreferenceToNextTheme(nextPreference));
+
+        try {
+            const res = await authenticatedFetch(`${getApiBaseUrl()}/users/profile`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ themePreference: nextPreference }),
+            });
+
+            if (!res.ok) {
+                throw new Error("Failed to update theme preference");
+            }
+
+            const currentUser = localStorage.getItem("user");
+            if (currentUser) {
+                try {
+                    const parsedUser = JSON.parse(currentUser) as Record<string, unknown>;
+                    localStorage.setItem(
+                        "user",
+                        JSON.stringify({
+                            ...parsedUser,
+                            themePreference: nextPreference,
+                        }),
+                    );
+                } catch (error) {
+                    logger.error(error, { context: "Failed to update cached user theme preference" });
+                }
+            }
+
+            window.location.reload();
+        } catch (error) {
+            logger.error(error, { context: "Failed to save theme preference" });
+            setProfile((prev) => ({ ...prev, themePreference: previousPreference }));
+            setTheme(themePreferenceToNextTheme(previousPreference));
+        } finally {
+            setIsThemeSaving(false);
+        }
     };
 
     const handleSave = async (e: React.FormEvent) => {
@@ -590,15 +638,14 @@ export default function ProfilePage() {
                                                             type="button"
                                                             key={opt.id}
                                                             onClick={() => {
-                                                                const nextPreference = opt.id as ThemePreference;
-                                                                setProfile((prev) => ({ ...prev, themePreference: nextPreference }));
-                                                                setTheme(themePreferenceToNextTheme(nextPreference));
+                                                                void handleThemePreferenceChange(opt.id as ThemePreference);
                                                             }}
+                                                            disabled={isThemeSaving}
                                                             className={`group relative flex flex-col items-center gap-3 rounded-2xl border-2 p-4 transition-all duration-200 ${
                                                                 isActive
                                                                     ? 'border-primary bg-primary/5 shadow-md shadow-primary/10'
                                                                     : 'border-base-300/60 hover:border-base-300 hover:bg-base-200/40'
-                                                            }`}
+                                                            } ${isThemeSaving ? 'cursor-wait opacity-80' : ''}`}
                                                         >
                                                             {/* Mini preview */}
                                                             <div
@@ -624,6 +671,10 @@ export default function ProfilePage() {
                                                             </div>
 
                                                             <p className="text-center text-xs text-base-content/50">{opt.description}</p>
+
+                                                            {isThemeSaving && isActive && (
+                                                                <div className="badge badge-primary badge-sm mt-1">Saving</div>
+                                                            )}
 
                                                             {isActive && (
                                                                 <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
