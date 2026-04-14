@@ -40,6 +40,19 @@ const fadeInUp = {
     transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
 };
 
+const mapDockMotion = {
+    initial: { opacity: 0, y: 14, scale: 0.972 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    transition: { type: 'tween' as const, ease: [0.22, 1, 0.36, 1], duration: 0.7 },
+};
+
+const mapFloatingMotion = {
+    initial: { opacity: 0, y: 6, filter: 'blur(5px)' },
+    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    exit: { opacity: 0, y: -4, filter: 'blur(6px)' },
+    transition: { type: 'tween' as const, ease: [0.22, 1, 0.36, 1], duration: 0.42 },
+};
+
 const InteractiveMap = dynamic(() => import('../explore/Map').then(mod => mod.ExploreMap), {
     ssr: false,
     loading: () => (
@@ -64,6 +77,7 @@ export const MobileExplorePage = () => {
     const [mapHeight, setMapHeight] = useState(320);
     const [isMapDocked, setIsMapDocked] = useState(false);
     const [isMapExpandOverride, setIsMapExpandOverride] = useState(false);
+    const mapDockStateRef = useRef(false);
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
     const mapSectionRef = useRef<HTMLElement | null>(null);
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -218,14 +232,14 @@ export const MobileExplorePage = () => {
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
     const mapPois = useMemo(
-        () => filteredContent
+        () => pois
             .filter((item: any) => item?.coordinates?.lat && item?.coordinates?.lng)
             .map((item: any) => ({
                 ...item,
                 id: String(item.id),
                 isAdded: activeTripItemIds.has(item.id),
             })),
-        [filteredContent, activeTripItemIds]
+        [pois, activeTripItemIds]
     );
 
     const mapPoiIdSet = useMemo(
@@ -234,7 +248,7 @@ export const MobileExplorePage = () => {
     );
 
     useEffect(() => {
-        if (!filteredContent.length) {
+        if (!mapPois.length) {
             setIsMapDocked(false);
             setIsMapExpandOverride(false);
             return;
@@ -244,8 +258,12 @@ export const MobileExplorePage = () => {
             const rect = mapSectionRef.current?.getBoundingClientRect();
             if (!rect) return;
 
-            // Matches the sticky top offset; once it reaches this line, switch to compact corner mode.
-            const shouldDock = rect.top <= 84;
+            // Use a small hysteresis band so the card does not flicker near the sticky threshold.
+            const dockThreshold = 92;
+            const undockThreshold = 116;
+            const shouldDock = mapDockStateRef.current
+                ? rect.top <= undockThreshold
+                : rect.top <= dockThreshold;
 
             // If map is no longer sticky, re-enable auto docking behavior.
             if (!shouldDock) {
@@ -253,6 +271,7 @@ export const MobileExplorePage = () => {
             }
 
             const nextDocked = shouldDock && !isMapExpandOverride;
+            mapDockStateRef.current = nextDocked;
             setIsMapDocked((prev) => (prev === nextDocked ? prev : nextDocked));
         };
 
@@ -264,7 +283,7 @@ export const MobileExplorePage = () => {
             window.removeEventListener('scroll', updateDockedState);
             window.removeEventListener('resize', updateDockedState);
         };
-    }, [filteredContent.length, isMapExpandOverride]);
+    }, [mapPois.length, isMapExpandOverride]);
 
     const handleExpandDockedMap = () => {
         setIsMapExpandOverride(true);
@@ -593,69 +612,131 @@ export const MobileExplorePage = () => {
                 {mapPois.length > 0 && (
                     <section
                         ref={mapSectionRef}
-                        className={`sticky top-20 z-50 mb-4 transition-all duration-300 ${isMapDocked
-                            ? 'bg-transparent p-0 shadow-none border-0 flex justify-end'
+                        className={`sticky top-[4.5rem] z-50 mb-4 ${isMapDocked
+                            ? 'bg-transparent p-0 shadow-none border-transparent flex justify-end'
                             : 'rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm'
                             }`}
                     >
-                        <div className={`mb-2 items-center justify-between gap-2 px-1 ${isMapDocked ? 'hidden' : 'flex'}`}>
-                            <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-primary" />
-                            <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
-                            </div>
-                        </div>
-                        <div
-                            className={`relative z-30 overflow-hidden border border-base-300/50 bg-base-200/50 transition-all duration-300 ${isMapDocked
-                                ? 'w-[44vw] min-w-[168px] max-w-[210px] rounded-2xl shadow-lg shadow-black/15'
-                                : 'w-full rounded-2xl'
-                                }`}
-                            style={{ height: `${isMapDocked ? Math.max(120, Math.min(180, Math.round(mapHeight * 0.42))) : mapHeight}px` }}
-                        >
-                            {isMapDocked && (
-                                <button
-                                    type="button"
-                                    onClick={handleExpandDockedMap}
-                                    className="absolute right-2 top-2 z-40 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base-100/30 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55"
-                                    aria-label="Expand map"
+                        <AnimatePresence initial={false}>
+                            {!isMapDocked && (
+                                <motion.div
+                                    key="map-header"
+                                    {...mapFloatingMotion}
+                                    className="mb-2 flex items-center justify-between gap-2 overflow-hidden px-1"
                                 >
-                                    <Maximize2 className="h-3.5 w-3.5" />
-                                </button>
+                                    <div className="flex items-center gap-2">
+                                    <MapPin className="h-4 w-4 text-primary" />
+                                    <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
+                                    </div>
+                                </motion.div>
                             )}
-                            {!isMapDocked && isMapExpandOverride && (
-                                <button
-                                    type="button"
-                                    onClick={handleMinimizeExpandedMap}
-                                    className="absolute right-2 top-2 z-40 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base-100/30 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55"
-                                    aria-label="Minimize map"
-                                >
-                                    <Minimize2 className="h-3.5 w-3.5" />
-                                </button>
-                            )}
-                            <InteractiveMap
-                                pois={mapPois as any}
-                                selectedDistrict={selectedDistrict}
-                                onSelectDistrict={setSelectedDistrict}
-                                onOpenDetail={handleOpenDetail}
-                                onAddToTrip={handleAddToTrip}
-                                highlightedPoiId={highlightedPoiId}
-                                compactMode={isMapDocked}
+                        </AnimatePresence>
+                        <div className="relative">
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none"
+                                style={{ height: `${mapHeight}px` }}
                             />
-                        </div>
-                        {!isMapDocked && (
-                            <p className="mt-2 text-center text-[10px] font-semibold text-base-content/45">
-                                Drag to resize
-                            </p>
-                        )}
-                        {!isMapDocked && (
-                            <button
-                                type="button"
-                                onPointerDown={startMapResize}
-                                className="mt-1 flex w-full touch-none items-center justify-center"
-                                aria-label="Resize map"
+
+                            <motion.div
+                                key="map-shell"
+                                initial={false}
+                                animate={isMapDocked ? 'docked' : 'expanded'}
+                                variants={{
+                                    expanded: {
+                                        opacity: 1,
+                                        scale: 1,
+                                        y: 0,
+                                        top: 0,
+                                        right: 0,
+                                        width: '100%',
+                                        height: mapHeight,
+                                        boxShadow: '0 14px 40px rgba(0,0,0,0.10)',
+                                        borderRadius: '16px',
+                                        transition: { type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.82 },
+                                    },
+                                    docked: {
+                                        opacity: 1,
+                                        scale: 1,
+                                        y: 0,
+                                        top: 138,
+                                        right: 16,
+                                        width: 200,
+                                        height: 120,
+                                        boxShadow: '0 14px 46px rgba(0,0,0,0.54), 0 0 0 1.5px rgba(255,255,255,0.14), 0 18px 52px rgba(0,0,0,0.16)',
+                                        borderRadius: '14px',
+                                        transition: { type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.82 },
+                                    },
+                                }}
+                                className={`overflow-hidden border backdrop-blur-md transform-gpu ${isMapDocked
+                                    ? 'fixed z-[60] border-white/20 bg-white/10'
+                                    : 'absolute z-30 border-base-300/50 bg-base-200/50'
+                                    }`}
+                                style={{
+                                    left: isMapDocked ? 'auto' : 0,
+                                }}
                             >
-                                <span className="h-1.5 w-12 rounded-full bg-base-300/80" />
-                            </button>
-                        )}
+                                {isMapDocked && (
+                                    <motion.button
+                                        type="button"
+                                        onClick={handleExpandDockedMap}
+                                        className="absolute right-2 top-2 z-40 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base-100/30 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55"
+                                        aria-label="Expand map"
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.24 }}
+                                    >
+                                        <Maximize2 className="h-3.5 w-3.5" />
+                                    </motion.button>
+                                )}
+
+                                {!isMapDocked && isMapExpandOverride && (
+                                    <motion.button
+                                        type="button"
+                                        onClick={handleMinimizeExpandedMap}
+                                        className="absolute right-2 top-2 z-40 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base-100/30 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55"
+                                        aria-label="Minimize map"
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.24 }}
+                                    >
+                                        <Minimize2 className="h-3.5 w-3.5" />
+                                    </motion.button>
+                                )}
+
+                                <InteractiveMap
+                                    pois={mapPois as any}
+                                    selectedDistrict={selectedDistrict}
+                                    onSelectDistrict={setSelectedDistrict}
+                                    onOpenDetail={handleOpenDetail}
+                                    onAddToTrip={handleAddToTrip}
+                                    highlightedPoiId={highlightedPoiId}
+                                    compactMode={isMapDocked}
+                                />
+                            </motion.div>
+                        </div>
+                        <AnimatePresence>
+                            {!isMapDocked && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                >
+                                    <p className="mt-2 text-center text-[10px] font-semibold text-base-content/45">
+                                        Drag to resize
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onPointerDown={startMapResize}
+                                        className="mt-1 flex w-full touch-none items-center justify-center pb-1"
+                                        aria-label="Resize map"
+                                    >
+                                        <span className="h-1.5 w-12 rounded-full bg-base-300/80" />
+                                    </button>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </section>
                 )}
 
@@ -676,45 +757,64 @@ export const MobileExplorePage = () => {
                                 onPointerEnter={() => setHighlightedPoiId(String(item.id))}
                                 onPointerLeave={() => setHighlightedPoiId(null)}
                             >
-                                <Link
-                                    href={`/explore/${item.id}`}
-                                    className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[150px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform"
-                                >
-                                    <div className="w-[130px] shrink-0 relative rounded-2xl overflow-hidden">
-                                        <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                                        {item.rating && (
-                                            <div className="absolute top-2 left-2 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-2 py-1 rounded-lg flex items-center gap-0.5">
-                                                <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" /> {item.rating}
+                                <div className="bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden border border-base-300/50 p-2">
+                                    <Link
+                                        href={`/explore/${item.id}`}
+                                        className="flex h-[150px] active:scale-[0.99] transition-transform"
+                                    >
+                                        <div className="w-[130px] shrink-0 relative rounded-2xl overflow-hidden">
+                                            <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                                            {item.rating && (
+                                                <div className="absolute top-2 left-2 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-2 py-1 rounded-lg flex items-center gap-0.5">
+                                                    <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" /> {item.rating}
+                                                </div>
+                                            )}
+                                            <div className="absolute bottom-2 left-2">
+                                                <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-0.5 rounded-lg text-[8px] font-bold uppercase tracking-wider">
+                                                    {item.category}
+                                                </span>
                                             </div>
-                                        )}
-                                        <div className="absolute bottom-2 left-2">
-                                            <span className="bg-secondary/90 backdrop-blur-sm text-white px-2 py-0.5 rounded-lg text-[8px] font-bold uppercase tracking-wider">
-                                                {item.category}
-                                            </span>
                                         </div>
+                                        <div className="p-3 pl-4 flex flex-col justify-center flex-1 min-w-0">
+                                            <h3 className="font-black text-sm leading-snug text-base-content mb-1 line-clamp-1 tracking-tight">{item.title}</h3>
+                                            <div className="flex items-center gap-1 text-[9px] text-base-content/50 font-medium mb-2">
+                                                <MapPin className="w-3 h-3 shrink-0" />
+                                                <span className="truncate">{item.location || item.region || 'Sri Lanka'}</span>
+                                            </div>
+                                            <p className="text-[11px] text-base-content/50 line-clamp-2 leading-relaxed mb-2">{item.shortDescription}</p>
+                                            <div className="flex items-center gap-2">
+                                                {item.duration && (
+                                                    <div className="flex items-center gap-1 text-[9px] font-medium text-base-content/50 bg-base-200/50 px-2 py-0.5 rounded-md">
+                                                        <Clock className="w-3 h-3 text-primary/70" />
+                                                        {item.duration}
+                                                    </div>
+                                                )}
+                                                {item.price && (
+                                                    <div className="text-[9px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-md">
+                                                        {item.price}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </Link>
+
+                                    <div className="mt-2 grid grid-cols-2 gap-2 px-1 pb-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleAddToTrip(String(item.id))}
+                                            className="inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-white shadow-sm transition-transform active:scale-[0.98]"
+                                        >
+                                            Add to Cart
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleOpenDetail(String(item.id))}
+                                            className="inline-flex items-center justify-center rounded-xl border border-base-300/70 bg-base-100 px-3 py-2 text-[10px] font-bold text-base-content/75 shadow-sm transition-transform active:scale-[0.98]"
+                                        >
+                                            View Details
+                                        </button>
                                     </div>
-                                    <div className="p-3 pl-4 flex flex-col justify-center flex-1 min-w-0">
-                                        <h3 className="font-black text-sm leading-snug text-base-content mb-1 line-clamp-1 tracking-tight">{item.title}</h3>
-                                        <div className="flex items-center gap-1 text-[9px] text-base-content/50 font-medium mb-2">
-                                            <MapPin className="w-3 h-3 shrink-0" />
-                                            <span className="truncate">{item.location || item.region || 'Sri Lanka'}</span>
-                                        </div>
-                                        <p className="text-[11px] text-base-content/50 line-clamp-2 leading-relaxed mb-2">{item.shortDescription}</p>
-                                        <div className="flex items-center gap-2">
-                                            {item.duration && (
-                                                <div className="flex items-center gap-1 text-[9px] font-medium text-base-content/50 bg-base-200/50 px-2 py-0.5 rounded-md">
-                                                    <Clock className="w-3 h-3 text-primary/70" />
-                                                    {item.duration}
-                                                </div>
-                                            )}
-                                            {item.price && (
-                                                <div className="text-[9px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-md">
-                                                    {item.price}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </Link>
+                                </div>
                             </motion.div>
                         ))}
                     </div>
