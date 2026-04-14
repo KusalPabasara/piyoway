@@ -542,7 +542,7 @@ export default function ActiveTripPage() {
                         </div>
 
                         {/* Progress */}
-                        <div className="mt-4 bg-white rounded-xl border border-base-200 p-3">
+                        <div className="mt-4 rounded-xl border border-base-200/70 bg-base-100/95 p-3 shadow-sm">
                             <div className="flex items-center justify-between text-sm mb-2">
                                 <span className="text-base-content/60">Trip Progress</span>
                                 <span className="font-bold text-primary">{progress.done}/{progress.total} visited</span>
@@ -594,11 +594,11 @@ export default function ActiveTripPage() {
                                         const dayComplete = dayDoneCount === dayItems.length;
 
                                         return (
-                                            <div key={dayNum} className="bg-white rounded-2xl border border-base-200 overflow-hidden shadow-sm">
+                                            <div key={dayNum} className="rounded-2xl border border-base-200/70 bg-base-100 overflow-hidden shadow-sm">
                                                 {/* Day Header */}
                                                 <button
                                                     onClick={() => setExpandedDay(isExpanded ? null : dayNum)}
-                                                    className="w-full px-5 py-4 flex items-center justify-between hover:bg-base-50 transition-colors"
+                                                    className="w-full px-5 py-4 flex items-center justify-between hover:bg-base-200/60 transition-colors"
                                                 >
                                                     <div className="flex items-center gap-3">
                                                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-sm ${dayComplete ? 'bg-success' : 'bg-primary'}`}>
@@ -657,7 +657,7 @@ export default function ActiveTripPage() {
                                                                             )}
 
                                                                             {/* Place Card */}
-                                                                            <div className={`rounded-xl border transition-all ${isDone ? 'border-success/30 bg-success/5' : 'border-base-200 bg-base-50'}`}>
+                                                                            <div className={`rounded-xl border transition-all ${isDone ? 'border-success/30 bg-success/5' : 'border-base-200/70 bg-base-100'}`}>
                                                                                 {/* Place Header */}
                                                                                 <div className="flex items-center gap-3 p-3 cursor-pointer" onClick={() => setExpandedPlace(isPlaceExpanded ? null : item.id)}>
                                                                                     {/* Done toggle */}
@@ -740,7 +740,7 @@ export default function ActiveTripPage() {
                                                                                                         <p className="text-xs font-bold text-base-content flex items-center gap-1 mb-1.5"><Backpack className="w-3.5 h-3.5 text-accent" /> What to Carry</p>
                                                                                                         <div className="flex flex-wrap gap-1.5">
                                                                                                             {meta.whatToCarry.map(item => (
-                                                                                                                <span key={item} className="text-[10px] bg-white px-2 py-0.5 rounded text-base-content/70">{item}</span>
+                                                                                                                <span key={item} className="text-[10px] rounded bg-base-200/70 px-2 py-0.5 text-base-content/70">{item}</span>
                                                                                                             ))}
                                                                                                         </div>
                                                                                                     </div>
@@ -761,7 +761,7 @@ export default function ActiveTripPage() {
                                                                                                         <p className="text-xs font-bold text-base-content flex items-center gap-1 mb-2"><Utensils className="w-3.5 h-3.5 text-accent" /> Nearby Food</p>
                                                                                                         <div className="space-y-1.5">
                                                                                                             {meta.restaurants.map(r => (
-                                                                                                                <div key={r.name} className="flex items-center gap-2 text-[10px] bg-white rounded-lg px-2.5 py-1.5">
+                                                                                                                <div key={r.name} className="flex items-center gap-2 rounded-lg bg-base-200/70 px-2.5 py-1.5 text-[10px]">
                                                                                                                     <div className="flex-1 min-w-0">
                                                                                                                         <span className="font-medium text-base-content">{r.name}</span>
                                                                                                                         <span className="text-base-content/40 ml-1">{r.cuisine}</span>
@@ -787,7 +787,7 @@ export default function ActiveTripPage() {
                                                                                                         <p className="text-xs font-bold text-base-content flex items-center gap-1 mb-2"><BedDouble className="w-3.5 h-3.5 text-primary" /> Stay Nearby</p>
                                                                                                         <div className="space-y-1.5">
                                                                                                             {meta.hotels.map(h => (
-                                                                                                                <div key={h.name} className="flex items-center gap-2 text-[10px] bg-white rounded-lg px-2.5 py-1.5">
+                                                                                                                <div key={h.name} className="flex items-center gap-2 rounded-lg bg-base-200/70 px-2.5 py-1.5 text-[10px]">
                                                                                                                     <div className="flex-1 min-w-0">
                                                                                                                         <span className="font-medium text-base-content">{h.name}</span>
                                                                                                                         <span className="text-base-content/40 ml-1">{h.price}</span>
@@ -853,7 +853,7 @@ export default function ActiveTripPage() {
                                 className="space-y-6"
                             >
                                 {/* Essentials */}
-                                <div className="bg-white rounded-2xl border border-base-200 p-5">
+                                <div className="rounded-2xl border border-base-200/70 bg-base-100 p-5 shadow-sm">
                                     <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
                                         <Backpack className="w-5 h-5 text-primary" />
                                         Travel Essentials
@@ -871,7 +871,7 @@ export default function ActiveTripPage() {
 
                                 {/* Place-Specific */}
                                 {travelPack.placeSpecific.length > 0 && (
-                                    <div className="bg-white rounded-2xl border border-base-200 p-5">
+                                    <div className="rounded-2xl border border-base-200/70 bg-base-100 p-5 shadow-sm">
                                         <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
                                             <MapPin className="w-5 h-5 text-accent" />
                                             Place-Specific Items
@@ -899,7 +899,7 @@ export default function ActiveTripPage() {
 
                                 {/* Safety & Tips */}
                                 {travelPack.tips.length > 0 && (
-                                    <div className="bg-white rounded-2xl border border-base-200 p-5">
+                                    <div className="rounded-2xl border border-base-200/70 bg-base-100 p-5 shadow-sm">
                                         <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
                                         <ShieldAlert className="w-5 h-5 text-secondary" />
                                             Safety & Tips
