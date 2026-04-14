@@ -322,7 +322,7 @@ export const MobileDiscoverPage = () => {
                                         <p className="text-[11px] text-base-content/45 mt-0.5">Editor&apos;s picks for you</p>
                                     </div>
                                 </div>
-                                <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-3 scrollbar-hide -mx-5 px-5">
+                                <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-3 scrollbar-hide pl-6 pr-5">
                                     {storyItems.map((item, i) => {
                                         const accent = CATEGORY_ACCENT[item.category] || CATEGORY_ACCENT.culture;
                                         return (
