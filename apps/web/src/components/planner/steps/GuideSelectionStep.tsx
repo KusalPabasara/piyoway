@@ -163,7 +163,7 @@ export function GuideSelectionStep() {
                         </button>
                     </div>
                     <div className="flex items-center gap-4">
-                        <div className="w-20 h-20 rounded-full overflow-hidden bg-base-200 flex-shrink-0">
+                        <div className="relative w-20 h-20 rounded-full overflow-hidden bg-base-200 flex-shrink-0">
                             {selectedGuide.image ? (
                                 <ImageWithFallback
                                     src={selectedGuide.image}
@@ -225,7 +225,7 @@ export function GuideSelectionStep() {
                                     <div className="p-4">
                                         <div className="flex items-start gap-4">
                                             {/* Photo */}
-                                            <div className="w-16 h-16 rounded-full overflow-hidden bg-base-200 flex-shrink-0">
+                                            <div className="relative w-16 h-16 rounded-full overflow-hidden bg-base-200 flex-shrink-0">
                                                 {guide.image ? (
                                                     <ImageWithFallback
                                                         src={guide.image}

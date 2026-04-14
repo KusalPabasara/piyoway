@@ -841,7 +841,7 @@ export function OrganizeStep() {
                                     return (
                                         <div key={item.id} className="bg-base-100 p-4 rounded-2xl border border-base-300/70 transition-all hover:border-primary/40">
                                             <div className="flex items-start gap-3">
-                                                <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
+                                                <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-base-200 flex-shrink-0">
                                                     {item.image ? (
                                                         <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" sizes="(max-width: 768px) 100vw, 20vw" />
                                                     ) : (

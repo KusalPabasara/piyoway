@@ -457,7 +457,7 @@ export function ReviewStep({ onViewMap }: ReviewStepProps) {
                                                 return (
                                                     <div key={item.id} className="bg-base-50 rounded-xl border border-base-200/60 overflow-hidden hover:shadow-sm transition-shadow">
                                                         {/* Image */}
-                                                        <div className="w-full h-24 bg-base-200 relative">
+                                                        <div className="relative w-full h-24 bg-base-200">
                                                             {item.image ? (
                                                                 <ImageWithFallback src={item.image} alt={item.title} className="w-full h-full object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
                                                             ) : (
