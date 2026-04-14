@@ -9,7 +9,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { useTripCartStore } from '../../store/tripCartStore';
 import { sendChatMessage, ChatMessage, addItineraryItem } from '../../services/trip.service';
-import { ThemeToggle } from '../ThemeToggle';
 import { logger } from '../../lib/logger';
 
 const isAdminRole = (role?: string) => role === 'ADMIN' || role === 'SUPERADMIN';
@@ -19,7 +18,7 @@ type HeaderProps = {
     hideMobileMenu?: boolean;
 };
 
-export const Header = ({ hideThemeToggle = false, hideMobileMenu = false }: HeaderProps = {}) => {
+export const Header = ({ hideMobileMenu = false }: HeaderProps = {}) => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
@@ -107,7 +106,6 @@ export const Header = ({ hideThemeToggle = false, hideMobileMenu = false }: Head
                         <div className={`h-8 w-px ${isTransparent ? 'bg-white/20' : isStyledNav ? 'bg-primary/20' : 'bg-neutral/10'}`} />
 
                         <div className="flex items-center gap-2 sm:gap-3 lg:gap-3">
-                            <ThemeToggle isTransparent={isTransparent} />
                             {user ? (
                                 <div className="dropdown dropdown-end">
                                     <div tabIndex={0} role="button" className={`flex items-center gap-2 text-xs lg:text-sm font-bold px-2 lg:px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
@@ -142,7 +140,6 @@ export const Header = ({ hideThemeToggle = false, hideMobileMenu = false }: Head
                     </div>
 
                     <div className="md:hidden flex items-center gap-1">
-                        {!hideThemeToggle && <ThemeToggle isTransparent={isTransparent} />}
                         {!hideMobileMenu && <button
                             onClick={() => setIsOpen(!isOpen)}
                             className={`p-2.5 rounded-lg transition-all ${isTransparent
