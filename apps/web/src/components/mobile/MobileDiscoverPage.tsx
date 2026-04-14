@@ -181,7 +181,7 @@ export const MobileDiscoverPage = () => {
 
             {/* ─── Category Tabs (scrollable pill bar) ─── */}
             <div className="sticky top-[68px] z-30 bg-base-100/90 backdrop-blur-xl border-b border-base-200/50">
-                <div className="flex gap-1.5 px-4 py-2.5 overflow-x-auto no-scrollbar">
+                <div className="flex flex-wrap justify-center gap-2 px-4 py-2.5">
                     {TABS.map((tab) => {
                         const Icon = tab.icon;
                         const isActive = activeTab === tab.id;
@@ -189,10 +189,10 @@ export const MobileDiscoverPage = () => {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 ${
+                                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap border transition-all ${
                                     isActive
-                                        ? 'bg-primary text-white shadow-md shadow-primary/25'
-                                        : 'text-base-content/55 bg-base-200/50 active:bg-base-200'
+                                        ? 'bg-primary text-white border-primary shadow-md shadow-primary/20'
+                                        : 'bg-base-100 text-base-content/75 border-base-300/60'
                                 }`}
                             >
                                 <Icon className="w-3.5 h-3.5" />
