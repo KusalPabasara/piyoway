@@ -15,12 +15,21 @@ import { REGIONS } from '../../data/regions';
 import { CATEGORIES } from '../../data/categories';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth } from '../../context/AuthContext';
+import { useTripCartStore } from '../../store/tripCartStore';
+import type { CartItemType } from '../planner/tripCartTypes';
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
     Umbrella: Umbrella,
     Landmark: Landmark,
     TreePine: TreePine,
     Compass: Compass,
+};
+
+const mapCategoryToType = (category?: string): CartItemType => {
+    if (category === 'food') return 'food';
+    if (category === 'stay') return 'accommodation';
+    if (category === 'experience') return 'experience';
+    return 'destination';
 };
 
 const fadeInUp = {
@@ -46,6 +55,7 @@ export const MobileExplorePage = () => {
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get('region') || null);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get('category') || null);
+    const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [showFilters, setShowFilters] = useState(false);
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -53,6 +63,17 @@ export const MobileExplorePage = () => {
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
     const { pois, loading: poisLoading } = usePois();
+    const { activeTripId, trips, createTrip, addItem } = useTripCartStore();
+
+    const activeTrip = useMemo(
+        () => trips.find((trip) => trip.id === activeTripId) || null,
+        [trips, activeTripId],
+    );
+
+    const activeTripItemIds = useMemo(
+        () => new Set((activeTrip?.items || []).map((item) => item.poiId || item.id)),
+        [activeTrip],
+    );
 
     useEffect(() => {
         if (!isProfileMenuOpen) return;
@@ -107,30 +128,68 @@ export const MobileExplorePage = () => {
                 }
             }
 
+            let matchDistrict = true;
+            if (selectedDistrict) {
+                const districtNormalized = String(selectedDistrict || '').replace(/\s+District$/i, '').trim().toLowerCase();
+                const itemDistrictNormalized = String(item.district || '').replace(/\s+District$/i, '').trim().toLowerCase();
+                matchDistrict = itemDistrictNormalized === districtNormalized;
+            }
+
             const matchSearch =
                 (item.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (item.shortDescription || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (item.tags || []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
-            return matchRegion && matchCategory && matchSearch;
+            return matchRegion && matchCategory && matchDistrict && matchSearch;
         });
-    }, [pois, selectedRegion, selectedCategory, searchQuery]);
+    }, [pois, selectedRegion, selectedCategory, selectedDistrict, searchQuery]);
 
-    const hasFilters = selectedRegion || selectedCategory;
+    const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
 
     const mapPois = useMemo(
-        () => filteredContent.filter((item: any) => item?.coordinates?.lat && item?.coordinates?.lng),
-        [filteredContent]
+        () => filteredContent
+            .filter((item: any) => item?.coordinates?.lat && item?.coordinates?.lng)
+            .map((item: any) => ({
+                ...item,
+                isAdded: activeTripItemIds.has(item.id),
+            })),
+        [filteredContent, activeTripItemIds]
     );
 
     const clearFilters = () => {
         setSelectedRegion(null);
         setSelectedCategory(null);
+        setSelectedDistrict(null);
         setSearchQuery('');
     };
 
     const toggleRegion = (id: string) => setSelectedRegion(selectedRegion === id ? null : id);
     const toggleCategory = (id: string) => setSelectedCategory(selectedCategory === id ? null : id);
+
+    const handleOpenDetail = (poiId: string) => {
+        router.push(`/explore/${poiId}`);
+    };
+
+    const handleAddToTrip = (poiId: string) => {
+        const item = filteredContent.find((entry: any) => entry.id === poiId);
+        if (!item) return;
+
+        const targetTripId = activeTripId || createTrip('My Trip', 3, 2, ['relaxed']);
+        addItem({
+            id: item.id,
+            poiId: item.id,
+            type: mapCategoryToType(item.category),
+            title: item.title,
+            location: item.location || item.region || 'Sri Lanka',
+            image: item.image,
+            rating: item.rating,
+            price: item.price,
+            duration: item.duration,
+            latitude: item.coordinates?.lat,
+            longitude: item.coordinates?.lng,
+            category: item.category,
+        }, targetTripId);
+    };
 
     return (
         <div className="mobile-explore-shell min-h-screen bg-base-200/35 pb-28 font-sans">
@@ -349,13 +408,20 @@ export const MobileExplorePage = () => {
                 </div>
 
                 {mapPois.length > 0 && (
-                    <section className="mb-4 rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm">
+                    <section className="sticky top-20 z-50 mb-4 rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm">
                         <div className="mb-2 flex items-center gap-2 px-1">
                             <MapPin className="h-4 w-4 text-primary" />
                             <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
                         </div>
-                        <div className="h-[220px] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
-                            <InteractiveMap pois={mapPois as any} highlightedPoiId={highlightedPoiId} />
+                        <div className="relative z-30 h-[360px] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
+                            <InteractiveMap
+                                pois={mapPois as any}
+                                selectedDistrict={selectedDistrict}
+                                onSelectDistrict={setSelectedDistrict}
+                                onOpenDetail={handleOpenDetail}
+                                onAddToTrip={handleAddToTrip}
+                                highlightedPoiId={highlightedPoiId}
+                            />
                         </div>
                     </section>
                 )}

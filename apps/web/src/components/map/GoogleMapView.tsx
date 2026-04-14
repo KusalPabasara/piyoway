@@ -117,24 +117,24 @@ export default function GoogleMapView({
   const isDarkTheme = activeTheme === "sltour-dark" || activeTheme === "dark";
 
   const popupCardClass = isDarkTheme
-    ? "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-slate-700/90 bg-gradient-to-b from-slate-900 to-slate-950 p-2.5 text-slate-100 shadow-[0_18px_44px_rgba(2,6,23,0.65)]"
-    : "poi-popup-card w-[248px] space-y-3 rounded-2xl border border-sky-100/80 bg-gradient-to-b from-white to-slate-50 p-2.5 text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18)]";
+    ? "poi-popup-card max-w-[90vw] md:max-w-[340px] space-y-2.5 rounded-2xl border border-slate-700/90 bg-gradient-to-b from-slate-900 to-slate-950 p-3 md:p-3.5 text-slate-100 shadow-[0_18px_44px_rgba(2,6,23,0.65)]"
+    : "poi-popup-card max-w-[90vw] md:max-w-[340px] space-y-2.5 rounded-2xl border border-sky-100/80 bg-gradient-to-b from-white to-slate-50 p-3 md:p-3.5 text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18)]";
 
   const imageWrapClass = isDarkTheme
-    ? "relative h-28 w-full overflow-hidden rounded-xl border border-slate-700/80"
-    : "relative h-28 w-full overflow-hidden rounded-xl border border-slate-200/90";
+    ? "relative h-24 md:h-28 w-full overflow-hidden rounded-xl border border-slate-700/80"
+    : "relative h-24 md:h-28 w-full overflow-hidden rounded-xl border border-slate-200/90";
 
   const chipClass = isDarkTheme
-    ? "rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1"
-    : "rounded-full border border-sky-100 bg-sky-50 px-2.5 py-1";
+    ? "rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] md:text-[11px]"
+    : "rounded-full border border-sky-100 bg-sky-50 px-2 py-0.5 text-[10px] md:text-[11px]";
 
   const detailBtnClass = isDarkTheme
-    ? "rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-slate-100 transition-colors hover:bg-slate-700"
-    : "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100";
+    ? "flex-1 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-[11px] md:text-[11px] font-semibold text-slate-100 text-center shadow-sm transition-colors hover:bg-slate-700"
+    : "flex-1 rounded-xl border border-slate-400 bg-white px-3 py-2 text-[11px] md:text-[11px] font-semibold text-slate-800 text-center shadow-sm transition-colors hover:bg-slate-100";
 
   const addBtnClass = isDarkTheme
-    ? "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-500 hover:bg-blue-400"
-    : "rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-blue-600 hover:bg-blue-500";
+    ? "flex-1 rounded-xl px-3 py-2 text-[11px] font-semibold text-white text-center shadow-sm transition-colors bg-blue-600 hover:bg-blue-500"
+    : "flex-1 rounded-xl px-3 py-2 text-[11px] font-semibold text-white text-center shadow-sm transition-colors bg-blue-700 hover:bg-blue-600";
 
   const clearHoverCloseTimer = useCallback(() => {
     if (hoverCloseTimerRef.current) {
@@ -594,7 +594,10 @@ export default function GoogleMapView({
           <InfoWindowF
             key={`info-${poi.id}`}
             position={{ lat: poi.latitude, lng: poi.longitude }}
-            options={{ maxWidth: 286 }}
+            options={{
+              maxWidth: 360,
+              pixelOffset: new google.maps.Size(0, -18),
+            }}
             onCloseClick={() => {
               clearHoverCloseTimer();
               setActivePoiId(null);
@@ -637,7 +640,7 @@ export default function GoogleMapView({
                 {poi.price && <span className={chipClass}>{poi.price}</span>}
               </div>
 
-              <div className="flex gap-2 pt-0.5">
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 {onOpenDetail && (
                   <button
                     type="button"
@@ -654,7 +657,7 @@ export default function GoogleMapView({
                 {onAddToTrip && (
                   <button
                     type="button"
-                    className={poi.isAdded ? 'rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition-colors bg-emerald-500/95 cursor-not-allowed' : addBtnClass}
+                    className={poi.isAdded ? 'flex-1 rounded-xl px-3 py-2 text-[11px] font-semibold text-white text-center shadow-sm transition-colors bg-emerald-600 cursor-not-allowed' : addBtnClass}
                     onClick={() => {
                       if (poi.isAdded) return;
                       clearHoverCloseTimer();
@@ -688,9 +691,11 @@ if (typeof document !== "undefined") {
         border-radius: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
+        max-height: none !important;
       }
       .gm-style .gm-style-iw-d {
-        overflow: hidden !important;
+        overflow: visible !important;
+        max-height: none !important;
       }
       .gm-style .gm-style-iw-tc::after {
         background: transparent !important;
