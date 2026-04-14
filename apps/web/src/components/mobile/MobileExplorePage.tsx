@@ -61,6 +61,8 @@ export const MobileExplorePage = () => {
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [highlightedPoiId, setHighlightedPoiId] = useState<string | null>(null);
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
+    const mapSectionRef = useRef<HTMLElement | null>(null);
+    const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     const { pois, loading: poisLoading } = usePois();
     const { activeTripId, trips, createTrip, addItem } = useTripCartStore();
@@ -165,6 +167,62 @@ export const MobileExplorePage = () => {
 
     const toggleRegion = (id: string) => setSelectedRegion(selectedRegion === id ? null : id);
     const toggleCategory = (id: string) => setSelectedCategory(selectedCategory === id ? null : id);
+
+    useEffect(() => {
+        if (!filteredContent.length) {
+            setHighlightedPoiId(null);
+            return;
+        }
+
+        let rafId: number | null = null;
+
+        const updateHighlightedByMapBoundary = () => {
+            rafId = null;
+
+            const mapRect = mapSectionRef.current?.getBoundingClientRect();
+            if (!mapRect) return;
+
+            const triggerY = mapRect.bottom - 24;
+            let candidateNextId: string | null = null;
+            let fallbackLastVisibleId: string | null = null;
+
+            for (const item of filteredContent as any[]) {
+                const el = cardRefs.current[item.id];
+                if (!el) continue;
+
+                const rect = el.getBoundingClientRect();
+                const isInViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+                if (!isInViewport) continue;
+
+                fallbackLastVisibleId = item.id;
+
+                if (rect.top >= triggerY) {
+                    candidateNextId = item.id;
+                    break;
+                }
+            }
+
+            const nextHighlighted = candidateNextId || fallbackLastVisibleId || null;
+            setHighlightedPoiId((prev) => (prev === nextHighlighted ? prev : nextHighlighted));
+        };
+
+        const scheduleUpdate = () => {
+            if (rafId !== null) return;
+            rafId = requestAnimationFrame(updateHighlightedByMapBoundary);
+        };
+
+        scheduleUpdate();
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate);
+
+        return () => {
+            window.removeEventListener('scroll', scheduleUpdate);
+            window.removeEventListener('resize', scheduleUpdate);
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+            }
+        };
+    }, [filteredContent]);
 
     const handleOpenDetail = (poiId: string) => {
         router.push(`/explore/${poiId}`);
@@ -408,7 +466,7 @@ export const MobileExplorePage = () => {
                 </div>
 
                 {mapPois.length > 0 && (
-                    <section className="sticky top-20 z-50 mb-4 rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm">
+                    <section ref={mapSectionRef} className="sticky top-20 z-50 mb-4 rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm">
                         <div className="mb-2 flex items-center gap-2 px-1">
                             <MapPin className="h-4 w-4 text-primary" />
                             <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
@@ -432,6 +490,10 @@ export const MobileExplorePage = () => {
                         {filteredContent.map((item, i) => (
                             <motion.div
                                 key={item.id}
+                                ref={(el) => {
+                                    cardRefs.current[item.id] = el;
+                                }}
+                                data-poi-id={item.id}
                                 initial={{ opacity: 0, y: 16 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
