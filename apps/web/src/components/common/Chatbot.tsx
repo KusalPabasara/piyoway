@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { MessageCircle, X, Send, Maximize2, Minimize2, Bot } from 'lucide-react';
+import { X, Send, Maximize2, Minimize2, Bot } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../context/ChatContext';
 
@@ -191,13 +191,15 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         </motion.div>
                     ) : (
                         <motion.div key="open" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.15 }}>
-                            <MessageCircle className="w-6 h-6" />
+                            <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+                                <path fill="currentColor" d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+                                <circle cx="8" cy="10" r="1.2" fill="white" opacity="0.95" />
+                                <circle cx="12" cy="10" r="1.2" fill="white" opacity="0.95" />
+                                <circle cx="16" cy="10" r="1.2" fill="white" opacity="0.95" />
+                            </svg>
                         </motion.div>
                     )}
                 </AnimatePresence>
-                {!isOpen && (
-                    <span className="chatbot-fab-dot absolute -top-0.5 -right-0.5 w-4 h-4 bg-error rounded-full border-2 border-base-100 animate-pulse" />
-                )}
             </button>
         </div>
     );
