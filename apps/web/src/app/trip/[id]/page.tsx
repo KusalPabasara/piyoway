@@ -10,7 +10,7 @@ import {
     MessageCircle, Send, Sparkles, Plus, X, ListChecks
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getItinerary, updateTripStatus, sendChatMessage, ChatMessage } from '../../../services/trip.service';
+import { getItinerary, updateItinerary, updateTripStatus, sendChatMessage, ChatMessage } from '../../../services/trip.service';
 import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
 import { useAuth } from '../../../context/AuthContext';
 import { usePois } from '../../../hooks/usePois';
@@ -54,6 +54,11 @@ interface TripData {
     budget: string;
     status: string;
     startDate?: string;
+    preferencesSnapshot?: {
+        completedItemIds?: string[];
+        checkedEssentials?: string[];
+        [key: string]: unknown;
+    } | null;
     items: TripItem[];
     guide?: { name: string; phone?: string };
 }
@@ -403,8 +408,32 @@ export default function ActiveTripPage() {
     const [expandedDay, setExpandedDay] = useState<number | null>(null);
     const [expandedPlace, setExpandedPlace] = useState<string | null>(null);
     const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
+    const [checkedEssentials, setCheckedEssentials] = useState<Set<string>>(new Set());
     const [activeTab, setActiveTab] = useState<'itinerary' | 'travel-pack'>('itinerary');
     const { pois: allPois } = usePois();
+
+    const persistChecklistState = useCallback(async (nextCompletedItems: Set<string>, nextCheckedEssentials: Set<string>) => {
+        if (!trip) return;
+
+        const baseSnapshot =
+            trip.preferencesSnapshot && typeof trip.preferencesSnapshot === 'object'
+                ? trip.preferencesSnapshot
+                : {};
+
+        const nextSnapshot = {
+            ...baseSnapshot,
+            completedItemIds: Array.from(nextCompletedItems),
+            checkedEssentials: Array.from(nextCheckedEssentials),
+        };
+
+        setTrip((prev) => (prev ? { ...prev, preferencesSnapshot: nextSnapshot } : prev));
+
+        try {
+            await updateItinerary(trip.id, { preferencesSnapshot: nextSnapshot });
+        } catch (err) {
+            logger.error(err, { context: 'Failed to persist checklist state' });
+        }
+    }, [trip]);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -418,10 +447,20 @@ export default function ActiveTripPage() {
             try {
                 const data = await getItinerary(tripId);
                 setTrip(data);
-                // Restore completed items from localStorage
-                const saved = localStorage.getItem(`trip-done-${tripId}`);
-                const doneSet = saved ? new Set<string>(JSON.parse(saved)) : new Set<string>();
-                if (saved) setCompletedItems(doneSet);
+
+                const doneSet = new Set<string>(
+                    Array.isArray(data?.preferencesSnapshot?.completedItemIds)
+                        ? data.preferencesSnapshot.completedItemIds
+                        : []
+                );
+                setCompletedItems(doneSet);
+
+                const essentialsSet = new Set<string>(
+                    Array.isArray(data?.preferencesSnapshot?.checkedEssentials)
+                        ? data.preferencesSnapshot.checkedEssentials
+                        : []
+                );
+                setCheckedEssentials(essentialsSet);
 
                 // Auto-expand first incomplete day for resume
                 if (data?.items) {
@@ -454,7 +493,17 @@ export default function ActiveTripPage() {
             const next = new Set(prev);
             if (next.has(itemId)) next.delete(itemId);
             else next.add(itemId);
-            localStorage.setItem(`trip-done-${tripId}`, JSON.stringify(Array.from(next)));
+            void persistChecklistState(next, checkedEssentials);
+            return next;
+        });
+    };
+
+    const toggleEssential = (essentialItem: string) => {
+        setCheckedEssentials(prev => {
+            const next = new Set(prev);
+            if (next.has(essentialItem)) next.delete(essentialItem);
+            else next.add(essentialItem);
+            void persistChecklistState(completedItems, next);
             return next;
         });
     };
@@ -862,7 +911,12 @@ export default function ActiveTripPage() {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         {travelPack.essentials.map(item => (
                                             <label key={item} className="flex items-center gap-2 text-sm cursor-pointer group">
-                                                <input type="checkbox" className="checkbox checkbox-sm checkbox-primary" />
+                                                <input
+                                                    type="checkbox"
+                                                    checked={checkedEssentials.has(item)}
+                                                    onChange={() => toggleEssential(item)}
+                                                    className="checkbox checkbox-sm checkbox-primary"
+                                                />
                                                 <span className="group-hover:text-primary transition-colors">{item}</span>
                                             </label>
                                         ))}

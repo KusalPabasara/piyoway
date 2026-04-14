@@ -17,6 +17,37 @@ export class PreferenceSnapshotDto {
     @IsArray()
     @IsString({ each: true })
     @IsOptional()
+    preferences?: string[];
+
+    @ApiPropertyOptional()
+    @IsNumber()
+    @IsOptional()
+    startLat?: number;
+
+    @ApiPropertyOptional()
+    @IsNumber()
+    @IsOptional()
+    startLng?: number;
+
+    @ApiPropertyOptional()
+    @IsNumber()
+    @IsOptional()
+    endLat?: number;
+
+    @ApiPropertyOptional()
+    @IsNumber()
+    @IsOptional()
+    endLng?: number;
+
+    @ApiPropertyOptional({ enum: [1, 2] })
+    @IsNumber()
+    @IsOptional()
+    transferDayMaxSightseeing?: number;
+
+    @ApiPropertyOptional({ type: [String] })
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
     interests?: string[];
 
     @ApiPropertyOptional({ type: [String] })
@@ -24,6 +55,18 @@ export class PreferenceSnapshotDto {
     @IsString({ each: true })
     @IsOptional()
     constraints?: string[];
+
+    @ApiPropertyOptional({ type: [String], description: 'Persisted checklist of completed itinerary item IDs' })
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
+    completedItemIds?: string[];
+
+    @ApiPropertyOptional({ type: [String], description: 'Persisted checklist of checked travel essentials labels' })
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
+    checkedEssentials?: string[];
 }
 
 export class CreateItineraryItemDto {
