@@ -129,7 +129,7 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-base-content/40" />
         <input
           type="text"
-          className="w-full rounded-lg border border-base-300/60 bg-white pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all placeholder:text-base-content/30"
+          className="w-full rounded-lg border border-base-300/60 bg-base-100 pl-8 pr-8 py-2 text-xs text-base-content placeholder:text-base-content/35 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all shadow-sm"
           placeholder="Search place..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -137,7 +137,7 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
         {searchQuery && (
           <button
             type="button"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/30 hover:text-base-content/60"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/35 hover:text-base-content/70"
             onClick={() => setSearchQuery('')}
           >
             <X className="w-3.5 h-3.5" />

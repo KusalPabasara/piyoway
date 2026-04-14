@@ -97,6 +97,34 @@ const STEPS = [
 const inputClass = "w-full rounded-xl border border-base-300/60 bg-base-100 px-3.5 py-2.5 text-sm text-base-content focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all";
 const labelClass = "block text-[11px] font-semibold text-base-content/50 uppercase tracking-wider mb-1.5";
 
+const DISTRICT_OPTIONS = [
+  'Ampara District',
+  'Anuradhapura District',
+  'Badulla District',
+  'Batticaloa District',
+  'Colombo District',
+  'Galle District',
+  'Gampaha District',
+  'Hambantota District',
+  'Jaffna District',
+  'Kalutara District',
+  'Kandy District',
+  'Kegalle District',
+  'Kilinochchi District',
+  'Kurunegala District',
+  'Mannar District',
+  'Matale District',
+  'Matara District',
+  'Monaragala District',
+  'Mullaitivu District',
+  'Nuwara Eliya District',
+  'Polonnaruwa District',
+  'Puttalam District',
+  'Ratnapura District',
+  'Trincomalee District',
+  'Vavuniya District',
+];
+
 const EMPTY_FORM = {
   title: '', description: '', latitude: '', longitude: '',
   imageUrl: '', priceLevel: 'FREE', estimatedDuration: '60',
@@ -768,7 +796,12 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
         </div>
         <div>
           <label className={labelClass}>District</label>
-          <input type="text" className={inputClass} value={form.district} onChange={(e) => updateField('district', e.target.value)} placeholder="Galle District" />
+          <select className={`${inputClass} cursor-pointer`} value={form.district} onChange={(e) => updateField('district', e.target.value)}>
+            <option value="">Select district...</option>
+            {DISTRICT_OPTIONS.map((district) => (
+              <option key={district} value={district}>{district}</option>
+            ))}
+          </select>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">

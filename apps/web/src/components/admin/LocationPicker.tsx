@@ -133,7 +133,7 @@ export default function LocationPicker({ lat, lng, onLocationChange }: LocationP
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/40" />
           <input
             type="text"
-            className="w-full rounded-xl border border-black/[0.08] bg-white pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all shadow-sm"
+            className="w-full rounded-xl border border-base-300/60 bg-base-100 pl-10 pr-10 py-2.5 text-sm text-base-content placeholder:text-base-content/35 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all shadow-sm"
             placeholder="Search a place in Sri Lanka..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -141,7 +141,7 @@ export default function LocationPicker({ lat, lng, onLocationChange }: LocationP
           {searchQuery && (
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/30 hover:text-base-content/60"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/35 hover:text-base-content/70"
               onClick={() => setSearchQuery('')}
             >
               <X className="w-4 h-4" />
