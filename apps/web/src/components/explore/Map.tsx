@@ -13,6 +13,7 @@ interface MapProps {
     onClearFilters?: () => void;
     showClearFilters?: boolean;
     highlightedPoiId?: string | null;
+    compactMode?: boolean;
 }
 
 const GoogleMapView = dynamic(() => import("../map/GoogleMapView"), { ssr: false });
@@ -68,13 +69,14 @@ const ExploreMap = ({
     onClearFilters,
     showClearFilters = false,
     highlightedPoiId = null,
+    compactMode = false,
 }: MapProps) => {
     const mapPois = useMemo(() => pois
         .map((poi: any) => {
             const latLng = toLatLng(poi);
             if (!latLng) return null;
             return {
-                id: poi.id,
+                id: String(poi.id),
                 title: poi.title,
                 latitude: latLng.lat,
                 longitude: latLng.lng,
@@ -94,7 +96,7 @@ const ExploreMap = ({
             const latLng = toLatLng(poi);
             if (!latLng) return null;
             return {
-                id: poi.id,
+                id: String(poi.id),
                 title: poi.title,
                 latitude: latLng.lat,
                 longitude: latLng.lng,
@@ -145,6 +147,7 @@ const ExploreMap = ({
                 onAddToTrip={onAddToTrip}
                 onSelectDistrict={onSelectDistrict}
                 highlightedPoiId={highlightedPoiId}
+                compactMode={compactMode}
             />
             {showClearFilters && onClearFilters && (
                 <button

@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search, X, MapPin, Star, Clock, SlidersHorizontal,
-    Umbrella, Landmark, TreePine, Compass, ChevronDown, ShieldCheck
+    Umbrella, Landmark, TreePine, Compass, ChevronDown, ShieldCheck, Maximize2, Minimize2
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { usePois } from '../../hooks/usePois';
@@ -61,9 +61,13 @@ export const MobileExplorePage = () => {
     const [showFilters, setShowFilters] = useState(false);
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [highlightedPoiId, setHighlightedPoiId] = useState<string | null>(null);
+    const [mapHeight, setMapHeight] = useState(320);
+    const [isMapDocked, setIsMapDocked] = useState(false);
+    const [isMapExpandOverride, setIsMapExpandOverride] = useState(false);
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
     const mapSectionRef = useRef<HTMLElement | null>(null);
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const mapResizeRef = useRef({ dragging: false, startY: 0, startHeight: 320, currentHeight: 320 });
 
     const { pois, loading: poisLoading } = usePois();
     const { activeTripId, trips, createTrip, addItem } = useTripCartStore();
@@ -96,6 +100,70 @@ export const MobileExplorePage = () => {
             document.removeEventListener('touchstart', handleOutsidePointer);
         };
     }, [isProfileMenuOpen]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const minHeight = 220;
+        const getMaxHeight = () => Math.max(300, Math.floor(window.innerHeight * 0.75));
+        const defaultHeight = Math.max(minHeight, Math.min(getMaxHeight(), Math.floor(window.innerHeight * 0.42)));
+
+        const saved = window.localStorage.getItem('mobileExploreMapHeight');
+        const parsed = saved ? Number(saved) : NaN;
+        const initial = Number.isFinite(parsed)
+            ? Math.max(minHeight, Math.min(getMaxHeight(), parsed))
+            : defaultHeight;
+
+        setMapHeight(initial);
+
+        const handleResize = () => {
+            setMapHeight((prev) => Math.max(minHeight, Math.min(getMaxHeight(), prev)));
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    const startMapResize = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (typeof window === 'undefined') return;
+        event.preventDefault();
+
+        mapResizeRef.current = {
+            dragging: true,
+            startY: event.clientY,
+            startHeight: mapHeight,
+            currentHeight: mapHeight,
+        };
+
+        const minHeight = 220;
+        const getMaxHeight = () => Math.max(300, Math.floor(window.innerHeight * 0.75));
+
+        const onPointerMove = (moveEvent: PointerEvent) => {
+            if (!mapResizeRef.current.dragging) return;
+            const delta = moveEvent.clientY - mapResizeRef.current.startY;
+            const nextHeight = Math.max(
+                minHeight,
+                Math.min(getMaxHeight(), mapResizeRef.current.startHeight + delta),
+            );
+            mapResizeRef.current.currentHeight = nextHeight;
+            setMapHeight(nextHeight);
+        };
+
+        const onPointerUp = () => {
+            mapResizeRef.current.dragging = false;
+            window.localStorage.setItem('mobileExploreMapHeight', String(mapResizeRef.current.currentHeight));
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+        };
+
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+    };
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        window.localStorage.setItem('mobileExploreMapHeight', String(mapHeight));
+    }, [mapHeight]);
 
     const filteredContent = useMemo(() => {
         // Exclude non-visitable categories (cuisine, culture, event belong to Discover page)
@@ -154,10 +222,59 @@ export const MobileExplorePage = () => {
             .filter((item: any) => item?.coordinates?.lat && item?.coordinates?.lng)
             .map((item: any) => ({
                 ...item,
+                id: String(item.id),
                 isAdded: activeTripItemIds.has(item.id),
             })),
         [filteredContent, activeTripItemIds]
     );
+
+    const mapPoiIdSet = useMemo(
+        () => new Set(mapPois.map((poi: any) => String(poi.id))),
+        [mapPois],
+    );
+
+    useEffect(() => {
+        if (!filteredContent.length) {
+            setIsMapDocked(false);
+            setIsMapExpandOverride(false);
+            return;
+        }
+
+        const updateDockedState = () => {
+            const rect = mapSectionRef.current?.getBoundingClientRect();
+            if (!rect) return;
+
+            // Matches the sticky top offset; once it reaches this line, switch to compact corner mode.
+            const shouldDock = rect.top <= 84;
+
+            // If map is no longer sticky, re-enable auto docking behavior.
+            if (!shouldDock) {
+                setIsMapExpandOverride(false);
+            }
+
+            const nextDocked = shouldDock && !isMapExpandOverride;
+            setIsMapDocked((prev) => (prev === nextDocked ? prev : nextDocked));
+        };
+
+        updateDockedState();
+        window.addEventListener('scroll', updateDockedState, { passive: true });
+        window.addEventListener('resize', updateDockedState);
+
+        return () => {
+            window.removeEventListener('scroll', updateDockedState);
+            window.removeEventListener('resize', updateDockedState);
+        };
+    }, [filteredContent.length, isMapExpandOverride]);
+
+    const handleExpandDockedMap = () => {
+        setIsMapExpandOverride(true);
+        setIsMapDocked(false);
+    };
+
+    const handleMinimizeExpandedMap = () => {
+        setIsMapExpandOverride(false);
+        setIsMapDocked(true);
+    };
 
     const clearFilters = () => {
         setSelectedRegion(null);
@@ -170,7 +287,7 @@ export const MobileExplorePage = () => {
     const toggleCategory = (id: string) => setSelectedCategory(selectedCategory === id ? null : id);
 
     useEffect(() => {
-        if (!filteredContent.length) {
+        if (!filteredContent.length || !mapPois.length) {
             setHighlightedPoiId(null);
             return;
         }
@@ -188,17 +305,20 @@ export const MobileExplorePage = () => {
             let fallbackLastVisibleId: string | null = null;
 
             for (const item of filteredContent as any[]) {
-                const el = cardRefs.current[item.id];
+                const itemId = String(item.id);
+                if (!mapPoiIdSet.has(itemId)) continue;
+
+                const el = cardRefs.current[itemId];
                 if (!el) continue;
 
                 const rect = el.getBoundingClientRect();
                 const isInViewport = rect.bottom > 0 && rect.top < window.innerHeight;
                 if (!isInViewport) continue;
 
-                fallbackLastVisibleId = item.id;
+                fallbackLastVisibleId = itemId;
 
                 if (rect.top >= triggerY) {
-                    candidateNextId = item.id;
+                    candidateNextId = itemId;
                     break;
                 }
             }
@@ -223,7 +343,7 @@ export const MobileExplorePage = () => {
                 cancelAnimationFrame(rafId);
             }
         };
-    }, [filteredContent]);
+    }, [filteredContent, mapPois.length, mapPoiIdSet]);
 
     const handleOpenDetail = (poiId: string) => {
         router.push(`/explore/${poiId}`);
@@ -471,12 +591,57 @@ export const MobileExplorePage = () => {
                 </div>
 
                 {mapPois.length > 0 && (
-                    <section ref={mapSectionRef} className="sticky top-20 z-50 mb-4 rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm">
-                        <div className="mb-2 flex items-center gap-2 px-1">
+                    <section
+                        ref={mapSectionRef}
+                        className={`sticky top-20 z-50 mb-4 transition-all duration-300 ${isMapDocked
+                            ? 'bg-transparent p-0 shadow-none border-0 flex justify-end'
+                            : 'rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm'
+                            }`}
+                    >
+                        <div className={`mb-2 items-center justify-between gap-2 px-1 ${isMapDocked ? 'hidden' : 'flex'}`}>
+                            <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4 text-primary" />
                             <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
+                            </div>
+                            <p className="text-[10px] font-semibold text-base-content/45">Drag to resize</p>
                         </div>
-                        <div className="relative z-30 h-[clamp(260px,42dvh,420px)] overflow-hidden rounded-2xl border border-base-300/50 bg-base-200/50">
+                        {!isMapDocked && (
+                            <button
+                                type="button"
+                                onPointerDown={startMapResize}
+                                className="mb-2 flex w-full touch-none items-center justify-center"
+                                aria-label="Resize map"
+                            >
+                                <span className="h-1.5 w-12 rounded-full bg-base-300/80" />
+                            </button>
+                        )}
+                        <div
+                            className={`relative z-30 overflow-hidden border border-base-300/50 bg-base-200/50 transition-all duration-300 ${isMapDocked
+                                ? 'w-[44vw] min-w-[168px] max-w-[210px] rounded-2xl shadow-lg shadow-black/15'
+                                : 'w-full rounded-2xl'
+                                }`}
+                            style={{ height: `${isMapDocked ? Math.max(120, Math.min(180, Math.round(mapHeight * 0.42))) : mapHeight}px` }}
+                        >
+                            {isMapDocked && (
+                                <button
+                                    type="button"
+                                    onClick={handleExpandDockedMap}
+                                    className="absolute right-2 top-2 z-40 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base-100/30 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55"
+                                    aria-label="Expand map"
+                                >
+                                    <Maximize2 className="h-3.5 w-3.5" />
+                                </button>
+                            )}
+                            {!isMapDocked && isMapExpandOverride && (
+                                <button
+                                    type="button"
+                                    onClick={handleMinimizeExpandedMap}
+                                    className="absolute right-2 top-2 z-40 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base-100/30 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55"
+                                    aria-label="Minimize map"
+                                >
+                                    <Minimize2 className="h-3.5 w-3.5" />
+                                </button>
+                            )}
                             <InteractiveMap
                                 pois={mapPois as any}
                                 selectedDistrict={selectedDistrict}
@@ -484,6 +649,7 @@ export const MobileExplorePage = () => {
                                 onOpenDetail={handleOpenDetail}
                                 onAddToTrip={handleAddToTrip}
                                 highlightedPoiId={highlightedPoiId}
+                                compactMode={isMapDocked}
                             />
                         </div>
                     </section>
@@ -496,14 +662,14 @@ export const MobileExplorePage = () => {
                             <motion.div
                                 key={item.id}
                                 ref={(el) => {
-                                    cardRefs.current[item.id] = el;
+                                    cardRefs.current[String(item.id)] = el;
                                 }}
-                                data-poi-id={item.id}
+                                data-poi-id={String(item.id)}
                                 initial={{ opacity: 0, y: 16 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.04 }}
-                                onPointerEnter={() => setHighlightedPoiId(item.id)}
+                                onPointerEnter={() => setHighlightedPoiId(String(item.id))}
                                 onPointerLeave={() => setHighlightedPoiId(null)}
                             >
                                 <Link

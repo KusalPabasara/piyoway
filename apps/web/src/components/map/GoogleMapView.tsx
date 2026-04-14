@@ -33,12 +33,12 @@ type Props = {
   onAddToTrip?: (poiId: string) => void;
   onSelectDistrict?: (districtName: string | null) => void;
   highlightedPoiId?: string | null;
+  compactMode?: boolean;
 };
 
 const containerStyle: React.CSSProperties = {
   width: "100%",
   height: "100%",
-  minHeight: "400px",
 };
 
 import { GOOGLE_MAPS_LOADER_OPTIONS } from "../../lib/google-maps";
@@ -99,6 +99,7 @@ export default function GoogleMapView({
   onAddToTrip,
   onSelectDistrict,
   highlightedPoiId = null,
+  compactMode = false,
 }: Props) {
   const { theme, resolvedTheme } = useTheme();
   const [activePoiId, setActivePoiId] = useState<string | null>(null);
@@ -335,11 +336,13 @@ export default function GoogleMapView({
 
   useEffect(() => {
     if (!highlightedPoiId || !mapRef.current || typeof google === "undefined") return;
-    const poi = pois.find((p) => p.id === highlightedPoiId);
+    const poi = pois.find((p) => String(p.id) === String(highlightedPoiId));
     if (!poi) return;
     const currentZoom = mapRef.current.getZoom() ?? 10;
-    animateCameraTo({ lat: poi.latitude, lng: poi.longitude }, currentZoom, 350);
-  }, [highlightedPoiId, pois, animateCameraTo]);
+    const targetZoom = compactMode ? Math.min(14, Math.max(11, currentZoom + 2)) : currentZoom;
+    const animationDuration = compactMode ? 220 : 350;
+    animateCameraTo({ lat: poi.latitude, lng: poi.longitude }, targetZoom, animationDuration);
+  }, [highlightedPoiId, pois, compactMode, animateCameraTo]);
 
   useEffect(() => {
     return () => {
@@ -541,8 +544,8 @@ export default function GoogleMapView({
       )}
 
       {pois.map((poi) => {
-        const isActive = activePoiId === poi.id;
-        const isHighlighted = highlightedPoiId === poi.id;
+        const isActive = String(activePoiId) === String(poi.id);
+        const isHighlighted = String(highlightedPoiId) === String(poi.id);
         const showGlow = isActive || isHighlighted;
 
         return (
@@ -590,7 +593,7 @@ export default function GoogleMapView({
       })}
 
       {pois.map((poi) =>
-        activePoiId === poi.id ? (
+        String(activePoiId) === String(poi.id) ? (
           <InfoWindowF
             key={`info-${poi.id}`}
             position={{ lat: poi.latitude, lng: poi.longitude }}
