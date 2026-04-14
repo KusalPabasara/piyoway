@@ -48,6 +48,8 @@ type UserData = {
     itineraries: Itinerary[];
 };
 
+const normalizeTripStatus = (status?: string) => (status || "PLANNING").toUpperCase();
+
 const THEME_OPTIONS = [
     { id: 'SYSTEM', label: 'Default', description: 'Follow device theme', icon: Monitor, preview: { bg: '#f3f4f6', card: '#ffffff', text: '#111827', accent: '#2a9d8f' } },
     { id: 'LIGHT', label: 'Light', description: 'Bright daytime layout', icon: Sun, preview: { bg: '#f8f9fa', card: '#ffffff', text: '#212529', accent: '#2a9d8f' } },
@@ -307,10 +309,15 @@ export default function ProfilePage() {
         );
     }
 
-    // Logic to separate current trip from past trips
-    const currentTrip = userData?.itineraries?.find(t => t.status === 'ACTIVE' || t.status === 'PLANNING') || null;
+    const itineraries = userData?.itineraries || [];
 
-    const pastTrips = userData?.itineraries?.filter(t => t.id !== currentTrip?.id) || [];
+    // Show the most relevant saved trip first, but never hide older trips if the status is unexpected.
+    const currentTrip = itineraries.find(t => {
+        const status = normalizeTripStatus(t.status);
+        return status === 'ACTIVE' || status === 'PLANNING';
+    }) || itineraries[0] || null;
+
+    const pastTrips = itineraries.filter(t => t.id !== currentTrip?.id);
 
     const coverImage = profile.coverPhotoUrl || HERO_SLIDES[2].image;
 
@@ -525,8 +532,9 @@ export default function ProfilePage() {
                                         </h2>
                                         {/* Hero Trip Card */}
                                 {(() => {
-                                    const isActive = currentTrip.status === 'ACTIVE';
-                                    const isCompleted = currentTrip.status === 'COMPLETED';
+                                    const tripStatus = normalizeTripStatus(currentTrip.status);
+                                    const isActive = tripStatus === 'ACTIVE';
+                                    const isCompleted = tripStatus === 'COMPLETED';
                                     const isPlanning = !isActive && !isCompleted;
                                     const statusLabel = isActive ? 'ACTIVE' : isCompleted ? 'COMPLETED' : 'PLANNING';
                                     const statusClass = isActive ? 'badge-success' : isCompleted ? 'badge-neutral' : 'badge-primary';
@@ -586,8 +594,9 @@ export default function ProfilePage() {
                                             {pastTrips.length > 0 ? (
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     {pastTrips.map(trip => {
-                                                        const tIsActive = trip.status === 'ACTIVE';
-                                                        const tIsCompleted = trip.status === 'COMPLETED';
+                                                        const tripStatus = normalizeTripStatus(trip.status);
+                                                        const tIsActive = tripStatus === 'ACTIVE';
+                                                        const tIsCompleted = tripStatus === 'COMPLETED';
                                                         const tIsPlanning = !tIsActive && !tIsCompleted;
                                                         return (
                                                             <div key={trip.id} className="card bg-base-100 border border-base-200 hover:border-primary/50 transition-colors p-4">
