@@ -605,16 +605,6 @@ export const MobileExplorePage = () => {
                             </div>
                             <p className="text-[10px] font-semibold text-base-content/45">Drag to resize</p>
                         </div>
-                        {!isMapDocked && (
-                            <button
-                                type="button"
-                                onPointerDown={startMapResize}
-                                className="mb-2 flex w-full touch-none items-center justify-center"
-                                aria-label="Resize map"
-                            >
-                                <span className="h-1.5 w-12 rounded-full bg-base-300/80" />
-                            </button>
-                        )}
                         <div
                             className={`relative z-30 overflow-hidden border border-base-300/50 bg-base-200/50 transition-all duration-300 ${isMapDocked
                                 ? 'w-[44vw] min-w-[168px] max-w-[210px] rounded-2xl shadow-lg shadow-black/15'
@@ -652,6 +642,16 @@ export const MobileExplorePage = () => {
                                 compactMode={isMapDocked}
                             />
                         </div>
+                        {!isMapDocked && (
+                            <button
+                                type="button"
+                                onPointerDown={startMapResize}
+                                className="mt-2 flex w-full touch-none items-center justify-center"
+                                aria-label="Resize map"
+                            >
+                                <span className="h-1.5 w-12 rounded-full bg-base-300/80" />
+                            </button>
+                        )}
                     </section>
                 )}
 

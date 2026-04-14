@@ -490,6 +490,9 @@ export default function GoogleMapView({
         streetViewControl: false,
         mapTypeControl: false,
         fullscreenControl: true,
+        fullscreenControlOptions: {
+          position: google.maps.ControlPosition.TOP_LEFT,
+        },
         minZoom: 6,
         maxZoom: 16,
       }}
