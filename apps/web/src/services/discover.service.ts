@@ -1,4 +1,5 @@
 import { authenticatedFetch, getApiBaseUrl } from "../lib/api-client";
+import { DISCOVER_CONTENT } from "../data";
 
 export type DiscoverCategory = "culture" | "cuisine" | "experience" | "event";
 export type DiscoverStatus = "DRAFT" | "PUBLISHED";
@@ -117,24 +118,119 @@ async function parseJson(res: Response) {
   return json.data;
 }
 
+const toSlug = (value: string) =>
+  String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+function getLocalDiscoverItems(
+  category?: Uppercase<DiscoverCategory>,
+  highlighted?: boolean,
+): DiscoverContentItem[] {
+  const allowed = new Set<DiscoverCategory>(["culture", "cuisine", "experience", "event"]);
+
+  let items = (DISCOVER_CONTENT as any[])
+    .filter((item) => allowed.has(item.category))
+    .map((item, index) => {
+      const itemSlug = item.slug || toSlug(item.title || item.id || `discover-${index}`);
+      return {
+        id: String(item.id || itemSlug),
+        slug: itemSlug,
+        category: item.category,
+        title: item.title,
+        subtitle: item.subtitle,
+        image: item.image,
+        shortDescription: item.shortDescription || item.description || "",
+        longDescription: item.longDescription || item.shortDescription || "",
+        highlights: item.highlights || [],
+        tips: item.tips || [],
+        warnings: item.warnings || [],
+        location: item.location,
+        bestTime: item.bestTime,
+        tags: item.tags || [],
+        spiceLevel: item.spiceLevel,
+        region: item.region,
+        date: item.date,
+        month: item.month,
+        coordinates: item.coordinates,
+        district: item.district,
+        price: item.price,
+        rating: item.rating,
+        duration: item.duration,
+        transportModes: item.transportModes || [],
+        transportTips: item.transportTips || [],
+        gettingThere: item.gettingThere,
+        recommendations: item.recommendations || [],
+        stayRecommendations: item.stayRecommendations || [],
+        nearbyPlaces: item.nearbyPlaces || [],
+        importantPlaces: item.importantPlaces || [],
+        safety: item.safety,
+        highlighted: Boolean(item.highlighted),
+        status: (item.status as DiscoverStatus) || "PUBLISHED",
+      } as DiscoverContentItem;
+    });
+
+  if (category) {
+    items = items.filter((item) => item.category.toUpperCase() === category);
+  }
+
+  if (typeof highlighted === "boolean") {
+    items = items.filter((item) => Boolean(item.highlighted) === highlighted);
+  }
+
+  return items;
+}
+
+function buildLocalDiscoverResponse(
+  category?: Uppercase<DiscoverCategory>,
+  highlighted?: boolean,
+) {
+  const items = getLocalDiscoverItems(category, highlighted);
+  return {
+    items,
+    page: 1,
+    limit: Math.max(items.length, 1),
+    total: items.length,
+    totalPages: 1,
+  };
+}
+
 export async function getDiscoverItems(category?: Uppercase<DiscoverCategory>, highlighted?: boolean) {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (typeof highlighted === "boolean") params.set("highlighted", String(highlighted));
   const suffix = params.toString() ? `?${params}` : "";
-  const res = await fetch(`${getApiBaseUrl()}/discover${suffix}`, {
-    method: "GET",
-    next: { revalidate: 60 },
-  });
-  return parseJson(res);
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/discover${suffix}`, {
+      method: "GET",
+      next: { revalidate: 60 },
+    });
+    const data = await parseJson(res);
+
+    if (!Array.isArray(data?.items) || data.items.length === 0) {
+      return buildLocalDiscoverResponse(category, highlighted);
+    }
+
+    return data;
+  } catch {
+    return buildLocalDiscoverResponse(category, highlighted);
+  }
 }
 
 export async function getDiscoverItem(slug: string): Promise<DiscoverContentItem> {
-  const res = await fetch(`${getApiBaseUrl()}/discover/${slug}`, {
-    method: "GET",
-    cache: "no-store",
-  });
-  return parseJson(res);
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/discover/${slug}`, {
+      method: "GET",
+      cache: "no-store",
+    });
+    return parseJson(res);
+  } catch {
+    const fallback = getLocalDiscoverItems().find((item) => item.slug === slug);
+    if (fallback) return fallback;
+    throw new Error("Discover item not found");
+  }
 }
 
 export async function getAdminDiscoverItemBySlug(slug: string): Promise<DiscoverContentItem> {
