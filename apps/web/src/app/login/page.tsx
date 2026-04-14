@@ -9,9 +9,10 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
 import { useAuth } from "../../context/AuthContext";
+import { type ThemePreference } from "../../lib/theme-preference";
 
 type AuthResponse = {
-  user: { id: string; email: string; role: string };
+  user: { id: string; email: string; role: string; themePreference?: ThemePreference | null };
   accessToken: string;
   refreshToken: string;
 };

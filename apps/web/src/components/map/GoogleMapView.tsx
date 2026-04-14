@@ -358,7 +358,7 @@ export default function GoogleMapView({
       map.data.remove(feature);
     });
 
-    map.data.addGeoJson(districtGeoJson as unknown as google.maps.Data.GeoJson);
+    map.data.addGeoJson(districtGeoJson as Parameters<typeof map.data.addGeoJson>[0]);
     const selectedDistrictNormalized = normalizeDistrictName(selectedDistrict);
 
     map.data.setStyle((feature) => {
@@ -383,7 +383,7 @@ export default function GoogleMapView({
       };
     });
 
-    const hoverInListener = map.data.addListener("mouseover", (event) => {
+    const hoverInListener = map.data.addListener("mouseover", (event: google.maps.Data.MouseEvent) => {
       const districtName = event.feature?.getProperty("shapeName") as string | undefined;
       const hoverColor = getDistrictStrokeColor(districtName, isDarkTheme, "hover");
 
@@ -398,7 +398,7 @@ export default function GoogleMapView({
       map.getDiv().style.cursor = "pointer";
     });
 
-    const hoverOutListener = map.data.addListener("mouseout", (event) => {
+    const hoverOutListener = map.data.addListener("mouseout", (event: google.maps.Data.MouseEvent) => {
       map.data.revertStyle(event.feature);
       map.getDiv().style.cursor = "";
     });
@@ -417,7 +417,7 @@ export default function GoogleMapView({
     const map = mapRef.current;
     if (!isLoaded || !mapReady || !map || typeof google === "undefined" || !onSelectDistrict) return;
 
-    const clickListener = map.data.addListener("click", (event) => {
+    const clickListener = map.data.addListener("click", (event: google.maps.Data.MouseEvent) => {
       const districtName = event.feature?.getProperty("shapeName");
       if (typeof districtName === "string" && districtName.trim()) {
         onSelectDistrict(districtName);

@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { useRouter } from "next/navigation";
 import { useTripCartStore } from "../store/tripCartStore";
 import { logger } from "../lib/logger";
+import { authenticatedFetch, getApiBaseUrl } from "../lib/api-client";
+import { normalizeThemePreference, type ThemePreference } from "../lib/theme-preference";
 
 type User = {
     id: string;
@@ -12,6 +14,7 @@ type User = {
     country?: string;
     name?: string | null;
     avatarUrl?: string | null;
+    themePreference?: ThemePreference | null;
 };
 
 type AuthContextType = {
@@ -43,6 +46,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 localStorage.removeItem("accessToken");
             }
         }
+
+        const syncUserFromServer = async () => {
+            if (!token) {
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const response = await authenticatedFetch(`${getApiBaseUrl()}/users/me`, {
+                    method: "GET",
+                    cache: "no-store",
+                });
+
+                const result = await response.json();
+                if (result.success && result.data) {
+                    const data = result.data as {
+                        id: string;
+                        email: string;
+                        role: string;
+                        profile?: { fullName?: string | null; country?: string | null; themePreference?: string | null } | null;
+                        oauthAccounts?: { avatarUrl?: string | null }[];
+                    };
+
+                    const nextUser: User = {
+                        id: data.id,
+                        email: data.email,
+                        role: data.role,
+                        country: data.profile?.country || undefined,
+                        name: data.profile?.fullName || null,
+                        avatarUrl: data.oauthAccounts?.[0]?.avatarUrl || null,
+                        themePreference: normalizeThemePreference(data.profile?.themePreference),
+                    };
+
+                    localStorage.setItem("user", JSON.stringify(nextUser));
+                    setUser(nextUser);
+                }
+            } catch (error) {
+                logger.error(error, { context: "Failed to sync user session from server" });
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (token) {
+            void syncUserFromServer();
+            return;
+        }
+
         setLoading(false);
     }, []);
 

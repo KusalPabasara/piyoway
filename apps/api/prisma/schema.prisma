@@ -159,6 +159,12 @@ enum DiscoverTransportMode {
   TRAIN
 }
 
+enum ThemePreference {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
 model User {
   id            String         @id @default(cuid())
   email         String         @unique
@@ -204,6 +210,7 @@ model Profile {
   country     String?
   travelStyle TravelStyle @default(SOLO)
   budgetRange BudgetRange @default(MEDIUM)
+  themePreference ThemePreference @default(SYSTEM)
   interests   String[]    @default([])
   constraints String[]    @default([])
   updatedAt   DateTime    @updatedAt

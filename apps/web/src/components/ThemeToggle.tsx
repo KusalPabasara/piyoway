@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { normalizeThemePreference, themePreferenceToNextTheme } from "../lib/theme-preference";
 
 export function ThemeToggle({ isTransparent }: { isTransparent?: boolean }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -21,13 +22,12 @@ export function ThemeToggle({ isTransparent }: { isTransparent?: boolean }) {
     );
   }
 
-  // resolvedTheme handles the "system" case by returning the actual applied theme
   const activeTheme = resolvedTheme || theme;
-  const isDark = activeTheme === "sltour-dark" || activeTheme === "dark";
+  const isDark = normalizeThemePreference(activeTheme) === "DARK";
 
   return (
     <button
-      onClick={() => setTheme(isDark ? "sltour" : "sltour-dark")}
+      onClick={() => setTheme(themePreferenceToNextTheme(isDark ? "LIGHT" : "DARK"))}
       className={`p-2 rounded-xl border transition-all duration-300 ${isTransparent
           ? "border-white/20 text-white hover:bg-white/10"
           : "border-base-300/60 bg-base-200/70 text-base-content/70 hover:text-primary hover:bg-base-300/80"

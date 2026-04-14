@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
+import { BudgetRange, ThemePreference, TravelStyle } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { UpdateProfileDto } from "./dto/update-profile.dto";
 
 @Injectable()
 export class UsersService {
@@ -32,11 +34,21 @@ export class UsersService {
         return result;
     }
 
-    async updateProfile(userId: string, data: any) {
+    async updateProfile(userId: string, data: UpdateProfileDto) {
+        const profileData = {
+            fullName: data.fullName,
+            country: data.country,
+            travelStyle: data.travelStyle as TravelStyle | undefined,
+            budgetRange: data.budgetRange as BudgetRange | undefined,
+            themePreference: data.themePreference as ThemePreference | undefined,
+            interests: data.interests,
+            constraints: data.constraints,
+        };
+
         return this.prisma.profile.upsert({
             where: { userId },
-            update: data,
-            create: { userId, ...data }
+            update: profileData,
+            create: { userId, ...profileData }
         });
     }
 }

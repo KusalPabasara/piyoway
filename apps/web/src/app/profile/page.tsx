@@ -15,12 +15,14 @@ import { authenticatedFetch, getApiBaseUrl } from "../../lib/api-client";
 import { updateTripStatus } from "../../services/trip.service";
 import Link from "next/link";
 import Image from "next/image";
+import { DEFAULT_THEME_PREFERENCE, normalizeThemePreference, themePreferenceToNextTheme, type ThemePreference } from "../../lib/theme-preference";
 
 type UserProfile = {
     fullName: string;
     country: string;
     travelStyle: string;
     interests: string[];
+    themePreference: ThemePreference;
 };
 
 type Itinerary = {
@@ -45,14 +47,15 @@ type UserData = {
 };
 
 const THEME_OPTIONS = [
-    { id: 'sltour', label: 'Light', icon: Sun, preview: { bg: '#f8f9fa', card: '#ffffff', text: '#212529', accent: '#2a9d8f' } },
-    { id: 'sltour-dark', label: 'Dark', icon: Moon, preview: { bg: '#0f1215', card: '#151a1e', text: '#f0f4f8', accent: '#2a9d8f' } },
+    { id: 'SYSTEM', label: 'Default', description: 'Follow device theme', icon: Monitor, preview: { bg: '#f3f4f6', card: '#ffffff', text: '#111827', accent: '#2a9d8f' } },
+    { id: 'LIGHT', label: 'Light', description: 'Bright daytime layout', icon: Sun, preview: { bg: '#f8f9fa', card: '#ffffff', text: '#212529', accent: '#2a9d8f' } },
+    { id: 'DARK', label: 'Dark', description: 'Low-light travel mode', icon: Moon, preview: { bg: '#0f1215', card: '#151a1e', text: '#f0f4f8', accent: '#2a9d8f' } },
 ] as const;
 
 export default function ProfilePage() {
     const { user, loading } = useAuth();
     const router = useRouter();
-    const { theme, setTheme } = useTheme();
+    const { setTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => { setMounted(true); }, []);
@@ -62,6 +65,7 @@ export default function ProfilePage() {
         country: "",
         travelStyle: "Solo",
         interests: [],
+        themePreference: DEFAULT_THEME_PREFERENCE,
     });
     const [activeTab, setActiveTab] = useState<"trips" | "reviews" | "photos" | "settings">("trips");
     const [isSaving, setIsSaving] = useState(false);
@@ -93,6 +97,7 @@ export default function ProfilePage() {
                     country: data.profile.country || "",
                     travelStyle: data.profile.travelStyle || "Solo",
                     interests: data.profile.interests || [],
+                    themePreference: normalizeThemePreference(data.profile.themePreference),
                 });
             }
         } catch (error) {
@@ -122,6 +127,7 @@ export default function ProfilePage() {
             const payload = {
                 ...profile,
                 travelStyle: profile.travelStyle.toUpperCase(),
+                themePreference: profile.themePreference,
             };
             const res = await authenticatedFetch(`${getApiBaseUrl()}/users/profile`, {
                 method: 'PATCH',
@@ -575,15 +581,19 @@ export default function ProfilePage() {
                                                 <span className="label-text font-semibold">Appearance</span>
                                             </label>
                                             <p className="text-xs text-base-content/50 mb-3">Choose your preferred theme. This applies across the entire app.</p>
-                                            <div className="grid grid-cols-2 gap-3 max-w-md">
+                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 max-w-4xl">
                                                 {THEME_OPTIONS.map((opt) => {
                                                     const Icon = opt.icon;
-                                                    const isActive = theme === opt.id;
+                                                    const isActive = profile.themePreference === opt.id;
                                                     return (
                                                         <button
                                                             type="button"
                                                             key={opt.id}
-                                                            onClick={() => setTheme(opt.id)}
+                                                            onClick={() => {
+                                                                const nextPreference = opt.id as ThemePreference;
+                                                                setProfile((prev) => ({ ...prev, themePreference: nextPreference }));
+                                                                setTheme(themePreferenceToNextTheme(nextPreference));
+                                                            }}
                                                             className={`group relative flex flex-col items-center gap-3 rounded-2xl border-2 p-4 transition-all duration-200 ${
                                                                 isActive
                                                                     ? 'border-primary bg-primary/5 shadow-md shadow-primary/10'
@@ -612,6 +622,8 @@ export default function ProfilePage() {
                                                                     {opt.label}
                                                                 </span>
                                                             </div>
+
+                                                            <p className="text-center text-xs text-base-content/50">{opt.description}</p>
 
                                                             {isActive && (
                                                                 <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">

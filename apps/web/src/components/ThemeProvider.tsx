@@ -4,14 +4,17 @@ import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { type ThemeProviderProps } from "next-themes";
 import { useTheme } from "next-themes";
+import { useAuth } from "../context/AuthContext";
+import { themePreferenceToNextTheme } from "../lib/theme-preference";
 
-function SystemThemeSync() {
+function UserThemeSync() {
+  const { user, loading } = useAuth();
   const { setTheme } = useTheme();
 
   React.useEffect(() => {
-    // Always track device preference instead of a persisted manual override.
-    setTheme("system");
-  }, [setTheme]);
+    if (loading) return;
+    setTheme(themePreferenceToNextTheme(user?.themePreference ?? null));
+  }, [loading, setTheme, user?.themePreference]);
 
   return null;
 }
@@ -31,7 +34,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
       themes={props.themes ?? ["sltour", "sltour-dark", "light", "dark"]}
       value={themeValueMap}
     >
-      <SystemThemeSync />
+      <UserThemeSync />
       {children}
     </NextThemesProvider>
   );

@@ -15,6 +15,13 @@ This file tracks API changes introduced during implementation and links to full 
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/refresh`
 
+### Users / Profile
+- `GET /api/v1/users/me`
+- `PATCH /api/v1/users/profile`
+
+Profile update payload supports `fullName`, `country`, `travelStyle`, `budgetRange`, `themePreference`, `interests`, and `constraints`.
+`themePreference` accepts `SYSTEM`, `LIGHT`, or `DARK`.
+
 ### Content Read APIs
 - `GET /api/v1/regions`
 - `GET /api/v1/regions/:slug/pois?page=&limit=&category=&q=`
