@@ -56,14 +56,14 @@ export function AdminDiscoverQuickActions({
 
   return (
     <>
-      <div className="bg-amber-50/90 backdrop-blur-md border border-amber-200/50 rounded-2xl p-4 shadow-lg">
+      <div className="bg-base-100/95 backdrop-blur-md border border-base-300/60 rounded-2xl p-4 shadow-lg">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-amber-600" />
-            <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Admin Actions</span>
+            <ShieldCheck className="w-4 h-4 text-primary" />
+            <span className="text-xs font-bold text-base-content/80 uppercase tracking-wider">Admin Actions</span>
           </div>
-          <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-            isPublished ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+          <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+            isPublished ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30' : 'bg-amber-500/15 text-amber-600 border-amber-500/30'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${isPublished ? 'bg-emerald-500' : 'bg-amber-500'}`} />
             {isPublished ? 'Visible' : 'Hidden'}
@@ -81,7 +81,7 @@ export function AdminDiscoverQuickActions({
           <button
             onClick={handleToggle}
             disabled={toggling}
-            className="flex-1 btn btn-sm btn-outline border-amber-300 text-amber-700 hover:bg-amber-100 hover:border-amber-400 rounded-xl gap-1.5 text-xs font-semibold"
+            className="flex-1 btn btn-sm btn-outline border-base-300 text-base-content/80 hover:bg-base-200 hover:border-base-300 rounded-xl gap-1.5 text-xs font-semibold"
           >
             {toggling ? (
               <span className="loading loading-spinner loading-xs" />
@@ -95,7 +95,7 @@ export function AdminDiscoverQuickActions({
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="btn btn-sm btn-outline border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300 rounded-xl gap-1.5 text-xs font-semibold"
+            className="btn btn-sm btn-outline border-error/40 text-error hover:bg-error/10 hover:border-error/60 rounded-xl gap-1.5 text-xs font-semibold"
           >
             {deleting ? <span className="loading loading-spinner loading-xs" /> : <Trash2 className="w-3 h-3" />}
           </button>
