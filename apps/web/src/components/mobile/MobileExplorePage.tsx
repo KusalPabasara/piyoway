@@ -603,7 +603,6 @@ export const MobileExplorePage = () => {
                             <MapPin className="h-4 w-4 text-primary" />
                             <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">Map View</p>
                             </div>
-                            <p className="text-[10px] font-semibold text-base-content/45">Drag to resize</p>
                         </div>
                         <div
                             className={`relative z-30 overflow-hidden border border-base-300/50 bg-base-200/50 transition-all duration-300 ${isMapDocked
@@ -643,10 +642,15 @@ export const MobileExplorePage = () => {
                             />
                         </div>
                         {!isMapDocked && (
+                            <p className="mt-2 text-center text-[10px] font-semibold text-base-content/45">
+                                Drag to resize
+                            </p>
+                        )}
+                        {!isMapDocked && (
                             <button
                                 type="button"
                                 onPointerDown={startMapResize}
-                                className="mt-2 flex w-full touch-none items-center justify-center"
+                                className="mt-1 flex w-full touch-none items-center justify-center"
                                 aria-label="Resize map"
                             >
                                 <span className="h-1.5 w-12 rounded-full bg-base-300/80" />
