@@ -291,8 +291,12 @@ export function MobileEssentialsPage() {
                     onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                     className="flex items-center gap-2 rounded-2xl border border-base-300/70 bg-base-100/85 px-2.5 py-2 shadow-sm"
                   >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
-                      {user.email.charAt(0).toUpperCase()}
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white overflow-hidden">
+                      {user.avatarUrl ? (
+                        <Image src={user.avatarUrl} alt="User avatar" width={24} height={24} className="h-full w-full object-cover" />
+                      ) : (
+                        user.email.charAt(0).toUpperCase()
+                      )}
                     </span>
                     <span className="max-w-[72px] truncate text-xs font-bold text-base-content/80">{user.email.split('@')[0]}</span>
                   </button>

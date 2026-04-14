@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { CATEGORIES, HERO_SLIDES } from "../../data";
@@ -23,6 +23,8 @@ type UserProfile = {
     travelStyle: string;
     interests: string[];
     themePreference: ThemePreference;
+    profilePhotoUrl?: string;
+    coverPhotoUrl?: string;
 };
 
 type Itinerary = {
@@ -53,7 +55,7 @@ const THEME_OPTIONS = [
 ] as const;
 
 export default function ProfilePage() {
-    const { user, loading } = useAuth();
+    const { user, loading, updateUser } = useAuth();
     const router = useRouter();
     const { setTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
@@ -70,9 +72,13 @@ export default function ProfilePage() {
     const [activeTab, setActiveTab] = useState<"trips" | "reviews" | "photos" | "settings">("trips");
     const [isSaving, setIsSaving] = useState(false);
     const [isThemeSaving, setIsThemeSaving] = useState(false);
+    const [isPhotoUploading, setIsPhotoUploading] = useState(false);
+    const [isCoverUploading, setIsCoverUploading] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [message, setMessage] = useState("");
     const [startingTrip, setStartingTrip] = useState(false);
+    const profilePhotoInputRef = useRef<HTMLInputElement | null>(null);
+    const coverPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
         if (!loading && !user) {
@@ -99,6 +105,8 @@ export default function ProfilePage() {
                     travelStyle: data.profile.travelStyle || "Solo",
                     interests: data.profile.interests || [],
                     themePreference: normalizeThemePreference(data.profile.themePreference),
+                    profilePhotoUrl: data.profile.profilePhotoUrl || "",
+                    coverPhotoUrl: data.profile.coverPhotoUrl || "",
                 });
             }
         } catch (error) {
@@ -197,6 +205,88 @@ export default function ProfilePage() {
         }
     };
 
+    const updateCachedAvatar = (avatarUrl: string) => {
+        const currentUser = localStorage.getItem("user");
+        if (!currentUser) return;
+
+        try {
+            const parsedUser = JSON.parse(currentUser) as Record<string, unknown>;
+            localStorage.setItem(
+                "user",
+                JSON.stringify({
+                    ...parsedUser,
+                    avatarUrl,
+                }),
+            );
+        } catch (error) {
+            logger.error(error, { context: "Failed to update cached user avatar" });
+        }
+    };
+
+    const handleProfilePhotoSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setIsPhotoUploading(true);
+        try {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await authenticatedFetch(`${getApiBaseUrl()}/users/profile/photo`, {
+                method: "POST",
+                body: formData,
+            });
+
+            const result = await response.json();
+            if (!result.success) throw new Error(result.error?.message || "Failed to upload profile photo");
+
+            const url = result.data?.url as string;
+            if (url) {
+                setProfile((prev) => ({ ...prev, profilePhotoUrl: url }));
+                updateCachedAvatar(url);
+                updateUser({ avatarUrl: url });
+            }
+        } catch (error) {
+            logger.error(error, { context: "Profile photo upload failed" });
+        } finally {
+            if (profilePhotoInputRef.current) {
+                profilePhotoInputRef.current.value = "";
+            }
+            setIsPhotoUploading(false);
+        }
+    };
+
+    const handleCoverPhotoSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setIsCoverUploading(true);
+        try {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await authenticatedFetch(`${getApiBaseUrl()}/users/profile/cover`, {
+                method: "POST",
+                body: formData,
+            });
+
+            const result = await response.json();
+            if (!result.success) throw new Error(result.error?.message || "Failed to upload cover photo");
+
+            const url = result.data?.url as string;
+            if (url) {
+                setProfile((prev) => ({ ...prev, coverPhotoUrl: url }));
+            }
+        } catch (error) {
+            logger.error(error, { context: "Cover photo upload failed" });
+        } finally {
+            if (coverPhotoInputRef.current) {
+                coverPhotoInputRef.current.value = "";
+            }
+            setIsCoverUploading(false);
+        }
+    };
+
     const handleStartTrip = async (tripId: string) => {
         setStartingTrip(true);
         try {
@@ -222,7 +312,7 @@ export default function ProfilePage() {
 
     const pastTrips = userData?.itineraries?.filter(t => t.id !== currentTrip?.id) || [];
 
-    const coverImage = HERO_SLIDES[2].image; // Using a scenic image for cover
+    const coverImage = profile.coverPhotoUrl || HERO_SLIDES[2].image;
 
     return (
         <main className="min-h-screen bg-base-100 text-base-content pb-28 lg:pb-20">
@@ -240,6 +330,13 @@ export default function ProfilePage() {
 
             {/* 1. Cover Photo Section */}
             <div className="relative h-52 w-full bg-neutral-900 sm:h-64 md:h-80">
+                <input
+                    ref={coverPhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleCoverPhotoSelected}
+                />
                 <Image
                     src={coverImage}
                     alt="Cover"
@@ -249,10 +346,14 @@ export default function ProfilePage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
-                {/* Edit Cover Button Mock */}
-                <button className="absolute bottom-3 right-3 btn btn-sm btn-ghost text-white bg-black/30 hover:bg-black/50 backdrop-blur-sm gap-2 sm:bottom-4 sm:right-4">
-                    <Camera className="w-4 h-4" />
-                    <span className="hidden sm:inline">Edit Cover</span>
+                <button
+                    type="button"
+                    onClick={() => coverPhotoInputRef.current?.click()}
+                    disabled={isCoverUploading}
+                    className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full border border-white/70 bg-black/65 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-black/35 backdrop-blur-md transition hover:bg-black/80 disabled:cursor-wait disabled:opacity-80 sm:bottom-4 sm:right-4"
+                >
+                    <Camera className="h-4 w-4" />
+                    <span>{isCoverUploading ? "Uploading..." : "Edit Cover"}</span>
                 </button>
             </div>
 
@@ -262,12 +363,32 @@ export default function ProfilePage() {
                 <div className="relative z-10 mb-7 -mt-14 flex flex-col items-center gap-4 sm:-mt-16 sm:mb-8 sm:gap-6 md:-mt-20 md:flex-row md:items-end">
 
                     {/* Avatar */}
-                    <div className="avatar">
+                    <div className="avatar relative">
+                        <input
+                            ref={profilePhotoInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleProfilePhotoSelected}
+                        />
                         <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-base-100 bg-white shadow-xl sm:h-32 sm:w-32 md:h-40 md:w-40">
-                            <div className="flex h-full w-full items-center justify-center bg-primary text-3xl font-bold text-primary-content sm:text-5xl">
-                                {profile.fullName ? profile.fullName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
-                            </div>
+                            {profile.profilePhotoUrl ? (
+                                <Image src={profile.profilePhotoUrl} alt="Profile photo" fill className="object-cover" />
+                            ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-primary text-3xl font-bold text-primary-content sm:text-5xl">
+                                    {profile.fullName ? profile.fullName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+                                </div>
+                            )}
                         </div>
+                        <button
+                            type="button"
+                            onClick={() => profilePhotoInputRef.current?.click()}
+                            disabled={isPhotoUploading}
+                            className="absolute -bottom-1 -right-1 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-primary text-primary-content shadow-lg shadow-black/30 transition hover:scale-105 hover:bg-primary/90 disabled:cursor-wait disabled:opacity-80"
+                            aria-label="Change profile photo"
+                        >
+                            <Camera className="h-5 w-5" />
+                        </button>
                     </div>
 
                     {/* Basic Info */}

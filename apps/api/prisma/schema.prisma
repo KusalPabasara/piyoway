@@ -208,6 +208,8 @@ model Profile {
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullName    String?
   country     String?
+  profilePhotoUrl String?
+  coverPhotoUrl String?
   travelStyle TravelStyle @default(SOLO)
   budgetRange BudgetRange @default(MEDIUM)
   themePreference ThemePreference @default(SYSTEM)

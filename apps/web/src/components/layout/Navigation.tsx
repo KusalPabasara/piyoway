@@ -109,9 +109,13 @@ export const Header = ({ hideMobileMenu = false }: HeaderProps = {}) => {
                             {user ? (
                                 <div className="dropdown dropdown-end">
                                     <div tabIndex={0} role="button" className={`flex items-center gap-2 text-xs lg:text-sm font-bold px-2 lg:px-3 py-2 rounded-xl transition-all ${isTransparent ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary/5'}`}>
-                                        <div className="avatar placeholder">
-                                            <div className="bg-neutral text-neutral-content rounded-full w-7 lg:w-8">
-                                                <span className="text-xs">{(user.name || user.email).charAt(0).toUpperCase()}</span>
+                                        <div className="avatar">
+                                            <div className="bg-neutral text-neutral-content rounded-full w-7 lg:w-8 overflow-hidden">
+                                                {user.avatarUrl ? (
+                                                    <Image src={user.avatarUrl} alt="User avatar" width={32} height={32} className="h-full w-full object-cover" />
+                                                ) : (
+                                                    <span className="text-xs">{(user.name || user.email).charAt(0).toUpperCase()}</span>
+                                                )}
                                             </div>
                                         </div>
                                         <span className="max-w-[80px] lg:max-w-[100px] truncate text-xs lg:text-sm">{user.name?.split(' ')[0] || user.email.split('@')[0]}</span>
@@ -197,9 +201,13 @@ export const Header = ({ hideMobileMenu = false }: HeaderProps = {}) => {
                                 {user ? (
                                     <>
                                         <div className="flex items-center gap-3 px-4 py-3 mb-2">
-                                            <div className="avatar placeholder flex-shrink-0">
-                                                <div className="bg-primary text-white rounded-full w-9">
-                                                    <span className="text-xs font-bold">{(user.name || user.email).charAt(0).toUpperCase()}</span>
+                                            <div className="avatar flex-shrink-0">
+                                                <div className="bg-primary text-white rounded-full w-9 overflow-hidden">
+                                                    {user.avatarUrl ? (
+                                                        <Image src={user.avatarUrl} alt="User avatar" width={36} height={36} className="h-full w-full object-cover" />
+                                                    ) : (
+                                                        <span className="text-xs font-bold">{(user.name || user.email).charAt(0).toUpperCase()}</span>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="flex-1 min-w-0">

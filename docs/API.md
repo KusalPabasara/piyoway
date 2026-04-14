@@ -18,8 +18,10 @@ This file tracks API changes introduced during implementation and links to full 
 ### Users / Profile
 - `GET /api/v1/users/me`
 - `PATCH /api/v1/users/profile`
+- `POST /api/v1/users/profile/photo`
+- `POST /api/v1/users/profile/cover`
 
-Profile update payload supports `fullName`, `country`, `travelStyle`, `budgetRange`, `themePreference`, `interests`, and `constraints`.
+Profile update payload supports `fullName`, `country`, `profilePhotoUrl`, `coverPhotoUrl`, `travelStyle`, `budgetRange`, `themePreference`, `interests`, and `constraints`.
 `themePreference` accepts `SYSTEM`, `LIGHT`, or `DARK`.
 
 ### Content Read APIs

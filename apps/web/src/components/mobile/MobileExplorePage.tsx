@@ -288,8 +288,12 @@ export const MobileExplorePage = () => {
                                         onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                                         className="flex items-center gap-2 rounded-2xl bg-base-100/85 backdrop-blur border border-base-300/70 px-2.5 py-2 shadow-sm"
                                     >
-                                        <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
-                                            {user.email.charAt(0).toUpperCase()}
+                                        <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center overflow-hidden">
+                                            {user.avatarUrl ? (
+                                                <Image src={user.avatarUrl} alt="User avatar" width={24} height={24} className="h-full w-full object-cover" />
+                                            ) : (
+                                                user.email.charAt(0).toUpperCase()
+                                            )}
                                         </span>
                                         <span className="text-xs font-bold text-base-content/80 max-w-[72px] truncate">
                                             {user.email.split('@')[0]}

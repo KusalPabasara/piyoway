@@ -234,7 +234,7 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
-  private async createAuthResponse(user: User & { profile?: { fullName?: string | null; country?: string | null; themePreference?: string | null } | null; oauthAccounts?: { avatarUrl?: string | null }[] }) {
+  private async createAuthResponse(user: User & { profile?: { fullName?: string | null; country?: string | null; themePreference?: string | null; profilePhotoUrl?: string | null } | null; oauthAccounts?: { avatarUrl?: string | null }[] }) {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -278,7 +278,7 @@ export class AuthService {
         country: user.profile?.country || null,
         name: user.profile?.fullName || null,
         themePreference: user.profile?.themePreference || null,
-        avatarUrl: user.oauthAccounts?.[0]?.avatarUrl || null,
+        avatarUrl: user.profile?.profilePhotoUrl || user.oauthAccounts?.[0]?.avatarUrl || null,
       },
       accessToken,
       refreshToken

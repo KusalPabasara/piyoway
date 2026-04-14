@@ -14,6 +14,14 @@ export class UpdateProfileDto {
   country?: string;
 
   @IsOptional()
+  @IsString()
+  profilePhotoUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  coverPhotoUrl?: string;
+
+  @IsOptional()
   @IsIn(TRAVEL_STYLES, { message: `travelStyle must be one of: ${TRAVEL_STYLES.join(', ')}` })
   travelStyle?: string;
 

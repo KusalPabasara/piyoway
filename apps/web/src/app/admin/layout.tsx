@@ -142,8 +142,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* User */}
         <div className="admin-side-footer border-t p-4">
           <div className="admin-side-user-card flex items-center gap-3.5 rounded-2xl px-3.5 py-3.5">
-            <div className="admin-side-user-avatar flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold shadow-sm">
-              {user.email.charAt(0).toUpperCase()}
+            <div className="admin-side-user-avatar flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold shadow-sm overflow-hidden">
+              {user.avatarUrl ? (
+                <Image src={user.avatarUrl} alt="User avatar" width={40} height={40} className="h-full w-full object-cover" />
+              ) : (
+                user.email.charAt(0).toUpperCase()
+              )}
             </div>
             <div className="flex-1 min-w-0">
               <p className="admin-side-user-name truncate text-[13px] font-medium">{user.email.split('@')[0]}</p>

@@ -1,11 +1,17 @@
 import { Injectable } from "@nestjs/common";
 import { BudgetRange, ThemePreference, TravelStyle } from "@prisma/client";
+import { CloudinaryAssetsService } from "../../common/services/cloudinary-assets.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
+import { UsersUploadService } from "./users-upload.service";
 
 @Injectable()
 export class UsersService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly usersUploadService: UsersUploadService,
+        private readonly cloudinaryAssets: CloudinaryAssetsService,
+    ) { }
 
     async getMe(userId: string) {
         const user = await this.prisma.user.findUnique({
@@ -38,6 +44,8 @@ export class UsersService {
         const profileData = {
             fullName: data.fullName,
             country: data.country,
+            profilePhotoUrl: data.profilePhotoUrl,
+            coverPhotoUrl: data.coverPhotoUrl,
             travelStyle: data.travelStyle as TravelStyle | undefined,
             budgetRange: data.budgetRange as BudgetRange | undefined,
             themePreference: data.themePreference as ThemePreference | undefined,
@@ -50,5 +58,55 @@ export class UsersService {
             update: profileData,
             create: { userId, ...profileData }
         });
+    }
+
+    async uploadProfilePhoto(userId: string, file: Express.Multer.File) {
+        const existing = await this.prisma.profile.findUnique({
+            where: { userId },
+            select: { profilePhotoUrl: true },
+        });
+
+        const uploaded = await this.usersUploadService.uploadImage(
+            file,
+            "piyoway/users/profile",
+            [{ width: 600, height: 600, crop: "limit" }],
+        );
+
+        await this.prisma.profile.upsert({
+            where: { userId },
+            update: { profilePhotoUrl: uploaded.url },
+            create: { userId, profilePhotoUrl: uploaded.url },
+        });
+
+        if (existing?.profilePhotoUrl && existing.profilePhotoUrl !== uploaded.url) {
+            await this.cloudinaryAssets.deleteByUrls([existing.profilePhotoUrl]);
+        }
+
+        return { url: uploaded.url };
+    }
+
+    async uploadCoverPhoto(userId: string, file: Express.Multer.File) {
+        const existing = await this.prisma.profile.findUnique({
+            where: { userId },
+            select: { coverPhotoUrl: true },
+        });
+
+        const uploaded = await this.usersUploadService.uploadImage(
+            file,
+            "piyoway/users/cover",
+            [{ width: 1800, height: 1000, crop: "limit" }],
+        );
+
+        await this.prisma.profile.upsert({
+            where: { userId },
+            update: { coverPhotoUrl: uploaded.url },
+            create: { userId, coverPhotoUrl: uploaded.url },
+        });
+
+        if (existing?.coverPhotoUrl && existing.coverPhotoUrl !== uploaded.url) {
+            await this.cloudinaryAssets.deleteByUrls([existing.coverPhotoUrl]);
+        }
+
+        return { url: uploaded.url };
     }
 }

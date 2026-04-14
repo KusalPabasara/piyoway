@@ -21,6 +21,7 @@ type AuthContextType = {
     user: User | null;
     loading: boolean;
     login: (accessToken: string, refreshToken: string, user: User) => void;
+    updateUser: (updates: Partial<User>) => void;
     logout: () => void;
     isAuthenticated: boolean;
 };
@@ -65,7 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         id: string;
                         email: string;
                         role: string;
-                        profile?: { fullName?: string | null; country?: string | null; themePreference?: string | null } | null;
+                        profile?: {
+                            fullName?: string | null;
+                            country?: string | null;
+                            themePreference?: string | null;
+                            profilePhotoUrl?: string | null;
+                        } | null;
                         oauthAccounts?: { avatarUrl?: string | null }[];
                     };
 
@@ -75,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         role: data.role,
                         country: data.profile?.country || undefined,
                         name: data.profile?.fullName || null,
-                        avatarUrl: data.oauthAccounts?.[0]?.avatarUrl || null,
+                        avatarUrl: data.profile?.profilePhotoUrl || data.oauthAccounts?.[0]?.avatarUrl || null,
                         themePreference: normalizeThemePreference(data.profile?.themePreference),
                     };
 
@@ -107,6 +113,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(userData);
     };
 
+    const updateUser = (updates: Partial<User>) => {
+        setUser((prev) => {
+            if (!prev) return prev;
+
+            const nextUser = { ...prev, ...updates };
+            localStorage.setItem("user", JSON.stringify(nextUser));
+            return nextUser;
+        });
+    };
+
     const logout = () => {
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
@@ -118,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout, isAuthenticated: !!user }}>
+        <AuthContext.Provider value={{ user, loading, login, updateUser, logout, isAuthenticated: !!user }}>
             {children}
         </AuthContext.Provider>
     );
