@@ -2,6 +2,7 @@ import { ConflictException, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { UserRole } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { TurnstileService } from "../../common/services/turnstile.service";
 import { AuthService } from "./auth.service";
 
 jest.mock("bcrypt", () => ({
@@ -27,7 +28,11 @@ describe("AuthService", () => {
     verify: jest.fn()
   } as unknown as JwtService;
 
-  const service = new AuthService(prisma, jwtService);
+  const turnstile = {
+    verify: jest.fn().mockResolvedValue(true)
+  } as unknown as TurnstileService;
+
+  const service = new AuthService(prisma, jwtService, turnstile);
 
   beforeEach(() => {
     jest.clearAllMocks();
