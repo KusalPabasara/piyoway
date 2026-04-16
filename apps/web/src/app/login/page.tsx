@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState, Suspense, useEffect, useRef } from "react";
+import { FormEvent, useState, Suspense, useEffect, useRef, useCallback } from "react";
 import { apiPost } from "../../lib/api-client";
 import { Compass, Mail, Lock, Eye, EyeOff, ArrowRight, X, LayoutDashboard, MapPin, AlertCircle } from "lucide-react";
 import Image from "next/image";
@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
 import { useAuth } from "../../context/AuthContext";
 import { type ThemePreference } from "../../lib/theme-preference";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string; themePreference?: ThemePreference | null };
@@ -40,6 +41,7 @@ function LoginForm() {
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [mobileScale, setMobileScale] = useState(1);
+  const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
   const fitShellRef = useRef<HTMLDivElement | null>(null);
   const fitContentRef = useRef<HTMLDivElement | null>(null);
 
@@ -153,9 +155,10 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const response = await apiPost<AuthResponse, { email: string; password: string }>("/auth/login", {
+      const response = await apiPost<AuthResponse, { email: string; password: string; cfTurnstileToken?: string }>("/auth/login", {
         email,
-        password
+        password,
+        ...(turnstileToken ? { cfTurnstileToken: turnstileToken } : {}),
       });
 
       // Use context login to update state immediately
@@ -319,6 +322,16 @@ function LoginForm() {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Turnstile invisible bot protection — tourists never see this unless flagged as suspicious */}
+            {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+              <Turnstile
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                onSuccess={setTurnstileToken}
+                options={{ appearance: "interaction-only" }}
+                className="hidden"
+              />
+            )}
 
             {/* Submit Button */}
             <button

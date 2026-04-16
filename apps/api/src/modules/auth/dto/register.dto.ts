@@ -14,4 +14,8 @@ export class RegisterDto {
   @IsString()
   @IsOptional()
   country?: string;
+
+  @IsString()
+  @IsOptional()
+  cfTurnstileToken?: string;
 }

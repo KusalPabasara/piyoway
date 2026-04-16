@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, Logger, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, UnauthorizedException, ForbiddenException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { User, UserRole, OAuthProvider } from "@prisma/client";
 import * as bcrypt from "bcrypt";
@@ -8,6 +8,7 @@ import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { GoogleProfile } from "./strategies/google.strategy";
 import { FacebookProfile } from "./strategies/facebook.strategy";
+import { TurnstileService } from "../../common/services/turnstile.service";
 
 type JwtPayload = {
   sub: string;
@@ -24,10 +25,14 @@ export class AuthService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwtService: JwtService
+    private readonly jwtService: JwtService,
+    private readonly turnstile: TurnstileService
   ) { }
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, ip?: string) {
+    const tokenOk = await this.turnstile.verify(dto.cfTurnstileToken, ip);
+    if (!tokenOk) throw new ForbiddenException("Bot check failed. Please try again.");
+
     const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (existingUser) {
       throw new ConflictException("Email is already registered");
@@ -77,7 +82,10 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, ip?: string) {
+    const tokenOk = await this.turnstile.verify(dto.cfTurnstileToken, ip);
+    if (!tokenOk) throw new ForbiddenException("Bot check failed. Please try again.");
+
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
       include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } }

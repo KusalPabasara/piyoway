@@ -15,8 +15,9 @@ import { MetricsModule } from "./modules/metrics/metrics.module";
 import { DiscoverModule } from "./modules/discover/discover.module";
 import { WeatherModule } from "./modules/weather/weather.module";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { CacheHeadersInterceptor } from "./common/interceptors/cache-headers.interceptor";
+import { CfThrottlerGuard } from "./common/guards/cf-throttler.guard";
 
 @Module({
   imports: [
@@ -41,17 +42,19 @@ import { CacheHeadersInterceptor } from "./common/interceptors/cache-headers.int
     WeatherModule,
     ThrottlerModule.forRoot({
       throttlers: [
-        {
-          ttl: 60_000,
-          limit: 120
-        }
-      ]
+        // "browse" — generous limit for tourists reading content
+        { name: "browse", ttl: 60_000, limit: 200 },
+        // "auth" — strict limit applied per-endpoint via @Throttle({ auth: ... })
+        { name: "auth", ttl: 60_000, limit: 10 },
+        // "write" — moderate limit for review/itinerary mutations
+        { name: "write", ttl: 60_000, limit: 20 },
+      ],
     })
   ],
   providers: [
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard
+      useClass: CfThrottlerGuard
     },
     {
       provide: APP_INTERCEPTOR,
