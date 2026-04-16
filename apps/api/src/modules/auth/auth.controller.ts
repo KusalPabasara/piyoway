@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Post, Request, Response, UseGuards, UseFilters, Logger, Ip } from "@nestjs/common";
-import { Throttle, SkipThrottle } from "@nestjs/throttler";
+import { Throttle } from "@nestjs/throttler";
 import { Response as ExpressResponse, Request as ExpressRequest } from "express";
 import { UserRole } from "@prisma/client";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
