@@ -30,11 +30,60 @@ const playball = Playball({
   display: "swap",
 });
 
+const BASE_URL = "https://piyoway.com";
+
 export const metadata: Metadata = {
-  title: "Piyoway Tourist Guide",
-  description: "Tourist Guide Assistant for Galle MVP",
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: "Piyoway — Discover Galle, Sri Lanka",
+    template: "%s | Piyoway",
+  },
+  description:
+    "Your smart tourist guide for Galle, Sri Lanka. Explore historic forts, beaches, food, events and plan the perfect itinerary in minutes.",
+  keywords: [
+    "Galle", "Sri Lanka", "tourist guide", "Galle Fort", "travel", "itinerary",
+    "beaches", "things to do in Galle", "Piyoway",
+  ],
+  authors: [{ name: "Piyoway", url: BASE_URL }],
+  creator: "Piyoway",
+  publisher: "Piyoway",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: BASE_URL,
+    siteName: "Piyoway",
+    title: "Piyoway — Discover Galle, Sri Lanka",
+    description:
+      "Smart tourist guide for Galle, Sri Lanka. Explore POIs, beaches, food and build your perfect itinerary.",
+    images: [
+      {
+        url: "/images/og-default.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Piyoway — Discover Galle, Sri Lanka",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Piyoway — Discover Galle, Sri Lanka",
+    description:
+      "Smart tourist guide for Galle, Sri Lanka. Explore POIs, beaches, food and build your perfect itinerary.",
+    images: ["/images/og-default.jpg"],
+    creator: "@piyoway",
+  },
   icons: {
-    icon: '/favicon.svg',
+    icon: "/favicon.svg",
+    apple: "/images/apple-touch-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: BASE_URL,
   },
 };
 

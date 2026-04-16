@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getApiBaseUrl } from "../../../lib/api-client";
 
@@ -25,6 +26,27 @@ async function fetchListing(id: string): Promise<ListingDetail> {
   }
 
   return payload.data as ListingDetail;
+}
+
+export async function generateMetadata(
+  { params }: { params: { id: string } }
+): Promise<Metadata> {
+  try {
+    const listing = await fetchListing(params.id);
+    const typeLabel = listing.type.charAt(0).toUpperCase() + listing.type.slice(1).toLowerCase();
+    return {
+      title: listing.name,
+      description: listing.description.slice(0, 155),
+      alternates: { canonical: `https://piyoway.com/listings/${params.id}` },
+      openGraph: {
+        url: `https://piyoway.com/listings/${params.id}`,
+        title: `${listing.name} — ${typeLabel} in ${listing.region.name} | Piyoway`,
+        description: listing.description.slice(0, 155),
+      },
+    };
+  } catch {
+    return { title: "Listing | Piyoway" };
+  }
 }
 
 export default async function ListingDetailPage({ params }: { params: { id: string } }) {

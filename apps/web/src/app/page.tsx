@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import { headers } from 'next/headers';
 import { parse } from 'next-useragent';
+
+export const metadata: Metadata = {
+  title: "Piyoway — Your Galle Travel Guide",
+  description:
+    "Discover the best places to visit in Galle, Sri Lanka. Explore beaches, the historic fort, local food, events and build a personalised itinerary.",
+  alternates: { canonical: "https://piyoway.com" },
+  openGraph: {
+    url: "https://piyoway.com",
+    title: "Piyoway — Your Galle Travel Guide",
+    description: "Discover the best of Galle, Sri Lanka — beaches, heritage, food and more.",
+  },
+};
 import { Header, Chatbot } from '../components/layout/Navigation';
 import { LandingPage } from '../components/home/LandingPage';
 import { MobileLandingPage } from '../components/mobile/MobileLandingPage';
