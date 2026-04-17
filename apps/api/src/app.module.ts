@@ -1,5 +1,6 @@
-import { Module } from "@nestjs/common";
+import { Module, NestModule, MiddlewareConsumer, RequestMethod } from "@nestjs/common";
 import { CacheModule } from "@nestjs/cache-manager";
+import { BotProtectionMiddleware } from "./common/middleware/bot-protection.middleware";
 import { PrismaModule } from "./prisma/prisma.module";
 import { HealthModule } from "./modules/health/health.module";
 import { ItineraryModule } from "./modules/itinerary/itinerary.module";
@@ -62,4 +63,24 @@ import { CfThrottlerGuard } from "./common/guards/cf-throttler.guard";
     }
   ]
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(BotProtectionMiddleware)
+      .forRoutes(
+        // Public content routes — the ones scrapers target
+        { path: "pois", method: RequestMethod.GET },
+        { path: "pois/*path", method: RequestMethod.GET },
+        { path: "regions", method: RequestMethod.GET },
+        { path: "regions/*path", method: RequestMethod.GET },
+        { path: "discover", method: RequestMethod.GET },
+        { path: "discover/*path", method: RequestMethod.GET },
+        { path: "listings", method: RequestMethod.GET },
+        { path: "listings/*path", method: RequestMethod.GET },
+        { path: "events", method: RequestMethod.GET },
+        { path: "events/*path", method: RequestMethod.GET },
+        { path: "essentials", method: RequestMethod.GET },
+        { path: "essentials/*path", method: RequestMethod.GET },
+      );
+  }
+}

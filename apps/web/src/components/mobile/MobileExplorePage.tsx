@@ -10,6 +10,7 @@ import {
     Umbrella, Landmark, TreePine, Compass, ChevronDown, ShieldCheck, Maximize2, Minimize2, ShoppingBag, Check
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { BotGate } from '../common/BotGate';
 import { TripCartDropdown } from '../explore/TripCartDropdown';
 import { usePois } from '../../hooks/usePois';
 import { REGIONS } from '../../data/regions';
@@ -567,6 +568,7 @@ export const MobileExplorePage = () => {
     };
 
     return (
+        <BotGate>
         <div className="mobile-explore-shell min-h-screen bg-base-200/35 pb-28 font-sans">
             {/* Select Trip Prompt */}
             {showSelectTripPrompt && pendingItem && (
@@ -1104,5 +1106,6 @@ export const MobileExplorePage = () => {
             <Chatbot currentPage="explore" />
             <MobileBottomNav />
         </div>
+        </BotGate>
     );
 };
