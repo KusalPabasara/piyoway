@@ -278,9 +278,12 @@ export const MobileExplorePage = () => {
             const rect = mapSectionRef.current?.getBoundingClientRect();
             if (!rect) return;
 
-            // Use a small hysteresis band so the card does not flicker near the sticky threshold.
-            const dockThreshold = 92;
-            const undockThreshold = 116;
+            // Keep docking logic aligned with the current sticky top offset.
+            const stickyTop = mapSectionRef.current
+                ? Number.parseFloat(window.getComputedStyle(mapSectionRef.current).top || '0')
+                : 0;
+            const dockThreshold = stickyTop + 2;
+            const undockThreshold = stickyTop + 24;
             const shouldDock = mapDockStateRef.current
                 ? rect.top <= undockThreshold
                 : rect.top <= dockThreshold;
@@ -522,7 +525,7 @@ export const MobileExplorePage = () => {
             )}
 
             {/* ─── Frosted App Bar ─── */}
-            <div className="mobile-explore-header sticky top-0 z-40 bg-base-100/80 backdrop-blur-3xl border-b border-base-300/40">
+            <div className="mobile-explore-header sticky top-0 z-[130] bg-base-100/80 backdrop-blur-3xl border-b border-base-300/40">
                 <div className="px-5 pt-4 pb-3">
                     <div className="flex items-center justify-between mb-3">
                         <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] cursor-pointer flex-shrink-0">
@@ -743,7 +746,7 @@ export const MobileExplorePage = () => {
                 {mapPois.length > 0 && (
                     <section
                         ref={mapSectionRef}
-                        className={`sticky top-[4.5rem] z-50 mb-4 ${isMapDocked
+                        className={`sticky top-[7.95rem] z-50 mb-4 ${isMapDocked
                             ? 'bg-transparent p-0 shadow-none border-transparent flex justify-end'
                             : 'rounded-3xl border border-base-300/60 bg-base-100 p-3 shadow-sm'
                             }`}
