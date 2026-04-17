@@ -824,6 +824,7 @@ export default function DesktopExploreContent() {
                                                 isSelectMode={isSelectMode}
                                                 isSelected={selectedIds.includes(item.id)}
                                                 onSelect={handleSelectPoi}
+                                                isAdded={addedPoiIds.has(item.id)}
                                                 index={index}
                                             />
                                         </div>

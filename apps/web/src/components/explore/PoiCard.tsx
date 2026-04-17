@@ -22,6 +22,7 @@ interface PoiCardProps {
     isSelectMode?: boolean;
     isSelected?: boolean;
     onSelect?: (id: string) => void;
+    isAdded?: boolean;
     index?: number;
 }
 
@@ -42,6 +43,7 @@ export const PoiCard = ({
     isSelectMode = false,
     isSelected = false,
     onSelect,
+    isAdded = false,
     index = 0,
 }: PoiCardProps) => {
     const { openChat } = useChat();
@@ -111,24 +113,38 @@ export const PoiCard = ({
 
                 {/* Ask AI & Add to Trip hover overlay (hidden in select mode) */}
                 {!isSelectMode && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3 gap-2">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-3 gap-2 flex-wrap px-2">
                         <button
                             onClick={handleAskAI}
-                            className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                            className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-primary font-bold text-xs md:text-sm px-3 py-2 md:px-4 md:py-2.5 rounded-full shadow-lg hover:bg-primary hover:text-white transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 min-w-max"
                         >
-                            <Sparkles className="w-3.5 h-3.5" />
+                            <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
                             Ask AI
                         </button>
                         {onAddToTrip && (
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    onAddToTrip(e);
+                                    !isAdded && onAddToTrip(e);
                                 }}
-                                className="flex items-center gap-1.5 bg-primary/95 backdrop-blur-sm text-white font-bold text-xs px-3 py-2 rounded-full shadow-lg hover:bg-primary-focus transition-all duration-200 transform translate-y-2 group-hover:translate-y-0"
+                                disabled={isAdded}
+                                className={`flex items-center justify-center gap-1.5 font-bold text-xs md:text-sm px-3 py-2 md:px-4 md:py-2.5 rounded-full shadow-lg transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 min-w-max ${
+                                    isAdded
+                                        ? 'bg-green-500/95 backdrop-blur-sm text-white cursor-default hover:bg-green-500'
+                                        : 'bg-primary/95 backdrop-blur-sm text-white hover:bg-primary-focus'
+                                }`}
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-                                Add
+                                {isAdded ? (
+                                    <>
+                                        <Check className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
+                                        <span>Already Added</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="md:w-4 md:h-4 shrink-0"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                                        <span>Add</span>
+                                    </>
+                                )}
                             </button>
                         )}
                         <AdminPoiActions poiId={id} poiTitle={name} onRefresh={onAdminRefresh} variant="card" />

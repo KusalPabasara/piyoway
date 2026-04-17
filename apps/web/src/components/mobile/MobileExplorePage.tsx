@@ -7,9 +7,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search, X, MapPin, Star, Clock, SlidersHorizontal,
-    Umbrella, Landmark, TreePine, Compass, ChevronDown, ShieldCheck, Maximize2, Minimize2
+    Umbrella, Landmark, TreePine, Compass, ChevronDown, ShieldCheck, Maximize2, Minimize2, ShoppingBag, Check
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { TripCartDropdown } from '../explore/TripCartDropdown';
 import { usePois } from '../../hooks/usePois';
 import { REGIONS } from '../../data/regions';
 import { CATEGORIES } from '../../data/categories';
@@ -32,6 +33,20 @@ const mapCategoryToType = (category?: string): CartItemType => {
     if (category === 'experience') return 'experience';
     return 'destination';
 };
+
+interface PendingItem {
+    id: string;
+    title: string;
+    category?: string;
+    image?: string;
+    location?: string;
+    region?: string;
+    price?: string;
+    duration?: string;
+    rating?: number;
+    coordinates?: { lat: number; lng: number };
+    shortDescription?: string;
+}
 
 const fadeInUp = {
     initial: { opacity: 0, y: 24 },
@@ -77,11 +92,16 @@ export const MobileExplorePage = () => {
     const [mapHeight, setMapHeight] = useState(320);
     const [isMapDocked, setIsMapDocked] = useState(false);
     const [isMapExpandOverride, setIsMapExpandOverride] = useState(false);
+    const [showSelectTripPrompt, setShowSelectTripPrompt] = useState(false);
+    const [pendingItem, setPendingItem] = useState<PendingItem | null>(null);
+    const [dontAskAgain, setDontAskAgain] = useState(false);
+    const [isAutoCreating, setIsAutoCreating] = useState(false);
     const mapDockStateRef = useRef(false);
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
     const mapSectionRef = useRef<HTMLElement | null>(null);
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
     const mapResizeRef = useRef({ dragging: false, startY: 0, startHeight: 320, currentHeight: 320 });
+    const tripCartRef = useRef<any>(null);
 
     const { pois, loading: poisLoading } = usePois();
     const { activeTripId, trips, createTrip, addItem } = useTripCartStore();
@@ -368,29 +388,139 @@ export const MobileExplorePage = () => {
         router.push(`/explore/${poiId}`);
     };
 
+    const handleSelectTripAndAdd = () => {
+        setShowSelectTripPrompt(false);
+        if (dontAskAgain && typeof window !== 'undefined') {
+            localStorage.setItem('autoCreateTrip', 'true');
+        }
+        // Redirect to trip selection page
+        router.push('/itinerary');
+    };
+
+    const autoCreateTripAndAdd = async (item: PendingItem) => {
+        setIsAutoCreating(true);
+        try {
+            const targetTripId = activeTripId || createTrip('My Trip', 3, 2, ['relaxed']);
+            addItem({
+                id: item.id,
+                poiId: item.id,
+                type: mapCategoryToType(item.category),
+                title: item.title,
+                location: item.location || item.region || 'Sri Lanka',
+                image: item.image,
+                rating: item.rating,
+                price: item.price,
+                duration: item.duration,
+                latitude: item.coordinates?.lat,
+                longitude: item.coordinates?.lng,
+                category: item.category,
+            }, targetTripId);
+        } finally {
+            setIsAutoCreating(false);
+            setShowSelectTripPrompt(false);
+            setPendingItem(null);
+        }
+    };
+
+    const handleCreateAndAdd = async () => {
+        if (dontAskAgain && typeof window !== 'undefined') {
+            localStorage.setItem('autoCreateTrip', 'true');
+        }
+        if (pendingItem) {
+            await autoCreateTripAndAdd(pendingItem);
+        }
+    };
+
     const handleAddToTrip = (poiId: string) => {
         const item = filteredContent.find((entry: any) => entry.id === poiId);
         if (!item) return;
 
-        const targetTripId = activeTripId || createTrip('My Trip', 3, 2, ['relaxed']);
-        addItem({
-            id: item.id,
-            poiId: item.id,
-            type: mapCategoryToType(item.category),
-            title: item.title,
-            location: item.location || item.region || 'Sri Lanka',
-            image: item.image,
-            rating: item.rating,
-            price: item.price,
-            duration: item.duration,
-            latitude: item.coordinates?.lat,
-            longitude: item.coordinates?.lng,
-            category: item.category,
-        }, targetTripId);
+        // If already has a trip, just add to it
+        if (activeTripId) {
+            addItem({
+                id: item.id,
+                poiId: item.id,
+                type: mapCategoryToType(item.category),
+                title: item.title,
+                location: item.location || item.region || 'Sri Lanka',
+                image: item.image,
+                rating: item.rating,
+                price: item.price,
+                duration: item.duration,
+                latitude: item.coordinates?.lat,
+                longitude: item.coordinates?.lng,
+                category: item.category,
+            }, activeTripId);
+            return;
+        }
+
+        // Load "don't ask again" preference from localStorage
+        if (typeof window !== 'undefined') {
+            const pref = localStorage.getItem('autoCreateTrip');
+            setDontAskAgain(pref === 'true');
+        }
+
+        // Show trip selection prompt
+        setPendingItem(item);
+        setShowSelectTripPrompt(true);
     };
 
     return (
         <div className="mobile-explore-shell min-h-screen bg-base-200/35 pb-28 font-sans">
+            {/* Select Trip Prompt */}
+            {showSelectTripPrompt && pendingItem && (
+                <div className="fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4" onClick={() => setShowSelectTripPrompt(false)}>
+                    <div
+                        className="bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-6 animate-in fade-in zoom-in-95 duration-200"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                <ShoppingBag className="w-5 h-5 text-primary" />
+                            </div>
+                            <div className="min-w-0">
+                                <h3 className="font-bold text-base sm:text-lg">Select a Trip First</h3>
+                                <p className="text-xs sm:text-sm text-base-content/60 line-clamp-2">Choose which trip to add &quot;{pendingItem.title}&quot; to</p>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-3 mb-4">
+                            <button
+                                onClick={handleSelectTripAndAdd}
+                                className="btn btn-primary w-full rounded-xl text-sm"
+                            >
+                                Select Trip
+                            </button>
+                            <button
+                                onClick={handleCreateAndAdd}
+                                disabled={isAutoCreating}
+                                className="btn btn-outline btn-primary w-full rounded-xl text-sm"
+                            >
+                                {isAutoCreating ? (
+                                    <span className="loading loading-spinner loading-sm"></span>
+                                ) : (
+                                    'Quick Create'
+                                )}
+                            </button>
+                        </div>
+
+                        <label className="flex items-center gap-2 cursor-pointer justify-center text-xs sm:text-sm text-base-content/70">
+                            <input
+                                type="checkbox"
+                                className="checkbox checkbox-primary checkbox-sm"
+                                checked={dontAskAgain}
+                                onChange={(e) => setDontAskAgain(e.target.checked)}
+                            />
+                            <span>Don&apos;t ask again</span>
+                        </label>
+
+                        <p className="text-xs text-base-content/40 text-center mt-2">
+                            &quot;Quick Create&quot; will create &quot;My Trip&quot; and add this destination
+                        </p>
+                    </div>
+                </div>
+            )}
+
             {/* ─── Frosted App Bar ─── */}
             <div className="mobile-explore-header sticky top-0 z-40 bg-base-100/80 backdrop-blur-3xl border-b border-base-300/40">
                 <div className="px-5 pt-4 pb-3">
@@ -413,7 +543,8 @@ export const MobileExplorePage = () => {
                                 unoptimized
                             />
                         </Link>
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
+                            <TripCartDropdown ref={tripCartRef} />
                             <Link
                                 href="/essentials"
                                 className="w-10 h-10 rounded-2xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70"
@@ -801,15 +932,20 @@ export const MobileExplorePage = () => {
                                     <div className="mt-2 grid grid-cols-2 gap-2 px-1 pb-1">
                                         <button
                                             type="button"
-                                            onClick={() => handleAddToTrip(String(item.id))}
-                                            className="inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2 text-[10px] font-bold text-white shadow-sm transition-transform active:scale-[0.98]"
+                                            onClick={() => activeTripItemIds.has(String(item.id)) || handleAddToTrip(String(item.id))}
+                                            disabled={activeTripItemIds.has(String(item.id))}
+                                            className={`inline-flex items-center justify-center rounded-lg px-2 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold shadow-sm transition-transform active:scale-[0.96] min-h-[44px] ${
+                                                activeTripItemIds.has(String(item.id))
+                                                    ? 'bg-green-500 text-white cursor-default hover:bg-green-500'
+                                                    : 'bg-primary text-white hover:bg-primary-focus'
+                                            }`}
                                         >
-                                            Add to Cart
+                                            {activeTripItemIds.has(String(item.id)) ? 'Already Added' : 'Add'}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => handleOpenDetail(String(item.id))}
-                                            className="inline-flex items-center justify-center rounded-xl border border-base-300/70 bg-base-100 px-3 py-2 text-[10px] font-bold text-base-content/75 shadow-sm transition-transform active:scale-[0.98]"
+                                            className="inline-flex items-center justify-center rounded-lg border border-base-300/70 bg-base-100 px-2 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-base-content/75 shadow-sm transition-transform active:scale-[0.96] min-h-[44px] hover:border-base-300 hover:bg-base-200/50"
                                         >
                                             View Details
                                         </button>

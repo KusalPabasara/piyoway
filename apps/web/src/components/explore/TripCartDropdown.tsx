@@ -138,16 +138,16 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
     const itemCount = activeTrip?.items.length || 0;
 
     return (
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative shrink-0" ref={dropdownRef}>
             {/* Cart Icon Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`explore-trip-trigger flex items-center gap-2 px-4 py-2.5 rounded-full border transition-all ${activeTripId
+                className={`explore-trip-trigger flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-full border transition-all ${activeTripId
                     ? "explore-trip-trigger-active"
                     : "explore-trip-trigger-idle"
                     }`}
             >
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
                 {activeTrip ? (
                     <span className="text-sm font-semibold max-w-[120px] truncate hidden sm:inline">
                         {activeTrip.name}
@@ -165,7 +165,7 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
 
             {/* Dropdown Panel */}
             {isOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 bg-base-100 rounded-2xl shadow-2xl border border-base-200 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="fixed left-3 right-3 top-[5.25rem] z-[120] w-auto max-h-[72vh] overflow-hidden rounded-2xl border border-base-200 bg-base-100 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 sm:max-w-[90vw] sm:max-h-none">
                     {/* Not Authenticated */}
                     {!authLoading && !isAuthenticated && (
                         <div className="p-6 text-center">
@@ -230,24 +230,24 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                                             <button
                                                 key={trip.id}
                                                 onClick={() => handleSelectTrip(trip.id)}
-                                                className={`w-full flex items-center justify-between p-4 text-left transition-all border-b border-base-100 last:border-b-0 ${isActive
+                                                className={`w-full flex items-start sm:items-center justify-between p-3 sm:p-4 text-left transition-all border-b border-base-100 last:border-b-0 gap-2 ${isActive
                                                     ? "bg-primary/10"
                                                     : "hover:bg-base-200/50"
                                                     }`}
                                             >
-                                                <div className="min-w-0 pr-3">
-                                                    <div className="font-semibold truncate flex items-center gap-2">
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="font-semibold truncate text-sm flex items-center gap-2 flex-wrap">
                                                         {trip.name}
                                                         {isActive && (
-                                                            <span className="badge badge-primary badge-xs">Active</span>
+                                                            <span className="badge badge-primary badge-xs whitespace-nowrap">Active</span>
                                                         )}
                                                     </div>
-                                                    <div className="text-xs mt-0.5 flex gap-3 text-base-content/50">
+                                                    <div className="text-xs mt-1 flex gap-2 sm:gap-3 text-base-content/50 flex-wrap">
                                                         <span className="flex items-center gap-1">
-                                                            <Calendar className="w-3 h-3" /> {trip.durationDays}d
+                                                            <Calendar className="w-3 h-3 shrink-0" /> {trip.durationDays}d
                                                         </span>
                                                         <span className={`flex items-center gap-1 ${isFull ? 'text-error' : ''}`}>
-                                                            <MapPin className="w-3 h-3" /> {trip.items.length}/{trip.maxItemsCapacity}
+                                                            <MapPin className="w-3 h-3 shrink-0" /> {trip.items.length}/{trip.maxItemsCapacity}
                                                         </span>
                                                     </div>
                                                 </div>
