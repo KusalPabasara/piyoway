@@ -19,7 +19,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { MobileGuidesPage } from '../../components/mobile/MobileGuidesPage';
+import { MobileYourServicesPage } from '../../components/mobile/MobileYourServicesPage';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { Guide } from '../../services/trip.service';
 import {
@@ -612,7 +612,7 @@ export default function GuidesPage() {
   };
 
   if (isMobileView) {
-    return <MobileGuidesPage />;
+    return <MobileYourServicesPage />;
   }
 
   return (
@@ -868,12 +868,24 @@ export default function GuidesPage() {
                         </div>
                         <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
                         <p className="text-base-content/65 text-xs mt-1">Transport</p>
+
+                        <div className="mt-3 flex items-center gap-1 text-amber-400">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
+                          ))}
+                          <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Private Trips</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Airport Pickup</span>
+                        </div>
                       </div>
 
-                      <div className="mt-4 space-y-2 text-xs text-base-content/75">
-                        <p className="line-clamp-3">{item.description}</p>
-                        <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-primary/70" /> {item.contact || 'N/A'}</p>
+                      <div className="mt-4 w-full space-y-2 text-xs text-base-content/75 text-left">
+                        <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-primary/70" /> On-demand availability</p>
                         <p className="flex items-center gap-2"><DollarSign className="h-3.5 w-3.5 text-primary/70" /> {item.pricingRange || 'Price on request'}</p>
+                        <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.workingAreas?.join(', ') || item.contact || 'Galle'}</p>
                       </div>
 
                       <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
@@ -904,12 +916,24 @@ export default function GuidesPage() {
                         </div>
                         <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
                         <p className="text-base-content/65 text-xs mt-1">Hotel</p>
+
+                        <div className="mt-3 flex items-center gap-1 text-amber-400">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
+                          ))}
+                          <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Stay</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Family Friendly</span>
+                        </div>
                       </div>
 
-                      <div className="mt-4 space-y-2 text-xs text-base-content/75">
-                        <p className="line-clamp-3">{item.description}</p>
-                        <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-primary/70" /> {item.contact || 'N/A'}</p>
+                      <div className="mt-4 w-full space-y-2 text-xs text-base-content/75 text-left">
+                        <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-primary/70" /> Daily check-in support</p>
                         <p className="flex items-center gap-2"><DollarSign className="h-3.5 w-3.5 text-primary/70" /> {item.pricingRange || 'Price on request'}</p>
+                        <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.workingAreas?.join(', ') || item.contact || 'Galle'}</p>
                       </div>
 
                       <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
@@ -941,16 +965,24 @@ export default function GuidesPage() {
                           </div>
                           <h3 className="text-base-content font-bold text-lg leading-tight line-clamp-2">{item.title}</h3>
                           <p className="text-base-content/65 text-xs mt-1">Restaurant</p>
+
+                          <div className="mt-3 flex items-center gap-1 text-amber-400">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
+                            ))}
+                            <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
+                          </div>
+
+                          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Cuisine</span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Local Favorites</span>
+                          </div>
                         </div>
 
-                        <div className="mt-4 space-y-2 text-xs text-base-content/75">
-                          <p className="line-clamp-3">{item.shortDescription}</p>
-                          <div className="flex items-center gap-3">
-                            {item.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.location}</span>}
-                            {typeof item.rating === 'number' && (
-                              <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 text-amber-400" /> {item.rating.toFixed(1)}</span>
-                            )}
-                          </div>
+                        <div className="mt-4 w-full space-y-2 text-xs text-base-content/75 text-left">
+                          <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-primary/70" /> Open hours vary</p>
+                          <p className="flex items-center gap-2"><DollarSign className="h-3.5 w-3.5 text-primary/70" /> Price details on listing</p>
+                          <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.location || 'Galle'}</p>
                         </div>
 
                         <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
