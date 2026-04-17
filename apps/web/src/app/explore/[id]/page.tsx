@@ -13,7 +13,7 @@ import { useTripCartStore } from "../../../store/tripCartStore";
 import type { NearbyServiceType } from "../../../data/nearbyServices";
 import { usePoi } from "../../../hooks/usePois";
 import { fetchWeather, type WeatherData } from "../../../services/weather.service";
-import { addItineraryItem, deleteItineraryItem, getUserItineraries } from "../../../services/trip.service";
+import { deleteItineraryItem, getUserItineraries } from "../../../services/trip.service";
 import type { CartItemType } from "../../../components/planner/tripCartTypes";
 import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
@@ -102,7 +102,7 @@ export default function PoiDetailPage() {
     const router = useRouter();
     const { openChat } = useChat();
     const { user } = useAuth();
-    const { trips, activeTripId, addItem, removeItem } = useTripCartStore();
+    const { trips, removeItem } = useTripCartStore();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -233,42 +233,7 @@ export default function PoiDetailPage() {
                 return;
             }
 
-            if (activeTripId) {
-                const createdItem = await addItineraryItem(activeTripId, {
-                    dayNumber: 0,
-                    timeBlock: 'MORNING',
-                    poiId: poi.id,
-                    notes: poi.title,
-                    snapshotTitle: poi.title,
-                    snapshotImageUrl: poi.image,
-                    snapshotLocation: poi.location || poi.region || 'Sri Lanka',
-                    snapshotCategory: poi.category,
-                    snapshotLat: poi.coordinates?.lat,
-                    snapshotLng: poi.coordinates?.lng,
-                });
-
-                addItem({
-                    id: createdItem.id,
-                    poiId: poi.id,
-                    type: mapCategoryToType(poi.category),
-                    title: poi.title,
-                    location: poi.location || poi.region || 'Sri Lanka',
-                    image: poi.image,
-                    rating: poi.rating,
-                    price: poi.price,
-                    latitude: poi.coordinates?.lat,
-                    longitude: poi.coordinates?.lng,
-                    category: poi.category,
-                }, activeTripId);
-
-                const activeTripName = trips.find(t => t.id === activeTripId)?.name || 'your trip';
-                setToast({
-                    type: 'success',
-                    message: `Added to "${activeTripName}".`,
-                });
-                return;
-            }
-
+            // Always open trip modal for new adds so user can pick/create the target trip.
             setIsAddModalOpen(true);
         } catch (err: any) {
             const errorMsg = String(err?.message || 'Failed to add destination.');
@@ -283,7 +248,7 @@ export default function PoiDetailPage() {
         } finally {
             setIsCartActionLoading(false);
         }
-    }, [poi, isCartActionLoading, user, router, tripMatchForPoi, removeItem, activeTripId, addItem, trips]);
+    }, [poi, isCartActionLoading, user, router, tripMatchForPoi, removeItem]);
 
     const handleModalClose = useCallback(() => {
         setIsAddModalOpen(false);

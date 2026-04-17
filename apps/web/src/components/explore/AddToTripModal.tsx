@@ -200,9 +200,9 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-neutral/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
 
-            <div className="bg-base-100 rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-base-200/95 supports-[backdrop-filter]:bg-base-200/85 backdrop-blur-xl border border-base-300/70 rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 {/* Header Image */}
                 <div className="h-32 relative">
                     <img
@@ -210,19 +210,19 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                         alt={poi.title}
                         className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 to-transparent" />
-                    <h3 className="absolute bottom-4 left-6 text-xl font-bold font-display text-white pr-12 truncate">
+                    <div className="absolute inset-0 bg-gradient-to-t from-base-content/80 via-base-content/35 to-transparent" />
+                    <h3 className="absolute bottom-3 left-4 right-14 sm:bottom-4 sm:left-6 sm:right-16 text-base sm:text-xl font-bold font-display text-white leading-tight truncate">
                         Add {poi.title}
                     </h3>
                     <button
                         onClick={onClose}
-                        className="absolute top-4 right-4 w-8 h-8 bg-black/20 hover:bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-colors"
+                        className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center border border-base-100/30 bg-base-content/35 hover:bg-base-content/55 text-base-100 backdrop-blur-md transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-6">
+                <div className="p-6 bg-base-100/85">
                     {errorMsg && (
                         <div className="mb-4 bg-error/10 text-error px-4 py-3 rounded-xl text-sm flex items-start gap-2">
                             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
@@ -295,7 +295,7 @@ export const AddToTripModal = ({ isOpen, onClose, poi }: AddToTripModalProps) =>
                                                     ? "bg-base-200 border-base-200 opacity-60"
                                                     : isFull
                                                         ? "bg-base-200 border-base-200 opacity-50 cursor-not-allowed"
-                                                        : "bg-base-100 border-base-300 hover:border-primary hover:shadow-md"
+                                                        : "bg-base-100/90 border-base-300 hover:border-primary hover:shadow-md"
                                                 }`}
                                         >
                                             <div className="min-w-0 pr-4">
