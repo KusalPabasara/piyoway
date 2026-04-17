@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
-import { DiscoverContentItem, getAdminDiscoverItemBySlug, getDiscoverItem } from "../../../services/discover.service";
+import { DiscoverContentItem, getAdminDiscoverItemBySlug, getDiscoverItem, getDiscoverItems } from "../../../services/discover.service";
 import { useAuth } from "../../../context/AuthContext";
 import { AdminDiscoverActions } from "../../../components/admin/AdminDiscoverActions";
 import { AdminDiscoverQuickActions } from "../../../components/admin/AdminDiscoverQuickActions";
@@ -30,6 +30,13 @@ const CATEGORY_ICON: Record<string, React.ReactNode> = {
   cuisine: <Utensils className="w-4 h-4" />,
   event: <Calendar className="w-4 h-4" />,
 };
+
+const normalizeSlug = (value: string) =>
+  String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 export default function DiscoverDetailPage() {
   const params = useParams<{ id: string }>();
@@ -59,7 +66,23 @@ export default function DiscoverDetailPage() {
         const data = isAdmin ? await getAdminDiscoverItemBySlug(slug) : await getDiscoverItem(slug);
         if (active) setItem(data);
       } catch {
-        if (active) setItem(null);
+        try {
+          const list = await getDiscoverItems();
+          const target = decodeURIComponent(String(slug));
+          const normalizedTarget = normalizeSlug(target);
+          const matched = (list.items || []).find((entry) => {
+            const entrySlug = entry.slug || normalizeSlug(entry.title || entry.id);
+            return (
+              entrySlug === target ||
+              normalizeSlug(entrySlug) === normalizedTarget ||
+              normalizeSlug(entry.id) === normalizedTarget ||
+              normalizeSlug(entry.title) === normalizedTarget
+            );
+          });
+          if (active) setItem(matched || null);
+        } catch {
+          if (active) setItem(null);
+        }
       } finally {
         if (active) setLoading(false);
       }

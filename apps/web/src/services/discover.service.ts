@@ -220,22 +220,62 @@ export async function getDiscoverItems(category?: Uppercase<DiscoverCategory>, h
 }
 
 export async function getDiscoverItem(slug: string): Promise<DiscoverContentItem> {
+  const rawSlug = String(slug || "").trim();
+  const decodedSlug = decodeURIComponent(rawSlug);
+  const normalizedSlug = toSlug(decodedSlug);
+
   try {
-    const res = await fetch(`${getApiBaseUrl()}/discover/${slug}`, {
+    const res = await fetch(`${getApiBaseUrl()}/discover/${decodedSlug}`, {
       method: "GET",
       cache: "no-store",
     });
     return parseJson(res);
   } catch {
-    const fallback = getLocalDiscoverItems().find((item) => item.slug === slug);
+    const fallback = getLocalDiscoverItems().find((item) => {
+      const itemSlug = item.slug || toSlug(item.title || item.id);
+      return (
+        itemSlug === decodedSlug ||
+        itemSlug === normalizedSlug ||
+        toSlug(item.id) === normalizedSlug ||
+        toSlug(item.title) === normalizedSlug ||
+        item.id === decodedSlug
+      );
+    });
     if (fallback) return fallback;
     throw new Error("Discover item not found");
   }
 }
 
 export async function getAdminDiscoverItemBySlug(slug: string): Promise<DiscoverContentItem> {
-  const res = await authenticatedFetch(`${getApiBaseUrl()}/admin/discover/slug/${slug}`);
-  return parseJson(res);
+  const rawSlug = String(slug || "").trim();
+  const decodedSlug = decodeURIComponent(rawSlug);
+  const normalizedSlug = toSlug(decodedSlug);
+
+  try {
+    const res = await authenticatedFetch(`${getApiBaseUrl()}/admin/discover/slug/${decodedSlug}`);
+    return parseJson(res);
+  } catch {
+    // Admin detail endpoint may miss content that is still available publicly/local.
+    try {
+      return await getDiscoverItem(decodedSlug);
+    } catch {
+      // Final fallback: resolve from discover list response (API or local fallback).
+      const listData = await getDiscoverItems();
+      const listMatch = (listData.items || []).find((item) => {
+        const itemSlug = item.slug || toSlug(item.title || item.id);
+        return (
+          itemSlug === decodedSlug ||
+          itemSlug === normalizedSlug ||
+          toSlug(item.id) === normalizedSlug ||
+          toSlug(item.title) === normalizedSlug ||
+          item.id === decodedSlug
+        );
+      });
+
+      if (listMatch) return listMatch;
+      throw new Error("Discover item not found");
+    }
+  }
 }
 
 export async function getAdminDiscoverItems(category?: Uppercase<DiscoverCategory>, status?: DiscoverStatus, q?: string) {
