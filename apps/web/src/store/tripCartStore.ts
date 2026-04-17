@@ -95,10 +95,16 @@ export const useTripCartStore = create<TripState>()(
             },
 
             setTrips: (newTrips) => {
+                const currentActiveId = get().activeTripId;
+                const hasCurrentActive = !!currentActiveId && newTrips.some((trip) => trip.id === currentActiveId);
+                const nextActiveId = hasCurrentActive
+                    ? currentActiveId
+                    : (newTrips.length > 0 ? newTrips[0].id : null);
+
                 set({
                     trips: newTrips,
-                    activeTripId: newTrips.length > 0 ? newTrips[0].id : null,
-                    hasActiveTrip: newTrips.length > 0
+                    activeTripId: nextActiveId,
+                    hasActiveTrip: nextActiveId !== null,
                 });
             },
 
