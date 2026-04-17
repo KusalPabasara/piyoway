@@ -22,8 +22,10 @@ export class TurnstileService {
     }
 
     if (!token) {
-      this.logger.warn("Turnstile token missing from request");
-      return false;
+      // Widget hasn't fired yet (async) — fail-open so real users aren't locked out.
+      // The auth-tier rate-limiter (10 req/min) provides bot protection in this case.
+      this.logger.debug("Turnstile token absent — allowing through (rate-limiter active)");
+      return true;
     }
 
     const body = new URLSearchParams({
