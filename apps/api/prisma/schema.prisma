@@ -181,6 +181,7 @@ model User {
   visits        UserVisit[]
   refreshTokens RefreshToken[]
   oauthAccounts OAuthAccount[]
+  adminOtpCodes AdminOtpCode[]
 }
 
 model OAuthAccount {
@@ -821,4 +822,18 @@ model Phrase {
   updatedAt     DateTime  @updatedAt
 
   @@index([phraseSetId])
+}
+
+// One-time codes sent to piyoway@gmail.com for admin 2FA login
+model AdminOtpCode {
+  id        String   @id @default(cuid())
+  userId    String
+  codeHash  String   // bcrypt hash of the 6-digit code
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

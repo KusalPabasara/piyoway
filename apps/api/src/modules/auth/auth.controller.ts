@@ -10,6 +10,7 @@ import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { RefreshDto } from "./dto/refresh.dto";
 import { RegisterDto } from "./dto/register.dto";
+import { VerifyOtpDto } from "./dto/verify-otp.dto";
 import { GoogleAuthGuard } from "./guards/google-auth.guard";
 import { FacebookAuthGuard } from "./guards/facebook-auth.guard";
 import { OAuthExceptionFilter } from "./filters/oauth-exception.filter";
@@ -33,6 +34,12 @@ export class AuthController {
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   login(@Body() dto: LoginDto, @Ip() ip: string) {
     return this.authService.login(dto, ip);
+  }
+
+  @Post("verify-otp")
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  verifyOtp(@Body() dto: VerifyOtpDto) {
+    return this.authService.verifyAdminOtp(dto);
   }
 
   @Post("refresh")

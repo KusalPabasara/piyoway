@@ -3,6 +3,7 @@ import { JwtService } from "@nestjs/jwt";
 import { UserRole } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { TurnstileService } from "../../common/services/turnstile.service";
+import { OtpService } from "../../common/services/otp.service";
 import { AuthService } from "./auth.service";
 
 jest.mock("bcrypt", () => ({
@@ -32,7 +33,12 @@ describe("AuthService", () => {
     verify: jest.fn().mockResolvedValue(true)
   } as unknown as TurnstileService;
 
-  const service = new AuthService(prisma, jwtService, turnstile);
+  const otpService = {
+    sendAdminOtp: jest.fn(),
+    verifyOtp: jest.fn()
+  } as unknown as OtpService;
+
+  const service = new AuthService(prisma, jwtService, turnstile, otpService);
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -76,6 +82,7 @@ describe("AuthService", () => {
 
     const result = await service.login({ email: "test@example.com", password: "Password123" });
 
+    if ('requiresOtp' in result) throw new Error("Expected auth response, got OTP step");
     expect(result.accessToken).toBe("access");
     expect(result.refreshToken).toBe("refresh");
     expect(result.user.email).toBe("test@example.com");

@@ -11,6 +11,13 @@ export class FacebookAuthGuard extends AuthGuard("facebook") {
     return super.canActivate(context);
   }
 
+  getAuthenticateOptions() {
+    // Disable passport session serialization — we use JWT, not sessions.
+    // Without this, passport-oauth2 may throw on some mobile browsers
+    // that have stricter cookie handling.
+    return { session: false };
+  }
+
   handleRequest<TUser = unknown>(
     err: Error | null,
     user: TUser | false,

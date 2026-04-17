@@ -11,6 +11,7 @@ import { HERO_SLIDES } from "../../data";
 import { useAuth } from "../../context/AuthContext";
 import { type ThemePreference } from "../../lib/theme-preference";
 import { Turnstile } from "@marsidev/react-turnstile";
+import { isInAppBrowser } from "../../lib/in-app-browser";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string; themePreference?: ThemePreference | null };
@@ -42,6 +43,10 @@ function LoginForm() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [mobileScale, setMobileScale] = useState(1);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
+  // Admin OTP 2FA state
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpSessionToken, setOtpSessionToken] = useState("");
+  const [otpCode, setOtpCode] = useState("");
   const fitShellRef = useRef<HTMLDivElement | null>(null);
   const fitContentRef = useRef<HTMLDivElement | null>(null);
 
@@ -135,6 +140,16 @@ function LoginForm() {
 
   // Handle OAuth login
   const handleOAuthLogin = (provider: "google" | "facebook") => {
+    // Facebook OAuth is blocked inside Facebook's own in-app browser (IAB).
+    // Detect this and show an actionable message instead of silently failing.
+    if (provider === "facebook" && isInAppBrowser()) {
+      setError(
+        "Facebook login doesn't work inside the Facebook app browser. " +
+        "Please tap \"Open in Safari\" or \"Open in Chrome\" from the menu (⋮ or ···) and try again."
+      );
+      return;
+    }
+
     setOauthLoading(provider);
     setError("");
 
@@ -155,18 +170,27 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const response = await apiPost<AuthResponse, { email: string; password: string; cfTurnstileToken?: string }>("/auth/login", {
+      const response = await apiPost<
+        AuthResponse | { requiresOtp: true; otpSessionToken: string },
+        { email: string; password: string; cfTurnstileToken?: string }
+      >("/auth/login", {
         email,
         password,
         ...(turnstileToken ? { cfTurnstileToken: turnstileToken } : {}),
       });
 
+      // Admin 2FA: backend asks for OTP before issuing tokens
+      if ("requiresOtp" in response.data && response.data.requiresOtp) {
+        setOtpSessionToken(response.data.otpSessionToken);
+        setOtpStep(true);
+        setSuccess("A 6-digit code was sent to the admin email. Please enter it below.");
+        return;
+      }
+
+      const authData = response.data as AuthResponse;
+
       // Use context login to update state immediately
-      login(
-        response.data.accessToken,
-        response.data.refreshToken,
-        response.data.user
-      );
+      login(authData.accessToken, authData.refreshToken, authData.user);
 
       setSuccess("Welcome back! Redirecting...");
 
@@ -184,8 +208,8 @@ function LoginForm() {
       }
 
       // Admin and Superadmin users get a choice modal; tourists go to home
-      if (response.data.user.role === "ADMIN" || response.data.user.role === "SUPERADMIN") {
-        setSuccess(`Welcome back, ${response.data.user.role === "SUPERADMIN" ? "Super Admin" : "Admin"}!`);
+      if (authData.user.role === "ADMIN" || authData.user.role === "SUPERADMIN") {
+        setSuccess(`Welcome back, ${authData.user.role === "SUPERADMIN" ? "Super Admin" : "Admin"}!`);
         setShowRoleModal(true);
       } else {
         setTimeout(() => { window.location.href = "/"; }, 600);
@@ -193,6 +217,27 @@ function LoginForm() {
 
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Invalid email or password");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onOtpSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await apiPost<AuthResponse, { otpSessionToken: string; code: string }>(
+        "/auth/verify-otp",
+        { otpSessionToken, code: otpCode }
+      );
+
+      login(response.data.accessToken, response.data.refreshToken, response.data.user);
+      setSuccess("Verified! Redirecting to dashboard...");
+      setTimeout(() => { window.location.href = "/admin"; }, 600);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid or expired OTP code.");
     } finally {
       setLoading(false);
     }
@@ -232,6 +277,65 @@ function LoginForm() {
         </div>
 
         <div className="auth-mobile-fit mx-auto w-full max-w-md rounded-3xl border border-base-300 bg-base-100/95 p-5 shadow-sm sm:p-6 lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none">
+          {/* ── OTP step (admin 2FA) ── */}
+          {otpStep ? (
+            <div>
+              <div className="mb-8">
+                <h1 className="mb-3 font-display text-3xl font-bold text-base-content md:text-4xl">Admin Verification</h1>
+                <p className="text-base-content/60">A 6-digit code was sent to the admin email. Enter it to continue.</p>
+              </div>
+
+              {error && (
+                <div className="alert alert-error mb-4 rounded-2xl py-3">
+                  <AlertCircle className="h-5 w-5 shrink-0" />
+                  <span className="text-sm">{error}</span>
+                </div>
+              )}
+              {success && (
+                <div className="alert alert-success mb-4 rounded-2xl py-3">
+                  <span className="text-sm">{success}</span>
+                </div>
+              )}
+
+              <form onSubmit={onOtpSubmit} className="space-y-5 sm:space-y-6">
+                <div className="form-control w-full">
+                  <label className="label">
+                    <span className="label-text font-semibold text-base-content">6-digit OTP code</span>
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="000000"
+                    className="input input-bordered w-full text-center text-2xl tracking-[0.5rem] rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    required
+                    autoFocus
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || otpCode.length !== 6}
+                  className="btn btn-primary w-full rounded-2xl"
+                >
+                  {loading ? <span className="loading loading-spinner loading-sm" /> : "Verify & Sign In"}
+                  {!loading && <ArrowRight className="ml-2 h-4 w-4" />}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full rounded-2xl text-sm"
+                  onClick={() => { setOtpStep(false); setOtpCode(""); setError(""); setSuccess(""); }}
+                >
+                  ← Back to login
+                </button>
+              </form>
+            </div>
+          ) : (
+          <>
           <div className="mb-8 sm:mb-10">
             <h1 className="mb-3 font-display text-3xl font-bold text-base-content md:text-4xl">Welcome back</h1>
             <p className="text-base-content/60">Enter your details to access your travel plans.</p>
@@ -391,6 +495,8 @@ function LoginForm() {
               Create free account
             </Link>
           </p>
+          </>
+          )} {/* end otpStep ? ... : ... */}
         </div>
 
         {/* Guaranteed space between form card and bottom of the viewport */}
