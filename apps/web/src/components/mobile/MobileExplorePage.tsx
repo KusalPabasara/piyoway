@@ -626,7 +626,7 @@ export const MobileExplorePage = () => {
             <div className="mobile-explore-header sticky top-0 z-[130] bg-base-100/80 backdrop-blur-3xl border-b border-base-300/40">
                 <div className="px-5 pt-4 pb-3">
                     <div className="flex items-center justify-between mb-3">
-                        <Link href="/" className="navbar-brand-logo relative block h-11 w-[140px] cursor-pointer flex-shrink-0">
+                        <Link href="/" className="navbar-brand-logo relative block h-10 w-[112px] min-[390px]:w-[132px] cursor-pointer flex-shrink-0">
                             <Image
                                 src="/images/logo1.webp"
                                 alt="Piyoway"
@@ -644,11 +644,11 @@ export const MobileExplorePage = () => {
                                 unoptimized
                             />
                         </Link>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
                             <TripCartDropdown ref={tripCartRef} />
                             <Link
                                 href="/essentials"
-                                className="w-10 h-10 rounded-2xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70"
+                                className="w-9 h-9 rounded-xl bg-base-100/85 backdrop-blur flex items-center justify-center text-base-content/70 hover:text-primary transition-colors shadow-sm border border-base-300/70"
                             >
                                 <ShieldCheck className="w-[18px] h-[18px]" />
                             </Link>
@@ -657,7 +657,7 @@ export const MobileExplorePage = () => {
                                     <button
                                         type="button"
                                         onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                                        className="flex items-center gap-2 rounded-2xl bg-base-100/85 backdrop-blur border border-base-300/70 px-2.5 py-2 shadow-sm"
+                                        className="flex items-center gap-1.5 rounded-xl bg-base-100/85 backdrop-blur border border-base-300/70 px-2 py-1.5 shadow-sm"
                                     >
                                         <span className="w-6 h-6 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center overflow-hidden">
                                             {user.avatarUrl ? (
@@ -666,7 +666,7 @@ export const MobileExplorePage = () => {
                                                 user.email.charAt(0).toUpperCase()
                                             )}
                                         </span>
-                                        <span className="text-xs font-bold text-base-content/80 max-w-[72px] truncate">
+                                        <span className="hidden min-[390px]:inline text-xs font-bold text-base-content/80 max-w-[64px] truncate">
                                             {user.email.split('@')[0]}
                                         </span>
                                     </button>
@@ -701,16 +701,11 @@ export const MobileExplorePage = () => {
                             ) : !loading ? (
                                 <Link
                                     href="/register"
-                                    className="flex items-center gap-1.5 rounded-2xl bg-primary text-white px-3 py-2 text-xs font-bold shadow-sm shadow-primary/25"
+                                    className="flex items-center gap-1.5 rounded-xl bg-primary text-white px-2.5 py-1.5 text-[11px] font-bold leading-tight shadow-sm shadow-primary/25"
                                 >
                                     Sign Up
                                 </Link>
                             ) : null}
-                            {hasFilters && (
-                                <button onClick={clearFilters} className="text-[10px] text-error font-bold px-3 py-1.5 rounded-xl bg-error/5">
-                                    Clear
-                                </button>
-                            )}
                         </div>
                     </div>
 
@@ -738,6 +733,15 @@ export const MobileExplorePage = () => {
                         >
                             <SlidersHorizontal className="w-[18px] h-[18px]" />
                         </button>
+                        {hasFilters && (
+                            <button
+                                onClick={clearFilters}
+                                className="h-10 rounded-2xl border border-error/20 bg-error/5 text-error px-3 text-xs font-bold shrink-0"
+                                aria-label="Clear filters"
+                            >
+                                Clear
+                            </button>
+                        )}
                     </div>
 
                 {/* Expandable Filters */}
