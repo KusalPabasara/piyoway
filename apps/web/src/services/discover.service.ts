@@ -283,20 +283,8 @@ export async function getAdminDiscoverItems(category?: Uppercase<DiscoverCategor
   if (category) params.set("category", category);
   if (status) params.set("status", status);
   if (q) params.set("q", q);
-  try {
-    const res = await authenticatedFetch(`${getApiBaseUrl()}/admin/discover?${params}`);
-    const data = await parseJson(res);
-
-    // Admin endpoint may return an empty list when content exists only in public/local sources.
-    if (!Array.isArray(data?.items) || data.items.length === 0) {
-      return getDiscoverItems(category);
-    }
-
-    return data;
-  } catch {
-    // If admin endpoint is unavailable/unauthorized, keep Discover usable via public data.
-    return getDiscoverItems(category);
-  }
+  const res = await authenticatedFetch(`${getApiBaseUrl()}/admin/discover?${params}`);
+  return parseJson(res);
 }
 
 export async function createAdminDiscoverItem(payload: DiscoverAdminPayload) {

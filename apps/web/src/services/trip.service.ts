@@ -243,7 +243,7 @@ export interface Guide {
 }
 
 export async function getGuides(regionSlug: string = 'galle'): Promise<Guide[]> {
-    const response = await fetch(`${getApiBaseUrl()}/regions/${regionSlug}/listings?type=GUIDE`, {
+    const response = await fetch(`${getApiBaseUrl()}/regions/${regionSlug}/listings?type=GUIDE&page=1&limit=50`, {
         method: "GET",
         cache: "no-store",
     });

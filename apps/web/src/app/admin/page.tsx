@@ -75,7 +75,7 @@ const STAT_CARDS = [
   { key: 'totalUsers', label: 'Registered Users', href: '/admin/users', tint: 'bg-slate-50 text-slate-900 border-slate-200' },
   { key: 'localUsers', label: 'Local Users', href: '/admin/users', tint: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
   { key: 'foreignUsers', label: 'Foreign Users', href: '/admin/users', tint: 'bg-blue-50 text-blue-900 border-blue-200' },
-  { key: 'totalGuides', label: 'Guides', href: '/admin/guides', tint: 'bg-amber-50 text-amber-900 border-amber-200' },
+  { key: 'totalGuides', label: 'Guides', href: '/admin/YourServices', tint: 'bg-amber-50 text-amber-900 border-amber-200' },
   { key: 'totalItineraries', label: 'Trip Plans', href: '/admin/itineraries', tint: 'bg-teal-50 text-teal-900 border-teal-200' },
   { key: 'activeTrips', label: 'Active Trips', href: '/admin/itineraries', tint: 'bg-orange-50 text-orange-900 border-orange-200' },
   { key: 'totalReviews', label: 'Reviews', href: '/admin/reviews', tint: 'bg-rose-50 text-rose-900 border-rose-200' },
@@ -576,11 +576,11 @@ export default function AdminDashboard() {
           <HorizontalBarChart items={placesSeries} emptyLabel="No itinerary usage yet" color={CHART_COLORS.green} />
         </Section>
 
-        <Section title="Guide Specialization" subtitle="Bar chart of guide specialties" actionHref="/admin/guides" actionLabel="Manage" className="xl:col-span-4">
+        <Section title="Guide Specialization" subtitle="Bar chart of guide specialties" actionHref="/admin/YourServices" actionLabel="Manage" className="xl:col-span-4">
           <HorizontalBarChart items={guideSpecializationSeries} emptyLabel="No specialization data yet" color={CHART_COLORS.purple} />
         </Section>
 
-        <Section title="Guide Distribution" subtitle="Province and district coverage split" actionHref="/admin/guides" actionLabel="Guides" className="xl:col-span-4">
+        <Section title="Guide Distribution" subtitle="Province and district coverage split" actionHref="/admin/YourServices" actionLabel="Guides" className="xl:col-span-4">
           <div className="space-y-5">
             <div>
               <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">By Province / Region</p>

@@ -1,162 +1,278 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Star, Globe, Clock, Filter, MessageCircle, Mail, Phone, MapPin, ShieldCheck } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AlertCircle,
+  Bus,
+  CheckCircle2,
+  Building2,
+  DollarSign,
+  Clock,
+  Globe,
+  Hotel,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Star,
+  UserRound,
+  Utensils,
+} from 'lucide-react';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { MobileGuidesPage } from '../../components/mobile/MobileGuidesPage';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
-import { TargetReviewsSection } from '../../components/reviews/PoiReviewsSection';
-import { getGuides, Guide } from '../../services/trip.service';
-import { cancelGuideRequest, getMyGuideProfile, submitGuideApplication, submitGuideRequest } from '../../services/admin.service';
-import { useAuth } from '../../context/AuthContext';
+import { Guide } from '../../services/trip.service';
+import {
+  submitGuideApplication,
+  submitHotelApplication,
+  submitRestaurantApplication,
+  submitTransportApplication,
+  uploadPublicServiceImage,
+} from '../../services/admin.service';
+import { getApiBaseUrl } from '../../lib/api-client';
 
-type GuideRequestType = 'PROFILE_UPDATE' | 'UNSIGN' | 'SUPPORT';
+type ServiceTab = 'guides' | 'transport' | 'hotels' | 'restaurants';
+type ServiceFormTab = 'transport' | 'hotels' | 'restaurants';
 
-interface MyGuideProfile {
-  application?: any;
-  guide?: Guide;
-  requests?: Array<{
-    id: string;
-    type: GuideRequestType;
-    status: string;
-    subject: string;
-    reason?: string;
-    createdAt: string;
-  }>;
-}
-
-const currentYear = new Date().getFullYear();
-
-const buildPricingInfo = (amount: number, currency = 'USD', unit = 'day') => `${currency} ${amount}/${unit}`;
-
-const formatPricingLabel = (guide: Guide) => {
-  const currency = (guide.pricingCurrency || 'USD').trim().toUpperCase();
-  const unit = (guide.pricingUnit || 'day').trim().toLowerCase();
-
-  if (typeof guide.pricingAmount === 'number' && guide.pricingAmount > 0) {
-    return currency === 'USD'
-      ? `$${guide.pricingAmount}/${unit}`
-      : `${currency} ${guide.pricingAmount}/${unit}`;
-  }
-
-  const range = (guide.pricingRange || '').trim();
-  if (!range) {
-    return 'Price on request';
-  }
-
-  if (/^\d+(\.\d+)?$/.test(range)) {
-    return currency === 'USD' ? `$${range}/${unit}` : `${currency} ${range}/${unit}`;
-  }
-
-  const usdMatch = range.match(/^USD\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\w+)|\s+per\s+(\w+))?$/i);
-  if (usdMatch) {
-    const matchedUnit = (usdMatch[2] || usdMatch[3] || unit).toLowerCase();
-    return `$${usdMatch[1]}/${matchedUnit}`;
-  }
-
-  return range.replace(/\s+per\s+/i, '/');
+type ListingItem = {
+  id: string;
+  type: 'HOTEL' | 'GUIDE' | 'RENTAL';
+  name: string;
+  description: string;
+  contact: string | null;
+  pricingRange: string | null;
+  image?: string;
+  languages?: string[];
+  specialization?: string;
+  specializationAreas?: string[];
+  workingAreas?: string[];
+  islandWide?: boolean;
+  experience?: string;
+  experienceStartYear?: number;
+  rating?: number;
+  email?: string;
+  phone?: string;
+  whatsapp?: string;
+  contactPreference?: string;
+  pricingAmount?: number;
+  pricingCurrency?: string;
+  pricingUnit?: string;
+  bio?: string;
 };
 
-const clampRating = (rating?: number) => {
-  if (typeof rating !== 'number' || Number.isNaN(rating)) return 0;
-  return Math.min(5, Math.max(0, rating));
+type CuisineItem = {
+  id: string;
+  slug: string;
+  title: string;
+  image: string;
+  shortDescription: string;
+  location?: string;
+  rating?: number;
 };
 
-const getExperienceLabel = (guide: Partial<Guide> & { experienceStartYear?: number }) => {
-  if (guide.experienceStartYear) {
-    const years = Math.max(currentYear - guide.experienceStartYear, 0);
-    return `${years} year${years === 1 ? '' : 's'} experience`;
+const HERO_IMAGES = [
+  '/images/experiences/train.webp',
+  '/images/experiences/tea_trails.webp',
+  '/images/experiences/stilt_fishing.webp',
+  '/images/experiences/leopard_safari.webp',
+];
+
+const TABS: Array<{ id: ServiceTab; label: string; icon: React.ReactNode }> = [
+  { id: 'guides', label: 'Guides', icon: <UserRound className="h-4 w-4" /> },
+  { id: 'transport', label: 'Transport', icon: <Bus className="h-4 w-4" /> },
+  { id: 'hotels', label: 'Hotels', icon: <Hotel className="h-4 w-4" /> },
+  { id: 'restaurants', label: 'Restaurants', icon: <Utensils className="h-4 w-4" /> },
+];
+
+const LISTINGS_CACHE_TTL_MS = 30_000;
+let listingsCache: { ts: number; items: ListingItem[] } | null = null;
+let listingsInFlight: Promise<ListingItem[]> | null = null;
+
+const fetchAllListings = async (): Promise<ListingItem[]> => {
+  const now = Date.now();
+  if (listingsCache && now - listingsCache.ts < LISTINGS_CACHE_TTL_MS) {
+    return listingsCache.items;
   }
-  return guide.experience || 'Experience pending';
-};
 
-const normalizePhone = (value?: string) => (value || '').replace(/[^\d+]/g, '');
+  if (listingsInFlight) {
+    return listingsInFlight;
+  }
 
-const getContactActions = (guide: Guide) => {
-  const actions: Array<{ href: string; label: string; icon: React.ReactNode }> = [];
-  const whatsapp = normalizePhone(guide.whatsapp || guide.phone);
-  const phone = normalizePhone(guide.phone);
-
-  if (whatsapp) {
-    actions.push({
-      href: `https://wa.me/${whatsapp.replace(/^\+/, '')}`,
-      label: 'WhatsApp',
-      icon: <MessageCircle className="h-4 w-4" />,
+  listingsInFlight = (async () => {
+    const request = async () => fetch(`${getApiBaseUrl()}/regions/galle/listings?page=1&limit=50`, {
+      method: 'GET',
+      cache: 'no-store',
     });
-  }
 
-  if (guide.email) {
-    actions.push({
-      href: `mailto:${guide.email}?subject=${encodeURIComponent(`Guide enquiry for ${guide.name}`)}`,
-      label: 'Email',
-      icon: <Mail className="h-4 w-4" />,
-    });
-  }
+    let res = await request();
+    if (res.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      res = await request();
+    }
 
-  if (phone) {
-    actions.push({
-      href: `tel:${phone}`,
-      label: 'Call',
-      icon: <Phone className="h-4 w-4" />,
-    });
-  }
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.success) {
+      return [];
+    }
 
-  return actions;
+    const items = (json.data?.items || []) as ListingItem[];
+    listingsCache = { ts: Date.now(), items };
+    return items;
+  })().finally(() => {
+    listingsInFlight = null;
+  });
+
+  return listingsInFlight;
 };
 
-const initialApplyForm = {
-  fullName: '',
-  email: '',
-  phone: '',
-  whatsapp: '',
-  languages: 'English,Sinhala',
-  certifications: '',
-  specializationAreas: 'Heritage Tours',
-  workingAreas: 'Galle',
-  islandWide: false,
-  experienceStartYear: String(Math.max(currentYear - 3, 2000)),
-  profileImage: '',
-  preferredContact: 'whatsapp',
-  pricingAmount: '7',
-  pricingCurrency: 'USD',
-  pricingUnit: 'day',
-  bio: '',
+const mapListingToGuide = (item: ListingItem): Guide => ({
+  id: item.id,
+  name: item.name,
+  image: item.image || '/images/guides/default_guide.webp',
+  languages: item.languages || ['English'],
+  specialization: item.specialization || 'General',
+  specializationAreas: item.specializationAreas || [],
+  workingAreas: item.workingAreas || [],
+  islandWide: Boolean(item.islandWide),
+  experience: item.experience || 'Experience pending',
+  experienceStartYear: item.experienceStartYear,
+  rating: typeof item.rating === 'number' ? item.rating : 0,
+  email: item.email,
+  phone: item.phone,
+  whatsapp: item.whatsapp,
+  contactPreference: item.contactPreference,
+  pricingRange: item.pricingRange || 'Price on request',
+  pricingAmount: item.pricingAmount,
+  pricingCurrency: item.pricingCurrency,
+  pricingUnit: item.pricingUnit,
+  bio: item.bio,
+  description: item.description || '',
+});
+
+const fetchListingsByType = async (type: 'HOTEL' | 'RENTAL'): Promise<ListingItem[]> => {
+  const all = await fetchAllListings();
+  return all.filter((item) => item.type === type);
 };
+
+const fetchGuidesFromListings = async (): Promise<Guide[]> => {
+  const all = await fetchAllListings();
+  return all.filter((item) => item.type === 'GUIDE').map(mapListingToGuide);
+};
+
+const fetchCuisineItemsStrict = async (): Promise<{ items: any[] }> => {
+  const res = await fetch(`${getApiBaseUrl()}/discover?category=CUISINE&page=1&limit=100`, {
+    method: 'GET',
+    cache: 'no-store',
+  });
+
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success || !Array.isArray(json?.data?.items)) {
+    return { items: [] };
+  }
+
+  return { items: json.data.items };
+};
+
+const getGuideContact = (guide: Guide) => guide.whatsapp || guide.phone || guide.email || 'Contact on request';
 
 export default function GuidesPage() {
-  const { user } = useAuth();
   const [isMobileView, setIsMobileView] = useState(false);
-  const [filter, setFilter] = useState('All');
-  const [guides, setGuides] = useState<Guide[]>([]);
+  const [activeTab, setActiveTab] = useState<ServiceTab>('guides');
+  const [currentHero, setCurrentHero] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
-  const [applyLoading, setApplyLoading] = useState(false);
-  const [applyMessage, setApplyMessage] = useState('');
-  const [guideProfile, setGuideProfile] = useState<MyGuideProfile | null>(null);
-  const [guideProfileLoading, setGuideProfileLoading] = useState(false);
-  const [guideRequestMessage, setGuideRequestMessage] = useState('');
-  const [guideRequestLoading, setGuideRequestLoading] = useState(false);
-  const [applyForm, setApplyForm] = useState(initialApplyForm);
-  const [profileRequestForm, setProfileRequestForm] = useState({
+
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const [hotels, setHotels] = useState<ListingItem[]>([]);
+  const [transport, setTransport] = useState<ListingItem[]>([]);
+  const [restaurants, setRestaurants] = useState<CuisineItem[]>([]);
+  const [submittingGuideForm, setSubmittingGuideForm] = useState(false);
+  const [guideFormMessage, setGuideFormMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [uploadingGuideImage, setUploadingGuideImage] = useState(false);
+  const [guideForm, setGuideForm] = useState({
     fullName: '',
-    bio: '',
-    specializationAreas: '',
-    workingAreas: '',
-    islandWide: false,
-    experienceStartYear: '',
-    image: '',
-    languages: '',
     email: '',
     phone: '',
     whatsapp: '',
-    contactPreference: 'whatsapp',
-    pricingAmount: '',
-    pricingCurrency: 'USD',
+    languages: 'English,Sinhala',
+    certifications: '',
+    specialization: 'Heritage Tours',
+    workingArea: 'Galle',
+    experienceStartYear: String(new Date().getFullYear() - 2),
+    islandWide: false,
+    profileImage: '',
+    pricingAmount: '30',
     pricingUnit: 'day',
+    preferredContact: 'WhatsApp',
+    bio: '',
   });
-  const [supportForm, setSupportForm] = useState({ subject: '', message: '' });
-  const [unsignReason, setUnsignReason] = useState('');
+  const [serviceForms, setServiceForms] = useState<Record<ServiceFormTab, {
+    fullName: string;
+    email: string;
+    phone: string;
+    whatsapp: string;
+    businessName: string;
+    serviceArea: string;
+    pricingInfo: string;
+    availability: string;
+    preferredContact: string;
+    details: string;
+    image: string;
+  }>>({
+    transport: {
+      fullName: '',
+      email: '',
+      phone: '',
+      whatsapp: '',
+      businessName: '',
+      serviceArea: 'Galle',
+      pricingInfo: '',
+      availability: 'Daily',
+      preferredContact: 'WhatsApp',
+      details: '',
+      image: '',
+    },
+    hotels: {
+      fullName: '',
+      email: '',
+      phone: '',
+      whatsapp: '',
+      businessName: '',
+      serviceArea: 'Galle',
+      pricingInfo: '',
+      availability: 'Daily',
+      preferredContact: 'WhatsApp',
+      details: '',
+      image: '',
+    },
+    restaurants: {
+      fullName: '',
+      email: '',
+      phone: '',
+      whatsapp: '',
+      businessName: '',
+      serviceArea: 'Galle',
+      pricingInfo: '',
+      availability: 'Daily',
+      preferredContact: 'WhatsApp',
+      details: '',
+      image: '',
+    },
+  });
+  const [submittingServiceForm, setSubmittingServiceForm] = useState<Record<ServiceFormTab, boolean>>({
+    transport: false,
+    hotels: false,
+    restaurants: false,
+  });
+  const [serviceFormMessage, setServiceFormMessage] = useState<Record<ServiceFormTab, { type: 'success' | 'error'; text: string } | null>>({
+    transport: null,
+    hotels: null,
+    restaurants: null,
+  });
+  const [uploadingServiceImage, setUploadingServiceImage] = useState<Record<ServiceFormTab, boolean>>({
+    transport: false,
+    hotels: false,
+    restaurants: false,
+  });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -175,165 +291,324 @@ export default function GuidesPage() {
   }, []);
 
   useEffect(() => {
-    getGuides('galle')
-      .then((items) => setGuides(items))
-      .catch(() => setGuides([]))
-      .finally(() => setLoading(false));
+    const timer = setInterval(() => {
+      setCurrentHero((prev) => (prev + 1) % HERO_IMAGES.length);
+    }, 6000);
+
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
-    if (!user) return;
-    setGuideProfileLoading(true);
-    getMyGuideProfile()
-      .then((data) => {
-        setGuideProfile(data);
-        const guide = data.guide;
-        const application = data.application;
-        const source = guide || application;
-        if (source) {
-          setProfileRequestForm({
-            fullName: source.name || source.fullName || '',
-            bio: source.bio || source.description || '',
-            specializationAreas: (source.specializationAreas || []).join(', '),
-            workingAreas: (source.workingAreas || source.coverageArea || []).join(', '),
-            islandWide: Boolean(source.islandWide),
-            experienceStartYear: source.experienceStartYear ? String(source.experienceStartYear) : '',
-            image: source.image || source.profileImage || '',
-            languages: (source.languages || []).join(', '),
-            email: source.email || application?.email || user.email,
-            phone: source.phone || application?.phone || '',
-            whatsapp: source.whatsapp || application?.whatsapp || '',
-            contactPreference: source.contactPreference || application?.preferredContact || 'whatsapp',
-            pricingAmount: source.pricingAmount ? String(source.pricingAmount) : '',
-            pricingCurrency: source.pricingCurrency || application?.pricingCurrency || 'USD',
-            pricingUnit: source.pricingUnit || application?.pricingUnit || 'day',
-          });
-        }
-      })
-      .catch(() => setGuideProfile(null))
-      .finally(() => setGuideProfileLoading(false));
-  }, [user]);
+    let active = true;
 
-  const specializations = useMemo(
-    () => ['All', ...Array.from(new Set(guides.flatMap((g) => g.specializationAreas?.length ? g.specializationAreas : g.specialization ? [g.specialization] : [])))],
-    [guides],
-  );
+    const load = async () => {
+      setLoading(true);
+      try {
+        const [guideItems, hotelItems, transportItems, cuisineData] = await Promise.all([
+          fetchGuidesFromListings().catch(() => []),
+          fetchListingsByType('HOTEL').catch(() => []),
+          fetchListingsByType('RENTAL').catch(() => []),
+          fetchCuisineItemsStrict().catch(() => ({ items: [] })),
+        ]);
 
-  const filteredGuides = filter === 'All'
-    ? guides
-    : guides.filter((guide) => (guide.specializationAreas || []).includes(filter) || guide.specialization === filter);
+        if (!active) return;
 
-  const profilePricingPreview = buildPricingInfo(Number(profileRequestForm.pricingAmount || 0), profileRequestForm.pricingCurrency, profileRequestForm.pricingUnit);
-  const pendingUnsignRequest = guideProfile?.requests?.find((request) => request.type === 'UNSIGN' && request.status === 'PENDING');
-  const isGuideUser = Boolean(guideProfile?.guide || guideProfile?.application?.status === 'APPROVED');
+        setGuides(guideItems || []);
+        setHotels(hotelItems || []);
+        setTransport(transportItems || []);
+        setRestaurants(
+          (cuisineData.items || []).map((item: any) => ({
+            id: item.id,
+            slug: item.slug || item.id,
+            title: item.title,
+            image: item.image,
+            shortDescription: item.shortDescription || item.longDescription || '',
+            location: item.location || item.region,
+            rating: item.rating,
+          }))
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
 
-  const handleApply = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setApplyLoading(true);
-    setApplyMessage('');
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const activeCount = useMemo(() => {
+    if (activeTab === 'guides') return guides.length;
+    if (activeTab === 'hotels') return hotels.length;
+    if (activeTab === 'transport') return transport.length;
+    return restaurants.length;
+  }, [activeTab, guides.length, hotels.length, restaurants.length, transport.length]);
+
+  const activeInfo = useMemo(() => {
+    if (activeTab === 'guides') {
+      return {
+        title: 'Local Guides',
+        desc: 'Trusted local experts to lead immersive journeys across Galle and beyond.',
+      };
+    }
+
+    if (activeTab === 'transport') {
+      return {
+        title: 'Transport Services',
+        desc: 'Reliable rides and rental options to move comfortably between destinations.',
+      };
+    }
+
+    if (activeTab === 'hotels') {
+      return {
+        title: 'Hotels & Stays',
+        desc: 'Curated stay options from boutique retreats to convenient city stays.',
+      };
+    }
+
+    return {
+      title: 'Restaurants',
+      desc: 'Discover top culinary spots and signature dishes from Discover cuisine entries.',
+    };
+  }, [activeTab]);
+
+  const updateGuideForm = (key: keyof typeof guideForm, value: string | boolean) => {
+    setGuideForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const toArray = (value: string) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const handleGuideApplicationSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setGuideFormMessage(null);
+    setSubmittingGuideForm(true);
+
     try {
-      const pricingAmount = Number(applyForm.pricingAmount);
       await submitGuideApplication({
-        fullName: applyForm.fullName.trim(),
-        email: applyForm.email.trim(),
-        phone: applyForm.phone.trim() || undefined,
-        whatsapp: applyForm.whatsapp.trim() || undefined,
-        languages: applyForm.languages.split(',').map((x) => x.trim()).filter(Boolean),
-        certifications: applyForm.certifications.split(',').map((x) => x.trim()).filter(Boolean),
-        specializationAreas: applyForm.specializationAreas.split(',').map((x) => x.trim()).filter(Boolean),
-        workingAreas: applyForm.workingAreas.split(',').map((x) => x.trim()).filter(Boolean),
-        islandWide: applyForm.islandWide,
-        coverageArea: applyForm.workingAreas.split(',').map((x) => x.trim()).filter(Boolean),
-        experienceStartYear: Number(applyForm.experienceStartYear),
-        profileImage: applyForm.profileImage.trim() || undefined,
-        preferredContact: applyForm.preferredContact,
-        pricingAmount,
-        pricingCurrency: applyForm.pricingCurrency,
-        pricingUnit: applyForm.pricingUnit,
-        pricingInfo: buildPricingInfo(pricingAmount, applyForm.pricingCurrency, applyForm.pricingUnit),
-        bio: applyForm.bio.trim() || undefined,
+        fullName: guideForm.fullName.trim(),
+        email: guideForm.email.trim(),
+        phone: guideForm.phone.trim() || undefined,
+        whatsapp: guideForm.whatsapp.trim() || undefined,
+        languages: toArray(guideForm.languages),
+        certifications: toArray(guideForm.certifications),
+        specializationAreas: toArray(guideForm.specialization),
+        workingAreas: toArray(guideForm.workingArea),
+        islandWide: guideForm.islandWide,
+        coverageArea: guideForm.islandWide ? ['Sri Lanka'] : toArray(guideForm.workingArea),
+        experienceStartYear: Number(guideForm.experienceStartYear),
+        profileImage: guideForm.profileImage.trim() || undefined,
+        preferredContact: guideForm.preferredContact.trim() || undefined,
+        pricingAmount: Number(guideForm.pricingAmount),
+        pricingCurrency: 'USD',
+        pricingUnit: guideForm.pricingUnit.trim() || 'day',
+        pricingInfo: `$${guideForm.pricingAmount}/${guideForm.pricingUnit}`,
+        bio: guideForm.bio.trim() || undefined,
       });
-      setApplyMessage('Application submitted. The admin team will review your guide profile.');
-      setApplyForm(initialApplyForm);
-    } catch (err: any) {
-      setApplyMessage(err.message || 'Failed to submit application.');
+
+      setGuideFormMessage({ type: 'success', text: 'Application submitted successfully. Our team will review it shortly.' });
+      setGuideForm((prev) => ({
+        ...prev,
+        fullName: '',
+        email: '',
+        phone: '',
+        whatsapp: '',
+        certifications: '',
+        profileImage: '',
+        bio: '',
+      }));
+    } catch (error: any) {
+      setGuideFormMessage({ type: 'error', text: error?.message || 'Failed to submit application. Please try again.' });
     } finally {
-      setApplyLoading(false);
+      setSubmittingGuideForm(false);
     }
   };
 
-  const submitGuideLifecycleRequest = async (type: GuideRequestType, payload: Record<string, unknown>) => {
-    setGuideRequestLoading(true);
-    setGuideRequestMessage('');
+  const updateServiceForm = (tab: ServiceFormTab, key: keyof (typeof serviceForms)[ServiceFormTab], value: string) => {
+    setServiceForms((prev) => ({
+      ...prev,
+      [tab]: {
+        ...prev[tab],
+        [key]: value,
+      },
+    }));
+  };
+
+  const uploadGuideImage = async (file: File) => {
+    setUploadingGuideImage(true);
+    setGuideFormMessage(null);
     try {
-      await submitGuideRequest({ type, ...payload });
-      setGuideRequestMessage('Request sent to admin for review.');
-      const refreshed = await getMyGuideProfile();
-      setGuideProfile(refreshed);
-    } catch (err: any) {
-      setGuideRequestMessage(err.message || 'Failed to send request.');
+      const uploaded = await uploadPublicServiceImage(file, 'piyoway/services/guides');
+      updateGuideForm('profileImage', uploaded.url);
+      setGuideFormMessage({ type: 'success', text: 'Guide profile image uploaded successfully.' });
+    } catch (error: any) {
+      setGuideFormMessage({ type: 'error', text: error?.message || 'Failed to upload guide image.' });
     } finally {
-      setGuideRequestLoading(false);
+      setUploadingGuideImage(false);
     }
   };
 
-  const handleProfileUpdateRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitGuideLifecycleRequest('PROFILE_UPDATE', {
-      subject: 'Guide profile update request',
-      reason: 'Guide requested changes to public profile and working setup.',
-      fullName: profileRequestForm.fullName.trim(),
-      bio: profileRequestForm.bio.trim(),
-      specializationAreas: profileRequestForm.specializationAreas.split(',').map((item) => item.trim()).filter(Boolean),
-      workingAreas: profileRequestForm.workingAreas.split(',').map((item) => item.trim()).filter(Boolean),
-      islandWide: profileRequestForm.islandWide,
-      experienceStartYear: Number(profileRequestForm.experienceStartYear),
-      image: profileRequestForm.image.trim() || undefined,
-      languages: profileRequestForm.languages.split(',').map((item) => item.trim()).filter(Boolean),
-      email: profileRequestForm.email.trim(),
-      phone: profileRequestForm.phone.trim() || undefined,
-      whatsapp: profileRequestForm.whatsapp.trim() || undefined,
-      contactPreference: profileRequestForm.contactPreference,
-      pricingAmount: Number(profileRequestForm.pricingAmount),
-      pricingCurrency: profileRequestForm.pricingCurrency,
-      pricingUnit: profileRequestForm.pricingUnit,
-    });
-  };
-
-  const handleSupportRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitGuideLifecycleRequest('SUPPORT', {
-      subject: supportForm.subject.trim(),
-      message: supportForm.message.trim(),
-      reason: 'Guide support / traveler issue report',
-    });
-    setSupportForm({ subject: '', message: '' });
-  };
-
-  const handleUnsignRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitGuideLifecycleRequest('UNSIGN', {
-      subject: 'Guide offboarding request',
-      reason: unsignReason.trim(),
-      message: 'Guide asked to be removed from public guide availability until admin review.',
-    });
-    setUnsignReason('');
-  };
-
-  const undoUnsignRequest = async () => {
-    if (!pendingUnsignRequest) return;
-    setGuideRequestLoading(true);
-    setGuideRequestMessage('');
+  const uploadServiceImage = async (tab: ServiceFormTab, file: File) => {
+    setUploadingServiceImage((prev) => ({ ...prev, [tab]: true }));
+    setServiceFormMessage((prev) => ({ ...prev, [tab]: null }));
     try {
-      await cancelGuideRequest(pendingUnsignRequest.id);
-      setGuideRequestMessage('Pending unsign request cancelled.');
-      const refreshed = await getMyGuideProfile();
-      setGuideProfile(refreshed);
-    } catch (err: any) {
-      setGuideRequestMessage(err.message || 'Failed to cancel request.');
+      const uploaded = await uploadPublicServiceImage(file, `piyoway/services/${tab}`);
+      updateServiceForm(tab, 'image', uploaded.url);
+      setServiceFormMessage((prev) => ({
+        ...prev,
+        [tab]: { type: 'success', text: 'Service image uploaded successfully.' },
+      }));
+    } catch (error: any) {
+      setServiceFormMessage((prev) => ({
+        ...prev,
+        [tab]: { type: 'error', text: error?.message || 'Failed to upload service image.' },
+      }));
     } finally {
-      setGuideRequestLoading(false);
+      setUploadingServiceImage((prev) => ({ ...prev, [tab]: false }));
     }
+  };
+
+  const handleServiceFormSubmit = (tab: ServiceFormTab) => (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setServiceFormMessage((prev) => ({ ...prev, [tab]: null }));
+    setSubmittingServiceForm((prev) => ({ ...prev, [tab]: true }));
+
+    const form = serviceForms[tab];
+    const payload = {
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || undefined,
+      whatsapp: form.whatsapp.trim() || undefined,
+      businessName: form.businessName.trim(),
+      serviceAreas: toArray(form.serviceArea),
+      pricingInfo: form.pricingInfo.trim(),
+      availability: form.availability.trim() || undefined,
+      preferredContact: form.preferredContact.trim() || undefined,
+      details: form.details.trim() || undefined,
+      image: form.image || undefined,
+    };
+
+    const submitAction =
+      tab === 'transport'
+        ? submitTransportApplication(payload)
+        : tab === 'hotels'
+          ? submitHotelApplication(payload)
+          : submitRestaurantApplication(payload);
+
+    submitAction
+      .then(() => {
+        setServiceFormMessage((prev) => ({
+          ...prev,
+          [tab]: {
+            type: 'success',
+            text: 'Request submitted successfully. Our team will review and contact you soon.',
+          },
+        }));
+        setServiceForms((prev) => ({
+          ...prev,
+          [tab]: {
+            ...prev[tab],
+            fullName: '',
+            email: '',
+            phone: '',
+            whatsapp: '',
+            businessName: '',
+            pricingInfo: '',
+            details: '',
+            image: '',
+          },
+        }));
+      })
+      .catch((error: any) => {
+        setServiceFormMessage((prev) => ({
+          ...prev,
+          [tab]: {
+            type: 'error',
+            text: error?.message || 'Failed to submit request. Please try again.',
+          },
+        }));
+      })
+      .finally(() => {
+        setSubmittingServiceForm((prev) => ({ ...prev, [tab]: false }));
+      });
+  };
+
+  const renderServiceForm = (tab: ServiceFormTab, title: string, description: string) => {
+    const form = serviceForms[tab];
+    const message = serviceFormMessage[tab];
+    const submitting = submittingServiceForm[tab];
+    const uploadingImage = uploadingServiceImage[tab];
+
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="lg:col-span-2 rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
+          <h3 className="text-base-content text-2xl font-display font-bold">{title}</h3>
+          <p className="text-base-content/65 text-sm mt-1 mb-4">{description}</p>
+
+          {message && (
+            <div className={`mb-4 rounded-lg border px-3 py-2 text-sm flex items-center gap-2 ${message.type === 'success' ? 'bg-success/10 border-success/30 text-success' : 'bg-error/10 border-error/30 text-error'}`}>
+              {message.type === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+              {message.text}
+            </div>
+          )}
+
+          <form onSubmit={handleServiceFormSubmit(tab)} className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input value={form.fullName} onChange={(e) => updateServiceForm(tab, 'fullName', e.target.value)} required placeholder="Full name" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+              <input value={form.email} onChange={(e) => updateServiceForm(tab, 'email', e.target.value)} required type="email" placeholder="Email" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+              <input value={form.phone} onChange={(e) => updateServiceForm(tab, 'phone', e.target.value)} placeholder="Phone" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+              <input value={form.whatsapp} onChange={(e) => updateServiceForm(tab, 'whatsapp', e.target.value)} placeholder="WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+            </div>
+
+            <input value={form.businessName} onChange={(e) => updateServiceForm(tab, 'businessName', e.target.value)} required placeholder="Business / Service name" className="w-full h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/avif"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) uploadServiceImage(tab, file);
+                }}
+                className="file-input file-input-bordered w-full h-10 rounded-lg"
+              />
+              {form.image && <p className="text-xs text-base-content/60">Uploaded image ready for admin review.</p>}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input value={form.serviceArea} onChange={(e) => updateServiceForm(tab, 'serviceArea', e.target.value)} required placeholder="Service area" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+              <input value={form.pricingInfo} onChange={(e) => updateServiceForm(tab, 'pricingInfo', e.target.value)} required placeholder="Pricing info" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+              <input value={form.availability} onChange={(e) => updateServiceForm(tab, 'availability', e.target.value)} required placeholder="Availability" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+            </div>
+
+            <input value={form.preferredContact} onChange={(e) => updateServiceForm(tab, 'preferredContact', e.target.value)} placeholder="Preferred contact method" className="w-full h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+            <textarea value={form.details} onChange={(e) => updateServiceForm(tab, 'details', e.target.value)} placeholder="Short description of your service" rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm text-base-content placeholder:text-base-content/45 resize-none" />
+
+            <button
+              type="submit"
+              disabled={submitting || uploadingImage}
+              className="w-full h-10 rounded-lg bg-primary text-primary-content text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {uploadingImage ? 'Uploading image...' : submitting ? 'Submitting...' : 'Submit Request'}
+            </button>
+          </form>
+        </section>
+
+        <section className="rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
+          <h3 className="text-base-content text-xl font-display font-bold">Service Notes</h3>
+          <p className="text-base-content/70 text-sm mt-2">
+            Provide complete contact and pricing details to help our team verify your request faster.
+          </p>
+          <p className="text-base-content/55 text-xs mt-6">
+            You can submit one request per service and update it after review.
+          </p>
+        </section>
+      </div>
+    );
   };
 
   if (isMobileView) {
@@ -341,299 +616,362 @@ export default function GuidesPage() {
   }
 
   return (
-    <div className="guides-page min-h-screen flex flex-col bg-base-100 font-sans">
+    <div className="min-h-screen bg-base-100 font-sans text-base-content">
       <Header />
 
-      <section className="relative overflow-hidden bg-primary pb-20 pt-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-secondary">Local Experts</p>
-          <h1 className="mb-4 text-4xl font-bold text-white font-display md:text-5xl">Certified Guides</h1>
-          <p className="max-w-2xl text-lg text-white/70">
-            Explore Sri Lanka with experienced multilingual guides. Profiles include specialization areas, working areas, verified contact methods, and per-day pricing.
+      <section className="relative h-[50vh] md:h-[65vh] min-h-[320px] md:min-h-[450px] flex items-end overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentHero}
+            initial={{ opacity: 0, scale: 1.08 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2, ease: 'easeOut' }}
+            className="absolute inset-0"
+          >
+            <ImageWithFallback
+              src={HERO_IMAGES[currentHero]}
+              alt="Your Services"
+              className="h-full w-full object-cover object-[center_25%]"
+              sizes="100vw"
+              priority={currentHero === 0}
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 z-0" />
+        <div
+          className="absolute bottom-0 left-0 right-0 h-[40%] backdrop-blur-[2px] z-0"
+          style={{
+            maskImage: 'linear-gradient(to top, black 30%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to top, black 30%, transparent 100%)',
+          }}
+        />
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-8 pb-8 md:pb-12 text-white">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest border border-white/20 mb-4">
+            <ShieldCheck className="h-4 w-4" /> Service Hub
+          </span>
+          <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold font-display text-white mb-3 drop-shadow-xl leading-tight max-w-3xl">
+            Your Services
+          </h1>
+          <p className="text-sm md:text-lg text-white/75 max-w-xl leading-relaxed">
+            Discover trusted guides, transport, hotels, and restaurants in one place.
           </p>
+
+          <div className="flex items-center gap-2 mt-6">
+            {HERO_IMAGES.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrentHero(i)}
+                className={`h-1 rounded-full transition-all duration-500 ${i === currentHero ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'}`}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
-      <div className="guides-filter-shell sticky top-20 z-30 border-b border-base-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-3 overflow-x-auto">
-            <Filter className="h-4 w-4 shrink-0 text-base-content/40" />
-            {specializations.map((spec) => (
-              <button
-                key={spec}
-                onClick={() => setFilter(spec)}
-                className={`guides-filter-chip rounded-full px-4 py-2 text-sm font-bold transition-all ${
-                  filter === spec ? 'bg-primary text-white' : 'bg-base-200/50 text-base-content/60 hover:bg-base-200'
-                }`}
-              >
-                {spec}
-              </button>
-            ))}
+      <div className="sticky top-20 z-40 py-4 md:py-6">
+        <div className="max-w-7xl mx-auto px-3 md:px-4 flex justify-center">
+          <div className="bg-base-100/90 backdrop-blur-xl border border-base-200/60 shadow-lg rounded-full p-1 md:p-1.5 flex gap-0.5 md:gap-1 overflow-x-auto max-w-full no-scrollbar">
+            {TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative flex items-center gap-1.5 md:gap-2 px-3.5 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all duration-200 whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-primary text-white shadow-md shadow-primary/25'
+                      : 'text-base-content/60 hover:bg-base-200/60 hover:text-base-content'
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      <main className="flex-1 px-4 py-12">
-        <div className="max-w-7xl mx-auto space-y-16">
-          {loading && (
-            <div className="flex justify-center py-8">
-              <span className="loading loading-spinner loading-lg text-primary" />
-            </div>
-          )}
+      <main className="max-w-7xl mx-auto px-4 md:px-8 pb-24">
+        <div className="mb-8 text-center max-w-2xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold font-display mb-2">{activeInfo.title}</h2>
+          <p className="text-base text-base-content/60 leading-relaxed">{activeInfo.desc}</p>
+        </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {filteredGuides.map((guide, index) => {
-              const rating = clampRating(guide.rating);
-              const actions = getContactActions(guide);
-              const isSelected = selectedGuideId === guide.id;
-              return (
-                <motion.div
-                  key={guide.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.06, duration: 0.35 }}
-                  className={`guides-card overflow-hidden rounded-3xl border bg-white shadow-sm transition-all ${isSelected ? 'border-primary shadow-lg' : 'border-base-200'}`}
-                >
-                  <div className="p-8">
-                    <div className="guides-avatar-ring relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-full ring-4 ring-primary/10">
-                      <ImageWithFallback src={guide.image} alt={guide.name} className="h-full w-full object-cover" />
-                    </div>
-                    <div className="text-center">
-                      <h3 className="guides-name mb-1 text-xl font-bold text-base-content font-display">{guide.name}</h3>
-                      <p className="mb-4 text-sm font-bold text-accent">
-                        {(guide.specializationAreas?.join(', ') || guide.specialization || 'General Guide')}
-                      </p>
-                    </div>
+        {!loading && (
+          <div className="mb-6 flex items-center justify-between">
+            <p className="text-sm font-medium text-base-content/50">
+              {activeCount} {activeCount === 1 ? 'service' : 'services'} found
+            </p>
+          </div>
+        )}
 
-                    <div className="mb-4 flex justify-center gap-1">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className={`h-4 w-4 ${i < Math.round(rating) ? 'fill-secondary text-secondary' : 'text-base-200'}`} />
-                      ))}
-                      <span className="ml-1 text-sm text-base-content/50">{rating.toFixed(1)}</span>
-                    </div>
-
-                    <div className="mb-5 flex flex-wrap justify-center gap-2">
-                      {guide.languages?.map((lang) => (
-                        <span key={lang} className="guides-lang-pill flex items-center gap-1 rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-bold text-primary">
-                          <Globe className="h-3 w-3" />
-                          {lang}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="guides-meta mb-4 grid gap-2 text-sm text-base-content/60">
-                      <span className="flex items-center justify-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        {getExperienceLabel(guide)}
-                      </span>
-                      <span className="flex items-center justify-center gap-2 font-bold text-secondary">
-                        <ShieldCheck className="h-4 w-4" />
-                        {formatPricingLabel(guide)}
-                      </span>
-                      <span className="flex items-center justify-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        {guide.islandWide ? 'Island-wide' : (guide.workingAreas?.join(', ') || 'Working area pending')}
-                      </span>
-                    </div>
-
-                    <button
-                      onClick={() => setSelectedGuideId(isSelected ? null : guide.id)}
-                      className="btn btn-outline btn-primary w-full"
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="bg-base-100 rounded-2xl overflow-hidden border border-base-200/80 shadow-sm">
+                <div className="aspect-[16/10] bg-base-200 animate-pulse" />
+                <div className="p-5 space-y-3">
+                  <div className="h-3 w-16 bg-base-200 rounded-full animate-pulse" />
+                  <div className="h-5 w-3/4 bg-base-200 rounded-lg animate-pulse" />
+                  <div className="h-3 w-full bg-base-200 rounded-lg animate-pulse" />
+                  <div className="h-3 w-2/3 bg-base-200 rounded-lg animate-pulse" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            {activeTab === 'guides' && (
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {guides.map((guide, index) => (
+                    <motion.article
+                      key={guide.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05 * index }}
+                      className="rounded-2xl border border-base-300/70 bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow"
                     >
-                      {isSelected ? 'Hide Details' : 'View Guide Details'}
-                    </button>
+                      <div className="flex flex-col items-center text-center">
+                        <div className="relative h-20 w-20 rounded-full overflow-hidden ring-2 ring-primary/25 mb-3">
+                          <ImageWithFallback src={guide.image} alt={guide.name} className="h-full w-full object-cover" />
+                        </div>
+                        <h3 className="text-base-content font-bold text-lg leading-tight">{guide.name}</h3>
+                        <p className="text-base-content/65 text-xs mt-1">{guide.specializationAreas?.[0] || guide.specialization || 'General Guide'}</p>
 
-                    {isSelected && (
-                      <div className="guides-detail-panel mt-5 space-y-4 rounded-2xl bg-base-100 p-4">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-base-content/40">Bio</p>
-                          <p className="mt-1 text-sm leading-relaxed text-base-content/70">{guide.bio || guide.description || 'No bio yet.'}</p>
+                        <div className="mt-3 flex items-center gap-1 text-amber-400">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(guide.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
+                          ))}
+                          <span className="text-xs text-base-content/70 ml-1">{(guide.rating || 0).toFixed(1)}</span>
                         </div>
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-base-content/40">Specialized Areas</p>
-                          <p className="mt-1 text-sm text-base-content/70">{guide.specializationAreas?.join(', ') || guide.specialization || 'General guiding'}</p>
+
+                        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                          {(guide.languages || ['English']).slice(0, 3).map((language) => (
+                            <span key={`${guide.id}-${language}`} className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">
+                              {language}
+                            </span>
+                          ))}
                         </div>
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-base-content/40">Contact</p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {actions.length > 0 ? actions.map((action) => (
-                              <a key={action.label} href={action.href} target="_blank" rel="noreferrer" className="btn btn-sm">
-                                {action.icon}
-                                {action.label}
-                              </a>
-                            )) : <p className="text-sm text-base-content/50">No contact method published yet.</p>}
-                          </div>
+
+                        <div className="mt-4 w-full space-y-2 text-xs text-base-content/75 text-left">
+                          <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-primary/70" /> {guide.experience || 'Experience pending'}</p>
+                          <p className="flex items-center gap-2"><DollarSign className="h-3.5 w-3.5 text-primary/70" /> ${guide.pricingAmount || 30} / day</p>
+                          <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {guide.islandWide ? 'Island-wide' : (guide.workingAreas?.join(', ') || 'Working area pending')}</p>
                         </div>
-                        <TargetReviewsSection
-                          targetType="LISTING"
-                          targetId={guide.id}
-                          title="Guide Reviews"
-                          className="mt-0"
-                        />
+
+                        <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                          View Guide Details
+                        </button>
+                      </div>
+                    </motion.article>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <section className="lg:col-span-2 rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
+                    <h3 className="text-base-content text-2xl font-display font-bold">Become a Guide</h3>
+                    <p className="text-base-content/65 text-sm mt-1 mb-4">
+                      Submit a complete profile for admin review. Pricing, specialization areas, working areas, and experience are required.
+                    </p>
+
+                    {guideFormMessage && (
+                      <div className={`mb-4 rounded-lg border px-3 py-2 text-sm flex items-center gap-2 ${guideFormMessage.type === 'success' ? 'bg-success/10 border-success/30 text-success' : 'bg-error/10 border-error/30 text-error'}`}>
+                        {guideFormMessage.type === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+                        {guideFormMessage.text}
                       </div>
                     )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
 
-          {!loading && filteredGuides.length === 0 && (
-            <div className="py-20 text-center">
-              <p className="text-lg text-base-content/50">No guides found for this specialization.</p>
-            </div>
-          )}
+                    <form onSubmit={handleGuideApplicationSubmit} className="space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input value={guideForm.fullName} onChange={(e) => updateGuideForm('fullName', e.target.value)} required placeholder="Full name" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.email} onChange={(e) => updateGuideForm('email', e.target.value)} required type="email" placeholder="Email" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.phone} onChange={(e) => updateGuideForm('phone', e.target.value)} placeholder="Phone" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.whatsapp} onChange={(e) => updateGuideForm('whatsapp', e.target.value)} placeholder="WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.languages} onChange={(e) => updateGuideForm('languages', e.target.value)} placeholder="English,Sinhala" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.certifications} onChange={(e) => updateGuideForm('certifications', e.target.value)} placeholder="Certifications (comma separated)" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                      </div>
 
-          <div className="grid gap-10 xl:grid-cols-[1.15fr_0.85fr]">
-            <div className="guides-surface-panel rounded-3xl border border-base-200 bg-white p-6 shadow-sm md:p-8">
-              <h2 className="mb-2 text-2xl font-bold font-display">Become a Guide</h2>
-              <p className="mb-6 text-sm text-base-content/60">
-                Submit a complete profile for admin review. Pricing, specialization areas, working areas, and experience are required.
-              </p>
+                      <input value={guideForm.specialization} onChange={(e) => updateGuideForm('specialization', e.target.value)} required placeholder="Heritage Tours" className="w-full h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                      <input value={guideForm.workingArea} onChange={(e) => updateGuideForm('workingArea', e.target.value)} required placeholder="Galle" className="w-full h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
 
-              <form onSubmit={handleApply} className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <input className="input input-bordered" placeholder="Full name" value={applyForm.fullName} onChange={(e) => setApplyForm((v) => ({ ...v, fullName: e.target.value }))} required />
-                <input className="input input-bordered" placeholder="Email" type="email" value={applyForm.email} onChange={(e) => setApplyForm((v) => ({ ...v, email: e.target.value }))} required />
-                <input className="input input-bordered" placeholder="Phone" value={applyForm.phone} onChange={(e) => setApplyForm((v) => ({ ...v, phone: e.target.value }))} />
-                <input className="input input-bordered" placeholder="WhatsApp" value={applyForm.whatsapp} onChange={(e) => setApplyForm((v) => ({ ...v, whatsapp: e.target.value }))} />
-                <input className="input input-bordered" placeholder="Languages (comma separated)" value={applyForm.languages} onChange={(e) => setApplyForm((v) => ({ ...v, languages: e.target.value }))} required />
-                <input className="input input-bordered" placeholder="Certifications (comma separated)" value={applyForm.certifications} onChange={(e) => setApplyForm((v) => ({ ...v, certifications: e.target.value }))} />
-                <input className="input input-bordered md:col-span-2" placeholder="Specialized areas (comma separated)" value={applyForm.specializationAreas} onChange={(e) => setApplyForm((v) => ({ ...v, specializationAreas: e.target.value }))} required />
-                <input className="input input-bordered md:col-span-2" placeholder="Working areas (comma separated)" value={applyForm.workingAreas} onChange={(e) => setApplyForm((v) => ({ ...v, workingAreas: e.target.value }))} required />
-                <input className="input input-bordered" placeholder="Experience start year" type="number" min="1980" max={currentYear} value={applyForm.experienceStartYear} onChange={(e) => setApplyForm((v) => ({ ...v, experienceStartYear: e.target.value }))} required />
-                <label className="label cursor-pointer justify-start gap-3 rounded-xl border border-base-300 px-4">
-                  <input type="checkbox" className="checkbox checkbox-primary" checked={applyForm.islandWide} onChange={(e) => setApplyForm((v) => ({ ...v, islandWide: e.target.checked }))} />
-                  <span className="label-text">Available island-wide</span>
-                </label>
-                <div className="md:col-span-2 grid gap-4 md:grid-cols-[1fr_120px_110px]">
-                  <input className="input input-bordered" placeholder="Profile image URL" value={applyForm.profileImage} onChange={(e) => setApplyForm((v) => ({ ...v, profileImage: e.target.value }))} />
-                  <input className="input input-bordered" placeholder="Price" type="number" min="1" value={applyForm.pricingAmount} onChange={(e) => setApplyForm((v) => ({ ...v, pricingAmount: e.target.value }))} required />
-                  <select className="select select-bordered" value={applyForm.pricingUnit} onChange={(e) => setApplyForm((v) => ({ ...v, pricingUnit: e.target.value }))}>
-                    <option value="day">per day</option>
-                    <option value="tour">per tour</option>
-                    <option value="hour">per hour</option>
-                  </select>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input value={guideForm.experienceStartYear} onChange={(e) => updateGuideForm('experienceStartYear', e.target.value)} required type="number" min="1990" max="2100" placeholder="2023" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <label className="flex items-center gap-2 text-sm text-base-content/75">
+                          <input checked={guideForm.islandWide} onChange={(e) => updateGuideForm('islandWide', e.target.checked)} type="checkbox" className="rounded border-base-300 bg-base-100 text-primary" />
+                          Available island-wide
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/avif"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) uploadGuideImage(file);
+                          }}
+                          className="file-input file-input-bordered h-10 rounded-lg border-base-300"
+                        />
+                      </div>
+
+                      {guideForm.profileImage && (
+                        <p className="text-xs text-base-content/60">Guide profile image uploaded and attached to your application.</p>
+                      )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input value={guideForm.pricingAmount} onChange={(e) => updateGuideForm('pricingAmount', e.target.value)} required type="number" min="1" placeholder="30" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.pricingUnit} onChange={(e) => updateGuideForm('pricingUnit', e.target.value)} required placeholder="day" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                        <input value={guideForm.preferredContact} onChange={(e) => updateGuideForm('preferredContact', e.target.value)} placeholder="Preferred contact: WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content placeholder:text-base-content/45" />
+                      </div>
+
+                      <textarea value={guideForm.bio} onChange={(e) => updateGuideForm('bio', e.target.value)} placeholder="Short bio" rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm text-base-content placeholder:text-base-content/45 resize-none" />
+
+                      <button
+                        type="submit"
+                        disabled={submittingGuideForm || uploadingGuideImage}
+                        className="w-full h-10 rounded-lg bg-primary text-primary-content text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {uploadingGuideImage ? 'Uploading image...' : submittingGuideForm ? 'Submitting...' : 'Submit Application'}
+                      </button>
+                    </form>
+                  </section>
+
+                  <section className="rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
+                    <h3 className="text-base-content text-xl font-display font-bold">Guide Self-Service</h3>
+                    <p className="text-base-content/70 text-sm mt-2">
+                      Approved guides can request profile changes, report traveler issues, or ask to leave the platform.
+                    </p>
+                    <p className="text-base-content/55 text-xs mt-6">
+                      This account is not linked to an approved guide profile yet.
+                    </p>
+                  </section>
                 </div>
-                <select className="select select-bordered" value={applyForm.preferredContact} onChange={(e) => setApplyForm((v) => ({ ...v, preferredContact: e.target.value }))}>
-                  <option value="whatsapp">Preferred contact: WhatsApp</option>
-                  <option value="email">Preferred contact: Email</option>
-                  <option value="phone">Preferred contact: Phone</option>
-                </select>
-                <textarea className="textarea textarea-bordered md:col-span-2" rows={4} placeholder="Short bio" value={applyForm.bio} onChange={(e) => setApplyForm((v) => ({ ...v, bio: e.target.value }))} />
-                <button className="btn btn-primary md:col-span-2" disabled={applyLoading} type="submit">
-                  {applyLoading ? 'Submitting...' : 'Submit Application'}
-                </button>
-              </form>
-
-              {applyMessage && <p className="mt-4 text-sm text-base-content/70">{applyMessage}</p>}
-            </div>
-
-            <div className="space-y-6">
-              <div className="guides-surface-panel rounded-3xl border border-base-200 bg-white p-6 shadow-sm">
-                <h2 className="text-2xl font-bold font-display">Guide Self-Service</h2>
-                <p className="mt-2 text-sm text-base-content/60">
-                  Approved guides can request profile changes, report traveler issues, or ask to leave the platform. Admin review is required before changes go live.
-                </p>
-
-                {guideProfileLoading ? (
-                  <div className="mt-6 flex justify-center"><span className="loading loading-spinner text-primary" /></div>
-                ) : !user ? (
-                  <p className="mt-6 text-sm text-base-content/60">Sign in with your guide account to manage your guide profile.</p>
-                ) : !isGuideUser ? (
-                  <p className="mt-6 text-sm text-base-content/60">This account is not linked to an approved guide profile yet.</p>
-                ) : (
-                  <div className="mt-6 space-y-6">
-                    <form onSubmit={handleProfileUpdateRequest} className="guides-inner-panel space-y-4 rounded-2xl bg-base-100 p-4">
-                      <div>
-                        <h3 className="font-semibold text-base-content">Profile Change Request</h3>
-                        <p className="text-xs text-base-content/50">Changes notify admin and stay pending until reviewed.</p>
-                      </div>
-                      <input className="input input-bordered w-full" placeholder="Display name" value={profileRequestForm.fullName} onChange={(e) => setProfileRequestForm((v) => ({ ...v, fullName: e.target.value }))} />
-                      <textarea className="textarea textarea-bordered w-full" rows={3} placeholder="Bio" value={profileRequestForm.bio} onChange={(e) => setProfileRequestForm((v) => ({ ...v, bio: e.target.value }))} />
-                      <input className="input input-bordered w-full" placeholder="Specialized areas" value={profileRequestForm.specializationAreas} onChange={(e) => setProfileRequestForm((v) => ({ ...v, specializationAreas: e.target.value }))} />
-                      <input className="input input-bordered w-full" placeholder="Working areas" value={profileRequestForm.workingAreas} onChange={(e) => setProfileRequestForm((v) => ({ ...v, workingAreas: e.target.value }))} />
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <input className="input input-bordered" placeholder="Experience start year" type="number" min="1980" max={currentYear} value={profileRequestForm.experienceStartYear} onChange={(e) => setProfileRequestForm((v) => ({ ...v, experienceStartYear: e.target.value }))} />
-                        <input className="input input-bordered" placeholder="Image URL" value={profileRequestForm.image} onChange={(e) => setProfileRequestForm((v) => ({ ...v, image: e.target.value }))} />
-                        <input className="input input-bordered" placeholder="Languages" value={profileRequestForm.languages} onChange={(e) => setProfileRequestForm((v) => ({ ...v, languages: e.target.value }))} />
-                        <input className="input input-bordered" placeholder="Email" value={profileRequestForm.email} onChange={(e) => setProfileRequestForm((v) => ({ ...v, email: e.target.value }))} />
-                        <input className="input input-bordered" placeholder="Phone" value={profileRequestForm.phone} onChange={(e) => setProfileRequestForm((v) => ({ ...v, phone: e.target.value }))} />
-                        <input className="input input-bordered" placeholder="WhatsApp" value={profileRequestForm.whatsapp} onChange={(e) => setProfileRequestForm((v) => ({ ...v, whatsapp: e.target.value }))} />
-                      </div>
-                      <div className="grid gap-4 md:grid-cols-[1fr_120px_110px]">
-                        <select className="select select-bordered" value={profileRequestForm.contactPreference} onChange={(e) => setProfileRequestForm((v) => ({ ...v, contactPreference: e.target.value }))}>
-                          <option value="whatsapp">WhatsApp first</option>
-                          <option value="email">Email first</option>
-                          <option value="phone">Phone first</option>
-                        </select>
-                        <input className="input input-bordered" placeholder="Price" type="number" min="1" value={profileRequestForm.pricingAmount} onChange={(e) => setProfileRequestForm((v) => ({ ...v, pricingAmount: e.target.value }))} />
-                        <select className="select select-bordered" value={profileRequestForm.pricingUnit} onChange={(e) => setProfileRequestForm((v) => ({ ...v, pricingUnit: e.target.value }))}>
-                          <option value="day">per day</option>
-                          <option value="tour">per tour</option>
-                          <option value="hour">per hour</option>
-                        </select>
-                      </div>
-                      <label className="label cursor-pointer justify-start gap-3 rounded-xl border border-base-300 px-4">
-                        <input type="checkbox" className="checkbox checkbox-primary" checked={profileRequestForm.islandWide} onChange={(e) => setProfileRequestForm((v) => ({ ...v, islandWide: e.target.checked }))} />
-                        <span className="label-text">Available island-wide</span>
-                      </label>
-                      <div className="rounded-xl bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
-                        Pricing preview: {profilePricingPreview.replace('/', ' per ')}
-                      </div>
-                      <button className="btn btn-primary" disabled={guideRequestLoading} type="submit">Request Profile Update</button>
-                    </form>
-
-                    <form onSubmit={handleSupportRequest} className="guides-inner-panel space-y-4 rounded-2xl bg-base-100 p-4">
-                      <div>
-                        <h3 className="font-semibold text-base-content">Traveler Review / Problem Report</h3>
-                        <p className="text-xs text-base-content/50">Use this when a traveler dispute, abusive review, or trip issue needs admin help.</p>
-                      </div>
-                      <input className="input input-bordered w-full" placeholder="Subject" value={supportForm.subject} onChange={(e) => setSupportForm((v) => ({ ...v, subject: e.target.value }))} required />
-                      <textarea className="textarea textarea-bordered w-full" rows={3} placeholder="Describe the issue" value={supportForm.message} onChange={(e) => setSupportForm((v) => ({ ...v, message: e.target.value }))} required />
-                      <button className="btn btn-outline btn-primary" disabled={guideRequestLoading} type="submit">Submit to Admin</button>
-                    </form>
-
-                    <form onSubmit={handleUnsignRequest} className="guides-warning-panel space-y-4 rounded-2xl border border-warning/30 bg-warning/5 p-4">
-                      <div>
-                        <h3 className="font-semibold text-base-content">Leave the Platform</h3>
-                        <p className="text-xs text-base-content/50">Like ride-hailing offboarding, this creates a pending request for admin review. You can undo it before approval.</p>
-                      </div>
-                      <textarea className="textarea textarea-bordered w-full" rows={3} placeholder="Reason for leaving" value={unsignReason} onChange={(e) => setUnsignReason(e.target.value)} required disabled={Boolean(pendingUnsignRequest)} />
-                      <div className="flex flex-wrap gap-3">
-                        <button className="btn btn-warning" disabled={guideRequestLoading || Boolean(pendingUnsignRequest)} type="submit">Request Unsign</button>
-                        {pendingUnsignRequest && (
-                          <button className="btn btn-ghost" type="button" disabled={guideRequestLoading} onClick={undoUnsignRequest}>
-                            Undo Pending Unsign
-                          </button>
-                        )}
-                      </div>
-                    </form>
-
-                    <div className="guides-inner-panel rounded-2xl bg-base-100 p-4">
-                      <h3 className="font-semibold text-base-content">Recent Guide Requests</h3>
-                      <div className="mt-3 space-y-3">
-                        {(guideProfile?.requests || []).slice(0, 5).map((request) => (
-                          <div key={request.id} className="guides-request-item rounded-xl border border-base-200 px-4 py-3">
-                            <div className="flex items-center justify-between gap-3">
-                              <div>
-                                <p className="text-sm font-semibold text-base-content">{request.subject}</p>
-                                <p className="text-xs text-base-content/50">{request.type} • {new Date(request.createdAt).toLocaleDateString()}</p>
-                              </div>
-                              <span className="badge badge-outline">{request.status}</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {guideRequestMessage && <p className="mt-4 text-sm text-base-content/70">{guideRequestMessage}</p>}
               </div>
-            </div>
-          </div>
-        </div>
+            )}
+
+            {activeTab === 'transport' && (
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {transport.map((item, index) => (
+                    <motion.article
+                      key={item.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05 * index }}
+                      className="rounded-2xl border border-base-300/70 bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      <div className="flex flex-col items-center text-center">
+                        <div className="h-20 w-20 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center mb-3">
+                          <Bus className="h-8 w-8 text-primary" />
+                        </div>
+                        <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
+                        <p className="text-base-content/65 text-xs mt-1">Transport</p>
+                      </div>
+
+                      <div className="mt-4 space-y-2 text-xs text-base-content/75">
+                        <p className="line-clamp-3">{item.description}</p>
+                        <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-primary/70" /> {item.contact || 'N/A'}</p>
+                        <p className="flex items-center gap-2"><DollarSign className="h-3.5 w-3.5 text-primary/70" /> {item.pricingRange || 'Price on request'}</p>
+                      </div>
+
+                      <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                        View Transport Details
+                      </button>
+                    </motion.article>
+                  ))}
+                </div>
+
+                {renderServiceForm('transport', 'Add Your Transport Service', 'Share your transport details for review and onboarding to the services directory.')}
+              </div>
+            )}
+
+            {activeTab === 'hotels' && (
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {hotels.map((item, index) => (
+                    <motion.article
+                      key={item.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05 * index }}
+                      className="rounded-2xl border border-base-300/70 bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      <div className="flex flex-col items-center text-center">
+                        <div className="h-20 w-20 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center mb-3">
+                          <Building2 className="h-8 w-8 text-primary" />
+                        </div>
+                        <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
+                        <p className="text-base-content/65 text-xs mt-1">Hotel</p>
+                      </div>
+
+                      <div className="mt-4 space-y-2 text-xs text-base-content/75">
+                        <p className="line-clamp-3">{item.description}</p>
+                        <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-primary/70" /> {item.contact || 'N/A'}</p>
+                        <p className="flex items-center gap-2"><DollarSign className="h-3.5 w-3.5 text-primary/70" /> {item.pricingRange || 'Price on request'}</p>
+                      </div>
+
+                      <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                        View Hotel Details
+                      </button>
+                    </motion.article>
+                  ))}
+                </div>
+
+                {renderServiceForm('hotels', 'Add Your Hotel', 'Submit your stay listing details so our team can review and onboard your property.')}
+              </div>
+            )}
+
+            {activeTab === 'restaurants' && (
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {restaurants.map((item, index) => (
+                    <motion.article
+                      key={item.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05 * index }}
+                      className="rounded-2xl border border-base-300/70 bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      <div className="block h-full">
+                        <div className="flex flex-col items-center text-center">
+                          <div className="relative h-20 w-20 rounded-full overflow-hidden ring-2 ring-primary/25 mb-3">
+                            <ImageWithFallback src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                          </div>
+                          <h3 className="text-base-content font-bold text-lg leading-tight line-clamp-2">{item.title}</h3>
+                          <p className="text-base-content/65 text-xs mt-1">Restaurant</p>
+                        </div>
+
+                        <div className="mt-4 space-y-2 text-xs text-base-content/75">
+                          <p className="line-clamp-3">{item.shortDescription}</p>
+                          <div className="flex items-center gap-3">
+                            {item.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.location}</span>}
+                            {typeof item.rating === 'number' && (
+                              <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 text-amber-400" /> {item.rating.toFixed(1)}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                          Restaurant Listing
+                        </button>
+                      </div>
+                    </motion.article>
+                  ))}
+                </div>
+
+                {renderServiceForm('restaurants', 'Add Your Restaurant', 'Submit your restaurant details to be considered for listing and discovery highlights.')}
+              </div>
+            )}
+
+            {!loading && activeCount === 0 && (
+              <div className="rounded-2xl border border-base-200 bg-base-100 p-10 text-center text-base-content/60">
+                No services available right now.
+              </div>
+            )}
+          </>
+        )}
       </main>
 
       <Footer />

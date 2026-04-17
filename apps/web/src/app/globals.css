@@ -731,6 +731,25 @@ body {
   border-radius: 0.45rem;
 }
 
+/* Keep admin guides form geometry stable in light mode as well. */
+.admin-guides-page .input.input-bordered,
+.admin-guides-page .select.select-bordered {
+  min-height: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+}
+
+.admin-guides-page .textarea.textarea-bordered {
+  min-height: 5.5rem;
+  border-radius: 0.75rem;
+}
+
+.admin-guides-page .checkbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 0.45rem;
+}
+
 [data-theme='sltour-dark'] .guides-filter-shell {
   background: hsl(215 24% 14% / 0.95) !important;
   border-bottom-color: hsl(215 15% 28% / 0.85) !important;
@@ -1632,6 +1651,28 @@ body {
 
 [data-theme='sltour-dark'] .admin-guides-page .admin-guides-row:hover {
   background: hsl(198 38% 19% / 0.3) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .input.input-bordered,
+[data-theme='sltour-dark'] .admin-guides-page .select.select-bordered,
+[data-theme='sltour-dark'] .admin-guides-page .textarea.textarea-bordered {
+  background: hsl(215 24% 10%) !important;
+  border-color: hsl(215 16% 28% / 0.9) !important;
+  color: hsl(210 20% 94%) !important;
+  border-radius: 0.75rem !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .input::placeholder,
+[data-theme='sltour-dark'] .admin-guides-page .textarea::placeholder {
+  color: hsl(210 12% 68%) !important;
+}
+
+[data-theme='sltour-dark'] .admin-guides-page .input.input-bordered:focus,
+[data-theme='sltour-dark'] .admin-guides-page .select.select-bordered:focus,
+[data-theme='sltour-dark'] .admin-guides-page .textarea.textarea-bordered:focus {
+  outline: none;
+  border-color: hsl(190 55% 44% / 0.85) !important;
+  box-shadow: 0 0 0 3px hsl(190 55% 44% / 0.14);
 }
 
 [data-theme='sltour-dark'] .admin-guides-page .label.cursor-pointer {

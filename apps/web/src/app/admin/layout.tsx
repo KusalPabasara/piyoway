@@ -29,9 +29,9 @@ const NAV_ITEMS = [
     icon: 'calendar_month',
   },
   {
-    href: '/admin/guides',
-    label: 'Guides',
-    icon: 'support_agent',
+    href: '/admin/YourServices',
+    label: 'Your Services',
+    icon: 'room_service',
   },
   {
     href: '/admin/system',

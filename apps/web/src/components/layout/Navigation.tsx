@@ -35,12 +35,12 @@ export const Header = ({ hideMobileMenu = false }: HeaderProps = {}) => {
         { name: 'Explore', href: '/explore' },
         { name: 'Discover', href: '/discover' },
         { name: 'Trip Planner', href: '/planner' },
-        { name: 'Guides', href: '/guides' },
+        { name: 'Your Services', href: '/YourServices' },
         { name: 'Essentials', href: '/essentials' },
     ];
 
     const isTransparent = isHome && !isOpen;
-    const isStyledNav = ['/explore', '/discover', '/planner', '/guides', '/essentials'].some(
+    const isStyledNav = ['/explore', '/discover', '/planner', '/YourServices', '/essentials'].some(
         (path) => pathname === path || pathname.startsWith(path + '/'),
     );
     const lightLogoSrc = isHome ? '/images/logo3.webp' : '/images/logo1.webp';
@@ -268,7 +268,7 @@ export const Footer = () => (
                     <ul className="space-y-3 text-sm text-white/60">
                         <li><Link href="/explore" className="hover:text-white transition-colors">Destinations</Link></li>
                         <li><Link href="/discover" className="hover:text-white transition-colors">Discover Sri Lanka</Link></li>
-                        <li><Link href="/guides" className="hover:text-white transition-colors">Find a Guide</Link></li>
+                        <li><Link href="/YourServices" className="hover:text-white transition-colors">Find a Guide</Link></li>
                         <li><Link href="/essentials" className="hover:text-white transition-colors">Travel Essentials</Link></li>
                     </ul>
                 </div>

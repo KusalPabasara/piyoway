@@ -275,13 +275,32 @@ export async function uploadImage(file: File, folder = 'piyoway/pois'): Promise<
     return json.data;
 }
 
+export async function uploadPublicServiceImage(file: File, folder = 'piyoway/services/applications'): Promise<{ url: string; publicId: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', folder);
+
+    const res = await fetch(`${getApiBaseUrl()}/services/upload-image`, {
+        method: 'POST',
+        body: formData,
+    });
+
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || json?.message || 'Failed to upload image');
+    }
+
+    return json.data;
+}
+
 // ─── Guides Admin ───
 
-export async function getAdminGuides(page = 1, limit = 20, status?: string, regionSlug?: string) {
+export async function getAdminGuides(page = 1, limit = 20, status?: string, regionSlug?: string, type?: 'GUIDE' | 'HOTEL' | 'RENTAL') {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (status) params.set('status', status);
     if (regionSlug) params.set('regionSlug', regionSlug);
-    const res = await adminFetch(`${getApiBaseUrl()}/admin/guides?${params}`);
+    if (type) params.set('type', type);
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/YourServices?${params}`);
     if (!res.ok) {
         const json = await res.json().catch(() => null);
         throw new Error(json?.error?.message || json?.message || 'Failed to fetch guides');
@@ -291,7 +310,7 @@ export async function getAdminGuides(page = 1, limit = 20, status?: string, regi
 }
 
 export async function createAdminGuide(data: any) {
-    const res = await adminFetch(`${getApiBaseUrl()}/admin/guides`, {
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/YourServices`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -305,7 +324,7 @@ export async function createAdminGuide(data: any) {
 }
 
 export async function updateAdminGuide(id: string, data: any) {
-    const res = await adminFetch(`${getApiBaseUrl()}/admin/guides/${id}`, {
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/YourServices/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -319,14 +338,14 @@ export async function updateAdminGuide(id: string, data: any) {
 }
 
 export async function deleteAdminGuide(id: string) {
-    const res = await adminFetch(`${getApiBaseUrl()}/admin/guides/${id}`, { method: 'DELETE' });
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/YourServices/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete guide');
     const json = await res.json();
     return json.data;
 }
 
 export async function setAdminGuideStatus(id: string, status: 'DRAFT' | 'PUBLISHED') {
-    const res = await adminFetch(`${getApiBaseUrl()}/admin/guides/${id}/status`, {
+    const res = await adminFetch(`${getApiBaseUrl()}/admin/YourServices/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -336,9 +355,10 @@ export async function setAdminGuideStatus(id: string, status: 'DRAFT' | 'PUBLISH
     return json.data;
 }
 
-export async function getGuideApplications(page = 1, limit = 20, status?: string) {
+export async function getGuideApplications(page = 1, limit = 20, status?: string, serviceType?: 'GUIDES' | 'TRANSPORT' | 'HOTELS' | 'RESTAURANTS') {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (status) params.set('status', status);
+    if (serviceType) params.set('serviceType', serviceType);
     const res = await adminFetch(`${getApiBaseUrl()}/admin/guide-applications?${params}`);
     if (!res.ok) {
         const json = await res.json().catch(() => null);
@@ -389,6 +409,81 @@ export async function submitGuideApplication(data: {
     const json = await res.json();
     if (!res.ok || !json?.success) {
         throw new Error(json?.error?.message || 'Failed to submit guide application');
+    }
+    return json.data;
+}
+
+export async function submitTransportApplication(data: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    whatsapp?: string;
+    businessName: string;
+    serviceAreas: string[];
+    pricingInfo: string;
+    availability?: string;
+    preferredContact?: string;
+    details?: string;
+    image?: string;
+}) {
+    const res = await fetch(`${getApiBaseUrl()}/services/transport/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || 'Failed to submit transport application');
+    }
+    return json.data;
+}
+
+export async function submitHotelApplication(data: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    whatsapp?: string;
+    businessName: string;
+    serviceAreas: string[];
+    pricingInfo: string;
+    availability?: string;
+    preferredContact?: string;
+    details?: string;
+    image?: string;
+}) {
+    const res = await fetch(`${getApiBaseUrl()}/services/hotels/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || 'Failed to submit hotel application');
+    }
+    return json.data;
+}
+
+export async function submitRestaurantApplication(data: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    whatsapp?: string;
+    businessName: string;
+    serviceAreas: string[];
+    pricingInfo: string;
+    availability?: string;
+    preferredContact?: string;
+    details?: string;
+    image?: string;
+}) {
+    const res = await fetch(`${getApiBaseUrl()}/services/restaurants/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || 'Failed to submit restaurant application');
     }
     return json.data;
 }

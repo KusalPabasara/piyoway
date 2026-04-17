@@ -1,11 +1,15 @@
 import { Transform } from "class-transformer";
 import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
-import { PublishStatus } from "@prisma/client";
+import { ListingType, PublishStatus } from "@prisma/client";
 
 export class ListAdminGuidesDto {
   @IsOptional()
   @IsEnum(PublishStatus)
   status?: PublishStatus;
+
+  @IsOptional()
+  @IsEnum(ListingType)
+  type?: ListingType;
 
   @IsOptional()
   @IsString()

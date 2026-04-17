@@ -7,7 +7,7 @@ export default function AdminGuideRequestsRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/admin/guides');
+    router.replace('/admin/YourServices');
   }, [router]);
 
   return null;

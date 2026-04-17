@@ -1,18 +1,26 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { GuideApplicationStatus, GuideRequestStatus, GuideRequestType, ListingType, Prisma, PublishStatus } from "@prisma/client";
+import { DiscoverCategory, GuideApplicationStatus, GuideRequestStatus, GuideRequestType, ListingType, Prisma, PublishStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateGuideApplicationDto } from "./dto/create-guide-application.dto";
 import { ListGuideApplicationsDto } from "./dto/list-guide-applications.dto";
+import { ServiceApplicationType } from "./dto/list-guide-applications.dto";
 import { ReviewGuideApplicationDto } from "./dto/review-guide-application.dto";
 import { UpsertGuideDto } from "./dto/upsert-guide.dto";
 import { ListAdminGuidesDto } from "./dto/list-admin-guides.dto";
 import { CreateGuideRequestDto } from "./dto/create-guide-request.dto";
 import { ListGuideRequestsDto } from "./dto/list-guide-requests.dto";
 import { ReviewGuideRequestDto } from "./dto/review-guide-request.dto";
+import { CreateServiceApplicationDto } from "./dto/create-service-application.dto";
 
 @Injectable()
 export class GuidesService {
   private readonly logger = new Logger(GuidesService.name);
+  private readonly serviceMarkers = {
+    guides: "SERVICE_TYPE:GUIDES",
+    transport: "SERVICE_TYPE:TRANSPORT",
+    hotels: "SERVICE_TYPE:HOTELS",
+    restaurants: "SERVICE_TYPE:RESTAURANTS",
+  } as const;
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -34,6 +42,11 @@ export class GuidesService {
       throw new BadRequestException("A pending application already exists for this email");
     }
 
+    const specializationAreas = this.cleanList(dto.specializationAreas);
+    if (!specializationAreas.includes(this.serviceMarkers.guides)) {
+      specializationAreas.unshift(this.serviceMarkers.guides);
+    }
+
     return this.prisma.guideApplication.create({
       data: {
         userId: user?.id,
@@ -43,7 +56,7 @@ export class GuidesService {
         whatsapp: dto.whatsapp,
         languages: this.cleanList(dto.languages),
         certifications: dto.certifications ?? [],
-        specializationAreas: this.cleanList(dto.specializationAreas),
+        specializationAreas,
         workingAreas: this.cleanList(dto.workingAreas),
         islandWide: dto.islandWide ?? false,
         coverageArea: this.cleanList(dto.coverageArea),
@@ -64,8 +77,23 @@ export class GuidesService {
     });
   }
 
+  async submitTransportApplication(dto: CreateServiceApplicationDto) {
+    return this.submitServiceApplication(this.serviceMarkers.transport, dto, "Transport Service");
+  }
+
+  async submitHotelApplication(dto: CreateServiceApplicationDto) {
+    return this.submitServiceApplication(this.serviceMarkers.hotels, dto, "Hotel Service");
+  }
+
+  async submitRestaurantApplication(dto: CreateServiceApplicationDto) {
+    return this.submitServiceApplication(this.serviceMarkers.restaurants, dto, "Restaurant Service");
+  }
+
   async listApplications(query: ListGuideApplicationsDto) {
-    const where = query.status ? { status: query.status } : {};
+    const where: Prisma.GuideApplicationWhereInput = {
+      ...(query.status ? { status: query.status } : {}),
+      ...this.getServiceApplicationFilter(query.serviceType),
+    };
     const skip = (query.page - 1) * query.limit;
     let items: any[] = [];
     let total = 0;
@@ -153,7 +181,7 @@ export class GuidesService {
       throw new BadRequestException("Only pending applications can be reviewed");
     }
 
-    return this.prisma.guideApplication.update({
+    const reviewed = await this.prisma.guideApplication.update({
       where: { id: applicationId },
       data: {
         status: dto.status,
@@ -162,12 +190,22 @@ export class GuidesService {
         reviewedAt: new Date(),
       },
     });
+
+    if (dto.status === GuideApplicationStatus.APPROVED) {
+      try {
+        await this.publishApprovedApplication(reviewed);
+      } catch (error) {
+        this.logger.warn(`Approved application ${reviewed.id} could not be auto-published: ${String(error)}`);
+      }
+    }
+
+    return reviewed;
   }
 
   async listGuides(query: ListAdminGuidesDto) {
     const skip = (query.page - 1) * query.limit;
     const where = {
-      type: ListingType.GUIDE,
+      type: query.type ?? ListingType.GUIDE,
       ...(query.status ? { status: query.status } : {}),
       ...(query.regionSlug ? { region: { slug: query.regionSlug } } : {}),
     };
@@ -243,11 +281,12 @@ export class GuidesService {
 
   async createGuide(dto: UpsertGuideDto) {
     const regionId = await this.resolveRegionId(dto.regionSlug);
+    const listingType = dto.listingType ?? ListingType.GUIDE;
 
     return this.prisma.listing.create({
       data: {
         regionId,
-        type: ListingType.GUIDE,
+        type: listingType,
         name: dto.name,
         description: dto.description,
         image: dto.image,
@@ -279,7 +318,7 @@ export class GuidesService {
 
   async updateGuide(guideId: string, dto: UpsertGuideDto) {
     const existing = await this.prisma.listing.findFirst({
-      where: { id: guideId, type: ListingType.GUIDE },
+      where: { id: guideId },
       select: { id: true },
     });
     if (!existing) {
@@ -292,6 +331,7 @@ export class GuidesService {
       where: { id: guideId },
       data: {
         ...(regionId ? { regionId } : {}),
+        ...(dto.listingType ? { type: dto.listingType } : {}),
         name: dto.name,
         description: dto.description,
         image: dto.image,
@@ -323,7 +363,7 @@ export class GuidesService {
 
   async deleteGuide(guideId: string) {
     const existing = await this.prisma.listing.findFirst({
-      where: { id: guideId, type: ListingType.GUIDE },
+      where: { id: guideId },
       select: { id: true },
     });
     if (!existing) {
@@ -336,7 +376,7 @@ export class GuidesService {
 
   async setGuideStatus(guideId: string, status: PublishStatus) {
     const existing = await this.prisma.listing.findFirst({
-      where: { id: guideId, type: ListingType.GUIDE },
+      where: { id: guideId },
       select: { id: true },
     });
     if (!existing) {
@@ -518,6 +558,239 @@ export class GuidesService {
 
   private cleanList(values?: string[]) {
     return (values || []).map((value) => value.trim()).filter(Boolean);
+  }
+
+  private getApplicationCategory(application: { specializationAreas: string[] }): "guides" | "transport" | "hotels" | "restaurants" {
+    if (application.specializationAreas?.includes(this.serviceMarkers.transport)) return "transport";
+    if (application.specializationAreas?.includes(this.serviceMarkers.hotels)) return "hotels";
+    if (application.specializationAreas?.includes(this.serviceMarkers.restaurants)) return "restaurants";
+    return "guides";
+  }
+
+  private extractTaggedValue(values: string[] | undefined, prefix: string) {
+    return (values || []).find((value) => value.startsWith(prefix))?.slice(prefix.length).trim();
+  }
+
+  private extractBioField(bio: string | undefined, prefix: string) {
+    return (bio || "")
+      .split("\n")
+      .find((line) => line.startsWith(prefix))
+      ?.slice(prefix.length)
+      .trim();
+  }
+
+  private toSlug(value: string) {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "service";
+  }
+
+  private async publishApprovedApplication(application: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+    whatsapp: string | null;
+    languages: string[];
+    specializationAreas: string[];
+    workingAreas: string[];
+    coverageArea: string[];
+    islandWide: boolean;
+    experienceStartYear: number | null;
+    profileImage: string | null;
+    preferredContact: string | null;
+    pricingAmount: number;
+    pricingCurrency: string;
+    pricingUnit: string;
+    pricingInfo: string | null;
+    bio: string | null;
+  }) {
+    const category = this.getApplicationCategory(application);
+    const businessName = this.extractTaggedValue(application.specializationAreas, "BUSINESS:") || application.fullName;
+    const details = this.extractBioField(application.bio ?? undefined, "DETAILS:") || application.bio || `${businessName} service`;
+    const availability = this.extractBioField(application.bio ?? undefined, "AVAILABILITY:") || undefined;
+
+    if (category === "restaurants") {
+      const baseSlug = this.toSlug(businessName);
+      const slug = `${baseSlug}-${application.id.slice(-6)}`;
+
+      await this.prisma.discoverItem.create({
+        data: {
+          slug,
+          category: DiscoverCategory.CUISINE,
+          title: businessName,
+          image: application.profileImage || "/images/foods/default_food.webp",
+          shortDescription: details,
+          longDescription: details,
+          tags: this.cleanList(
+            (application.specializationAreas || []).filter(
+              (value) => !value.startsWith("SERVICE_TYPE:") && !value.startsWith("BUSINESS:"),
+            ),
+          ),
+          location: application.workingAreas?.[0] || application.coverageArea?.[0] || "Galle",
+          regionLabel: "galle",
+          bestTime: availability,
+          price: application.pricingInfo || this.formatPricing(application.pricingAmount, application.pricingCurrency, application.pricingUnit),
+          status: PublishStatus.PUBLISHED,
+        },
+      });
+
+      return;
+    }
+
+    const listingType = category === "hotels" ? ListingType.HOTEL : category === "transport" ? ListingType.RENTAL : ListingType.GUIDE;
+    const regionId = await this.resolveRegionId();
+    const specializationAreas = this.cleanList(
+      (application.specializationAreas || []).filter(
+        (value) => !value.startsWith("SERVICE_TYPE:") && !value.startsWith("BUSINESS:"),
+      ),
+    );
+    const pricingRange = application.pricingInfo || this.formatPricing(application.pricingAmount, application.pricingCurrency, application.pricingUnit);
+
+    const existing = await this.prisma.listing.findFirst({
+      where: {
+        type: listingType,
+        email: application.email,
+        name: businessName,
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+
+    const listingPayload: Prisma.ListingUncheckedCreateInput = {
+      regionId,
+      type: listingType,
+      name: businessName,
+      description: details,
+      image: application.profileImage || undefined,
+      languages: category === "guides" ? this.cleanList(application.languages).filter(Boolean) : ["English"],
+      specialization: specializationAreas[0] || undefined,
+      specializationAreas,
+      workingAreas: this.cleanList(application.workingAreas.length ? application.workingAreas : application.coverageArea),
+      islandWide: Boolean(application.islandWide),
+      experienceStartYear: application.experienceStartYear ?? undefined,
+      experience: application.experienceStartYear
+        ? `${Math.max(new Date().getFullYear() - Number(application.experienceStartYear), 0)} years`
+        : undefined,
+      email: application.email,
+      phone: application.phone || undefined,
+      whatsapp: application.whatsapp || undefined,
+      contactPreference: application.preferredContact || undefined,
+      contact: application.whatsapp || application.phone || application.email,
+      bio: application.bio || undefined,
+      pricingAmount: application.pricingAmount,
+      pricingCurrency: application.pricingCurrency || "USD",
+      pricingUnit: application.pricingUnit || "day",
+      pricingRange,
+      status: PublishStatus.PUBLISHED,
+    };
+
+    if (existing) {
+      await this.prisma.listing.update({
+        where: { id: existing.id },
+        data: listingPayload,
+      });
+      return;
+    }
+
+    await this.prisma.listing.create({ data: listingPayload });
+  }
+
+  private async submitServiceApplication(
+    marker: string,
+    dto: CreateServiceApplicationDto,
+    serviceLabel: string,
+  ) {
+    const pending = await this.prisma.guideApplication.findFirst({
+      where: {
+        email: dto.email,
+        status: GuideApplicationStatus.PENDING,
+        specializationAreas: { has: marker },
+      },
+      select: { id: true },
+    });
+
+    if (pending) {
+      throw new BadRequestException(`A pending ${serviceLabel.toLowerCase()} application already exists for this email`);
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+      select: { id: true },
+    });
+
+    return this.prisma.guideApplication.create({
+      data: {
+        userId: user?.id,
+        fullName: dto.fullName,
+        email: dto.email,
+        phone: dto.phone,
+        whatsapp: dto.whatsapp,
+        languages: ["English"],
+        certifications: [],
+        specializationAreas: [marker, `BUSINESS:${dto.businessName}`, serviceLabel],
+        workingAreas: this.cleanList(dto.serviceAreas),
+        islandWide: false,
+        coverageArea: this.cleanList(dto.serviceAreas),
+        experienceStartYear: new Date().getFullYear(),
+        profileImage: dto.image,
+        preferredContact: dto.preferredContact,
+        pricingAmount: this.extractAmount(dto.pricingInfo),
+        pricingCurrency: "USD",
+        pricingUnit: "day",
+        pricingInfo: dto.pricingInfo,
+        bio: this.formatServiceBio(dto),
+      },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  private extractAmount(pricingInfo: string) {
+    const amount = Number((pricingInfo.match(/[\d.]+/)?.[0] || "0").trim());
+    return Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 25;
+  }
+
+  private formatServiceBio(dto: CreateServiceApplicationDto) {
+    const lines = [
+      `BUSINESS:${dto.businessName}`,
+      `AVAILABILITY:${dto.availability || "N/A"}`,
+      `DETAILS:${dto.details || "N/A"}`,
+    ];
+    return lines.join("\n");
+  }
+
+  private getServiceApplicationFilter(serviceType?: ServiceApplicationType): Prisma.GuideApplicationWhereInput {
+    if (!serviceType) return {};
+
+    if (serviceType === ServiceApplicationType.GUIDES) {
+      return {
+        NOT: {
+          specializationAreas: {
+            hasSome: [
+              this.serviceMarkers.transport,
+              this.serviceMarkers.hotels,
+              this.serviceMarkers.restaurants,
+            ],
+          },
+        },
+      };
+    }
+
+    if (serviceType === ServiceApplicationType.TRANSPORT) {
+      return { specializationAreas: { has: this.serviceMarkers.transport } };
+    }
+
+    if (serviceType === ServiceApplicationType.HOTELS) {
+      return { specializationAreas: { has: this.serviceMarkers.hotels } };
+    }
+
+    return { specializationAreas: { has: this.serviceMarkers.restaurants } };
   }
 
   private formatPricing(amount?: number, currency?: string, unit?: string) {

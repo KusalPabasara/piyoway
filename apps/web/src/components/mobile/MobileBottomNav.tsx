@@ -15,7 +15,7 @@ const ICON_PATHS = {
     explore: 'M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z',
     planner: 'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-2 5h-5v5h5v-5z',
     discover: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z',
-    guides: 'M12 1C7.03 1 3 5.03 3 10v7c0 1.1.9 2 2 2h2v-8H5v-1c0-3.86 3.14-7 7-7s7 3.14 7 7v1h-2v8h2c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9zm-1 12H8v5h3v-5zm5 0h-3v5h3v-5z',
+    guides: 'M11 9h2V2h-2v7zm8 2H5c-1.1 0-2 .9-2 2v9c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-9c0-1.1-.9-2-2-2zm0 11H5v-9h14v9zm-2-7H7v2h10v-2z',
 };
 
 const TABS = [
@@ -23,7 +23,7 @@ const TABS = [
     { icon: 'explore' as const, href: '/explore', label: 'Explore' },
     { icon: 'planner' as const, href: '/planner', label: 'Planner' },
     { icon: 'discover' as const, href: '/discover', label: 'Discover' },
-    { icon: 'guides' as const, href: '/guides', label: 'Guides' },
+    { icon: 'guides' as const, href: '/YourServices', label: 'Services' },
 ];
 
 const TAB_COUNT = TABS.length;
@@ -253,7 +253,7 @@ export const MobileBottomNav = () => {
                                         d={ICON_PATHS[tab.icon]}
                                         className="w-[22px] h-[22px] text-base-content/45 transition-colors duration-300"
                                     />
-                                    <span className="text-[9px] font-medium text-base-content/40 leading-none">
+                                    <span className="text-[9px] font-medium text-base-content/40 leading-none whitespace-nowrap">
                                         {tab.label}
                                     </span>
                                 </>

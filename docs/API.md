@@ -74,16 +74,20 @@ Profile update payload supports `fullName`, `country`, `profilePhotoUrl`, `cover
 - `GET /api/v1/listings/:id`
 
 ### Guides + Guide Applications
+- `POST /api/v1/services/upload-image` (multipart `file`, optional `folder`)
 - `POST /api/v1/guides/apply`
+- `POST /api/v1/services/transport/apply`
+- `POST /api/v1/services/hotels/apply`
+- `POST /api/v1/services/restaurants/apply`
 - `GET /api/v1/guides/me`
 - `POST /api/v1/guides/me/requests`
 - `DELETE /api/v1/guides/me/requests/:id`
-- `GET /api/v1/admin/guides?page=&limit=&status=&regionSlug=`
-- `POST /api/v1/admin/guides`
-- `PATCH /api/v1/admin/guides/:id`
-- `DELETE /api/v1/admin/guides/:id`
-- `PATCH /api/v1/admin/guides/:id/status`
-- `GET /api/v1/admin/guide-applications?page=&limit=&status=`
+- `GET /api/v1/admin/YourServices?page=&limit=&status=&regionSlug=&type=`
+- `POST /api/v1/admin/YourServices`
+- `PATCH /api/v1/admin/YourServices/:id`
+- `DELETE /api/v1/admin/YourServices/:id`
+- `PATCH /api/v1/admin/YourServices/:id/status`
+- `GET /api/v1/admin/guide-applications?page=&limit=&status=&serviceType=`
 - `PATCH /api/v1/admin/guide-applications/:id`
 - `GET /api/v1/admin/guide-requests?page=&limit=&status=&type=`
 - `PATCH /api/v1/admin/guide-requests/:id`

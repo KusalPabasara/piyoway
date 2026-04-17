@@ -1,8 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { PublishStatus } from "@prisma/client";
+import { ListingType, PublishStatus } from "@prisma/client";
 import { IsArray, IsBoolean, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from "class-validator";
 
 export class UpsertGuideDto {
+  @ApiPropertyOptional({ enum: ListingType, default: ListingType.GUIDE })
+  @IsOptional()
+  @IsEnum(ListingType)
+  listingType?: ListingType;
+
   @ApiPropertyOptional({ example: "galle" })
   @IsOptional()
   @IsString()
