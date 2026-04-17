@@ -175,8 +175,8 @@ export const MobileDiscoverPage = () => {
                                 )}
                             </div>
                         ) : !authLoading ? (
-                            <Link href="/register" className="flex items-center gap-1.5 rounded-2xl bg-primary text-white px-3 py-2 text-xs font-bold shadow-sm shadow-primary/25">
-                                Sign Up
+                            <Link href="/login" className="flex items-center gap-1.5 rounded-2xl bg-primary text-white px-3 py-2 text-xs font-bold shadow-sm shadow-primary/25">
+                                Sign In
                             </Link>
                         ) : null}
                     </div>

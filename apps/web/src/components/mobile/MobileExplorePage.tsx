@@ -702,10 +702,10 @@ export const MobileExplorePage = () => {
                                 </div>
                             ) : !loading ? (
                                 <Link
-                                    href="/register"
+                                    href="/login"
                                     className="flex items-center gap-1.5 rounded-xl bg-primary text-white px-2.5 py-1.5 text-[11px] font-bold leading-tight shadow-sm shadow-primary/25"
                                 >
-                                    Sign Up
+                                    Sign In
                                 </Link>
                             ) : null}
                         </div>
