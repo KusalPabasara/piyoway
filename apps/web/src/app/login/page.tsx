@@ -11,6 +11,7 @@ import { HERO_SLIDES } from "../../data";
 import { useAuth } from "../../context/AuthContext";
 import { type ThemePreference } from "../../lib/theme-preference";
 import { Turnstile } from "@marsidev/react-turnstile";
+import { isInAppBrowser } from "../../lib/in-app-browser";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string; themePreference?: ThemePreference | null };
@@ -135,6 +136,16 @@ function LoginForm() {
 
   // Handle OAuth login
   const handleOAuthLogin = (provider: "google" | "facebook") => {
+    // Facebook OAuth is blocked inside Facebook's own in-app browser (IAB).
+    // Detect this and show an actionable message instead of silently failing.
+    if (provider === "facebook" && isInAppBrowser()) {
+      setError(
+        "Facebook login doesn't work inside the Facebook app browser. " +
+        "Please tap \"Open in Safari\" or \"Open in Chrome\" from the menu (⋮ or ···) and try again."
+      );
+      return;
+    }
+
     setOauthLoading(provider);
     setError("");
 

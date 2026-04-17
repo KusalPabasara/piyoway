@@ -16,6 +16,11 @@ export class GoogleAuthGuard extends AuthGuard("google") {
     return super.canActivate(context);
   }
 
+  getAuthenticateOptions() {
+    // Disable passport session serialization — we use JWT, not sessions.
+    return { session: false };
+  }
+
   handleRequest<TUser = unknown>(
     err: Error | null,
     user: TUser | false,
