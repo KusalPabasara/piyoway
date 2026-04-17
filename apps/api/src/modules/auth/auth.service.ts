@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, Logger, UnauthorizedException, ForbiddenException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, UnauthorizedException, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { User, UserRole, OAuthProvider } from "@prisma/client";
 import * as bcrypt from "bcrypt";
@@ -6,9 +6,11 @@ import { randomBytes } from "crypto";
 import { PrismaService } from "../../prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
+import { VerifyOtpDto } from "./dto/verify-otp.dto";
 import { GoogleProfile } from "./strategies/google.strategy";
 import { FacebookProfile } from "./strategies/facebook.strategy";
 import { TurnstileService } from "../../common/services/turnstile.service";
+import { OtpService } from "../../common/services/otp.service";
 
 type JwtPayload = {
   sub: string;
@@ -23,10 +25,19 @@ type OAuthProfileInput = GoogleProfile | FacebookProfile;
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
+  /**
+   * Short-lived JWT that carries only the userId for the OTP step.
+   * Does NOT grant API access — used solely to bind the verify-otp call
+   * to the login session without exposing the userId in plain text.
+   */
+  private readonly OTP_SESSION_SECRET =
+    (process.env.JWT_ACCESS_SECRET || "otp-secret") + "-otp";
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
-    private readonly turnstile: TurnstileService
+    private readonly turnstile: TurnstileService,
+    private readonly otpService: OtpService
   ) { }
 
   async register(dto: RegisterDto, ip?: string) {
@@ -103,6 +114,49 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!isPasswordValid) {
       throw new UnauthorizedException("Invalid email or password");
+    }
+
+    // ADMIN and SUPERADMIN require OTP verification before receiving tokens
+    if (user.role === UserRole.ADMIN || user.role === UserRole.SUPERADMIN) {
+      await this.otpService.sendOtp(user.id, user.email);
+
+      // Issue a short-lived (10 min) session token that binds the verify-otp call
+      const otpSessionToken = this.jwtService.sign(
+        { sub: user.id },
+        { secret: this.OTP_SESSION_SECRET, expiresIn: "10m" }
+      );
+
+      return { requiresOtp: true, otpSessionToken } as const;
+    }
+
+    return this.createAuthResponse(user);
+  }
+
+  /**
+   * Verify OTP for admin 2FA. Returns full auth response on success.
+   */
+  async verifyAdminOtp(dto: VerifyOtpDto) {
+    let payload: { sub: string };
+    try {
+      payload = this.jwtService.verify<{ sub: string }>(dto.otpSessionToken, {
+        secret: this.OTP_SESSION_SECRET,
+      });
+    } catch {
+      throw new UnauthorizedException("OTP session expired. Please log in again.");
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      include: { profile: true, oauthAccounts: { select: { avatarUrl: true }, take: 1 } },
+    });
+
+    if (!user || (user.role !== UserRole.ADMIN && user.role !== UserRole.SUPERADMIN)) {
+      throw new ForbiddenException("Not authorised for admin OTP verification.");
+    }
+
+    const valid = await this.otpService.verifyOtp(user.id, dto.code);
+    if (!valid) {
+      throw new BadRequestException("Invalid or expired OTP code.");
     }
 
     return this.createAuthResponse(user);
