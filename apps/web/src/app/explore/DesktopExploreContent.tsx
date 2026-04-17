@@ -14,7 +14,7 @@ import { Search, X, SlidersHorizontal, ShoppingBag, ChevronDown, Check } from "l
 import { PoiItem } from "../../services/content.service";
 import { useAuth } from "../../context/AuthContext";
 import { AdminToolbar } from "../../components/admin/AdminToolbar";
-import { addItineraryItem, createItinerary, getUserItineraries } from "../../services/trip.service";
+import { addItineraryItem, createItinerary, deleteItineraryItem, getUserItineraries } from "../../services/trip.service";
 
 import dynamic from 'next/dynamic';
 
@@ -50,7 +50,7 @@ export default function DesktopExploreContent() {
     const tripCartRef = useRef<TripCartDropdownRef>(null);
 
     const { isAuthenticated, user } = useAuth();
-    const { activeTripId, addItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
+    const { activeTripId, addItem, removeItem, trips, createTrip, setActiveTrip, setTrips } = useTripCartStore();
     const { pois: POIS, loading: poisLoading, refetch: refetchPois } = usePois({
         category: selectedCategory || undefined,
         district: selectedDistrict || undefined
@@ -333,7 +333,7 @@ export default function DesktopExploreContent() {
             createTrip('My Trip', 3, 2, [], newItin.id);
             setActiveTrip(newItin.id);
 
-            await addItineraryItem(newItin.id, {
+            const createdItem = await addItineraryItem(newItin.id, {
                 dayNumber: 0,
                 timeBlock: 'MORNING',
                 poiId: item.id,
@@ -347,7 +347,7 @@ export default function DesktopExploreContent() {
             });
 
             addItem({
-                id: crypto.randomUUID(),
+                id: createdItem.id,
                 poiId: item.id,
                 type: mapCategoryToType(item.category),
                 title: item.title,
@@ -398,9 +398,38 @@ export default function DesktopExploreContent() {
 
         if (activeTripId) {
             const activeTrip = trips.find(t => t.id === activeTripId);
+            const existingItem = activeTrip?.items.find(i => i.poiId === item.id || i.id === item.id);
 
-            if (activeTrip?.items.some(i => i.poiId === item.id || i.id === item.id)) {
-                showToast(`"${item.title}" is already in ${activeTrip.name}`, 'warning');
+            if (existingItem) {
+                try {
+                    await deleteItineraryItem(activeTripId, existingItem.id);
+                } catch (err: any) {
+                    const errorMsg = String(err.message || 'Failed to remove item');
+
+                    // Backward-compatibility: older local cache used client UUIDs, so resolve real backend item ID by poiId.
+                    if (errorMsg.toLowerCase().includes('record not found')) {
+                        try {
+                            const userItins = await getUserItineraries();
+                            const backendItin = Array.isArray(userItins)
+                                ? userItins.find((itin: any) => itin.id === activeTripId)
+                                : null;
+                            const backendMatch = backendItin?.items?.find((backendItem: any) => backendItem.poiId === item.id);
+
+                            if (backendMatch?.id) {
+                                await deleteItineraryItem(activeTripId, backendMatch.id);
+                            }
+                        } catch {
+                            showToast('Failed to remove item', 'warning');
+                            return;
+                        }
+                    } else {
+                        showToast(errorMsg, 'warning');
+                        return;
+                    }
+                }
+
+                removeItem(existingItem.id, activeTripId);
+                showToast(`Removed "${item.title}" from ${activeTrip?.name || 'your trip'}`, 'info');
                 return;
             }
 
@@ -410,7 +439,7 @@ export default function DesktopExploreContent() {
             }
 
             try {
-                await addItineraryItem(activeTripId, {
+                const createdItem = await addItineraryItem(activeTripId, {
                     dayNumber: 0,
                     timeBlock: 'MORNING',
                     poiId: item.id,
@@ -424,7 +453,7 @@ export default function DesktopExploreContent() {
                 });
 
                 addItem({
-                    id: crypto.randomUUID(),
+                    id: createdItem.id,
                     poiId: item.id,
                     type: mapCategoryToType(item.category),
                     title: item.title,

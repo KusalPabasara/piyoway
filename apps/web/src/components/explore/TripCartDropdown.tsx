@@ -147,7 +147,12 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                     : "explore-trip-trigger-idle"
                     }`}
             >
-                <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="relative inline-flex">
+                    <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
+                    {itemCount > 0 && (
+                        <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-emerald-400 sm:hidden" />
+                    )}
+                </span>
                 {activeTrip ? (
                     <span className="text-sm font-semibold max-w-[120px] truncate hidden sm:inline">
                         {activeTrip.name}
@@ -156,11 +161,16 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                     <span className="text-sm font-semibold hidden sm:inline">Trip Cart</span>
                 )}
                 {itemCount > 0 && (
-                    <span className="explore-trip-trigger-count text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                    <span className="explore-trip-trigger-count hidden sm:inline-flex text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center items-center justify-center">
                         {itemCount}
                     </span>
                 )}
-                <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                <span className="relative inline-flex items-center">
+                    <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    {itemCount > 0 && (
+                        <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-emerald-400 sm:hidden" />
+                    )}
+                </span>
             </button>
 
             {/* Dropdown Panel */}

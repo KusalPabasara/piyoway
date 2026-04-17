@@ -104,7 +104,7 @@ export const MobileExplorePage = () => {
     const tripCartRef = useRef<any>(null);
 
     const { pois, loading: poisLoading } = usePois();
-    const { activeTripId, trips, createTrip, addItem } = useTripCartStore();
+    const { activeTripId, trips, createTrip, addItem, removeItem } = useTripCartStore();
 
     const activeTrip = useMemo(
         () => trips.find((trip) => trip.id === activeTripId) || null,
@@ -115,6 +115,15 @@ export const MobileExplorePage = () => {
         () => new Set((activeTrip?.items || []).map((item) => item.poiId || item.id)),
         [activeTrip],
     );
+
+    const activeTripItemIdByPoiId = useMemo(() => {
+        const map = new Map<string, string>();
+        for (const item of activeTrip?.items || []) {
+            if (item.poiId) map.set(String(item.poiId), String(item.id));
+            map.set(String(item.id), String(item.id));
+        }
+        return map;
+    }, [activeTrip]);
 
     useEffect(() => {
         if (!isProfileMenuOpen) return;
@@ -466,6 +475,17 @@ export const MobileExplorePage = () => {
         // Show trip selection prompt
         setPendingItem(item);
         setShowSelectTripPrompt(true);
+    };
+
+    const handleToggleTripItem = (poiId: string) => {
+        if (activeTripItemIds.has(poiId)) {
+            const tripItemId = activeTripItemIdByPoiId.get(poiId);
+            if (activeTripId && tripItemId) {
+                removeItem(tripItemId, activeTripId);
+            }
+            return;
+        }
+        handleAddToTrip(poiId);
     };
 
     return (
@@ -935,11 +955,10 @@ export const MobileExplorePage = () => {
                                     <div className="mt-2 grid grid-cols-2 gap-2 px-1 pb-1">
                                         <button
                                             type="button"
-                                            onClick={() => activeTripItemIds.has(String(item.id)) || handleAddToTrip(String(item.id))}
-                                            disabled={activeTripItemIds.has(String(item.id))}
+                                            onClick={() => handleToggleTripItem(String(item.id))}
                                             className={`inline-flex items-center justify-center rounded-lg px-2 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold shadow-sm transition-transform active:scale-[0.96] min-h-[44px] ${
                                                 activeTripItemIds.has(String(item.id))
-                                                    ? 'bg-green-500 text-white cursor-default hover:bg-green-500'
+                                                    ? 'bg-green-500 text-white hover:bg-green-600'
                                                     : 'bg-primary text-white hover:bg-primary-focus'
                                             }`}
                                         >

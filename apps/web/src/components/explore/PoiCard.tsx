@@ -125,12 +125,11 @@ export const PoiCard = ({
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    !isAdded && onAddToTrip(e);
+                                    onAddToTrip(e);
                                 }}
-                                disabled={isAdded}
                                 className={`flex items-center justify-center gap-1.5 font-bold text-xs md:text-sm px-3 py-2 md:px-4 md:py-2.5 rounded-full shadow-lg transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 min-w-max ${
                                     isAdded
-                                        ? 'bg-green-500/95 backdrop-blur-sm text-white cursor-default hover:bg-green-500'
+                                        ? 'bg-green-500/95 backdrop-blur-sm text-white hover:bg-green-600'
                                         : 'bg-primary/95 backdrop-blur-sm text-white hover:bg-primary-focus'
                                 }`}
                             >
