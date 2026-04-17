@@ -7,6 +7,7 @@ import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./strategies/jwt.strategy";
 import { GoogleStrategy } from "./strategies/google.strategy";
 import { FacebookStrategy } from "./strategies/facebook.strategy";
+import { TurnstileService } from "../../common/services/turnstile.service";
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { FacebookStrategy } from "./strategies/facebook.strategy";
     })
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, GoogleStrategy, FacebookStrategy],
+  providers: [AuthService, JwtStrategy, GoogleStrategy, FacebookStrategy, TurnstileService],
   exports: [AuthService]
 })
 export class AuthModule { }

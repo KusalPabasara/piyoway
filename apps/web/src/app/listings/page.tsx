@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { getApiBaseUrl } from "../../lib/api-client";
+
+export const metadata: Metadata = {
+  title: "Hotels, Guides & Rentals in Galle",
+  description:
+    "Browse hotels, tour guides and vehicle rentals available in Galle, Sri Lanka. Find the right accommodation and services for your trip.",
+  alternates: { canonical: "https://piyoway.com/listings" },
+  openGraph: {
+    url: "https://piyoway.com/listings",
+    title: "Hotels, Guides & Rentals in Galle | Piyoway",
+    description: "Browse hotels, tour guides and vehicle rentals in Galle, Sri Lanka.",
+  },
+};
 
 type ListingItem = {
   id: string;

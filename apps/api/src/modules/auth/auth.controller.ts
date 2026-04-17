@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post, Request, Response, UseGuards, UseFilters, Logger } from "@nestjs/common";
+import { Body, Controller, Get, Post, Request, Response, UseGuards, UseFilters, Logger, Ip } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { Response as ExpressResponse, Request as ExpressRequest } from "express";
 import { UserRole } from "@prisma/client";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
@@ -23,16 +24,19 @@ export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
   @Post("register")
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  register(@Body() dto: RegisterDto, @Ip() ip: string) {
+    return this.authService.register(dto, ip);
   }
 
   @Post("login")
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  login(@Body() dto: LoginDto, @Ip() ip: string) {
+    return this.authService.login(dto, ip);
   }
 
   @Post("refresh")
+  @Throttle({ auth: { limit: 30, ttl: 60_000 } })
   refresh(@Body() dto: RefreshDto) {
     return this.authService.refresh(dto.refreshToken);
   }

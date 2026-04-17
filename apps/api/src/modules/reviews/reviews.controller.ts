@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { CacheInterceptor, CacheTTL } from "@nestjs/cache-manager";
 import { UserRole } from "@prisma/client";
 import { CacheControl } from "../../common/decorators/cache-control.decorator";
@@ -18,6 +19,7 @@ export class ReviewsController {
 
   @Post("reviews")
   @UseGuards(JwtAuthGuard)
+  @Throttle({ write: { limit: 5, ttl: 300_000 } })
   createReview(@CurrentUser() user: { id: string }, @Body() dto: CreateReviewDto) {
     return this.reviewsService.create(user, dto);
   }
@@ -32,6 +34,7 @@ export class ReviewsController {
 
   @Post("reviews/:id/report")
   @UseGuards(JwtAuthGuard)
+  @Throttle({ write: { limit: 10, ttl: 300_000 } })
   reportReview(
     @CurrentUser() user: { id: string },
     @Param("id") reviewId: string,

@@ -592,31 +592,31 @@ export default function GoogleMapView({
           <Fragment key={poi.id}>
             {showGlow && (
               <>
-                <MarkerF
-                  position={{ lat: poi.latitude, lng: poi.longitude }}
-                  icon={{
-                    path: google.maps.SymbolPath.CIRCLE,
-                    scale: isActive ? 20 : 16,
+                {/* Outer glow ring — CircleF avoids deprecated google.maps.Marker */}
+                <CircleF
+                  center={{ lat: poi.latitude, lng: poi.longitude }}
+                  radius={isActive ? 90 : 70}
+                  options={{
                     fillColor: "#2563eb",
                     fillOpacity: isActive ? 0.2 : 0.14,
                     strokeOpacity: 0,
+                    clickable: false,
+                    zIndex: isActive ? 8 : 6,
                   }}
-                  zIndex={isActive ? 8 : 6}
-                  clickable={false}
                 />
-                <MarkerF
-                  position={{ lat: poi.latitude, lng: poi.longitude }}
-                  icon={{
-                    path: google.maps.SymbolPath.CIRCLE,
-                    scale: isActive ? 13 : 11,
+                {/* Inner glow ring */}
+                <CircleF
+                  center={{ lat: poi.latitude, lng: poi.longitude }}
+                  radius={isActive ? 55 : 45}
+                  options={{
                     fillColor: "#1d4ed8",
                     fillOpacity: isActive ? 0.26 : 0.2,
                     strokeColor: "#1e3a8a",
                     strokeOpacity: 0.95,
                     strokeWeight: isActive ? 2.2 : 1.8,
+                    clickable: false,
+                    zIndex: isActive ? 9 : 7,
                   }}
-                  zIndex={isActive ? 9 : 7}
-                  clickable={false}
                 />
               </>
             )}

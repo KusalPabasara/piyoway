@@ -8,6 +8,7 @@ import { Compass, Mail, Lock, Eye, EyeOff, User, ArrowRight, X, Globe } from "lu
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string };
@@ -38,6 +39,7 @@ function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [mobileScale, setMobileScale] = useState(1);
+  const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
   const fitShellRef = useRef<HTMLDivElement | null>(null);
   const fitContentRef = useRef<HTMLDivElement | null>(null);
 
@@ -115,11 +117,12 @@ function RegisterForm() {
     setLoading(true);
 
     try {
-      const response = await apiPost<AuthResponse, { email: string; password: string; name?: string; country?: string }>("/auth/register", {
+      const response = await apiPost<AuthResponse, { email: string; password: string; name?: string; country?: string; cfTurnstileToken?: string }>("/auth/register", {
         email,
         password,
         name,
         ...(country && { country }),
+        ...(turnstileToken ? { cfTurnstileToken: turnstileToken } : {}),
       });
 
       localStorage.setItem("accessToken", response.data.accessToken);
@@ -352,6 +355,16 @@ function RegisterForm() {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Turnstile invisible bot protection — tourists never see this unless flagged as suspicious */}
+            {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+              <Turnstile
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                onSuccess={setTurnstileToken}
+                options={{ appearance: "interaction-only" }}
+                className="hidden"
+              />
+            )}
 
             {/* Submit Button */}
             <button
