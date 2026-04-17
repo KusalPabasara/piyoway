@@ -1,12 +1,69 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { UNIQUE_EXPERIENCES } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { getDiscoverItems } from '../../services/discover.service';
+
+type BucketListCard = {
+    id: string;
+    slug: string;
+    name: string;
+    tagline: string;
+    image: string;
+    location: string;
+    description: string;
+};
 
 export const UniqueExperiences = () => {
+    const fallbackItems = useMemo<BucketListCard[]>(() => {
+        return UNIQUE_EXPERIENCES.map((item) => ({
+            id: item.id,
+            slug: item.id,
+            name: item.name,
+            tagline: item.tagline,
+            image: item.image,
+            location: item.location,
+            description: item.description,
+        }));
+    }, []);
+
+    const [bucketItems, setBucketItems] = useState<BucketListCard[]>(fallbackItems);
+
+    useEffect(() => {
+        let active = true;
+
+        const loadBucketList = async () => {
+            try {
+                const data = await getDiscoverItems('EXPERIENCE');
+                const liveItems = (data.items || [])
+                    .slice(0, 6)
+                    .map((item) => ({
+                        id: item.id,
+                        slug: item.slug || item.id,
+                        name: item.title,
+                        tagline: item.subtitle || 'Only in Sri Lanka',
+                        image: item.image,
+                        location: item.location || item.region || 'Sri Lanka',
+                        description: item.shortDescription || item.longDescription || 'Discover this experience.',
+                    }));
+
+                if (active && liveItems.length > 0) {
+                    setBucketItems(liveItems);
+                }
+            } catch {
+                // Keep fallback data if live fetch fails.
+            }
+        };
+
+        loadBucketList();
+        return () => {
+            active = false;
+        };
+    }, []);
+
     return (
         <section className="py-20 px-4">
             <div className="max-w-7xl mx-auto">
@@ -28,7 +85,7 @@ export const UniqueExperiences = () => {
 
                 {/* Bento Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {UNIQUE_EXPERIENCES.map((exp, index) => (
+                    {bucketItems.map((exp, index) => (
                         <motion.div
                             key={exp.id}
                             initial={{ opacity: 0, y: 30 }}
@@ -36,7 +93,7 @@ export const UniqueExperiences = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08, duration: 0.5 }}
                         >
-                            <Link href={`/discover/${exp.id}`} className="night-image-card group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
+                            <Link href={`/discover/${exp.slug}`} className="night-image-card group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                                 <ImageWithFallback
                                     src={exp.image}
                                     alt={exp.name}

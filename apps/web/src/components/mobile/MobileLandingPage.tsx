@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { FEATURED_EXPERIENCES, UNIQUE_EXPERIENCES } from '../../data/experiences';
+import { getDiscoverItems } from '../../services/discover.service';
 import { REGIONS } from '../../data/regions';
 import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '../../data/home';
 import { CATEGORIES } from '../../data/categories';
@@ -53,10 +54,31 @@ const fadeInUp = {
     transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
 };
 
+type BucketListCard = {
+    id: string;
+    slug: string;
+    name: string;
+    tagline: string;
+    image: string;
+    location: string;
+    description: string;
+};
+
 export const MobileLandingPage = () => {
     const { user, loading, logout } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+    const [bucketItems, setBucketItems] = useState<BucketListCard[]>(
+        UNIQUE_EXPERIENCES.map((item) => ({
+            id: item.id,
+            slug: item.id,
+            name: item.name,
+            tagline: item.tagline,
+            image: item.image,
+            location: item.location,
+            description: item.description,
+        }))
+    );
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
@@ -77,6 +99,38 @@ export const MobileLandingPage = () => {
             document.removeEventListener('touchstart', handleOutsidePointer);
         };
     }, [isProfileMenuOpen]);
+
+    useEffect(() => {
+        let active = true;
+
+        const loadBucketList = async () => {
+            try {
+                const data = await getDiscoverItems('EXPERIENCE');
+                const liveItems = (data.items || [])
+                    .slice(0, 8)
+                    .map((item) => ({
+                        id: item.id,
+                        slug: item.slug || item.id,
+                        name: item.title,
+                        tagline: item.subtitle || 'Only in Sri Lanka',
+                        image: item.image,
+                        location: item.location || item.region || 'Sri Lanka',
+                        description: item.shortDescription || item.longDescription || 'Discover this experience.',
+                    }));
+
+                if (active && liveItems.length > 0) {
+                    setBucketItems(liveItems);
+                }
+            } catch {
+                // Keep fallback static content if API fails.
+            }
+        };
+
+        loadBucketList();
+        return () => {
+            active = false;
+        };
+    }, []);
 
     return (
         <div className="mobile-landing-shell min-h-screen bg-base-200/35 pb-28 font-sans">
@@ -379,7 +433,7 @@ export const MobileLandingPage = () => {
                         <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
                     </div>
                     <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
-                        {UNIQUE_EXPERIENCES.map((exp, i) => (
+                        {bucketItems.map((exp, i) => (
                             <motion.div
                                 key={exp.id}
                                 initial={{ opacity: 0, x: 30 }}
@@ -387,7 +441,7 @@ export const MobileLandingPage = () => {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.06 }}
                             >
-                                <Link href={`/discover/${exp.id}`} className="snap-start shrink-0 w-[200px] relative h-[260px] rounded-3xl overflow-hidden shadow-soft active:scale-95 transition-transform block">
+                                <Link href={`/discover/${exp.slug}`} className="snap-start shrink-0 w-[200px] relative h-[260px] rounded-3xl overflow-hidden shadow-soft active:scale-95 transition-transform block">
                                     <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover" />
                                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
                                         maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
