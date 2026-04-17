@@ -2,6 +2,7 @@
 import React, { useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ConciergeBell } from 'lucide-react';
 
 /* ── Google Material Symbols (inline SVGs, 24×24 viewBox) ── */
 const MIcon = ({ d, className }: { d: string; className?: string }) => (
@@ -38,6 +39,14 @@ const TOP_PAD = PEEK;
 // Spring physics constants
 const STIFFNESS = 200;
 const DAMPING = 24;
+
+const renderTabIcon = (icon: (typeof TABS)[number]['icon'], className: string) => {
+    if (icon === 'guides') {
+        return <ConciergeBell className={className} />;
+    }
+
+    return <MIcon d={ICON_PATHS[icon]} className={className} />;
+};
 
 function buildBarPath(cx: number, w: number): string {
     const barTop = TOP_PAD;
@@ -203,7 +212,7 @@ export const MobileBottomNav = () => {
                         href={TABS[activeIndex].href}
                         className="flex items-center justify-center w-full h-full rounded-full bg-accent shadow-lg shadow-accent/30"
                     >
-                        <MIcon d={ICON_PATHS[TABS[activeIndex].icon]} className="w-6 h-6 text-white" />
+                        {renderTabIcon(TABS[activeIndex].icon, 'w-6 h-6 text-white')}
                     </Link>
                 </div>
             )}
@@ -249,10 +258,7 @@ export const MobileBottomNav = () => {
                         >
                             {!active && (
                                 <>
-                                    <MIcon
-                                        d={ICON_PATHS[tab.icon]}
-                                        className="w-[22px] h-[22px] text-base-content/45 transition-colors duration-300"
-                                    />
+                                    {renderTabIcon(tab.icon, 'w-[22px] h-[22px] text-base-content/45 transition-colors duration-300')}
                                     <span className="text-[9px] font-medium text-base-content/40 leading-none whitespace-nowrap">
                                         {tab.label}
                                     </span>
