@@ -24,6 +24,13 @@ import { useAuth } from '../../context/AuthContext';
 import { getApiBaseUrl } from '../../lib/api-client';
 import { Guide } from '../../services/trip.service';
 import { Chatbot } from '../layout/Navigation';
+import {
+  submitGuideApplication,
+  submitHotelApplication,
+  submitRestaurantApplication,
+  submitTransportApplication,
+  uploadPublicServiceImage,
+} from '../../services/admin.service';
 
 type ServiceTab = 'guides' | 'transport' | 'hotels' | 'restaurants';
 
@@ -170,6 +177,18 @@ const formatGuidePrice = (guide: Guide) => {
   return guide.pricingRange || 'Price on request';
 };
 
+const toList = (value: string) =>
+  value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+const buildPricingInfo = (amount: string, unit: string) => {
+  const parsed = Number(amount);
+  if (!Number.isFinite(parsed) || parsed <= 0) return '';
+  return `$${parsed} / ${unit || 'day'}`;
+};
+
 export function MobileYourServicesPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -183,6 +202,96 @@ export function MobileYourServicesPage() {
   const [hotels, setHotels] = useState<ListingItem[]>([]);
   const [transport, setTransport] = useState<ListingItem[]>([]);
   const [restaurants, setRestaurants] = useState<CuisineItem[]>([]);
+
+  const [guideForm, setGuideForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    whatsapp: '',
+    languages: 'English,Sinhala',
+    certifications: '',
+    specialization: 'Heritage Tours',
+    workingArea: 'Galle',
+    experienceStartYear: String(new Date().getFullYear() - 2),
+    islandWide: false,
+    profileImage: '',
+    pricingAmount: '30',
+    pricingUnit: 'day',
+    preferredContact: 'WhatsApp',
+    bio: '',
+  });
+  const [guideSubmitting, setGuideSubmitting] = useState(false);
+  const [guideUploading, setGuideUploading] = useState(false);
+  const [guideMessage, setGuideMessage] = useState<string>('');
+
+  const [serviceForms, setServiceForms] = useState<Record<'transport' | 'hotels' | 'restaurants', {
+    fullName: string;
+    email: string;
+    phone: string;
+    whatsapp: string;
+    businessName: string;
+    serviceArea: string;
+    pricingInfo: string;
+    availability: string;
+    preferredContact: string;
+    details: string;
+    image: string;
+  }>>({
+    transport: {
+      fullName: '',
+      email: '',
+      phone: '',
+      whatsapp: '',
+      businessName: '',
+      serviceArea: 'Galle',
+      pricingInfo: '',
+      availability: 'Daily',
+      preferredContact: 'WhatsApp',
+      details: '',
+      image: '',
+    },
+    hotels: {
+      fullName: '',
+      email: '',
+      phone: '',
+      whatsapp: '',
+      businessName: '',
+      serviceArea: 'Galle',
+      pricingInfo: '',
+      availability: 'Daily',
+      preferredContact: 'WhatsApp',
+      details: '',
+      image: '',
+    },
+    restaurants: {
+      fullName: '',
+      email: '',
+      phone: '',
+      whatsapp: '',
+      businessName: '',
+      serviceArea: 'Galle',
+      pricingInfo: '',
+      availability: 'Daily',
+      preferredContact: 'WhatsApp',
+      details: '',
+      image: '',
+    },
+  });
+  const [serviceSubmitting, setServiceSubmitting] = useState<Record<'transport' | 'hotels' | 'restaurants', boolean>>({
+    transport: false,
+    hotels: false,
+    restaurants: false,
+  });
+  const [serviceUploading, setServiceUploading] = useState<Record<'transport' | 'hotels' | 'restaurants', boolean>>({
+    transport: false,
+    hotels: false,
+    restaurants: false,
+  });
+  const [serviceMessage, setServiceMessage] = useState<Record<'transport' | 'hotels' | 'restaurants', string>>({
+    transport: '',
+    hotels: '',
+    restaurants: '',
+  });
 
   useEffect(() => {
     if (!isProfileMenuOpen) return;
@@ -274,6 +383,210 @@ export function MobileYourServicesPage() {
               title: 'Restaurants',
               desc: 'Discover top culinary spots and signature dishes from Discover cuisine entries.',
             };
+
+      const renderGuideForm = () => (
+        <section className="rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm">
+          <h3 className="text-lg font-display font-bold text-base-content">Become a Guide</h3>
+          <p className="mt-1 text-xs text-base-content/60">Submit a complete profile for admin review.</p>
+
+          {guideMessage && <p className="mt-3 text-xs text-success">{guideMessage}</p>}
+
+          <form
+            className="mt-4 space-y-3"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setGuideSubmitting(true);
+              setGuideMessage('');
+              try {
+                await submitGuideApplication({
+                  fullName: guideForm.fullName.trim(),
+                  email: guideForm.email.trim(),
+                  phone: guideForm.phone.trim() || undefined,
+                  whatsapp: guideForm.whatsapp.trim() || undefined,
+                  languages: toList(guideForm.languages),
+                  certifications: toList(guideForm.certifications),
+                  specializationAreas: toList(guideForm.specialization),
+                  workingAreas: toList(guideForm.workingArea),
+                  islandWide: guideForm.islandWide,
+                  coverageArea: guideForm.islandWide ? ['Sri Lanka'] : toList(guideForm.workingArea),
+                  experienceStartYear: Number(guideForm.experienceStartYear),
+                  profileImage: guideForm.profileImage.trim() || undefined,
+                  preferredContact: guideForm.preferredContact.trim() || undefined,
+                  pricingAmount: Number(guideForm.pricingAmount),
+                  pricingCurrency: 'USD',
+                  pricingUnit: guideForm.pricingUnit.trim() || 'day',
+                  pricingInfo: buildPricingInfo(guideForm.pricingAmount, guideForm.pricingUnit),
+                  bio: guideForm.bio.trim() || undefined,
+                });
+                setGuideMessage('Application submitted successfully.');
+                setGuideForm((prev) => ({
+                  ...prev,
+                  fullName: '',
+                  email: '',
+                  phone: '',
+                  whatsapp: '',
+                  certifications: '',
+                  profileImage: '',
+                  bio: '',
+                }));
+              } catch (error: any) {
+                setGuideMessage(error?.message || 'Failed to submit application.');
+              } finally {
+                setGuideSubmitting(false);
+              }
+            }}
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input value={guideForm.fullName} onChange={(e) => setGuideForm((prev) => ({ ...prev, fullName: e.target.value }))} required placeholder="Full name" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.email} onChange={(e) => setGuideForm((prev) => ({ ...prev, email: e.target.value }))} required type="email" placeholder="Email" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.phone} onChange={(e) => setGuideForm((prev) => ({ ...prev, phone: e.target.value }))} placeholder="Phone" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.whatsapp} onChange={(e) => setGuideForm((prev) => ({ ...prev, whatsapp: e.target.value }))} placeholder="WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.languages} onChange={(e) => setGuideForm((prev) => ({ ...prev, languages: e.target.value }))} placeholder="Languages" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.certifications} onChange={(e) => setGuideForm((prev) => ({ ...prev, certifications: e.target.value }))} placeholder="Certifications" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            </div>
+            <input value={guideForm.specialization} onChange={(e) => setGuideForm((prev) => ({ ...prev, specialization: e.target.value }))} required placeholder="Heritage Tours" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            <input value={guideForm.workingArea} onChange={(e) => setGuideForm((prev) => ({ ...prev, workingArea: e.target.value }))} required placeholder="Galle" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <input value={guideForm.experienceStartYear} onChange={(e) => setGuideForm((prev) => ({ ...prev, experienceStartYear: e.target.value }))} required type="number" min="1990" max="2100" placeholder="2023" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.pricingAmount} onChange={(e) => setGuideForm((prev) => ({ ...prev, pricingAmount: e.target.value }))} required type="number" min="1" placeholder="30" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={guideForm.pricingUnit} onChange={(e) => setGuideForm((prev) => ({ ...prev, pricingUnit: e.target.value }))} required placeholder="day" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input value={guideForm.preferredContact} onChange={(e) => setGuideForm((prev) => ({ ...prev, preferredContact: e.target.value }))} placeholder="Preferred contact" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <label className="flex items-center gap-2 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content/75">
+                <input checked={guideForm.islandWide} onChange={(e) => setGuideForm((prev) => ({ ...prev, islandWide: e.target.checked }))} type="checkbox" />
+                Available island-wide
+              </label>
+            </div>
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/avif"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setGuideUploading(true);
+                  try {
+                    const uploaded = await uploadPublicServiceImage(file, 'piyoway/services/guides');
+                    setGuideForm((prev) => ({ ...prev, profileImage: uploaded.url }));
+                  } finally {
+                    setGuideUploading(false);
+                  }
+                }}
+                className="file-input file-input-bordered w-full h-10 rounded-lg"
+              />
+              {guideForm.profileImage && <p className="text-[11px] text-base-content/60">Image uploaded and attached.</p>}
+            </div>
+            <textarea value={guideForm.bio} onChange={(e) => setGuideForm((prev) => ({ ...prev, bio: e.target.value }))} placeholder="Short bio" rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" />
+            <button type="submit" disabled={guideSubmitting || guideUploading} className="w-full h-10 rounded-lg bg-primary text-primary-content text-sm font-semibold disabled:opacity-60">
+              {guideUploading ? 'Uploading image...' : guideSubmitting ? 'Submitting...' : 'Submit Application'}
+            </button>
+          </form>
+        </section>
+      );
+
+      const renderServiceForm = (tab: 'transport' | 'hotels' | 'restaurants', title: string, description: string) => {
+        const form = serviceForms[tab];
+        const submitting = serviceSubmitting[tab];
+        const uploading = serviceUploading[tab];
+        const message = serviceMessage[tab];
+
+        return (
+          <section className="rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm">
+            <h3 className="text-lg font-display font-bold text-base-content">{title}</h3>
+            <p className="mt-1 text-xs text-base-content/60">{description}</p>
+            {message && <p className="mt-3 text-xs text-success">{message}</p>}
+            <form
+              className="mt-4 space-y-3"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setServiceSubmitting((prev) => ({ ...prev, [tab]: true }));
+                setServiceMessage((prev) => ({ ...prev, [tab]: '' }));
+                try {
+                  const payload = {
+                    fullName: form.fullName.trim(),
+                    email: form.email.trim(),
+                    phone: form.phone.trim() || undefined,
+                    whatsapp: form.whatsapp.trim() || undefined,
+                    businessName: form.businessName.trim(),
+                    serviceAreas: toList(form.serviceArea),
+                    pricingInfo: form.pricingInfo.trim(),
+                    availability: form.availability.trim() || undefined,
+                    preferredContact: form.preferredContact.trim() || undefined,
+                    details: form.details.trim() || undefined,
+                    image: form.image || undefined,
+                  };
+
+                  if (tab === 'transport') {
+                    await submitTransportApplication(payload);
+                  } else if (tab === 'hotels') {
+                    await submitHotelApplication(payload);
+                  } else {
+                    await submitRestaurantApplication(payload);
+                  }
+
+                  setServiceMessage((prev) => ({ ...prev, [tab]: 'Request submitted successfully.' }));
+                  setServiceForms((prev) => ({
+                    ...prev,
+                    [tab]: {
+                      ...prev[tab],
+                      fullName: '',
+                      email: '',
+                      phone: '',
+                      whatsapp: '',
+                      businessName: '',
+                      pricingInfo: '',
+                      details: '',
+                      image: '',
+                    },
+                  }));
+                } catch (error: any) {
+                  setServiceMessage((prev) => ({ ...prev, [tab]: error?.message || 'Failed to submit request.' }));
+                } finally {
+                  setServiceSubmitting((prev) => ({ ...prev, [tab]: false }));
+                }
+              }}
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <input value={form.fullName} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], fullName: e.target.value } }))} required placeholder="Full name" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <input value={form.email} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], email: e.target.value } }))} required type="email" placeholder="Email" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <input value={form.phone} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], phone: e.target.value } }))} placeholder="Phone" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <input value={form.whatsapp} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], whatsapp: e.target.value } }))} placeholder="WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </div>
+              <input value={form.businessName} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], businessName: e.target.value } }))} required placeholder="Business / Service name" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <input value={form.serviceArea} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], serviceArea: e.target.value } }))} required placeholder="Service area" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <input value={form.pricingInfo} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], pricingInfo: e.target.value } }))} required placeholder="Pricing info" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <input value={form.availability} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], availability: e.target.value } }))} required placeholder="Availability" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <input value={form.preferredContact} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], preferredContact: e.target.value } }))} placeholder="Preferred contact" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </div>
+              <div className="space-y-2">
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/avif"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setServiceUploading((prev) => ({ ...prev, [tab]: true }));
+                    try {
+                      const uploaded = await uploadPublicServiceImage(file, `piyoway/services/${tab}`);
+                      setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], image: uploaded.url } }));
+                    } finally {
+                      setServiceUploading((prev) => ({ ...prev, [tab]: false }));
+                    }
+                  }}
+                  className="file-input file-input-bordered w-full h-10 rounded-lg"
+                />
+                {form.image && <p className="text-[11px] text-base-content/60">Image uploaded and attached.</p>}
+              </div>
+              <textarea value={form.details} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], details: e.target.value } }))} placeholder="Short description" rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" />
+              <button type="submit" disabled={submitting || uploading} className="w-full h-10 rounded-lg bg-primary text-primary-content text-sm font-semibold disabled:opacity-60">
+                {uploading ? 'Uploading image...' : submitting ? 'Submitting...' : 'Submit Request'}
+              </button>
+            </form>
+          </section>
+        );
+      };
 
   return (
     <div className="mobile-guides-shell min-h-screen bg-base-200/35 pb-28 font-sans">
@@ -432,6 +745,12 @@ export function MobileYourServicesPage() {
           </div>
         )}
 
+        {!loading && activeTab === 'guides' && (
+          <div className="pt-1">
+            {renderGuideForm()}
+          </div>
+        )}
+
         {!loading && activeTab === 'transport' && (
           <div className="space-y-3">
             {transport.map((item, index) => (
@@ -473,6 +792,12 @@ export function MobileYourServicesPage() {
                 </div>
               </motion.article>
             ))}
+          </div>
+        )}
+
+        {!loading && activeTab === 'transport' && (
+          <div className="pt-1">
+            {renderServiceForm('transport', 'Add Your Transport Service', 'Share your transport details for review and onboarding to the services directory.')}
           </div>
         )}
 
@@ -520,6 +845,12 @@ export function MobileYourServicesPage() {
           </div>
         )}
 
+        {!loading && activeTab === 'hotels' && (
+          <div className="pt-1">
+            {renderServiceForm('hotels', 'Add Your Hotel', 'Submit your stay listing details so our team can review and onboard your property.')}
+          </div>
+        )}
+
         {!loading && activeTab === 'restaurants' && (
           <div className="space-y-3">
             {restaurants.map((item, index) => (
@@ -561,6 +892,12 @@ export function MobileYourServicesPage() {
                 </div>
               </motion.article>
             ))}
+          </div>
+        )}
+
+        {!loading && activeTab === 'restaurants' && (
+          <div className="pt-1">
+            {renderServiceForm('restaurants', 'Add Your Restaurant', 'Submit your restaurant details to be considered for listing and discovery highlights.')}
           </div>
         )}
 
