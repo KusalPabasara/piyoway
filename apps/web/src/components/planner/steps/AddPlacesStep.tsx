@@ -340,7 +340,7 @@ export const AddPlacesStep = () => {
             )}
 
             {/* Main Content - Two Column Layout */}
-            <div className="grid lg:grid-cols-5 gap-6 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-6 items-stretch">
                 {/* Left Column - Places List */}
                 <div className="lg:col-span-3 flex flex-col gap-4">
                     {/* Empty State */}
@@ -366,7 +366,7 @@ export const AddPlacesStep = () => {
 
                     {/* Items List */}
                     {items.length > 0 && (
-                        <div className="bg-base-100 rounded-2xl p-4 border border-base-200 shadow-sm flex-1">
+                        <div className="bg-base-100 rounded-2xl p-3 sm:p-4 border border-base-200 shadow-sm flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-3">
                                 <h3 className="font-bold text-sm text-base-content/70">Your Places</h3>
                                 <span className="text-xs text-base-content/50">{items.length} added</span>
@@ -380,9 +380,9 @@ export const AddPlacesStep = () => {
                                     return (
                                         <div
                                             key={item.id}
-                                            className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${isDeleting ? 'border-error bg-error/5' : isAiSuggested ? 'border-info/30 bg-info/5' : 'border-base-200 hover:border-primary/30'}`}
+                                            className={`flex items-start sm:items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl border-2 transition-all min-w-0 ${isDeleting ? 'border-error bg-error/5' : isAiSuggested ? 'border-info/30 bg-info/5' : 'border-base-200 hover:border-primary/30'}`}
                                         >
-                                            <div className="w-14 h-14 rounded-lg overflow-hidden bg-base-200 flex-shrink-0 relative">
+                                            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden bg-base-200 flex-shrink-0 relative">
                                                 {enriched.image ? (
                                                     <Image src={enriched.image} alt={enriched.title} fill sizes="56px" className="object-cover" />
                                                 ) : (
@@ -398,16 +398,16 @@ export const AddPlacesStep = () => {
                                             </div>
 
                                             <div className="flex-1 min-w-0">
-                                                <h4 className="font-semibold text-sm truncate">{enriched.title}</h4>
+                                                <h4 className="font-semibold text-sm leading-snug break-words">{enriched.title}</h4>
                                                 {(enriched.location || enriched.category) && (
-                                                    <p className="text-[11px] text-base-content/50 truncate mt-0.5">
+                                                    <p className="text-[11px] text-base-content/50 mt-0.5 break-words">
                                                         {enriched.location}{enriched.location && enriched.category ? ' \u2022 ' : ''}{enriched.category}
-                                                        {isAiSuggested && <span className="ml-1 text-info font-medium">\u2022 AI Suggested</span>}
+                                                        {isAiSuggested && <span className="ml-1 text-info font-medium">• AI Suggested</span>}
                                                     </p>
                                                 )}
                                             </div>
 
-                                            <div className="flex items-center gap-1">
+                                            <div className="flex items-center gap-1 flex-shrink-0">
                                                 {isDeleting && (
                                                     <button onClick={cancelDelete} className="btn btn-ghost btn-xs">Cancel</button>
                                                 )}
@@ -546,7 +546,7 @@ export const AddPlacesStep = () => {
                 {/* Right Column - AI Quick Actions */}
                 <div className="lg:col-span-2 flex flex-col gap-4">
                     {/* Ask AI Card */}
-                    <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl border border-primary/20 p-4">
+                    <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl border border-primary/20 p-3 sm:p-4">
                         <div className="flex items-center gap-2 mb-3">
                             <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
                                 <Sparkles className="w-4 h-4 text-primary" />
@@ -567,10 +567,10 @@ export const AddPlacesStep = () => {
                                 <button
                                     key={label}
                                     onClick={() => askAI(prompt)}
-                                    className="w-full btn btn-sm btn-ghost justify-start text-left h-auto py-2 px-3 rounded-lg border border-base-200 hover:border-primary/30 hover:bg-primary/5"
+                                    className="w-full btn btn-sm btn-ghost justify-start text-left h-auto py-2 px-3 rounded-lg border border-base-200 hover:border-primary/30 hover:bg-primary/5 min-h-0"
                                 >
                                     <MessageCircle className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
-                                    <span className="text-xs">{label}</span>
+                                    <span className="text-xs whitespace-normal break-words leading-snug">{label}</span>
                                 </button>
                             ))}
                         </div>
@@ -578,21 +578,21 @@ export const AddPlacesStep = () => {
 
                     {/* Trip Summary */}
                     {items.length > 0 && (
-                        <div className="bg-base-100 rounded-2xl border border-base-200 p-4">
+                        <div className="bg-base-100 rounded-2xl border border-base-200 p-3 sm:p-4">
                             <div className="flex items-center gap-2 mb-3">
                                 <Lightbulb className="w-4 h-4 text-warning" />
                                 <h3 className="font-bold text-sm">Trip Summary</h3>
                             </div>
-                            <div className="grid grid-cols-3 gap-3 text-center">
-                                <div className="bg-base-200/50 rounded-xl p-3">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 text-center">
+                                <div className="bg-base-200/50 rounded-xl p-2.5 sm:p-3">
                                     <div className="text-2xl font-bold text-primary">{items.length}</div>
                                     <div className="text-[10px] text-base-content/50">Places</div>
                                 </div>
-                                <div className="bg-info/10 rounded-xl p-3">
+                                <div className="bg-info/10 rounded-xl p-2.5 sm:p-3">
                                     <div className="text-2xl font-bold text-info">{items.filter(i => i.notes?.startsWith('AI Suggested:')).length}</div>
                                     <div className="text-[10px] text-base-content/50">AI Suggested</div>
                                 </div>
-                                <div className="bg-base-200/50 rounded-xl p-3">
+                                <div className="bg-base-200/50 rounded-xl p-2.5 sm:p-3 col-span-2 sm:col-span-1">
                                     <div className="text-2xl font-bold text-base-content/70">{maxCapacity - items.length}</div>
                                     <div className="text-[10px] text-base-content/50">Remaining</div>
                                 </div>

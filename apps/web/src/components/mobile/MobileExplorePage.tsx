@@ -18,6 +18,7 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { Chatbot } from '../layout/Navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useTripCartStore } from '../../store/tripCartStore';
+import { addItineraryItem, createItinerary, deleteItineraryItem, getUserItineraries } from '../../services/trip.service';
 import type { CartItemType } from '../planner/tripCartTypes';
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -104,7 +105,7 @@ export const MobileExplorePage = () => {
     const tripCartRef = useRef<any>(null);
 
     const { pois, loading: poisLoading } = usePois();
-    const { activeTripId, trips, createTrip, addItem, removeItem } = useTripCartStore();
+    const { activeTripId, trips, createTrip, addItem, removeItem, setActiveTrip } = useTripCartStore();
 
     const activeTrip = useMemo(
         () => trips.find((trip) => trip.id === activeTripId) || null,
@@ -412,9 +413,31 @@ export const MobileExplorePage = () => {
     const autoCreateTripAndAdd = async (item: PendingItem) => {
         setIsAutoCreating(true);
         try {
-            const targetTripId = activeTripId || createTrip('My Trip', 3, 2, ['relaxed']);
+            const newItin = await createItinerary({
+                regionSlug: 'galle',
+                title: 'My Trip',
+                daysCount: 3,
+                preferencesSnapshot: { travelStyle: 'SOLO' },
+            });
+
+            const targetTripId = createTrip('My Trip', 3, 2, ['relaxed'], newItin.id);
+            setActiveTrip(newItin.id);
+
+            const createdItem = await addItineraryItem(targetTripId, {
+                dayNumber: 0,
+                timeBlock: 'MORNING',
+                poiId: item.id,
+                notes: item.title,
+                snapshotTitle: item.title,
+                snapshotImageUrl: item.image,
+                snapshotLocation: item.location || item.region || 'Sri Lanka',
+                snapshotCategory: item.category,
+                snapshotLat: item.coordinates?.lat,
+                snapshotLng: item.coordinates?.lng,
+            });
+
             addItem({
-                id: item.id,
+                id: createdItem.id,
                 poiId: item.id,
                 type: mapCategoryToType(item.category),
                 title: item.title,
@@ -443,27 +466,59 @@ export const MobileExplorePage = () => {
         }
     };
 
-    const handleAddToTrip = (poiId: string) => {
+    const handleAddToTrip = async (poiId: string) => {
         const item = filteredContent.find((entry: any) => entry.id === poiId);
         if (!item) return;
 
+        if (!user) {
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('redirectAfterLogin', window.location.pathname);
+            }
+            router.push('/login');
+            return;
+        }
+
         // If already has a trip, just add to it
         if (activeTripId) {
-            addItem({
-                id: item.id,
-                poiId: item.id,
-                type: mapCategoryToType(item.category),
-                title: item.title,
-                location: item.location || item.region || 'Sri Lanka',
-                image: item.image,
-                rating: item.rating,
-                price: item.price,
-                duration: item.duration,
-                latitude: item.coordinates?.lat,
-                longitude: item.coordinates?.lng,
-                category: item.category,
-            }, activeTripId);
-            return;
+            try {
+                const createdItem = await addItineraryItem(activeTripId, {
+                    dayNumber: 0,
+                    timeBlock: 'MORNING',
+                    poiId: item.id,
+                    notes: item.title,
+                    snapshotTitle: item.title,
+                    snapshotImageUrl: item.image,
+                    snapshotLocation: item.location || item.region || 'Sri Lanka',
+                    snapshotCategory: item.category,
+                    snapshotLat: item.coordinates?.lat,
+                    snapshotLng: item.coordinates?.lng,
+                });
+
+                addItem({
+                    id: createdItem.id,
+                    poiId: item.id,
+                    type: mapCategoryToType(item.category),
+                    title: item.title,
+                    location: item.location || item.region || 'Sri Lanka',
+                    image: item.image,
+                    rating: item.rating,
+                    price: item.price,
+                    duration: item.duration,
+                    latitude: item.coordinates?.lat,
+                    longitude: item.coordinates?.lng,
+                    category: item.category,
+                }, activeTripId);
+                return;
+            } catch (err: any) {
+                const errorMsg = String(err.message || 'Failed to add item');
+                if (errorMsg.toLowerCase().includes('not found')) {
+                    setActiveTrip(null);
+                    setPendingItem(item);
+                    setShowSelectTripPrompt(true);
+                }
+                return;
+            }
+
         }
 
         // Load "don't ask again" preference from localStorage
@@ -477,15 +532,38 @@ export const MobileExplorePage = () => {
         setShowSelectTripPrompt(true);
     };
 
-    const handleToggleTripItem = (poiId: string) => {
+    const handleToggleTripItem = async (poiId: string) => {
         if (activeTripItemIds.has(poiId)) {
             const tripItemId = activeTripItemIdByPoiId.get(poiId);
             if (activeTripId && tripItemId) {
+                if (user) {
+                    try {
+                        await deleteItineraryItem(activeTripId, tripItemId);
+                    } catch (err: any) {
+                        const errorMsg = String(err.message || 'Failed to remove item');
+                        if (errorMsg.toLowerCase().includes('record not found')) {
+                            try {
+                                const userItins = await getUserItineraries();
+                                const backendItin = Array.isArray(userItins)
+                                    ? userItins.find((itin: any) => itin.id === activeTripId)
+                                    : null;
+                                const backendMatch = backendItin?.items?.find((backendItem: any) => backendItem.poiId === poiId);
+                                if (backendMatch?.id) {
+                                    await deleteItineraryItem(activeTripId, backendMatch.id);
+                                }
+                            } catch {
+                                return;
+                            }
+                        } else {
+                            return;
+                        }
+                    }
+                }
                 removeItem(tripItemId, activeTripId);
             }
             return;
         }
-        handleAddToTrip(poiId);
+        await handleAddToTrip(poiId);
     };
 
     return (
