@@ -13,6 +13,8 @@ import { useTripCartStore } from "../../../store/tripCartStore";
 import type { NearbyServiceType } from "../../../data/nearbyServices";
 import { usePoi } from "../../../hooks/usePois";
 import { fetchWeather, type WeatherData } from "../../../services/weather.service";
+import { addItineraryItem, deleteItineraryItem, getUserItineraries } from "../../../services/trip.service";
+import type { CartItemType } from "../../../components/planner/tripCartTypes";
 import {
     ArrowLeft, Star, Clock, MapPin, Calendar, Shield, AlertTriangle,
     Backpack, Hotel, UtensilsCrossed, Sparkles, Share2,
@@ -100,11 +102,12 @@ export default function PoiDetailPage() {
     const router = useRouter();
     const { openChat } = useChat();
     const { user } = useAuth();
-    const trips = useTripCartStore(s => s.trips);
+    const { trips, activeTripId, addItem, removeItem } = useTripCartStore();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+    const [isCartActionLoading, setIsCartActionLoading] = useState(false);
     const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
     const [serviceFilter, setServiceFilter] = useState<string>('all');
     const [serviceSearch, setServiceSearch] = useState('');
@@ -124,9 +127,25 @@ export default function PoiDetailPage() {
     const poiId = typeof id === 'string' ? id : null;
     const { poi, nearbyServices, loading: poiLoading, refetch: refetchPoi } = usePoi(poiId, isAdmin);
 
-    // Check if this POI is already in any trip
-    const isInAnyTrip = poi ? trips.some(t => t.items.some(i => i.id === poi.id)) : false;
-    const tripContainingPoi = poi ? trips.find(t => t.items.some(i => i.id === poi.id)) : undefined;
+    const mapCategoryToType = (category?: string): CartItemType => {
+        if (category === 'food') return 'food';
+        if (category === 'stay' || category === 'accommodation') return 'accommodation';
+        if (category === 'experience') return 'experience';
+        return 'destination';
+    };
+
+    const tripMatchForPoi = poi ? (() => {
+        for (const trip of trips) {
+            const item = trip.items.find(i => i.poiId === poi.id || i.id === poi.id);
+            if (item) {
+                return { trip, item };
+            }
+        }
+        return null;
+    })() : null;
+
+    const isInAnyTrip = !!tripMatchForPoi;
+    const tripContainingPoi = tripMatchForPoi?.trip;
 
     // Auto-dismiss toast
     useEffect(() => {
@@ -161,26 +180,120 @@ export default function PoiDetailPage() {
         return () => { cancelled = true; };
     }, [poi?.coordinates?.lat, poi?.coordinates?.lng]);
 
-    const handleAddToCart = useCallback(() => {
-        if (isInAnyTrip && tripContainingPoi) {
-            setToast({
-                type: 'info',
-                message: `Already in "${tripContainingPoi.name}". Open your cart to manage trips.`,
-            });
+    const handleAddToCart = useCallback(async () => {
+        if (!poi || isCartActionLoading) return;
+
+        if (!user) {
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('redirectAfterLogin', window.location.pathname);
+            }
+            router.push('/login');
             return;
         }
-        setIsAddModalOpen(true);
-    }, [isInAnyTrip, tripContainingPoi]);
+
+        setIsCartActionLoading(true);
+
+        try {
+            if (tripMatchForPoi) {
+                const tripId = tripMatchForPoi.trip.id;
+                const tripItemId = tripMatchForPoi.item.id;
+
+                try {
+                    await deleteItineraryItem(tripId, tripItemId);
+                } catch (err: any) {
+                    const errorMsg = String(err?.message || 'Failed to remove item');
+
+                    // Backward-compatibility: older local cache may not store backend item IDs.
+                    if (errorMsg.toLowerCase().includes('record not found')) {
+                        try {
+                            const userItins = await getUserItineraries();
+                            const backendTrip = Array.isArray(userItins)
+                                ? userItins.find((itin: any) => itin.id === tripId)
+                                : null;
+                            const backendMatch = backendTrip?.items?.find((backendItem: any) => backendItem.poiId === poi.id);
+
+                            if (backendMatch?.id) {
+                                await deleteItineraryItem(tripId, backendMatch.id);
+                            }
+                        } catch {
+                            setToast({ type: 'info', message: 'Failed to remove item. Please try again.' });
+                            return;
+                        }
+                    } else {
+                        setToast({ type: 'info', message: errorMsg });
+                        return;
+                    }
+                }
+
+                removeItem(tripItemId, tripId);
+                setToast({
+                    type: 'info',
+                    message: `Removed from "${tripMatchForPoi.trip.name}".`,
+                });
+                return;
+            }
+
+            if (activeTripId) {
+                const createdItem = await addItineraryItem(activeTripId, {
+                    dayNumber: 0,
+                    timeBlock: 'MORNING',
+                    poiId: poi.id,
+                    notes: poi.title,
+                    snapshotTitle: poi.title,
+                    snapshotImageUrl: poi.image,
+                    snapshotLocation: poi.location || poi.region || 'Sri Lanka',
+                    snapshotCategory: poi.category,
+                    snapshotLat: poi.coordinates?.lat,
+                    snapshotLng: poi.coordinates?.lng,
+                });
+
+                addItem({
+                    id: createdItem.id,
+                    poiId: poi.id,
+                    type: mapCategoryToType(poi.category),
+                    title: poi.title,
+                    location: poi.location || poi.region || 'Sri Lanka',
+                    image: poi.image,
+                    rating: poi.rating,
+                    price: poi.price,
+                    latitude: poi.coordinates?.lat,
+                    longitude: poi.coordinates?.lng,
+                    category: poi.category,
+                }, activeTripId);
+
+                const activeTripName = trips.find(t => t.id === activeTripId)?.name || 'your trip';
+                setToast({
+                    type: 'success',
+                    message: `Added to "${activeTripName}".`,
+                });
+                return;
+            }
+
+            setIsAddModalOpen(true);
+        } catch (err: any) {
+            const errorMsg = String(err?.message || 'Failed to add destination.');
+
+            if (errorMsg.toLowerCase().includes('not found')) {
+                setToast({ type: 'info', message: 'Trip no longer exists. Please select a trip again.' });
+                setIsAddModalOpen(true);
+                return;
+            }
+
+            setToast({ type: 'info', message: errorMsg });
+        } finally {
+            setIsCartActionLoading(false);
+        }
+    }, [poi, isCartActionLoading, user, router, tripMatchForPoi, removeItem, activeTripId, addItem, trips]);
 
     const handleModalClose = useCallback(() => {
         setIsAddModalOpen(false);
         if (poi) {
             const nowInTrip = useTripCartStore.getState().trips.some(t =>
-                t.items.some(i => i.id === poi.id)
+                t.items.some(i => i.poiId === poi.id || i.id === poi.id)
             );
             if (nowInTrip && !isInAnyTrip) {
                 const trip = useTripCartStore.getState().trips.find(t =>
-                    t.items.some(i => i.id === poi.id)
+                    t.items.some(i => i.poiId === poi.id || i.id === poi.id)
                 );
                 setToast({
                     type: 'success',
@@ -1005,14 +1118,16 @@ export default function PoiDetailPage() {
                                     <Sparkles className="w-4 h-4" /> Plan Trip with AI
                                 </button>
                                 <button
-                                    onClick={handleAddToCart}
-                                    className={`btn w-full gap-2 rounded-xl ${isInAnyTrip ? 'btn-disabled bg-base-200 text-base-content/50' : 'btn-outline'}`}
-                                    disabled={isInAnyTrip}
+                                    onClick={() => void handleAddToCart()}
+                                    className={`btn w-full gap-2 rounded-xl ${isInAnyTrip ? 'btn-success text-white hover:btn-success border-success' : 'btn-outline'}`}
+                                    disabled={isCartActionLoading}
                                 >
-                                    {isInAnyTrip ? (
-                                        <><Check className="w-4 h-4" /> Already in Cart</>
+                                    {isCartActionLoading ? (
+                                        <><span className="loading loading-spinner loading-xs" /> Updating...</>
+                                    ) : isInAnyTrip ? (
+                                        <><Check className="w-4 h-4" /> Already Added</>
                                     ) : (
-                                        <><ShoppingBag className="w-4 h-4" /> Add to Cart</>
+                                        <><ShoppingBag className="w-4 h-4" /> Add</>
                                     )}
                                 </button>
                             </div>

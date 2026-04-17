@@ -29,8 +29,12 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
     const [newTripName, setNewTripName] = useState("");
     const [newDuration, setNewDuration] = useState(3);
     const [isLoading, setIsLoading] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
     const [error, setError] = useState("");
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const lastFetchAtRef = useRef(0);
+
+    const TRIP_CACHE_TTL_MS = 60_000;
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -48,7 +52,19 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
     // Fetch trips when dropdown opens
     useEffect(() => {
         if (isOpen && isAuthenticated) {
-            setIsLoading(true);
+            const hasCachedTrips = trips.length > 0;
+            const cacheIsFresh = Date.now() - lastFetchAtRef.current < TRIP_CACHE_TTL_MS;
+
+            if (hasCachedTrips && cacheIsFresh) {
+                return;
+            }
+
+            if (hasCachedTrips) {
+                setIsRefreshing(true);
+            } else {
+                setIsLoading(true);
+            }
+
             getUserItineraries()
                 .then((response: any) => {
                     // Ensure backendTrips is an array
@@ -77,6 +93,7 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                         })) || []
                     }));
                     setTrips(mappedTrips);
+                    lastFetchAtRef.current = Date.now();
 
                     // Clear activeTripId if it no longer exists
                     if (activeTripId && !mappedTrips.some(t => t.id === activeTripId)) {
@@ -87,9 +104,12 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                     logger.error(err, { context: 'Failed to fetch trips' });
                     setTrips([]);
                 })
-                .finally(() => setIsLoading(false));
+                .finally(() => {
+                    setIsLoading(false);
+                    setIsRefreshing(false);
+                });
         }
-    }, [isOpen, isAuthenticated, setTrips, activeTripId, setActiveTrip]);
+    }, [isOpen, isAuthenticated, trips.length, setTrips, activeTripId, setActiveTrip]);
 
     const handleSelectTrip = (tripId: string) => {
         setActiveTrip(tripId);
@@ -219,9 +239,14 @@ export const TripCartDropdown = forwardRef<TripCartDropdownRef>((_, ref) => {
                     {isAuthenticated && !isLoading && !isCreatingNew && (
                         <div>
                             <div className="p-4 border-b border-base-200">
-                                <h4 className="text-sm font-bold text-base-content/50 uppercase tracking-wider">
-                                    Your Trips
-                                </h4>
+                                <div className="flex items-center justify-between gap-2">
+                                    <h4 className="text-sm font-bold text-base-content/50 uppercase tracking-wider">
+                                        Your Trips
+                                    </h4>
+                                    {isRefreshing && (
+                                        <span className="text-[10px] text-base-content/50">Refreshing...</span>
+                                    )}
+                                </div>
                             </div>
 
                             {trips.length === 0 ? (
