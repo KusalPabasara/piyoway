@@ -405,12 +405,30 @@ export default function ActiveTripPage() {
 
     const [trip, setTrip] = useState<TripData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isMobileView, setIsMobileView] = useState(false);
     const [expandedDay, setExpandedDay] = useState<number | null>(null);
     const [expandedPlace, setExpandedPlace] = useState<string | null>(null);
     const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
     const [checkedEssentials, setCheckedEssentials] = useState<Set<string>>(new Set());
     const [activeTab, setActiveTab] = useState<'itinerary' | 'travel-pack'>('itinerary');
     const { pois: allPois } = usePois();
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const mediaQuery = window.matchMedia('(max-width: 1023px)');
+        const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
+
+        handleMedia(mediaQuery);
+
+        if (typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', handleMedia);
+            return () => mediaQuery.removeEventListener('change', handleMedia);
+        }
+
+        mediaQuery.addListener(handleMedia);
+        return () => mediaQuery.removeListener(handleMedia);
+    }, []);
 
     const persistChecklistState = useCallback(async (nextCompletedItems: Set<string>, nextCheckedEssentials: Set<string>) => {
         if (!trip) return;
@@ -537,11 +555,37 @@ export default function ActiveTripPage() {
         router.push(`/planner?trip=${tripId}`);
     };
 
+    const handleHeaderBack = () => {
+        if (typeof window !== 'undefined' && window.history.length > 1) {
+            router.back();
+            return;
+        }
+
+        router.push('/itinerary');
+    };
+
+    const mobileHeader = (
+        <div className="sticky top-0 z-50 border-b border-base-300/40 bg-base-100/88 backdrop-blur-2xl">
+            <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+                <button type="button" onClick={handleHeaderBack} className="btn btn-ghost btn-sm gap-2 rounded-xl">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="hidden sm:inline">Back</span>
+                </button>
+                <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Trip</p>
+                <button type="button" onClick={handleEditPlan} className="btn btn-ghost btn-sm gap-2 rounded-xl">
+                    <Edit3 className="h-4 w-4" />
+                    <span className="hidden sm:inline">Edit</span>
+                </button>
+            </div>
+        </div>
+    );
+
     if (isLoading || authLoading) {
         return (
             <>
-                <Header />
-                <div className="min-h-screen flex items-center justify-center bg-base-100 pt-20">
+                {!isMobileView && <Header />}
+                {isMobileView && mobileHeader}
+                <div className={`min-h-screen flex items-center justify-center bg-base-100 ${isMobileView ? 'pt-8 pb-8' : 'pt-20'}`}>
                     <div className="flex flex-col items-center gap-4">
                         <Loader2 className="w-8 h-8 animate-spin text-primary" />
                         <p className="text-base-content/60">Loading your trip...</p>
@@ -554,8 +598,9 @@ export default function ActiveTripPage() {
     if (!trip) {
         return (
             <>
-                <Header />
-                <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 pt-20 gap-4">
+                {!isMobileView && <Header />}
+                {isMobileView && mobileHeader}
+                <div className={`min-h-screen flex flex-col items-center justify-center bg-base-100 ${isMobileView ? 'pt-8' : 'pt-20'} gap-4`}>
                     <Compass className="w-12 h-12 text-base-content/20" />
                     <h2 className="text-xl font-bold">Trip not found</h2>
                     <Link href="/profile" className="btn btn-primary btn-sm">Back to Profile</Link>
@@ -566,13 +611,14 @@ export default function ActiveTripPage() {
 
     return (
         <>
-            <Header />
-            <main className="min-h-screen bg-base-100 text-base-content pt-20">
+            {!isMobileView && <Header />}
+            {isMobileView && mobileHeader}
+            <main className={`min-h-screen bg-base-100 text-base-content ${isMobileView ? 'pt-4 pb-8' : 'pt-20'}`}>
 
                 {/* Trip Header */}
-                <div className="bg-gradient-to-br from-primary/5 via-base-100 to-accent/5 border-b border-base-200">
-                    <div className="max-w-4xl mx-auto px-4 py-6">
-                        <div className="flex items-center gap-3 mb-4">
+                <div className={isMobileView ? 'px-4 pt-4' : 'bg-gradient-to-br from-primary/5 via-base-100 to-accent/5 border-b border-base-200'}>
+                    <div className={`max-w-4xl mx-auto ${isMobileView ? '' : 'px-4 py-6'}`}>
+                        <div className={`flex items-center gap-3 mb-4 ${isMobileView ? 'hidden' : ''}`}>
                             <button onClick={() => router.push('/profile')} className="btn btn-ghost btn-sm gap-1">
                                 <ArrowLeft className="w-4 h-4" />
                                 Profile
@@ -604,18 +650,18 @@ export default function ActiveTripPage() {
                 </div>
 
                 {/* Tabs */}
-                <div className="max-w-4xl mx-auto px-4">
-                    <div className="flex border-b border-base-200 mt-2">
+                <div className={`max-w-4xl mx-auto ${isMobileView ? 'px-4 mt-4' : 'px-4'}`}>
+                    <div className={`${isMobileView ? 'flex rounded-2xl border border-base-200 bg-base-100 p-1 shadow-sm' : 'flex border-b border-base-200 mt-2'}`}>
                         <button
                             onClick={() => setActiveTab('itinerary')}
-                            className={`pb-3 px-4 text-sm font-medium transition-colors relative ${activeTab === 'itinerary' ? 'text-primary font-bold' : 'text-base-content/50 hover:text-base-content'}`}
+                            className={`${isMobileView ? 'flex-1 rounded-xl px-3 py-2 text-sm font-medium justify-center' : 'pb-3 px-4 text-sm font-medium'} transition-colors relative ${activeTab === 'itinerary' ? 'text-primary font-bold bg-primary/5' : 'text-base-content/50 hover:text-base-content'}`}
                         >
                             <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Day Plan</span>
                             {activeTab === 'itinerary' && <motion.div layoutId="tripTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
                         </button>
                         <button
                             onClick={() => setActiveTab('travel-pack')}
-                            className={`pb-3 px-4 text-sm font-medium transition-colors relative ${activeTab === 'travel-pack' ? 'text-primary font-bold' : 'text-base-content/50 hover:text-base-content'}`}
+                            className={`${isMobileView ? 'flex-1 rounded-xl px-3 py-2 text-sm font-medium justify-center' : 'pb-3 px-4 text-sm font-medium'} transition-colors relative ${activeTab === 'travel-pack' ? 'text-primary font-bold bg-primary/5' : 'text-base-content/50 hover:text-base-content'}`}
                         >
                             <span className="flex items-center gap-2"><Package className="w-4 h-4" /> Travel Pack</span>
                             {activeTab === 'travel-pack' && <motion.div layoutId="tripTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
@@ -624,7 +670,7 @@ export default function ActiveTripPage() {
                 </div>
 
                 {/* Tab Content */}
-                <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
+                <div className={`max-w-4xl mx-auto px-4 py-6 ${isMobileView ? 'pb-28' : 'pb-24'}`}>
                     <AnimatePresence mode="wait">
                         {activeTab === 'itinerary' && (
                             <motion.div
@@ -643,11 +689,11 @@ export default function ActiveTripPage() {
                                         const dayComplete = dayDoneCount === dayItems.length;
 
                                         return (
-                                            <div key={dayNum} className="rounded-2xl border border-base-200/70 bg-base-100 overflow-hidden shadow-sm">
+                                            <div key={dayNum} className={`rounded-2xl border border-base-200/70 bg-base-100 overflow-hidden shadow-sm ${isMobileView ? 'shadow-sm' : 'shadow-sm'}`}>
                                                 {/* Day Header */}
                                                 <button
                                                     onClick={() => setExpandedDay(isExpanded ? null : dayNum)}
-                                                    className="w-full px-5 py-4 flex items-center justify-between hover:bg-base-200/60 transition-colors"
+                                                    className={`w-full flex items-center justify-between hover:bg-base-200/60 transition-colors ${isMobileView ? 'px-4 py-4' : 'px-5 py-4'}`}
                                                 >
                                                     <div className="flex items-center gap-3">
                                                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-sm ${dayComplete ? 'bg-success' : 'bg-primary'}`}>
@@ -671,7 +717,7 @@ export default function ActiveTripPage() {
                                                             transition={{ duration: 0.2 }}
                                                             className="border-t border-base-100"
                                                         >
-                                                            <div className="px-4 py-3 space-y-3">
+                                                            <div className={`${isMobileView ? 'px-3 py-3 space-y-3' : 'px-4 py-3 space-y-3'}`}>
                                                                 {dayItems.map((item, idx) => {
                                                                     const meta = getPoiMetadata(item, allPois);
                                                                     const isDone = completedItems.has(item.id);
@@ -970,13 +1016,13 @@ export default function ActiveTripPage() {
                                         </ul>
                                     </div>
                                 )}
-                            </motion.div>
+                            <motion.div
                         )}
                     </AnimatePresence>
                 </div>
             </main>
-            <Chatbot currentPage="trip" />
-            <Footer />
+            {!isMobileView && <Chatbot currentPage="trip" />}
+            {!isMobileView && <Footer />}
         </>
     );
 }
