@@ -4,25 +4,20 @@ import { Request, Response, NextFunction } from "express";
 /**
  * Bot Protection Middleware
  *
- * Two-layer defence against scrapers and malicious bots:
+ * Defends against scrapers and malicious bots at the application layer.
  *
- * 1. Cloudflare header checks — when traffic is proxied through Cloudflare the
- *    edge injects `cf-threat-score` (0–100, higher = more threatening) and
- *    `cf-bot-score` (1–99, lower = more likely a bot) into every request.
- *    Requests with a high threat score or very low bot score are blocked.
+ * NOTE: Cloudflare's Security Level and automated botnet protection handle
+ * IP-based threat scoring at the edge (cf-threat-score is deprecated as of
+ * Q1 2026 — https://blog.cloudflare.com/enhanced-security-and-simplified-controls-with-automated-botnet-protection/).
+ * This middleware adds a User-Agent denylist as a second layer for traffic
+ * that bypasses Cloudflare (e.g. direct-to-origin requests).
  *
- * 2. User-Agent denylist — catches headless/scraper UA strings that bypass CF
- *    (e.g., direct-to-origin traffic that somehow reaches the server).
- *
- * Note: Cloudflare Bot Management scores are only present on Pro/Business plans.
- * cf-threat-score is available on all plans including free.
+ * cf-bot-score (Cloudflare Bot Management, Pro/Business plans) is still
+ * checked when present — lower score = more bot-like.
  */
 @Injectable()
 export class BotProtectionMiddleware implements NestMiddleware {
   private readonly logger = new Logger(BotProtectionMiddleware.name);
-
-  /** Threat score threshold — Cloudflare scores 0–100, >30 is suspicious */
-  private readonly THREAT_SCORE_THRESHOLD = 30;
 
   /** Bot score threshold — lower = more bot-like. Block if below this value */
   private readonly BOT_SCORE_THRESHOLD = 10;
@@ -53,23 +48,9 @@ export class BotProtectionMiddleware implements NestMiddleware {
   ];
 
   use(req: Request, res: Response, next: NextFunction): void {
-    // ── 1. Cloudflare threat score ──────────────────────────────────────────
-    const rawThreat = req.headers["cf-threat-score"];
-    if (rawThreat) {
-      const score = parseInt(rawThreat as string, 10);
-      if (!isNaN(score) && score > this.THREAT_SCORE_THRESHOLD) {
-        this.logger.warn(
-          `Bot blocked — cf-threat-score ${score} > ${this.THREAT_SCORE_THRESHOLD} | IP: ${req.headers["cf-connecting-ip"] ?? req.ip} | Path: ${req.path}`
-        );
-        res.status(403).json({
-          success: false,
-          error: { code: "BOT_DETECTED", message: "Access denied." },
-        });
-        return;
-      }
-    }
-
-    // ── 2. Cloudflare bot score (Pro/Business plans) ────────────────────────
+    // ── 1. Cloudflare bot score (Pro/Business plans only) ───────────────────
+    // cf-threat-score is deprecated (removed Q1 2026). cf-bot-score is still
+    // active on Pro/Business plans — lower score means more bot-like behaviour.
     const rawBot = req.headers["cf-bot-score"];
     if (rawBot) {
       const botScore = parseInt(rawBot as string, 10);
@@ -85,7 +66,7 @@ export class BotProtectionMiddleware implements NestMiddleware {
       }
     }
 
-    // ── 3. User-Agent denylist ──────────────────────────────────────────────
+    // ── 2. User-Agent denylist ──────────────────────────────────────────────
     const ua = (req.headers["user-agent"] ?? "") as string;
     if (!ua || this.BOT_UA_PATTERNS.some((p) => p.test(ua))) {
       this.logger.warn(
