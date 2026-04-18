@@ -26,3 +26,44 @@ export const MobilePoweredBy = () => {
         </div>
     );
 };
+
+type AuthPoweredByProps = {
+    className?: string;
+    labelClassName?: string;
+    containerClassName?: string;
+    logoClassName?: string;
+};
+
+export const AuthPoweredBy = ({
+    className = 'hidden lg:block',
+    labelClassName,
+    containerClassName,
+    logoClassName = 'h-4 w-auto object-contain',
+}: AuthPoweredByProps) => {
+    const { theme, resolvedTheme } = useTheme();
+    const activeTheme = resolvedTheme ?? theme;
+    const isDarkTheme = activeTheme === 'sltour-dark' || activeTheme === 'dark';
+    const logoSrc = isDarkTheme ? '/images/GmoraLogo.webp' : '/images/GmoraLogo2.webp';
+    const resolvedLabelClassName = labelClassName ?? (isDarkTheme
+        ? 'text-[10px] font-semibold uppercase tracking-wide text-white/75'
+        : 'text-[10px] font-semibold uppercase tracking-wide text-base-content/55');
+    const resolvedContainerClassName = containerClassName ?? (isDarkTheme
+        ? 'mx-auto flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 shadow-lg shadow-black/20 backdrop-blur-md'
+        : 'mx-auto flex w-fit items-center gap-2 rounded-full border border-base-300/70 bg-base-100/95 px-3 py-1.5 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.16)] backdrop-blur-md');
+
+    return (
+        <div className={className}>
+            <div className={resolvedContainerClassName}>
+                <span className={resolvedLabelClassName}>Powered by</span>
+                <Image
+                    src={logoSrc}
+                    alt="Gmora - Code The Future"
+                    width={86}
+                    height={24}
+                    className={logoClassName}
+                    unoptimized
+                />
+            </div>
+        </div>
+    );
+};

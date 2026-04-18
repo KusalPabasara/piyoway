@@ -9,7 +9,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
 import { useAuth } from "../../context/AuthContext";
-import { MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
+import { AuthPoweredBy, MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
 import { type ThemePreference } from "../../lib/theme-preference";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { isInAppBrowser } from "../../lib/in-app-browser";
@@ -500,6 +500,7 @@ function LoginForm() {
           </>
           )} {/* end otpStep ? ... : ... */}
           <MobilePoweredBy />
+          <AuthPoweredBy className="hidden lg:block mt-6" />
         </div>
 
         {/* Guaranteed space between form card and bottom of the viewport */}
