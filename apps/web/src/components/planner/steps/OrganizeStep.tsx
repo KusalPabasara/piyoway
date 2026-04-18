@@ -876,7 +876,7 @@ export function OrganizeStep() {
                     {/* Right: Day Buckets with drag & drop */}
                     <div className="space-y-4">
                         <h3 className="font-bold text-lg flex items-center gap-2"><Calendar className="w-5 h-5 text-primary" /> Your Itinerary</h3>
-                        <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                        <div className="space-y-4 lg:max-h-[500px] lg:overflow-y-auto lg:pr-2">
                             {Array.from({ length: currentDays }).map((_, idx) => {
                                 const dayNum = idx + 1;
                                 const dayItems = items.filter(i => i.day === dayNum).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
