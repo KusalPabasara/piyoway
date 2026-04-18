@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { FEATURED_EXPERIENCES, UNIQUE_EXPERIENCES } from '../../data/experiences';
-import { getDiscoverItems } from '../../services/discover.service';
+import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 import { REGIONS } from '../../data/regions';
 import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '../../data/home';
 import { CATEGORIES } from '../../data/categories';
@@ -108,7 +108,7 @@ export const MobileLandingPage = () => {
                 const data = await getDiscoverItems('EXPERIENCE');
                 const liveItems = (data.items || [])
                     .slice(0, 8)
-                    .map((item) => ({
+                    .map((item: DiscoverContentItem) => ({
                         id: item.id,
                         slug: item.slug || item.id,
                         name: item.title,

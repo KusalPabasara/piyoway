@@ -261,7 +261,7 @@ export async function getAdminDiscoverItemBySlug(slug: string): Promise<Discover
     } catch {
       // Final fallback: resolve from discover list response (API or local fallback).
       const listData = await getDiscoverItems();
-      const listMatch = (listData.items || []).find((item) => {
+      const listMatch = (listData.items || []).find((item: DiscoverContentItem) => {
         const itemSlug = item.slug || toSlug(item.title || item.id);
         return (
           itemSlug === decodedSlug ||
