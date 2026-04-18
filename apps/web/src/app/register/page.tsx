@@ -9,6 +9,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
 import { Turnstile } from "@marsidev/react-turnstile";
+import { MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string };
@@ -386,6 +387,7 @@ function RegisterForm() {
               Log in
             </Link>
           </p>
+          <MobilePoweredBy />
         </div>
 
         {/* Guaranteed space between form card and bottom of the viewport */}
@@ -455,6 +457,7 @@ function RegisterForm() {
           </p>
         </div>
       </div>
+
     </main>
   );
 }

@@ -9,6 +9,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
 import { useAuth } from "../../context/AuthContext";
+import { MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
 import { type ThemePreference } from "../../lib/theme-preference";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { isInAppBrowser } from "../../lib/in-app-browser";
@@ -280,6 +281,7 @@ function LoginForm() {
           {/* ── OTP step (admin 2FA) ── */}
           {otpStep ? (
             <div>
+
               <div className="mb-8">
                 <h1 className="mb-3 font-display text-3xl font-bold text-base-content md:text-4xl">Admin Verification</h1>
                 <p className="text-base-content/60">A 6-digit code was sent to the admin email. Enter it to continue.</p>
@@ -497,6 +499,7 @@ function LoginForm() {
           </p>
           </>
           )} {/* end otpStep ? ... : ... */}
+          <MobilePoweredBy />
         </div>
 
         {/* Guaranteed space between form card and bottom of the viewport */}
