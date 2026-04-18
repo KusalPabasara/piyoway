@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const EFFECTIVE_DATE = "18 April 2026";
 const COMPANY_NAME = "Piyoway";
-const CONTACT_EMAIL = "legal@piyoway.com";
+const CONTACT_EMAIL = "piyoway@gmail.com";
 const WEBSITE_URL = "https://piyoway.com";
 
 export default function TermsOfServicePage() {

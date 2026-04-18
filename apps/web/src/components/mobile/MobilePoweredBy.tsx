@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useTheme } from 'next-themes';
 
 export const MobilePoweredBy = () => {
@@ -11,7 +12,18 @@ export const MobilePoweredBy = () => {
     const logoSrc = isDarkTheme ? '/images/GmoraLogo.webp' : '/images/GmoraLogo2.webp';
 
     return (
-        <div className="md:hidden px-5 pb-5 pt-1">
+        <div className="md:hidden px-5 pb-5 pt-1 flex flex-col items-center gap-2">
+            {/* Legal links */}
+            <div className="flex items-center gap-4 text-[11px] text-base-content/45 font-medium">
+                <Link href="/terms" className="hover:text-primary transition-colors active:text-primary">
+                    Terms of Service
+                </Link>
+                <span className="text-base-content/20">·</span>
+                <Link href="/privacy" className="hover:text-primary transition-colors active:text-primary">
+                    Privacy Policy
+                </Link>
+            </div>
+            {/* Powered by pill */}
             <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-base-300/60 bg-base-100/92 px-3 py-1.5 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.6)]">
                 <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">Powered by</span>
                 <Image

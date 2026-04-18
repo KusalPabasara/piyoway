@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const EFFECTIVE_DATE = "18 April 2026";
 const COMPANY_NAME = "Piyoway";
-const CONTACT_EMAIL = "privacy@piyoway.com";
+const CONTACT_EMAIL = "piyoway@gmail.com";
 const WEBSITE_URL = "https://piyoway.com";
 
 export default function PrivacyPolicyPage() {
@@ -350,7 +350,7 @@ export default function PrivacyPolicyPage() {
               Privacy team:
             </p>
             <div className="mt-4 bg-base-200 rounded-xl p-5 text-sm space-y-1">
-              <p className="font-bold text-base-content">{COMPANY_NAME} — Privacy Team</p>
+              <p className="font-bold text-base-content">{COMPANY_NAME}</p>
               <p>
                 Email:{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
