@@ -20,6 +20,7 @@ import { DiscoverItem } from './types';
 export const CUISINE_ITEMS: DiscoverItem[] = [
     {
         id: 'cuisine-kottu',
+        slug: 'kottu-roti',
         category: 'cuisine',
         title: 'Kottu Roti',
         subtitle: 'The Rhythm of Sri Lankan Street Food',
@@ -36,6 +37,7 @@ export const CUISINE_ITEMS: DiscoverItem[] = [
     },
     {
         id: 'cuisine-ambul-thiyal',
+        slug: 'fish-ambul-thiyal',
         category: 'cuisine',
         title: 'Fish Ambul Thiyal',
         subtitle: 'Sour Fish Curry',
@@ -52,6 +54,7 @@ export const CUISINE_ITEMS: DiscoverItem[] = [
     },
     {
         id: 'cuisine-hoppers',
+        slug: 'egg-hoppers',
         category: 'cuisine',
         title: 'Egg Hoppers (Appa)',
         subtitle: 'Bowl-shaped Rice Pancakes',
@@ -68,6 +71,7 @@ export const CUISINE_ITEMS: DiscoverItem[] = [
     },
     {
         id: 'cuisine-lamprais',
+        slug: 'lamprais',
         category: 'cuisine',
         title: 'Lamprais',
         subtitle: 'A Dutch-Burgher Legacy',
@@ -84,6 +88,7 @@ export const CUISINE_ITEMS: DiscoverItem[] = [
     },
     {
         id: 'cuisine-crab-curry',
+        slug: 'lagoon-crab-curry',
         category: 'cuisine',
         title: 'Lagoon Crab Curry',
         subtitle: 'The Northern Delicacy',
@@ -100,6 +105,7 @@ export const CUISINE_ITEMS: DiscoverItem[] = [
     },
     {
         id: 'cuisine-polos',
+        slug: 'polos-ambula',
         category: 'cuisine',
         title: 'Polos Ambula (Jackfruit Curry)',
         subtitle: 'The Meat Substitute of the Tropics',

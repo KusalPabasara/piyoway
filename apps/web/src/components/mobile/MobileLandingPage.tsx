@@ -37,6 +37,33 @@ const FALLBACK_FEATURED: FeaturedExperience[] = FEATURED_EXPERIENCES.map(exp => 
     description: exp.description,
 }));
 
+type CuisineDish = {
+    id: string;
+    slug: string;
+    title: string;
+    image: string;
+    shortDescription: string;
+    region: string;
+    spiceLevel: string;
+};
+
+const cuisineSlugify = (value: string) =>
+    String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+const FALLBACK_CUISINE: CuisineDish[] = SRI_LANKAN_CUISINE.slice(0, 6).map((dish: any) => ({
+    id: dish.id,
+    slug: dish.slug || cuisineSlugify(dish.title || dish.id),
+    title: dish.title,
+    image: dish.image,
+    shortDescription: dish.shortDescription || '',
+    region: dish.region || dish.location || '',
+    spiceLevel: dish.spiceLevel || 'Medium',
+}));
+
 const STAT_ICONS: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-5 h-5" />,
     Waves: <Waves className="w-5 h-5" />,
@@ -99,6 +126,7 @@ export const MobileLandingPage = () => {
     );
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
     const [featured, setFeatured] = useState<FeaturedExperience[]>(FALLBACK_FEATURED);
+    const [cuisineDishes, setCuisineDishes] = useState<CuisineDish[]>(FALLBACK_CUISINE);
 
     useEffect(() => {
         let active = true;
@@ -113,6 +141,27 @@ export const MobileLandingPage = () => {
                         location: item.location || item.region || item.district || '',
                         image: item.image,
                         description: item.shortDescription,
+                    })));
+                }
+            })
+            .catch(() => { /* keep fallback */ });
+        return () => { active = false; };
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+        getDiscoverItems('CUISINE', true)
+            .then((res) => {
+                const items: DiscoverContentItem[] = res?.items || [];
+                if (active && items.length > 0) {
+                    setCuisineDishes(items.slice(0, 6).map((item) => ({
+                        id: item.id,
+                        slug: item.slug,
+                        title: item.title,
+                        image: item.image,
+                        shortDescription: item.shortDescription,
+                        region: item.region || item.location || item.district || '',
+                        spiceLevel: item.spiceLevel || 'Medium',
                     })));
                 }
             })
@@ -508,7 +557,7 @@ export const MobileLandingPage = () => {
                         </div>
                     </div>
                     <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
-                        {SRI_LANKAN_CUISINE.slice(0, 6).map((dish, i) => (
+                        {cuisineDishes.map((dish, i) => (
                             <motion.div
                                 key={dish.id}
                                 initial={{ opacity: 0, x: 30 }}
@@ -516,7 +565,7 @@ export const MobileLandingPage = () => {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.06 }}
                             >
-                                <div className="snap-start shrink-0 w-[200px] relative h-[260px] rounded-3xl overflow-hidden shadow-soft">
+                                <Link href={`/discover/${dish.slug}`} className="snap-start shrink-0 w-[200px] relative h-[260px] rounded-3xl overflow-hidden shadow-soft active:scale-95 transition-transform block">
                                     <ImageWithFallback src={dish.image} alt={dish.title} className="w-full h-full object-cover" />
                                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
                                         maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
@@ -528,11 +577,11 @@ export const MobileLandingPage = () => {
                                         </div>
                                     )}
                                     <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
-                                        <p className="text-[9px] text-secondary font-bold uppercase tracking-widest mb-1">{dish.region || dish.location}</p>
+                                        <p className="text-[9px] text-secondary font-bold uppercase tracking-widest mb-1">{dish.region}</p>
                                         <h3 className="font-black font-display text-base tracking-tight mb-0.5">{dish.title}</h3>
                                         <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{dish.shortDescription}</p>
                                     </div>
-                                </div>
+                                </Link>
                             </motion.div>
                         ))}
                     </div>

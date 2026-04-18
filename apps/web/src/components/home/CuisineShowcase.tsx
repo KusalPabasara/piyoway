@@ -1,10 +1,11 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { SRI_LANKAN_CUISINE } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 
 const spiceColors: Record<string, string> = {
     'Mild': 'bg-success/10 text-success',
@@ -15,7 +16,57 @@ const spiceColors: Record<string, string> = {
     'None': 'bg-base-300 text-base-content/60',
 };
 
+type CuisineCard = {
+    id: string;
+    slug: string;
+    title: string;
+    image: string;
+    shortDescription: string;
+    region: string;
+    spiceLevel: string;
+};
+
+const toSlug = (value: string) =>
+    String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+const FALLBACK_CUISINE: CuisineCard[] = SRI_LANKAN_CUISINE.slice(0, 6).map((dish) => ({
+    id: dish.id,
+    slug: (dish as any).slug || toSlug(dish.title || dish.id),
+    title: dish.title,
+    image: dish.image,
+    shortDescription: dish.shortDescription || '',
+    region: (dish as any).region || dish.location || '',
+    spiceLevel: (dish as any).spiceLevel || 'Medium',
+}));
+
 export const CuisineShowcase = () => {
+    const [dishes, setDishes] = useState<CuisineCard[]>(FALLBACK_CUISINE);
+
+    useEffect(() => {
+        let active = true;
+        getDiscoverItems('CUISINE', true)
+            .then((res) => {
+                const items: DiscoverContentItem[] = res?.items || [];
+                if (active && items.length > 0) {
+                    setDishes(items.slice(0, 6).map((item) => ({
+                        id: item.id,
+                        slug: item.slug,
+                        title: item.title,
+                        image: item.image,
+                        shortDescription: item.shortDescription,
+                        region: item.region || item.location || item.district || '',
+                        spiceLevel: item.spiceLevel || 'Medium',
+                    })));
+                }
+            })
+            .catch(() => { /* keep fallback */ });
+        return () => { active = false; };
+    }, []);
+
     return (
         <section className="py-20 px-4">
             <div className="max-w-7xl mx-auto">
@@ -36,7 +87,7 @@ export const CuisineShowcase = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {SRI_LANKAN_CUISINE.slice(0, 6).map((dish, index) => (
+                    {dishes.map((dish, index) => (
                         <motion.div
                             key={dish.id}
                             initial={{ opacity: 0, y: 20 }}
@@ -45,7 +96,7 @@ export const CuisineShowcase = () => {
                             transition={{ delay: index * 0.08, duration: 0.4 }}
                             className="night-image-card group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300"
                         >
-                            <Link href={`/discover/${dish.id}`} className="group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
+                            <Link href={`/discover/${dish.slug}`} className="group relative block h-[300px] rounded-2xl overflow-hidden shadow-card hover:shadow-2xl transition-all duration-300">
                             {/* Image container */}
                             <ImageWithFallback
                                 src={dish.image}
