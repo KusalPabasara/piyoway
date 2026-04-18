@@ -706,14 +706,14 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('primaryImage', '')}>
               <X className="w-3.5 h-3.5" />
             </button>
-            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-white transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 bg-slate-900/80 text-white shadow-md backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-slate-800/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary/60 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
               {uploadingImage ? <span className="loading loading-spinner loading-xs" /> : <ImageIcon className="w-3.5 h-3.5" />}
               {uploadingImage ? 'Uploading...' : 'Change'}
               <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
             </label>
           </div>
         ) : (
-          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-black/[0.1] bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-base-300/60 bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary/20 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
             {uploadingImage ? (
               <><span className="loading loading-spinner loading-sm" /><span className="text-xs text-base-content/40">Uploading...</span></>
             ) : (
@@ -1055,7 +1055,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
       <Section title={recommendationLabel} count={form.recommendations.length}>
         <div className="space-y-3 pt-1">
           {group === 'cuisine' && form.recommendations.length > 0 && (
-            <div className="rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.04] to-white p-3.5 space-y-3">
+            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.08] to-base-100 p-3.5 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-primary/70">Cuisine Map Picker</p>
@@ -1063,8 +1063,8 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                     Select a place below, then drop or drag its marker on this shared map.
                   </p>
                 </div>
-                <div className="rounded-lg bg-white/80 border border-primary/10 px-3 py-2 text-right shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-base-content/35">Editing</p>
+                <div className="rounded-lg bg-base-100/90 border border-base-300/60 px-3 py-2 text-right shadow-sm">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">Editing</p>
                   <p className="text-sm font-semibold text-base-content">
                     {form.recommendations[selectedCuisineLocationIndex]?.name || `Place #${selectedCuisineLocationIndex + 1}`}
                   </p>
@@ -1113,7 +1113,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                       className={`shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all ${
                         selectedCuisineLocationIndex === i
                           ? 'bg-primary text-white border-primary'
-                          : 'bg-white text-base-content/45 border-base-300/40 hover:border-primary/20'
+                          : 'bg-base-100 text-base-content/70 border-base-300/60 hover:border-primary/30'
                       }`}
                     >
                       <MapPin className="w-3 h-3" />
@@ -1124,7 +1124,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[10px] font-bold text-base-content/30 uppercase">{recommendationItemLabel} #{i + 1}</span>
                       <span className="text-sm font-semibold text-base-content truncate">{rec.name || `Untitled ${recommendationItemLabel}`}</span>
-                      <span className="inline-flex items-center px-2 py-0.5 bg-white text-base-content/45 text-[10px] font-bold uppercase rounded-md border border-base-300/40">{rec.type.replace(/_/g, ' ')}</span>
+                      <span className="inline-flex items-center px-2 py-0.5 bg-base-100 text-base-content/70 text-[10px] font-bold uppercase rounded-md border border-base-300/60">{rec.type.replace(/_/g, ' ')}</span>
                     </div>
                     <div className="mt-1 flex items-center gap-3 flex-wrap text-[11px] text-base-content/40">
                       {(rec.location || rec.district) && <span>{rec.location || 'Location'}{rec.district ? `, ${rec.district}` : ''}</span>}

@@ -586,14 +586,14 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
             <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('imageUrl', '')}>
               <X className="w-3.5 h-3.5" />
             </button>
-            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-white transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 bg-slate-900/80 text-white shadow-md backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-slate-800/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary/60 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
               {imageUploading ? <span className="loading loading-spinner loading-xs" /> : <ImageIcon className="w-3.5 h-3.5" />}
               {imageUploading ? 'Uploading...' : 'Change'}
               <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
             </label>
           </div>
         ) : (
-          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-black/[0.1] bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-base-300/60 bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary/20 transition-all ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
             {imageUploading ? (
               <><span className="loading loading-spinner loading-sm" /><span className="text-xs text-base-content/40">Uploading...</span></>
             ) : (
