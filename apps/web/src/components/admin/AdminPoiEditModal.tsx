@@ -1238,10 +1238,10 @@ export function AdminPoiEditModal({ isOpen, onClose, poiId, onSaveSuccess }: Adm
                           type="button"
                           onClick={() => setStep(idx)}
                           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[11px] font-bold transition-all ${isActive
-                              ? 'bg-primary text-white'
-                              : isDone
-                                ? 'text-primary/60 hover:bg-primary/5'
-                                : 'text-base-content/30 hover:text-base-content/50 hover:bg-base-200/60'
+                            ? 'bg-primary text-white'
+                            : isDone
+                              ? 'text-primary/60 hover:bg-primary/5'
+                              : 'text-base-content/30 hover:text-base-content/50 hover:bg-base-200/60'
                             }`}
                         >
                           {isDone && <Check className="w-3 h-3" />}

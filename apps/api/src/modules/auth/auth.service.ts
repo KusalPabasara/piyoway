@@ -33,10 +33,6 @@ export class AuthService {
   private readonly OTP_SESSION_SECRET =
     (process.env.JWT_ACCESS_SECRET || "otp-secret") + "-otp";
 
-  private isAdminOtpBypassEnabled(): boolean {
-    return process.env.NODE_ENV !== "production" && process.env.ADMIN_OTP_BYPASS === "true";
-  }
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
@@ -122,11 +118,6 @@ export class AuthService {
 
     // ADMIN and SUPERADMIN require OTP verification before receiving tokens
     if (user.role === UserRole.ADMIN || user.role === UserRole.SUPERADMIN) {
-      if (this.isAdminOtpBypassEnabled()) {
-        this.logger.warn(`[Auth] ADMIN OTP bypass enabled for ${user.email} in ${process.env.NODE_ENV || "unknown"} environment`);
-        return this.createAuthResponse(user);
-      }
-
       await this.otpService.sendOtp(user.id, user.email);
 
       // Issue a short-lived (10 min) session token that binds the verify-otp call

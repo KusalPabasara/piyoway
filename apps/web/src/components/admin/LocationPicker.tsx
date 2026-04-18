@@ -55,13 +55,13 @@ export default function LocationPicker({ lat, lng, onLocationChange }: LocationP
       if (place && place.geometry && place.geometry.location) {
         const newLat = place.geometry.location.lat();
         const newLng = place.geometry.location.lng();
-        
+
         let district = '';
         let locationName = place.name || '';
-        
+
         if (place.address_components) {
-            const adminArea2 = place.address_components.find(c => c.types.includes('administrative_area_level_2'));
-            if (adminArea2) district = adminArea2.long_name;
+          const adminArea2 = place.address_components.find(c => c.types.includes('administrative_area_level_2'));
+          if (adminArea2) district = adminArea2.long_name;
         }
 
         onLocationChange(newLat.toFixed(6), newLng.toFixed(6), locationName, district);
@@ -77,7 +77,7 @@ export default function LocationPicker({ lat, lng, onLocationChange }: LocationP
     if (!e.latLng) return;
     const clickLat = e.latLng.lat();
     const clickLng = e.latLng.lng();
-    
+
     onLocationChange(clickLat.toFixed(6), clickLng.toFixed(6));
     reverseGeocode(clickLat, clickLng);
   };
@@ -91,11 +91,11 @@ export default function LocationPicker({ lat, lng, onLocationChange }: LocationP
         const place = results[0];
         let district = '';
         let locationName = '';
-        
+
         // Find locality or neighborhood
         const locality = place.address_components.find(c => c.types.includes('locality') || c.types.includes('sublocality'));
         if (locality) locationName = locality.long_name;
-        
+
         // Find district (admin area level 2 in SL)
         const adminArea2 = place.address_components.find(c => c.types.includes('administrative_area_level_2'));
         if (adminArea2) district = adminArea2.long_name;
