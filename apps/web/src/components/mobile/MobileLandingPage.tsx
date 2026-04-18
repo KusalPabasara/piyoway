@@ -18,6 +18,7 @@ import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth } from '../../context/AuthContext';
 import { Chatbot } from '../common/Chatbot';
+import { useTheme } from 'next-themes';
 
 const STAT_ICONS: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-5 h-5" />,
@@ -66,6 +67,7 @@ type BucketListCard = {
 
 export const MobileLandingPage = () => {
     const { user, loading, logout } = useAuth();
+    const { theme, resolvedTheme } = useTheme();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [bucketItems, setBucketItems] = useState<BucketListCard[]>(
@@ -80,6 +82,9 @@ export const MobileLandingPage = () => {
         }))
     );
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
+    const activeTheme = resolvedTheme ?? theme;
+    const isDarkTheme = activeTheme === 'sltour-dark' || activeTheme === 'dark';
+    const poweredByLogo = isDarkTheme ? '/images/GmoraLogo.webp' : '/images/GmoraLogo2.webp';
 
     useEffect(() => {
         if (!isProfileMenuOpen) return;
@@ -653,6 +658,20 @@ export const MobileLandingPage = () => {
                 </motion.section>
 
             </main>
+
+            <div className="px-5 pb-5">
+                <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-base-300/60 bg-base-100/92 px-3 py-1.5 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.6)]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">Powered by</span>
+                    <Image
+                        src={poweredByLogo}
+                        alt="Gmora - Code The Future"
+                        width={86}
+                        height={24}
+                        className="h-4 w-auto object-contain"
+                        unoptimized
+                    />
+                </div>
+            </div>
 
             <Chatbot currentPage="landing" />
             <MobileBottomNav />
