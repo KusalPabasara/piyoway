@@ -40,6 +40,7 @@ function RegisterForm() {
   const [currentSlide, setCurrentSlide] = useState(1);
   const [mobileScale, setMobileScale] = useState(1);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
+  const [turnstileReady, setTurnstileReady] = useState<boolean>(!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const fitShellRef = useRef<HTMLDivElement | null>(null);
   const fitContentRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,6 +100,17 @@ function RegisterForm() {
     };
   }, [error, success, showPassword, agreedToTerms]);
 
+  // Handle Turnstile token success
+  const handleTurnstileSuccess = (token: string) => {
+    setTurnstileToken(token);
+    setTurnstileReady(true);
+  };
+
+  // Handle Turnstile errors or expiry
+  const handleTurnstileError = () => {
+    setTurnstileReady(false);
+  };
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
@@ -148,6 +160,8 @@ function RegisterForm() {
 
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Registration failed");
+      // Reset Turnstile on error so user can try again
+      setTurnstileReady(!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
     } finally {
       setLoading(false);
     }
@@ -360,7 +374,9 @@ function RegisterForm() {
             {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
               <Turnstile
                 siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-                onSuccess={setTurnstileToken}
+                onSuccess={handleTurnstileSuccess}
+                onError={handleTurnstileError}
+                onExpire={handleTurnstileError}
                 options={{ appearance: "interaction-only" }}
                 className="hidden"
               />
@@ -370,7 +386,8 @@ function RegisterForm() {
             <button
               className="btn btn-primary w-full rounded-2xl h-12 text-base font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all font-display mt-2"
               type="submit"
-              disabled={loading}
+              disabled={loading || !turnstileReady}
+              title={!turnstileReady ? "Initializing bot protection..." : ""}
             >
               {loading ? <span className="loading loading-spinner loading-md"></span> : "Create Account"}
             </button>

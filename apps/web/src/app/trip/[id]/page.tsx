@@ -1016,7 +1016,7 @@ export default function ActiveTripPage() {
                                         </ul>
                                     </div>
                                 )}
-                            <motion.div
+                            </motion.div>
                         )}
                     </AnimatePresence>
                 </div>
