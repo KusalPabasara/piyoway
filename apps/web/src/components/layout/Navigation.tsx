@@ -237,10 +237,10 @@ export const Header = ({ hideMobileMenu = false }: HeaderProps = {}) => {
 
 export const Footer = () => (
     <footer className="footer-shell bg-neutral text-white pt-20 pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 mb-16 items-start">
                 {/* Brand */}
-                <div className="lg:col-span-1">
+                <div className="md:justify-self-start">
                     <div className="relative h-14 w-[240px] mb-5">
                         <Image
                             src="/images/logo3.webp"
@@ -263,7 +263,7 @@ export const Footer = () => (
                 </div>
 
                 {/* Quick Links */}
-                <div>
+                <div className="md:justify-self-center">
                     <h4 className="font-display font-bold text-sm mb-5 uppercase tracking-wider text-secondary">Explore</h4>
                     <ul className="space-y-3 text-sm text-white/60">
                         <li><Link href="/explore" className="hover:text-white transition-colors">Destinations</Link></li>
@@ -274,7 +274,7 @@ export const Footer = () => (
                 </div>
 
                 {/* Regions */}
-                <div>
+                <div className="md:justify-self-end">
                     <h4 className="font-display font-bold text-sm mb-5 uppercase tracking-wider text-secondary">Regions</h4>
                     <ul className="space-y-3 text-sm text-white/60">
                         <li><Link href="/explore?region=south" className="hover:text-white transition-colors">Southern Coast</Link></li>
