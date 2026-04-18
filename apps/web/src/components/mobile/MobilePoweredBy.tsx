@@ -47,9 +47,7 @@ export const AuthPoweredBy = ({
     const resolvedLabelClassName = labelClassName ?? (isDarkTheme
         ? 'text-[10px] font-semibold uppercase tracking-wide text-white/75'
         : 'text-[10px] font-semibold uppercase tracking-wide text-base-content/55');
-    const resolvedContainerClassName = containerClassName ?? (isDarkTheme
-        ? 'mx-auto flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 shadow-lg shadow-black/20 backdrop-blur-md'
-        : 'mx-auto flex w-fit items-center gap-2 rounded-full border border-base-300/70 bg-base-100/95 px-3 py-1.5 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.16)] backdrop-blur-md');
+    const resolvedContainerClassName = containerClassName ?? 'mx-auto flex w-fit items-center gap-2 rounded-full bg-transparent px-0 py-0 shadow-none backdrop-blur-0 border-0';
 
     return (
         <div className={className}>
