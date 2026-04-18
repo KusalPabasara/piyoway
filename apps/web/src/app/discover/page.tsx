@@ -42,7 +42,7 @@ export default function DiscoverPage() {
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        const mediaQuery = window.matchMedia('(max-width: 1023px)');
+        const mediaQuery = window.matchMedia('(max-width: 767px)');
         const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
 
         handleMedia(mediaQuery);
