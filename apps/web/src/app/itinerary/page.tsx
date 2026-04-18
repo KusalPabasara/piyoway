@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
 import { Header, Footer } from "../../components/layout/Navigation";
-import { ThemeToggle } from "../../components/ThemeToggle";
 import { getUserItineraries, deleteItinerary } from "../../services/trip.service";
 import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft, Plus, Loader2, Users, Navigation as NavIcon } from "lucide-react";
 import { usePois } from "../../hooks/usePois";
@@ -132,9 +131,7 @@ export default function ItineraryListPage() {
                 <span className="hidden sm:inline">Back</span>
               </button>
               <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Trips</p>
-              <div className="flex items-center justify-center">
-                <ThemeToggle />
-              </div>
+              <div className="w-10" />
             </div>
           </div>
         )}
@@ -163,9 +160,7 @@ export default function ItineraryListPage() {
               <span className="hidden sm:inline">Back</span>
             </button>
             <p className="text-sm font-bold uppercase tracking-wider text-base-content/65">My Trips</p>
-            <div className="flex items-center justify-center">
-              <ThemeToggle />
-            </div>
+              <div className="w-10" />
           </div>
         </div>
       )}
