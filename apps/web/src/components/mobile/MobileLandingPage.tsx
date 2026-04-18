@@ -19,6 +19,24 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { useAuth } from '../../context/AuthContext';
 import { Chatbot } from '../common/Chatbot';
 
+type FeaturedExperience = {
+    id: string;
+    slug: string;
+    name: string;
+    location: string;
+    image: string;
+    description: string;
+};
+
+const FALLBACK_FEATURED: FeaturedExperience[] = FEATURED_EXPERIENCES.map(exp => ({
+    id: exp.id,
+    slug: exp.slug,
+    name: exp.name,
+    location: exp.location,
+    image: exp.image,
+    description: exp.description,
+}));
+
 const STAT_ICONS: Record<string, React.ReactNode> = {
     Landmark: <Landmark className="w-5 h-5" />,
     Waves: <Waves className="w-5 h-5" />,
@@ -80,6 +98,27 @@ export const MobileLandingPage = () => {
         }))
     );
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
+    const [featured, setFeatured] = useState<FeaturedExperience[]>(FALLBACK_FEATURED);
+
+    useEffect(() => {
+        let active = true;
+        getDiscoverItems('EXPERIENCE', true)
+            .then((res) => {
+                const items: DiscoverContentItem[] = res?.items || [];
+                if (active && items.length > 0) {
+                    setFeatured(items.slice(0, 3).map((item) => ({
+                        id: item.id,
+                        slug: item.slug,
+                        name: item.title,
+                        location: item.location || item.region || item.district || '',
+                        image: item.image,
+                        description: item.shortDescription,
+                    })));
+                }
+            })
+            .catch(() => { /* keep fallback */ });
+        return () => { active = false; };
+    }, []);
 
     useEffect(() => {
         if (!isProfileMenuOpen) return;
@@ -354,7 +393,7 @@ export const MobileLandingPage = () => {
                         <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
                     </div>
                     <div className="flex flex-col gap-4">
-                        {FEATURED_EXPERIENCES.map((exp, i) => (
+                        {featured.map((exp, i) => (
                             <motion.div
                                 key={exp.id}
                                 initial={{ opacity: 0, y: 16 }}
@@ -362,7 +401,7 @@ export const MobileLandingPage = () => {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.08 }}
                             >
-                                <Link href={`/discover/featured-${exp.id}`} className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[140px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform">
+                                <Link href={`/discover/${exp.slug}`} className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[140px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform">
                                     <div className="w-[124px] shrink-0 relative rounded-2xl overflow-hidden">
                                         <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover" />
                                         <div className="absolute top-2 left-2 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-2 py-1 rounded-lg flex items-center gap-0.5">

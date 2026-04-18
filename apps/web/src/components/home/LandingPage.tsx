@@ -13,6 +13,16 @@ import { ImageWithFallback } from '../common/ImageWithFallback';
 import { StatsBanner } from './StatsBanner';
 import { SeasonalBanner } from './SeasonalBanner';
 import { useAuth } from '../../context/AuthContext';
+import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
+
+type FeaturedExperience = {
+    id: string;
+    slug: string;
+    name: string;
+    location: string;
+    image: string;
+    description: string;
+};
 
 // Lazy-load below-fold components
 const DiscoverRegions = dynamic(() => import('./DiscoverRegions').then(m => ({ default: m.DiscoverRegions })), { ssr: false });
@@ -256,9 +266,39 @@ const HeroWithBackground = memo(function HeroWithBackground() {
     );
 });
 
+const FALLBACK_FEATURED: FeaturedExperience[] = FEATURED_EXPERIENCES.map(exp => ({
+    id: exp.id,
+    slug: exp.slug,
+    name: exp.name,
+    location: exp.location,
+    image: exp.image,
+    description: exp.description,
+}));
+
 export const LandingPage = () => {
     const { user } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
+    const [featured, setFeatured] = useState<FeaturedExperience[]>(FALLBACK_FEATURED);
+
+    useEffect(() => {
+        let active = true;
+        getDiscoverItems('EXPERIENCE', true)
+            .then((res) => {
+                const items: DiscoverContentItem[] = res?.items || [];
+                if (active && items.length > 0) {
+                    setFeatured(items.slice(0, 3).map((item) => ({
+                        id: item.id,
+                        slug: item.slug,
+                        name: item.title,
+                        location: item.location || item.region || item.district || '',
+                        image: item.image,
+                        description: item.shortDescription,
+                    })));
+                }
+            })
+            .catch(() => { /* keep fallback */ });
+        return () => { active = false; };
+    }, []);
 
     return (
         <div className="min-h-screen">
@@ -308,7 +348,7 @@ export const LandingPage = () => {
                                 </Link>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                {FEATURED_EXPERIENCES.map((exp, index) => (
+                                {featured.map((exp, index) => (
                                     <motion.div
                                         key={exp.id}
                                         initial={{ opacity: 0, y: 30 }}
@@ -316,7 +356,7 @@ export const LandingPage = () => {
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.1, duration: 0.5 }}
                                     >
-                                        <Link href={`/discover/featured-${exp.id}`} className="night-image-card group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
+                                        <Link href={`/discover/${exp.slug}`} className="night-image-card group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
                                             <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                             {/* Fading Transparent Glass Overlay */}
                                             <div className="night-image-overlay absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{

@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { seedDiscoverContent } from "./seeds/discover-content.seed";
+import { seedDiscoverItems } from "./seeds/discover-item.seed";
 
 const prisma = new PrismaClient();
 
@@ -1175,6 +1176,7 @@ async function main() {
   });
 
   await seedDiscoverContent(prisma);
+  await seedDiscoverItems(prisma);
   await seedEssentialsData();
 }
 
