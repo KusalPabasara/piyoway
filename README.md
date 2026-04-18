@@ -384,6 +384,8 @@ npm run dev
 
 After running the seed script, a SUPERADMIN account is automatically created. Check the seed script output for the generated admin credentials, or create your own admin user through the database.
 
+For local testing only, you can set `ADMIN_OTP_BYPASS="true"` in `apps/api/.env.local` to skip the admin OTP step. The API ignores this flag when `NODE_ENV=production`.
+
 ### User Roles
 
 | Role | Description |

@@ -12,6 +12,9 @@ jest.mock("bcrypt", () => ({
 }));
 
 describe("AuthService", () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalAdminOtpBypass = process.env.ADMIN_OTP_BYPASS;
+
   const prisma = {
     user: {
       findUnique: jest.fn(),
@@ -34,7 +37,7 @@ describe("AuthService", () => {
   } as unknown as TurnstileService;
 
   const otpService = {
-    sendAdminOtp: jest.fn(),
+    sendOtp: jest.fn(),
     verifyOtp: jest.fn()
   } as unknown as OtpService;
 
@@ -42,6 +45,12 @@ describe("AuthService", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    process.env.NODE_ENV = originalNodeEnv;
+    if (originalAdminOtpBypass === undefined) {
+      delete process.env.ADMIN_OTP_BYPASS;
+    } else {
+      process.env.ADMIN_OTP_BYPASS = originalAdminOtpBypass;
+    }
   });
 
   it("should reject duplicate registration", async () => {
@@ -86,5 +95,48 @@ describe("AuthService", () => {
     expect(result.accessToken).toBe("access");
     expect(result.refreshToken).toBe("refresh");
     expect(result.user.email).toBe("test@example.com");
+  });
+
+  it("should bypass OTP for admin logins only outside production when enabled", async () => {
+    process.env.NODE_ENV = "development";
+    process.env.ADMIN_OTP_BYPASS = "true";
+
+    const user = {
+      id: "u1",
+      email: "admin@example.com",
+      passwordHash: "hashed-password",
+      role: UserRole.ADMIN
+    };
+
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(user);
+    (jwtService.sign as jest.Mock).mockReturnValueOnce("access").mockReturnValueOnce("refresh");
+    (prisma.refreshToken.create as jest.Mock).mockResolvedValue({ id: "r1" });
+
+    const result = await service.login({ email: "admin@example.com", password: "Password123" });
+
+    if ('requiresOtp' in result) throw new Error("Expected auth response, got OTP step");
+    expect(otpService.sendOtp).not.toHaveBeenCalled();
+    expect(result.user.email).toBe("admin@example.com");
+  });
+
+  it("should still require OTP in production even if the bypass flag is set", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.ADMIN_OTP_BYPASS = "true";
+
+    const user = {
+      id: "u1",
+      email: "admin@example.com",
+      passwordHash: "hashed-password",
+      role: UserRole.ADMIN
+    };
+
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(user);
+    (otpService.sendOtp as jest.Mock).mockResolvedValue(undefined);
+    (jwtService.sign as jest.Mock).mockReturnValue("otp-session");
+
+    const result = await service.login({ email: "admin@example.com", password: "Password123" });
+
+    expect('requiresOtp' in result).toBe(true);
+    expect(otpService.sendOtp).toHaveBeenCalledWith("u1", "admin@example.com");
   });
 });
