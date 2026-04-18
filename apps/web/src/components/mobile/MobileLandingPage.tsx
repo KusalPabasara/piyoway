@@ -16,6 +16,7 @@ import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '.
 import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
+import { MobilePoweredBy } from './MobilePoweredBy';
 import { useAuth } from '../../context/AuthContext';
 import { Chatbot } from '../common/Chatbot';
 
@@ -741,6 +742,8 @@ export const MobileLandingPage = () => {
                 </motion.section>
 
             </main>
+
+            <MobilePoweredBy />
 
             <Chatbot currentPage="landing" />
             <MobileBottomNav />

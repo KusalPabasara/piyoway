@@ -12,6 +12,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { getItinerary, updateItinerary, updateTripStatus, sendChatMessage, ChatMessage } from '../../../services/trip.service';
 import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
+import { MobilePoweredBy } from '../../../components/mobile/MobilePoweredBy';
 import { useAuth } from '../../../context/AuthContext';
 import { usePois } from '../../../hooks/usePois';
 import type { PoiItem } from '../../../services/content.service';
@@ -651,20 +652,20 @@ export default function ActiveTripPage() {
 
                 {/* Tabs */}
                 <div className={`max-w-4xl mx-auto ${isMobileView ? 'px-4 mt-4' : 'px-4'}`}>
-                    <div className={`${isMobileView ? 'flex rounded-2xl border border-base-200 bg-base-100 p-1 shadow-sm' : 'flex border-b border-base-200 mt-2'}`}>
+                    <div className={`${isMobileView ? 'flex gap-2' : 'flex border-b border-base-200 mt-2'}`}>
                         <button
                             onClick={() => setActiveTab('itinerary')}
-                            className={`${isMobileView ? 'flex-1 rounded-xl px-3 py-2 text-sm font-medium justify-center' : 'pb-3 px-4 text-sm font-medium'} transition-colors relative ${activeTab === 'itinerary' ? 'text-primary font-bold bg-primary/5' : 'text-base-content/50 hover:text-base-content'}`}
+                            className={`${isMobileView ? 'rounded-full px-4 py-2 text-sm font-medium transition-colors' : 'pb-3 px-4 text-sm font-medium'} relative ${activeTab === 'itinerary' ? (isMobileView ? 'bg-primary text-primary-content' : 'text-primary font-bold') : (isMobileView ? 'bg-base-200 text-base-content/70 hover:bg-base-300' : 'text-base-content/50 hover:text-base-content')}`}
                         >
                             <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Day Plan</span>
-                            {activeTab === 'itinerary' && <motion.div layoutId="tripTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                            {!isMobileView && activeTab === 'itinerary' && <motion.div layoutId="tripTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
                         </button>
                         <button
                             onClick={() => setActiveTab('travel-pack')}
-                            className={`${isMobileView ? 'flex-1 rounded-xl px-3 py-2 text-sm font-medium justify-center' : 'pb-3 px-4 text-sm font-medium'} transition-colors relative ${activeTab === 'travel-pack' ? 'text-primary font-bold bg-primary/5' : 'text-base-content/50 hover:text-base-content'}`}
+                            className={`${isMobileView ? 'rounded-full px-4 py-2 text-sm font-medium transition-colors' : 'pb-3 px-4 text-sm font-medium'} relative ${activeTab === 'travel-pack' ? (isMobileView ? 'bg-primary text-primary-content' : 'text-primary font-bold') : (isMobileView ? 'bg-base-200 text-base-content/70 hover:bg-base-300' : 'text-base-content/50 hover:text-base-content')}`}
                         >
                             <span className="flex items-center gap-2"><Package className="w-4 h-4" /> Travel Pack</span>
-                            {activeTab === 'travel-pack' && <motion.div layoutId="tripTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
+                            {!isMobileView && activeTab === 'travel-pack' && <motion.div layoutId="tripTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
                         </button>
                     </div>
                 </div>
@@ -1021,6 +1022,7 @@ export default function ActiveTripPage() {
                     </AnimatePresence>
                 </div>
             </main>
+            <MobilePoweredBy />
             {!isMobileView && <Chatbot currentPage="trip" />}
             {!isMobileView && <Footer />}
         </>

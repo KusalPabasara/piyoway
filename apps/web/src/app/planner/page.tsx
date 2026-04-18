@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { MobileBottomNav } from '../../components/mobile/MobileBottomNav';
+import { MobilePoweredBy } from '../../components/mobile/MobilePoweredBy';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
 import { OrganizeStep } from '../../components/planner/steps/OrganizeStep';
 import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
@@ -166,7 +167,7 @@ function TripPlannerContent() {
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        const mediaQuery = window.matchMedia('(max-width: 1023px)');
+        const mediaQuery = window.matchMedia('(max-width: 767px)');
         const handleMedia = (event: MediaQueryList | MediaQueryListEvent) => setIsMobileView(event.matches);
 
         handleMedia(mediaQuery);
@@ -564,6 +565,7 @@ function TripPlannerContent() {
 
 
             {!isMobileView && <Footer />}
+            {isMobileView && <MobilePoweredBy />}
             <Chatbot currentPage="planner" />
             {isMobileView && <MobileBottomNav />}
         </div>

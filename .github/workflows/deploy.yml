@@ -157,6 +157,19 @@ jobs:
       packages: read
 
     steps:
+      - name: Wait for VPS to be reachable
+        run: |
+          for i in $(seq 1 5); do
+            if nc -zw 10 ${{ secrets.VPS_HOST }} 22; then
+              echo "VPS port 22 reachable"
+              exit 0
+            fi
+            echo "Attempt $i: VPS not yet reachable, waiting 15s..."
+            sleep 15
+          done
+          echo "ERROR: VPS port 22 not reachable after retries"
+          exit 1
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         env:
@@ -167,6 +180,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           command_timeout: 10m
+          timeout: 120s
           envs: GHCR_TOKEN
           script: |
             set -e

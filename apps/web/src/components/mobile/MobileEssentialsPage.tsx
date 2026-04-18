@@ -29,6 +29,7 @@ import { TRAVEL_ESSENTIALS } from '../../data';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { Chatbot } from '../layout/Navigation';
+import { MobilePoweredBy } from './MobilePoweredBy';
 import TravelGlobe from '../home/TravelGlobe';
 import { COUNTRY_COORDINATES, COUNTRY_ISO_CODES, calculateDistanceKm, estimateFlightTimeHours, SRI_LANKA_GEO } from '../../lib/geoData';
 import { apiGet } from '../../lib/api-client';
@@ -477,6 +478,7 @@ export function MobileEssentialsPage() {
         </section>
       </main>
 
+      <MobilePoweredBy />
       <Chatbot currentPage="essentials" />
     </div>
   );

@@ -7,6 +7,7 @@ import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { AddToTripModal } from "../../../components/explore/AddToTripModal";
 import { MobileBottomNav } from "../../../components/mobile/MobileBottomNav";
+import { MobilePoweredBy } from "../../../components/mobile/MobilePoweredBy";
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { useChat } from "../../../context/ChatContext";
 import { useTripCartStore } from "../../../store/tripCartStore";
@@ -529,7 +530,7 @@ export default function PoiDetailPage() {
             {/* CONTENT BODY                                    */}
             {/* ═══════════════════════════════════════════════ */}
             <section className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-16">
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 lg:gap-16">
+                <div className="grid grid-cols-1 md:grid-cols-[1fr_320px] lg:grid-cols-[1fr_340px] gap-8 md:gap-10 lg:gap-16">
 
                     {/* ── LEFT COLUMN: Main Content ── */}
                     <div className="space-y-8">
@@ -1140,6 +1141,7 @@ export default function PoiDetailPage() {
             <div className="hidden md:block">
                 <Footer />
             </div>
+            {isMobileView && <MobilePoweredBy />}
             {isMobileView && <MobileBottomNav />}
             <Chatbot currentPage="explore" />
             <AddToTripModal

@@ -9,6 +9,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HERO_SLIDES } from "../../data";
 import { Turnstile } from "@marsidev/react-turnstile";
+import { AuthPoweredBy, MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
 
 type AuthResponse = {
   user: { id: string; email: string; role: string };
@@ -405,8 +406,26 @@ function RegisterForm() {
             </p>
           </div>
 
+<<<<<<< HEAD
           {/* Guaranteed space between form card and bottom of the viewport */}
           <div className="h-10 w-full lg:hidden flex-shrink-0 invisible" />
+=======
+          <p className="mt-7 text-center text-sm sm:mt-8">
+            Already have an account?{" "}
+            <Link
+              href={`/login${searchParamsHook.toString() ? `?${searchParamsHook.toString()}` : ''}`}
+              className="login-link-accent text-primary font-bold hover:underline"
+            >
+              Log in
+            </Link>
+          </p>
+          <MobilePoweredBy />
+          <AuthPoweredBy className="hidden lg:block mt-6" />
+        </div>
+
+        {/* Guaranteed space between form card and bottom of the viewport */}
+        <div className="h-10 w-full lg:hidden flex-shrink-0 invisible" />
+>>>>>>> origin/dev
         </div>
 
         <div className="absolute top-8 left-8 hidden lg:block">
@@ -472,6 +491,7 @@ function RegisterForm() {
           </p>
         </div>
       </div>
+
     </main>
   );
 }

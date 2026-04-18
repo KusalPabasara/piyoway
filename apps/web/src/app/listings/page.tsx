@@ -59,7 +59,7 @@ export default async function ListingsPage() {
             No listings available yet.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
             {data.items.map((listing) => (
               <article key={listing.id} className="rounded-box border border-base-300 bg-base-200 p-4 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">{listing.type}</p>

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Menu, X, User, Bell, MessageCircle, ArrowRight, Globe, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
+import { Menu, X, User, Bell, MessageCircle, ArrowRight, Instagram, Facebook, Twitter, Youtube, LogIn, MapPin, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -237,10 +237,10 @@ export const Header = ({ hideMobileMenu = false }: HeaderProps = {}) => {
 
 export const Footer = () => (
     <footer className="footer-shell bg-neutral text-white pt-20 pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 mb-16 items-start">
                 {/* Brand */}
-                <div className="lg:col-span-1">
+                <div className="md:justify-self-start">
                     <div className="relative h-14 w-[240px] mb-5">
                         <Image
                             src="/images/logo3.webp"
@@ -263,7 +263,7 @@ export const Footer = () => (
                 </div>
 
                 {/* Quick Links */}
-                <div>
+                <div className="md:justify-self-center">
                     <h4 className="font-display font-bold text-sm mb-5 uppercase tracking-wider text-secondary">Explore</h4>
                     <ul className="space-y-3 text-sm text-white/60">
                         <li><Link href="/explore" className="hover:text-white transition-colors">Destinations</Link></li>
@@ -274,7 +274,7 @@ export const Footer = () => (
                 </div>
 
                 {/* Regions */}
-                <div>
+                <div className="md:justify-self-end">
                     <h4 className="font-display font-bold text-sm mb-5 uppercase tracking-wider text-secondary">Regions</h4>
                     <ul className="space-y-3 text-sm text-white/60">
                         <li><Link href="/explore?region=south" className="hover:text-white transition-colors">Southern Coast</Link></li>
@@ -285,33 +285,27 @@ export const Footer = () => (
                     </ul>
                 </div>
 
-                {/* Newsletter */}
-                <div>
-                    <h4 className="font-display font-bold text-sm mb-5 uppercase tracking-wider text-secondary">Stay Updated</h4>
-                    <p className="text-white/60 text-sm mb-4">Get travel tips, festival dates, and exclusive itineraries in your inbox.</p>
-                    <div className="flex gap-2">
-                        <input
-                            type="email"
-                            placeholder="Your email"
-                            className="footer-input flex-1 px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary focus:shadow-lg focus:shadow-secondary/10 transition-all duration-200"
-                        />
-                        <button className="px-5 py-2.5 bg-secondary text-white rounded-xl text-sm font-bold hover:bg-secondary/90 transition-all duration-200 flex items-center gap-1 btn-glow-secondary">
-                            <ArrowRight className="w-4 h-4" />
-                        </button>
-                    </div>
-                    <div className="flex items-center gap-2 mt-6 text-white/40 text-xs">
-                        <Globe className="w-3.5 h-3.5" />
-                        <span>Sri Lanka Tourism Development Authority</span>
-                    </div>
-                </div>
             </div>
 
-            <div className="footer-divider border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="footer-divider border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 flex-wrap">
                 <p className="text-xs text-white/40">© 2026 Piyoway — The Wonder of Asia. All rights reserved.</p>
-                <div className="flex gap-6 text-xs text-white/40">
-                    <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-                    <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-                    <a href="#" className="hover:text-white transition-colors">Safety Guidelines</a>
+                <div className="flex flex-wrap gap-4 sm:gap-6 text-xs text-white/40 justify-center md:justify-end items-center">
+                    <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+                    <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+                    <a href="/essentials#safety" className="hover:text-white transition-colors">Safety Guidelines</a>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-white/40">Powered by</span>
+                        <div className="h-6">
+                            <Image
+                                src="/images/GmoraLogo.webp"
+                                alt="Gmora - Code The Future"
+                                height={24}
+                                width={85}
+                                className="object-contain"
+                                unoptimized
+                            />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

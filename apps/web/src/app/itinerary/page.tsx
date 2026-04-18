@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../../context/AuthContext";
 import { Header, Footer } from "../../components/layout/Navigation";
+import { MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
 import { getUserItineraries, deleteItinerary } from "../../services/trip.service";
 import { Calendar, MapPin, ArrowRight, Trash2, ArrowLeft, Plus, Loader2, Users, Navigation as NavIcon } from "lucide-react";
 import { usePois } from "../../hooks/usePois";
@@ -266,6 +267,7 @@ export default function ItineraryListPage() {
           )}
         </section>
       </main>
+      <MobilePoweredBy />
       {!isMobileView && <Footer />}
     </>
   );

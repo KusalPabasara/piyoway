@@ -16,6 +16,7 @@ import { usePois } from '../../hooks/usePois';
 import { REGIONS } from '../../data/regions';
 import { CATEGORIES } from '../../data/categories';
 import { MobileBottomNav } from './MobileBottomNav';
+import { MobilePoweredBy } from './MobilePoweredBy';
 import { Chatbot } from '../layout/Navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useTripCartStore } from '../../store/tripCartStore';
@@ -1107,6 +1108,7 @@ export const MobileExplorePage = () => {
                 )}
             </main>
 
+            <MobilePoweredBy />
             <Chatbot currentPage="explore" />
             <MobileBottomNav />
         </div>

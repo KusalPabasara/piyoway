@@ -241,7 +241,7 @@ function BentoSkeleton({ country }: { country?: string }) {
                     </p>
                 </motion.div>
             )}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                 <BentoCardSkeleton featured />
                 <BentoCardSkeleton featured />
             </div>
@@ -350,12 +350,14 @@ export default function EssentialsPage() {
             <Header />
 
             {/* High-End Split Dashboard Hero */}
-            <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-base-200 min-h-[700px] lg:min-h-[800px]">
+            {/* overflow-hidden clips the WebGL globe canvas so it can't bleed horizontally on tablets */}
+            <section className="relative pt-28 pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-32 bg-base-200 min-h-[580px] md:min-h-[680px] lg:min-h-[800px] overflow-hidden">
                 {/* Subtle gradient background adapting to theme */}
                 <div className="absolute inset-0 bg-gradient-to-br from-base-200 via-base-100 to-base-300 z-0" />
                 
                 {/* GLOBE AS BACKGROUND — positioned absolutely, camera-offset shifts it right */}
-                <div className="absolute inset-0 z-[1] flex items-center justify-center overflow-visible pointer-events-none">
+                {/* Keep overflow-hidden here too so the globe canvas is clipped within the section */}
+                <div className="absolute inset-0 z-[1] flex items-center justify-center overflow-hidden pointer-events-none">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: "easeOut" }}
                         className="pointer-events-auto"
@@ -367,8 +369,9 @@ export default function EssentialsPage() {
 
 
                 {/* Content overlay — sits on top of the globe */}
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-[3]">
-                    <div className="max-w-xl">
+                {/* isolate creates a stacking context that wins over the WebGL compositor layer */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-[3] isolate">
+                    <div className="max-w-xl md:max-w-lg lg:max-w-xl">
 
                         {/* Travel Information Panel */}
                         <motion.div
@@ -452,7 +455,7 @@ export default function EssentialsPage() {
                         <div className="space-y-6 md:space-y-8">
                             {/* Top Priority Highlighting */}
                             {displayTop.length > 0 && (
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                     {displayTop.map(item => (
                                         <BentoCard key={item.id} item={item} featured country={country} onAskAI={openChat} />
                                     ))}
@@ -493,9 +496,9 @@ export default function EssentialsPage() {
                         </section>
 
                         {/* Local Directory Section */}
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             {/* Key Locations */}
-                            <section className="essentials-location-shell lg:col-span-1 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
+                            <section className="essentials-location-shell md:col-span-1 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
                                 <div className="flex items-center gap-3 mb-6">
                                     <MapPin className="w-6 h-6 text-primary" />
                                     <h2 className="text-2xl font-bold font-display">Key Locations</h2>
@@ -523,7 +526,7 @@ export default function EssentialsPage() {
                             </section>
 
                             {/* Sinhala Phrasebook */}
-                            <section className="essentials-sinhala-shell lg:col-span-2 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
+                            <section className="essentials-sinhala-shell md:col-span-2 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
                                 <div className="flex items-center justify-between mb-8">
                                     <div className="flex items-center gap-3">
                                         <Languages className="w-6 h-6 text-primary" />
