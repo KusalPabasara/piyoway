@@ -627,12 +627,12 @@ export function OrganizeStep() {
                         <p className="text-xs text-base-content/60">Unscheduled right now: {suggestions.unscheduledCount}</p>
                     </div>
 
-                    <div className="flex gap-3">
-                        <button onClick={applySuggestions} disabled={isSaving} className="flex-1 btn btn-primary rounded-xl">
-                            {isOptimizing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />} Run AI Optimization
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onClick={applySuggestions} disabled={isSaving} className="w-full btn btn-primary rounded-xl min-h-12 h-auto py-3 px-4 text-center leading-tight whitespace-normal">
+                            {isOptimizing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />}<span>Run AI Optimization</span>
                         </button>
-                        <button onClick={() => openChat()} className="flex-1 btn btn-outline btn-primary rounded-xl border-primary bg-primary/5 hover:bg-primary hover:text-white">
-                            <Sparkles className="w-4 h-4 mr-2" /> Ask with AI
+                        <button onClick={() => openChat()} className="w-full btn btn-outline btn-primary rounded-xl border-primary bg-primary/5 hover:bg-primary hover:text-white min-h-12 h-auto py-3 px-4 text-center leading-tight whitespace-normal">
+                            <Sparkles className="w-4 h-4 mr-2" /><span>Ask with AI</span>
                         </button>
                     </div>
                 </div>
