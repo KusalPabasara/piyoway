@@ -544,8 +544,8 @@ export default function GuidesPage() {
     const uploadingImage = uploadingServiceImage[tab];
 
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section className="lg:col-span-2 rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section className="md:col-span-2 rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
           <h3 className="text-base-content text-2xl font-display font-bold">{title}</h3>
           <p className="text-base-content/65 text-sm mt-1 mb-4">{description}</p>
 
@@ -772,8 +772,8 @@ export default function GuidesPage() {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <section className="lg:col-span-2 rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <section className="md:col-span-2 rounded-2xl border border-base-300/70 bg-base-100 p-5 md:p-6 shadow-sm">
                     <h3 className="text-base-content text-2xl font-display font-bold">Become a Guide</h3>
                     <p className="text-base-content/65 text-sm mt-1 mb-4">
                       Submit a complete profile for admin review. Pricing, specialization areas, working areas, and experience are required.

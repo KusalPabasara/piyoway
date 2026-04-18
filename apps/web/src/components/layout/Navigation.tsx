@@ -287,25 +287,25 @@ export const Footer = () => (
 
             </div>
 
-            <div className="footer-divider border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="footer-divider border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 flex-wrap">
                 <p className="text-xs text-white/40">© 2026 Piyoway — The Wonder of Asia. All rights reserved.</p>
-                <div className="flex gap-6 text-xs text-white/40">
-                    <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-                    <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-                    <a href="#" className="hover:text-white transition-colors">Safety Guidelines</a>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs text-white/40">Powered by</span>
-                                    <div className="h-6">
-                                        <Image
-                                            src="/images/GmoraLogo.webp"
-                                            alt="Gmora - Code The Future"
-                                            height={24}
-                                            width={85}
-                                            className="object-contain"
-                                            unoptimized
-                                        />
-                                    </div>
-                                </div>
+                <div className="flex flex-wrap gap-4 sm:gap-6 text-xs text-white/40 justify-center md:justify-end items-center">
+                    <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+                    <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+                    <a href="/essentials#safety" className="hover:text-white transition-colors">Safety Guidelines</a>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-white/40">Powered by</span>
+                        <div className="h-6">
+                            <Image
+                                src="/images/GmoraLogo.webp"
+                                alt="Gmora - Code The Future"
+                                height={24}
+                                width={85}
+                                className="object-contain"
+                                unoptimized
+                            />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

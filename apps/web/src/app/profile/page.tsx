@@ -461,10 +461,10 @@ export default function ProfilePage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
 
                     {/* 4. Left Sidebar (Intro & Stats) */}
-                    <div className="lg:col-span-1 space-y-6">
+                    <div className="md:col-span-1 space-y-6">
 
                         {/* Intro Card */}
                         <div className="card bg-base-100 border border-base-200 shadow-sm">
@@ -522,7 +522,7 @@ export default function ProfilePage() {
                     </div>
 
                     {/* 5. Main Content Area */}
-                    <div className="lg:col-span-2">
+                    <div className="md:col-span-2">
 
                         {/* Tab Content: TRIPS */}
                         {activeTab === "trips" && (

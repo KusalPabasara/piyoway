@@ -241,7 +241,7 @@ function BentoSkeleton({ country }: { country?: string }) {
                     </p>
                 </motion.div>
             )}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                 <BentoCardSkeleton featured />
                 <BentoCardSkeleton featured />
             </div>
@@ -452,7 +452,7 @@ export default function EssentialsPage() {
                         <div className="space-y-6 md:space-y-8">
                             {/* Top Priority Highlighting */}
                             {displayTop.length > 0 && (
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                     {displayTop.map(item => (
                                         <BentoCard key={item.id} item={item} featured country={country} onAskAI={openChat} />
                                     ))}
@@ -493,9 +493,9 @@ export default function EssentialsPage() {
                         </section>
 
                         {/* Local Directory Section */}
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             {/* Key Locations */}
-                            <section className="essentials-location-shell lg:col-span-1 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
+                            <section className="essentials-location-shell md:col-span-1 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
                                 <div className="flex items-center gap-3 mb-6">
                                     <MapPin className="w-6 h-6 text-primary" />
                                     <h2 className="text-2xl font-bold font-display">Key Locations</h2>
@@ -523,7 +523,7 @@ export default function EssentialsPage() {
                             </section>
 
                             {/* Sinhala Phrasebook */}
-                            <section className="essentials-sinhala-shell lg:col-span-2 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
+                            <section className="essentials-sinhala-shell md:col-span-2 bg-white rounded-3xl p-8 border border-base-200 shadow-sm">
                                 <div className="flex items-center justify-between mb-8">
                                     <div className="flex items-center gap-3">
                                         <Languages className="w-6 h-6 text-primary" />

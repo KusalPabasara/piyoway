@@ -530,7 +530,7 @@ export default function PoiDetailPage() {
             {/* CONTENT BODY                                    */}
             {/* ═══════════════════════════════════════════════ */}
             <section className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-16">
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 lg:gap-16">
+                <div className="grid grid-cols-1 md:grid-cols-[1fr_320px] lg:grid-cols-[1fr_340px] gap-8 md:gap-10 lg:gap-16">
 
                     {/* ── LEFT COLUMN: Main Content ── */}
                     <div className="space-y-8">
