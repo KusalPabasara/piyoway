@@ -5,7 +5,7 @@ import { MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { UNIQUE_EXPERIENCES } from '../../data';
 import { ImageWithFallback } from '../common/ImageWithFallback';
-import { getDiscoverItems } from '../../services/discover.service';
+import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 
 type BucketListCard = {
     id: string;
@@ -40,7 +40,7 @@ export const UniqueExperiences = () => {
                 const data = await getDiscoverItems('EXPERIENCE');
                 const liveItems = (data.items || [])
                     .slice(0, 6)
-                    .map((item) => ({
+                    .map((item: DiscoverContentItem) => ({
                         id: item.id,
                         slug: item.slug || item.id,
                         name: item.title,

@@ -70,7 +70,7 @@ export default function DiscoverDetailPage() {
           const list = await getDiscoverItems();
           const target = decodeURIComponent(String(slug));
           const normalizedTarget = normalizeSlug(target);
-          const matched = (list.items || []).find((entry) => {
+          const matched = (list.items || []).find((entry: DiscoverContentItem) => {
             const entrySlug = entry.slug || normalizeSlug(entry.title || entry.id);
             return (
               entrySlug === target ||
