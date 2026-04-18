@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { MobileBottomNav } from './MobileBottomNav';
+import { MobilePoweredBy } from './MobilePoweredBy';
 import { useAuth } from '../../context/AuthContext';
 import { getApiBaseUrl } from '../../lib/api-client';
 import { Guide } from '../../services/trip.service';
@@ -908,6 +909,7 @@ export function MobileYourServicesPage() {
         )}
       </main>
 
+      <MobilePoweredBy />
       <Chatbot currentPage="guides" />
       <MobileBottomNav />
     </div>

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { MobileBottomNav } from './MobileBottomNav';
+import { MobilePoweredBy } from './MobilePoweredBy';
 import { Chatbot } from '../layout/Navigation';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -522,6 +523,7 @@ export const MobileDiscoverPage = () => {
                 )}
             </main>
 
+            <MobilePoweredBy />
             <MobileBottomNav />
             <Chatbot currentPage="discover" />
         </div>

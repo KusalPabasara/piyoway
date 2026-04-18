@@ -7,6 +7,7 @@ import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { AddToTripModal } from "../../../components/explore/AddToTripModal";
 import { MobileBottomNav } from "../../../components/mobile/MobileBottomNav";
+import { MobilePoweredBy } from "../../../components/mobile/MobilePoweredBy";
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { useChat } from "../../../context/ChatContext";
 import { useTripCartStore } from "../../../store/tripCartStore";
@@ -1140,6 +1141,7 @@ export default function PoiDetailPage() {
             <div className="hidden md:block">
                 <Footer />
             </div>
+            {isMobileView && <MobilePoweredBy />}
             {isMobileView && <MobileBottomNav />}
             <Chatbot currentPage="explore" />
             <AddToTripModal

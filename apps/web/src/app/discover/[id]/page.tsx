@@ -9,6 +9,7 @@ import {
   Share2, ShoppingBag, Sparkles, Star, Train, Utensils, Map,
 } from "lucide-react";
 import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
+import { MobilePoweredBy } from "../../../components/mobile/MobilePoweredBy";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 import { DiscoverContentItem, getAdminDiscoverItemBySlug, getDiscoverItem, getDiscoverItems } from "../../../services/discover.service";
 import { useAuth } from "../../../context/AuthContext";
@@ -604,6 +605,7 @@ export default function DiscoverDetailPage() {
         </div>
       </main>
 
+      <MobilePoweredBy />
       <div className="hidden md:block"><Footer /></div>
       <Chatbot currentPage="discover" />
     </div>

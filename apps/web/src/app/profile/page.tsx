@@ -15,6 +15,7 @@ import { authenticatedFetch, getApiBaseUrl } from "../../lib/api-client";
 import { updateTripStatus } from "../../services/trip.service";
 import Link from "next/link";
 import Image from "next/image";
+import { MobilePoweredBy } from "../../components/mobile/MobilePoweredBy";
 import { DEFAULT_THEME_PREFERENCE, normalizeThemePreference, themePreferenceToNextTheme, type ThemePreference } from "../../lib/theme-preference";
 
 type UserProfile = {
@@ -864,6 +865,7 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </div>
+        <MobilePoweredBy />
         </main>
     );
 }

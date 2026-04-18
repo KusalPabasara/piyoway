@@ -12,6 +12,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { getItinerary, updateItinerary, updateTripStatus, sendChatMessage, ChatMessage } from '../../../services/trip.service';
 import { Header, Footer, Chatbot } from '../../../components/layout/Navigation';
+import { MobilePoweredBy } from '../../../components/mobile/MobilePoweredBy';
 import { useAuth } from '../../../context/AuthContext';
 import { usePois } from '../../../hooks/usePois';
 import type { PoiItem } from '../../../services/content.service';
@@ -1021,6 +1022,7 @@ export default function ActiveTripPage() {
                     </AnimatePresence>
                 </div>
             </main>
+            <MobilePoweredBy />
             {!isMobileView && <Chatbot currentPage="trip" />}
             {!isMobileView && <Footer />}
         </>

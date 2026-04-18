@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { MobileBottomNav } from '../../components/mobile/MobileBottomNav';
+import { MobilePoweredBy } from '../../components/mobile/MobilePoweredBy';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
 import { OrganizeStep } from '../../components/planner/steps/OrganizeStep';
 import { TripSetupStep } from '../../components/planner/steps/TripSetupStep';
@@ -564,6 +565,7 @@ function TripPlannerContent() {
 
 
             {!isMobileView && <Footer />}
+            {isMobileView && <MobilePoweredBy />}
             <Chatbot currentPage="planner" />
             {isMobileView && <MobileBottomNav />}
         </div>
