@@ -844,6 +844,13 @@ const discoverItemSeeds: DiscoverItemSeed[] = [
 export async function seedDiscoverItems(prisma: PrismaClient): Promise<void> {
   console.log('==> Seeding DiscoverItems...');
 
+  // Remove legacy duplicate slugs introduced by older seed variants.
+  // This keeps production/dev data consistent across repeated deploys.
+  const legacyDuplicateSlugs = ['tuktuk-safari'];
+  await prisma.discoverItem.deleteMany({
+    where: { slug: { in: legacyDuplicateSlugs } },
+  });
+
   // Get the Galle region for linking
   const galleRegion = await prisma.region.findFirst({
     where: { slug: 'galle' },
@@ -852,7 +859,19 @@ export async function seedDiscoverItems(prisma: PrismaClient): Promise<void> {
   let created = 0;
   let updated = 0;
 
-  for (const item of discoverItemSeeds) {
+  // Guard against accidental duplicate titles inside the seed array.
+  const seenTitleKeys = new Set<string>();
+  const uniqueSeeds = discoverItemSeeds.filter((item) => {
+    const key = `${item.category}:${item.title.trim().toLowerCase()}`;
+    if (seenTitleKeys.has(key)) {
+      console.warn(`Skipping duplicate Discover seed entry: ${item.title} (${item.category})`);
+      return false;
+    }
+    seenTitleKeys.add(key);
+    return true;
+  });
+
+  for (const item of uniqueSeeds) {
     const data = {
       slug: item.slug,
       category: item.category,

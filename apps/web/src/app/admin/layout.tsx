@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState } from 'react';
-import { ThemeToggle } from '../../components/ThemeToggle';
 
 const NAV_ITEMS = [
   {
@@ -124,8 +123,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   `}
                 >
                   <span className={`admin-side-icon-wrap flex items-center justify-center transition-all ${isActive
-                      ? 'admin-side-icon-active shadow-sm'
-                      : 'admin-side-icon-idle'
+                    ? 'admin-side-icon-active shadow-sm'
+                    : 'admin-side-icon-idle'
                     }`}>
                     <span className="material-symbols-rounded admin-side-google-icon">{item.icon}</span>
                   </span>
@@ -186,7 +185,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </h2>
           </div>
           <div className="flex items-center gap-2">
-            <ThemeToggle />
             <span className="admin-topbar-live-badge hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live
