@@ -312,6 +312,26 @@ export const Footer = () => (
     </footer>
 );
 
+export const FooterLegalBar = () => (
+    <div className="border-t border-base-300/70 bg-base-100/95 backdrop-blur supports-[backdrop-filter]:bg-base-100/85">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-base-content/65">
+            <Link href="/terms" className="hover:text-base-content transition-colors">Terms of Service</Link>
+            <Link href="/privacy" className="hover:text-base-content transition-colors">Privacy Policy</Link>
+            <div className="flex items-center gap-2">
+                <span className="text-base-content/60">Powered by</span>
+                <Image
+                    src="/images/GmoraLogo.webp"
+                    alt="Gmora - Code The Future"
+                    height={20}
+                    width={72}
+                    className="object-contain"
+                    unoptimized
+                />
+            </div>
+        </div>
+    </div>
+);
+
 export const Chatbot = ({ currentPage }: { currentPage: string }) => {
     const hideOnMobile = false;
     const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();

@@ -16,7 +16,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { getApiBaseUrl } from "../../../lib/api-client";
-import { Header, Footer, Chatbot } from "../../../components/layout/Navigation";
+import { Header, Footer, FooterLegalBar, Chatbot } from "../../../components/layout/Navigation";
 import { ImageWithFallback } from "../../../components/common/ImageWithFallback";
 
 type ListingDetail = {
@@ -290,7 +290,8 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
         </section>
       </main>
 
-      <Footer />
+      <div className="md:hidden"><FooterLegalBar /></div>
+      <div className="hidden md:block"><Footer /></div>
       <Chatbot currentPage="guides" />
     </div>
   );
