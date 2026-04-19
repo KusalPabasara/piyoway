@@ -6,6 +6,10 @@
     "apps/api"
   ],
   "scripts": {
+    "dev": "npm run dev:web",
+    "dev:web": "npm --workspace @piyoway/web run dev",
+    "dev:api:local": "npm --workspace @piyoway/api run start:dev:local",
+    "dev:api:supabase": "npm --workspace @piyoway/api run start:dev:supabase",
     "build": "npm --workspace @piyoway/web run build && npm --workspace @piyoway/api run build",
     "lint": "npm --workspace @piyoway/web run lint && npm --workspace @piyoway/api run lint",
     "test": "npm --workspace @piyoway/api run test",

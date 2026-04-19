@@ -1,34 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter, Poppins, Montserrat, Playball } from "next/font/google";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
-
-const playball = Playball({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-playball",
-  display: "swap",
-});
 
 const BASE_URL = "https://piyoway.com";
 
@@ -95,8 +66,7 @@ import { RenderStabilityMode } from "../components/common/RenderStabilityMode";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning
-      className={`${inter.variable} ${poppins.variable} ${montserrat.variable} ${playball.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

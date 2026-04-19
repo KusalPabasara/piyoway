@@ -11,6 +11,16 @@ Monorepo scaffold for:
 - `infra`
 - `docs`
 
+## Monorepo Dev Shortcuts
+
+From the repository root (or any subfolder), you can run:
+
+```bash
+npm run dev            # web dev server
+npm run dev:api:local  # API with .env.local
+npm run dev:api:supabase  # API with .env.supabase
+```
+
 ## Environment Files
 
 Real env files are ignored by git across the whole monorepo.
