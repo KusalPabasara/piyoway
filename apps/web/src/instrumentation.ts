@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 
-function scrubHeaders(event: Sentry.Event): Sentry.Event {
+function scrubHeaders(event: Sentry.ErrorEvent): Sentry.ErrorEvent {
     if (event.request?.headers) {
         delete (event.request.headers as Record<string, unknown>)["Authorization"];
         delete (event.request.headers as Record<string, unknown>)["authorization"];
