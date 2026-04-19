@@ -116,6 +116,10 @@ export async function generateMetadata(
 export default async function ListingDetailPage({ params }: { params: { id: string } }) {
   const listing = await fetchListing(params.id);
   const heroImage = listing.image || TYPE_HERO[listing.type] || "/images/experiences/leopard_safari.webp";
+  const heroImageClass =
+    listing.type === "GUIDE"
+      ? "h-full w-full object-contain object-center md:object-right"
+      : "h-full w-full object-cover";
   const priceLabel = formatPrice(listing);
   const primaryPhone = cleanPhone(listing.whatsapp || listing.phone || listing.contact);
   const whatsappLink = primaryPhone ? `https://wa.me/${primaryPhone.replace(/^\+/, "")}` : null;
@@ -127,13 +131,13 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
       <Header hideThemeToggle hideMobileMenu />
 
       <section className="relative h-[50vh] md:h-[68vh] overflow-hidden">
-        <ImageWithFallback src={heroImage} alt={listing.name} className="h-full w-full object-cover" sizes="100vw" priority />
+        <ImageWithFallback src={heroImage} alt={listing.name} className={heroImageClass} sizes="100vw" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
 
         <div className="absolute top-20 md:top-24 left-0 right-0 max-w-6xl mx-auto px-4 md:px-8 z-10">
           <Link
             href="/YourServices"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xl hover:bg-white/20 transition-all"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-black/45 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xl shadow-md hover:bg-black/60 transition-all"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Your Services
