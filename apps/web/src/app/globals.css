@@ -260,6 +260,38 @@ body {
   background: hsl(var(--bc) / 0.14);
 }
 
+/* Device-targeted fallback mode for Android GPU/compositing glitches.
+   This is enabled by JS only on risky devices and leaves normal UI unchanged. */
+html.reduced-effects .glass-panel,
+html.reduced-effects .planner-footer-nav,
+html.reduced-effects .admin-quick-toolbar,
+html.reduced-effects [class*='backdrop-blur'],
+html.reduced-effects [style*='backdrop-filter'] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.reduced-effects [style*='filter: blur'],
+html.reduced-effects [style*='filter:blur'] {
+  filter: none !important;
+}
+
+html.reduced-effects [class*='shadow-2xl'],
+html.reduced-effects [class*='shadow-xl'] {
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22) !important;
+}
+
+html.reduced-effects .chatbot-panel,
+html.reduced-effects .chatbot-fab,
+html.reduced-effects .mobile-explore-header,
+html.reduced-effects .mobile-landing-header,
+html.reduced-effects .planner-footer-nav {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: auto;
+}
+
 [data-theme='sltour-dark'] .admin-quick-toolbar {
   background: rgba(10, 18, 30, 0.9);
   border-color: rgba(120, 146, 175, 0.3);

@@ -91,6 +91,7 @@ import { AuthProvider } from "../context/AuthContext";
 import { ChatProvider } from "../context/ChatContext";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { FeedbackButton } from "../components/common/FeedbackButton";
+import { RenderStabilityMode } from "../components/common/RenderStabilityMode";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -105,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-base-100 text-base-content">
+        <RenderStabilityMode />
         <AuthProvider>
           <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem={true} disableTransitionOnChange>
             <ChatProvider>
