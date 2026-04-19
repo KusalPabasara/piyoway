@@ -1,0 +1,987 @@
+{
+  "version": "generated-2026-04-19",
+  "generatedAt": "2026-04-19T13:09:20.042Z",
+  "source": "OpenStreetMap Nominatim + Wikipedia GeoSearch",
+  "entries": [
+    {
+      "slug": "ampara-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Ampara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Ampara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.0737575,
+      "lng": 81.8322887
+    },
+    {
+      "slug": "ampara-senanayake-samudraya",
+      "title": "Senanayake Samudraya",
+      "district": "Ampara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Ampara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Senanayake_Samudraya",
+      "lat": 7.0737575,
+      "lng": 81.8322887
+    },
+    {
+      "slug": "ampara-rajagala",
+      "title": "Rajagala",
+      "district": "Ampara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Ampara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Rajagala",
+      "lat": 7.0737575,
+      "lng": 81.8322887
+    },
+    {
+      "slug": "ampara-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Ampara",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Ampara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 7.0737575,
+      "lng": 81.8322887
+    },
+    {
+      "slug": "anuradhapura-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Anuradhapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Anuradhapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 8.3681682,
+      "lng": 80.4399821
+    },
+    {
+      "slug": "anuradhapura-culture-of-sri-lanka",
+      "title": "Culture of Sri Lanka",
+      "district": "Anuradhapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Anuradhapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Culture_of_Sri_Lanka",
+      "lat": 8.3681682,
+      "lng": 80.4399821
+    },
+    {
+      "slug": "anuradhapura-list-of-world-heritage-sites-in-sri-lanka",
+      "title": "List of World Heritage Sites in Sri Lanka",
+      "district": "Anuradhapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Anuradhapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Sri_Lanka",
+      "lat": 8.3681682,
+      "lng": 80.4399821
+    },
+    {
+      "slug": "anuradhapura-colombo",
+      "title": "Colombo",
+      "district": "Anuradhapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Anuradhapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 8.3681682,
+      "lng": 80.4399821
+    },
+    {
+      "slug": "badulla-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Badulla",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Badulla, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.083655,
+      "lng": 81.0890566
+    },
+    {
+      "slug": "badulla-colombo",
+      "title": "Colombo",
+      "district": "Badulla",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Badulla, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 7.083655,
+      "lng": 81.0890566
+    },
+    {
+      "slug": "badulla-list-of-waterfalls-in-sri-lanka",
+      "title": "List of waterfalls in Sri Lanka",
+      "district": "Badulla",
+      "categorySlug": "nature",
+      "shortDescription": "Popular destination near Badulla, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_waterfalls_in_Sri_Lanka",
+      "lat": 7.083655,
+      "lng": 81.0890566
+    },
+    {
+      "slug": "badulla-uva-province",
+      "title": "Uva Province",
+      "district": "Badulla",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Badulla, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Uva_Province",
+      "lat": 7.083655,
+      "lng": 81.0890566
+    },
+    {
+      "slug": "batticaloa-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Batticaloa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Batticaloa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.8381021,
+      "lng": 81.5567533
+    },
+    {
+      "slug": "batticaloa-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Batticaloa",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Batticaloa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 7.8381021,
+      "lng": 81.5567533
+    },
+    {
+      "slug": "batticaloa-colombo",
+      "title": "Colombo",
+      "district": "Batticaloa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Batticaloa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 7.8381021,
+      "lng": 81.5567533
+    },
+    {
+      "slug": "batticaloa-st-mary-s-cathedral-batticaloa",
+      "title": "St. Mary's Cathedral, Batticaloa",
+      "district": "Batticaloa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Batticaloa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/St._Mary's_Cathedral%2C_Batticaloa",
+      "lat": 7.8381021,
+      "lng": 81.5567533
+    },
+    {
+      "slug": "colombo-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Colombo",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Colombo, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.8476691,
+      "lng": 79.9257584
+    },
+    {
+      "slug": "colombo-sri-lankan-diaspora",
+      "title": "Sri Lankan diaspora",
+      "district": "Colombo",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Colombo, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sri_Lankan_diaspora",
+      "lat": 6.8476691,
+      "lng": 79.9257584
+    },
+    {
+      "slug": "colombo-president-s-house-colombo",
+      "title": "President's House, Colombo",
+      "district": "Colombo",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Colombo, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/President's_House%2C_Colombo",
+      "lat": 6.8476691,
+      "lng": 79.9257584
+    },
+    {
+      "slug": "colombo-culture-of-sri-lanka",
+      "title": "Culture of Sri Lanka",
+      "district": "Colombo",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Colombo, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Culture_of_Sri_Lanka",
+      "lat": 6.8476691,
+      "lng": 79.9257584
+    },
+    {
+      "slug": "galle-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Galle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Galle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.1053673,
+      "lng": 80.1520091
+    },
+    {
+      "slug": "galle-colombo",
+      "title": "Colombo",
+      "district": "Galle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Galle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 6.1053673,
+      "lng": 80.1520091
+    },
+    {
+      "slug": "galle-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Galle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Galle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 6.1053673,
+      "lng": 80.1520091
+    },
+    {
+      "slug": "galle-hikkaduwa",
+      "title": "Hikkaduwa",
+      "district": "Galle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Galle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Hikkaduwa",
+      "lat": 6.1053673,
+      "lng": 80.1520091
+    },
+    {
+      "slug": "gampaha-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Gampaha",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Gampaha, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.1190248,
+      "lng": 79.9159876
+    },
+    {
+      "slug": "gampaha-holy-cross-church-gampaha",
+      "title": "Holy Cross Church, Gampaha",
+      "district": "Gampaha",
+      "categorySlug": "heritage",
+      "shortDescription": "Popular destination near Gampaha, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Holy_Cross_Church%2C_Gampaha",
+      "lat": 7.1190248,
+      "lng": 79.9159876
+    },
+    {
+      "slug": "gampaha-negombo",
+      "title": "Negombo",
+      "district": "Gampaha",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Gampaha, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Negombo",
+      "lat": 7.1190248,
+      "lng": 79.9159876
+    },
+    {
+      "slug": "gampaha-st-anne-s-church-wattala",
+      "title": "St. Anne's Church, Wattala",
+      "district": "Gampaha",
+      "categorySlug": "heritage",
+      "shortDescription": "Popular destination near Gampaha, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/St._Anne's_Church%2C_Wattala",
+      "lat": 7.1190248,
+      "lng": 79.9159876
+    },
+    {
+      "slug": "hambantota-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Hambantota",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Hambantota, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.176392,
+      "lng": 81.1321195
+    },
+    {
+      "slug": "hambantota-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Hambantota",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Hambantota, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 6.176392,
+      "lng": 81.1321195
+    },
+    {
+      "slug": "hambantota-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Hambantota",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Hambantota, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 6.176392,
+      "lng": 81.1321195
+    },
+    {
+      "slug": "hambantota-hambantota-lighthouse",
+      "title": "Hambantota Lighthouse",
+      "district": "Hambantota",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Hambantota, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Hambantota_Lighthouse",
+      "lat": 6.176392,
+      "lng": 81.1321195
+    },
+    {
+      "slug": "jaffna-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Jaffna",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Jaffna, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 9.6985,
+      "lng": 80.0787278
+    },
+    {
+      "slug": "jaffna-jaffna-public-library",
+      "title": "Jaffna Public Library",
+      "district": "Jaffna",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Jaffna, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Jaffna_Public_Library",
+      "lat": 9.6985,
+      "lng": 80.0787278
+    },
+    {
+      "slug": "jaffna-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Jaffna",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Jaffna, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 9.6985,
+      "lng": 80.0787278
+    },
+    {
+      "slug": "jaffna-sri-lankan-diaspora",
+      "title": "Sri Lankan diaspora",
+      "district": "Jaffna",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Jaffna, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sri_Lankan_diaspora",
+      "lat": 9.6985,
+      "lng": 80.0787278
+    },
+    {
+      "slug": "kalutara-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Kalutara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kalutara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.5745305,
+      "lng": 80.0286312
+    },
+    {
+      "slug": "kalutara-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Kalutara",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Kalutara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 6.5745305,
+      "lng": 80.0286312
+    },
+    {
+      "slug": "kalutara-kalutara-chaitya",
+      "title": "Kalutara Chaitya",
+      "district": "Kalutara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kalutara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Kalutara_Chaitya",
+      "lat": 6.5745305,
+      "lng": 80.0286312
+    },
+    {
+      "slug": "kalutara-kataragama-temple",
+      "title": "Kataragama Temple",
+      "district": "Kalutara",
+      "categorySlug": "heritage",
+      "shortDescription": "Popular destination near Kalutara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Kataragama_Temple",
+      "lat": 6.5745305,
+      "lng": 80.0286312
+    },
+    {
+      "slug": "kandy-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Kandy",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kandy, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.214308,
+      "lng": 80.6400801
+    },
+    {
+      "slug": "kandy-culture-of-sri-lanka",
+      "title": "Culture of Sri Lanka",
+      "district": "Kandy",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kandy, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Culture_of_Sri_Lanka",
+      "lat": 7.214308,
+      "lng": 80.6400801
+    },
+    {
+      "slug": "kandy-kandy-esala-perahera",
+      "title": "Kandy Esala Perahera",
+      "district": "Kandy",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kandy, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Kandy_Esala_Perahera",
+      "lat": 7.214308,
+      "lng": 80.6400801
+    },
+    {
+      "slug": "kandy-sri-maha-bodhi-viharaya",
+      "title": "Sri Maha Bodhi Viharaya",
+      "district": "Kandy",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kandy, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sri_Maha_Bodhi_Viharaya",
+      "lat": 7.214308,
+      "lng": 80.6400801
+    },
+    {
+      "slug": "kegalle-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Kegalle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kegalle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.1134446,
+      "lng": 80.3217395
+    },
+    {
+      "slug": "kegalle-culture-of-sri-lanka",
+      "title": "Culture of Sri Lanka",
+      "district": "Kegalle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kegalle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Culture_of_Sri_Lanka",
+      "lat": 7.1134446,
+      "lng": 80.3217395
+    },
+    {
+      "slug": "kegalle-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Kegalle",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kegalle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 7.1134446,
+      "lng": 80.3217395
+    },
+    {
+      "slug": "kegalle-list-of-waterfalls-in-sri-lanka",
+      "title": "List of waterfalls in Sri Lanka",
+      "district": "Kegalle",
+      "categorySlug": "nature",
+      "shortDescription": "Popular destination near Kegalle, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_waterfalls_in_Sri_Lanka",
+      "lat": 7.1134446,
+      "lng": 80.3217395
+    },
+    {
+      "slug": "kilinochchi-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Kilinochchi",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kilinochchi, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 9.450112,
+      "lng": 80.2442108
+    },
+    {
+      "slug": "kilinochchi-negombo",
+      "title": "Negombo",
+      "district": "Kilinochchi",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kilinochchi, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Negombo",
+      "lat": 9.450112,
+      "lng": 80.2442108
+    },
+    {
+      "slug": "kurunegala-north-western-province-sri-lanka",
+      "title": "North Western Province, Sri Lanka",
+      "district": "Kurunegala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kurunegala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/North_Western_Province%2C_Sri_Lanka",
+      "lat": 7.7279837,
+      "lng": 80.257184
+    },
+    {
+      "slug": "kurunegala-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Kurunegala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kurunegala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.7279837,
+      "lng": 80.257184
+    },
+    {
+      "slug": "kurunegala-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Kurunegala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kurunegala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 7.7279837,
+      "lng": 80.257184
+    },
+    {
+      "slug": "kurunegala-colombo",
+      "title": "Colombo",
+      "district": "Kurunegala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Kurunegala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 7.7279837,
+      "lng": 80.257184
+    },
+    {
+      "slug": "mannar-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Mannar",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mannar, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 8.8807495,
+      "lng": 79.9718694
+    },
+    {
+      "slug": "mannar-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Mannar",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Mannar, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 8.8807495,
+      "lng": 79.9718694
+    },
+    {
+      "slug": "mannar-dhanushkodi",
+      "title": "Dhanushkodi",
+      "district": "Mannar",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mannar, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Dhanushkodi",
+      "lat": 8.8807495,
+      "lng": 79.9718694
+    },
+    {
+      "slug": "mannar-sri-maha-bodhi-viharaya",
+      "title": "Sri Maha Bodhi Viharaya",
+      "district": "Mannar",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mannar, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sri_Maha_Bodhi_Viharaya",
+      "lat": 8.8807495,
+      "lng": 79.9718694
+    },
+    {
+      "slug": "matale-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Matale",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matale, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.698211,
+      "lng": 80.660908
+    },
+    {
+      "slug": "matale-colombo",
+      "title": "Colombo",
+      "district": "Matale",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matale, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 7.698211,
+      "lng": 80.660908
+    },
+    {
+      "slug": "matale-culture-of-sri-lanka",
+      "title": "Culture of Sri Lanka",
+      "district": "Matale",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matale, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Culture_of_Sri_Lanka",
+      "lat": 7.698211,
+      "lng": 80.660908
+    },
+    {
+      "slug": "matale-list-of-world-heritage-sites-in-sri-lanka",
+      "title": "List of World Heritage Sites in Sri Lanka",
+      "district": "Matale",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matale, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Sri_Lanka",
+      "lat": 7.698211,
+      "lng": 80.660908
+    },
+    {
+      "slug": "matara-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Matara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.0582731,
+      "lng": 80.5422764
+    },
+    {
+      "slug": "matara-colombo",
+      "title": "Colombo",
+      "district": "Matara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 6.0582731,
+      "lng": 80.5422764
+    },
+    {
+      "slug": "matara-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Matara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 6.0582731,
+      "lng": 80.5422764
+    },
+    {
+      "slug": "matara-mirissa",
+      "title": "Mirissa",
+      "district": "Matara",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Matara, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mirissa",
+      "lat": 6.0582731,
+      "lng": 80.5422764
+    },
+    {
+      "slug": "monaragala-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Monaragala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Monaragala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.877538,
+      "lng": 81.3777908
+    },
+    {
+      "slug": "monaragala-list-of-the-tallest-statues-in-sri-lanka",
+      "title": "List of the tallest statues in Sri Lanka",
+      "district": "Monaragala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Monaragala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_the_tallest_statues_in_Sri_Lanka",
+      "lat": 6.877538,
+      "lng": 81.3777908
+    },
+    {
+      "slug": "monaragala-uva-province",
+      "title": "Uva Province",
+      "district": "Monaragala",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Monaragala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Uva_Province",
+      "lat": 6.877538,
+      "lng": 81.3777908
+    },
+    {
+      "slug": "monaragala-kataragama-temple",
+      "title": "Kataragama Temple",
+      "district": "Monaragala",
+      "categorySlug": "heritage",
+      "shortDescription": "Popular destination near Monaragala, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Kataragama_Temple",
+      "lat": 6.877538,
+      "lng": 81.3777908
+    },
+    {
+      "slug": "mullaitivu-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Mullaitivu",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mullaitivu, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 9.2689685,
+      "lng": 80.6294261
+    },
+    {
+      "slug": "mullaitivu-2004-indian-ocean-earthquake-and-tsunami",
+      "title": "2004 Indian Ocean earthquake and tsunami",
+      "district": "Mullaitivu",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mullaitivu, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2004_Indian_Ocean_earthquake_and_tsunami",
+      "lat": 9.2689685,
+      "lng": 80.6294261
+    },
+    {
+      "slug": "mullaitivu-negombo",
+      "title": "Negombo",
+      "district": "Mullaitivu",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mullaitivu, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Negombo",
+      "lat": 9.2689685,
+      "lng": 80.6294261
+    },
+    {
+      "slug": "mullaitivu-rambakan-oya-dam",
+      "title": "Rambakan Oya Dam",
+      "district": "Mullaitivu",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Mullaitivu, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Rambakan_Oya_Dam",
+      "lat": 9.2689685,
+      "lng": 80.6294261
+    },
+    {
+      "slug": "nuwara-eliya-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Nuwara Eliya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Nuwara Eliya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.012402,
+      "lng": 80.7571612
+    },
+    {
+      "slug": "nuwara-eliya-world-s-end-sri-lanka",
+      "title": "World's End, Sri Lanka",
+      "district": "Nuwara Eliya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Nuwara Eliya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/World's_End%2C_Sri_Lanka",
+      "lat": 7.012402,
+      "lng": 80.7571612
+    },
+    {
+      "slug": "nuwara-eliya-dunsinane-falls",
+      "title": "Dunsinane Falls",
+      "district": "Nuwara Eliya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Nuwara Eliya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Dunsinane_Falls",
+      "lat": 7.012402,
+      "lng": 80.7571612
+    },
+    {
+      "slug": "nuwara-eliya-hakgala-botanical-garden",
+      "title": "Hakgala Botanical Garden",
+      "district": "Nuwara Eliya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Nuwara Eliya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Hakgala_Botanical_Garden",
+      "lat": 7.012402,
+      "lng": 80.7571612
+    },
+    {
+      "slug": "polonnaruwa-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Polonnaruwa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Polonnaruwa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.9962335,
+      "lng": 81.0491723
+    },
+    {
+      "slug": "polonnaruwa-list-of-world-heritage-sites-in-sri-lanka",
+      "title": "List of World Heritage Sites in Sri Lanka",
+      "district": "Polonnaruwa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Polonnaruwa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Sri_Lanka",
+      "lat": 7.9962335,
+      "lng": 81.0491723
+    },
+    {
+      "slug": "polonnaruwa-polonnaruwa-vatadage",
+      "title": "Polonnaruwa Vatadage",
+      "district": "Polonnaruwa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Polonnaruwa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Polonnaruwa_Vatadage",
+      "lat": 7.9962335,
+      "lng": 81.0491723
+    },
+    {
+      "slug": "polonnaruwa-culture-of-sri-lanka",
+      "title": "Culture of Sri Lanka",
+      "district": "Polonnaruwa",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Polonnaruwa, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Culture_of_Sri_Lanka",
+      "lat": 7.9962335,
+      "lng": 81.0491723
+    },
+    {
+      "slug": "puttalam-north-western-province-sri-lanka",
+      "title": "North Western Province, Sri Lanka",
+      "district": "Puttalam",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Puttalam, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/North_Western_Province%2C_Sri_Lanka",
+      "lat": 7.9818403,
+      "lng": 79.8293371
+    },
+    {
+      "slug": "puttalam-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Puttalam",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Puttalam, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 7.9818403,
+      "lng": 79.8293371
+    },
+    {
+      "slug": "puttalam-colombo",
+      "title": "Colombo",
+      "district": "Puttalam",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Puttalam, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 7.9818403,
+      "lng": 79.8293371
+    },
+    {
+      "slug": "puttalam-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Puttalam",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Puttalam, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 7.9818403,
+      "lng": 79.8293371
+    },
+    {
+      "slug": "ratnapura-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Ratnapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Ratnapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 6.5795685,
+      "lng": 80.588223
+    },
+    {
+      "slug": "ratnapura-economy-of-sri-lanka",
+      "title": "Economy of Sri Lanka",
+      "district": "Ratnapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Ratnapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka",
+      "lat": 6.5795685,
+      "lng": 80.588223
+    },
+    {
+      "slug": "ratnapura-adam-s-peak",
+      "title": "Adam's Peak",
+      "district": "Ratnapura",
+      "categorySlug": "nature",
+      "shortDescription": "Popular destination near Ratnapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Adam's_Peak",
+      "lat": 6.5795685,
+      "lng": 80.588223
+    },
+    {
+      "slug": "ratnapura-colombo",
+      "title": "Colombo",
+      "district": "Ratnapura",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Ratnapura, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 6.5795685,
+      "lng": 80.588223
+    },
+    {
+      "slug": "trincomalee-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Trincomalee",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Trincomalee, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 8.6286105,
+      "lng": 81.2007375
+    },
+    {
+      "slug": "trincomalee-trincomalee-british-war-cemetery",
+      "title": "Trincomalee British War Cemetery",
+      "district": "Trincomalee",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Trincomalee, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Trincomalee_British_War_Cemetery",
+      "lat": 8.6286105,
+      "lng": 81.2007375
+    },
+    {
+      "slug": "trincomalee-list-of-beaches-in-sri-lanka",
+      "title": "List of beaches in Sri Lanka",
+      "district": "Trincomalee",
+      "categorySlug": "beach",
+      "shortDescription": "Popular destination near Trincomalee, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_beaches_in_Sri_Lanka",
+      "lat": 8.6286105,
+      "lng": 81.2007375
+    },
+    {
+      "slug": "trincomalee-colombo",
+      "title": "Colombo",
+      "district": "Trincomalee",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Trincomalee, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "lat": 8.6286105,
+      "lng": 81.2007375
+    },
+    {
+      "slug": "vavuniya-tourism-in-sri-lanka",
+      "title": "Tourism in Sri Lanka",
+      "district": "Vavuniya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Vavuniya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tourism_in_Sri_Lanka",
+      "lat": 8.836315,
+      "lng": 80.4889352
+    },
+    {
+      "slug": "vavuniya-anuradhapura",
+      "title": "Anuradhapura",
+      "district": "Vavuniya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Vavuniya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Anuradhapura",
+      "lat": 8.836315,
+      "lng": 80.4889352
+    },
+    {
+      "slug": "vavuniya-dhanushkodi",
+      "title": "Dhanushkodi",
+      "district": "Vavuniya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Vavuniya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Dhanushkodi",
+      "lat": 8.836315,
+      "lng": 80.4889352
+    },
+    {
+      "slug": "vavuniya-negombo",
+      "title": "Negombo",
+      "district": "Vavuniya",
+      "categorySlug": "experience",
+      "shortDescription": "Popular destination near Vavuniya, Sri Lanka.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Negombo",
+      "lat": 8.836315,
+      "lng": 80.4889352
+    }
+  ]
+}

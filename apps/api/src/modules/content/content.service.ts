@@ -91,7 +91,7 @@ export class ContentService {
 
   async listAllPois(query?: { category?: string; highlighted?: boolean; district?: string; page?: number; limit?: number }) {
     const page = query?.page ?? 1;
-    const limit = Math.min(query?.limit ?? 50, 100);
+    const limit = Math.min(query?.limit ?? 200, 500);
     const skip = (page - 1) * limit;
 
     const where: Prisma.POIWhereInput = {

@@ -5,21 +5,32 @@ import { ContentService } from "./content.service";
 import { PaginationQueryDto } from "./dto/pagination-query.dto";
 import { PoiListQueryDto } from "./dto/poi-list-query.dto";
 
+const isProduction = process.env.NODE_ENV === "production";
+const regionsCacheTtl = isProduction ? 600_000 : 0;
+const poisCacheTtl = isProduction ? 300_000 : 0;
+const longCacheTtl = isProduction ? 600_000 : 0;
+const regionsCacheControl = isProduction
+  ? "public, max-age=300, stale-while-revalidate=600"
+  : "no-store";
+const poisCacheControl = isProduction
+  ? "public, max-age=120, stale-while-revalidate=300"
+  : "no-store";
+
 @Controller()
 @UseInterceptors(CacheInterceptor)
 export class ContentController {
   constructor(private readonly contentService: ContentService) { }
 
   @Get("regions")
-  @CacheTTL(600_000) // 10 min
-  @CacheControl("public, max-age=300, stale-while-revalidate=600")
+  @CacheTTL(regionsCacheTtl)
+  @CacheControl(regionsCacheControl)
   listRegions() {
     return this.contentService.listRegions();
   }
 
   @Get("pois")
-  @CacheTTL(300_000) // 5 min
-  @CacheControl("public, max-age=120, stale-while-revalidate=300")
+  @CacheTTL(poisCacheTtl)
+  @CacheControl(poisCacheControl)
   listAllPois(
     @Query("category") category?: string,
     @Query("district") district?: string,
@@ -37,43 +48,43 @@ export class ContentController {
   }
 
   @Get("regions/:slug/pois")
-  @CacheTTL(300_000) // 5 min
-  @CacheControl("public, max-age=120, stale-while-revalidate=300")
+  @CacheTTL(poisCacheTtl)
+  @CacheControl(poisCacheControl)
   listPois(@Param("slug") slug: string, @Query() query: PoiListQueryDto) {
     return this.contentService.listPoisByRegion(slug, query);
   }
 
   @Get("pois/:id/nearby-services")
-  @CacheTTL(600_000) // 10 min
-  @CacheControl("public, max-age=300, stale-while-revalidate=600")
+  @CacheTTL(longCacheTtl)
+  @CacheControl(regionsCacheControl)
   listNearbyServices(@Param("id") id: string) {
     return this.contentService.listNearbyServices(id);
   }
 
   @Get("pois/:id")
-  @CacheTTL(300_000) // 5 min
-  @CacheControl("public, max-age=120, stale-while-revalidate=300")
+  @CacheTTL(poisCacheTtl)
+  @CacheControl(poisCacheControl)
   getPoi(@Param("id") id: string) {
     return this.contentService.getPoiById(id);
   }
 
   @Get("regions/:slug/tips")
-  @CacheTTL(600_000) // 10 min
-  @CacheControl("public, max-age=300, stale-while-revalidate=600")
+  @CacheTTL(longCacheTtl)
+  @CacheControl(regionsCacheControl)
   listTips(@Param("slug") slug: string, @Query() query: PaginationQueryDto) {
     return this.contentService.listTipsByRegion(slug, query);
   }
 
   @Get("regions/:slug/foods")
-  @CacheTTL(600_000) // 10 min
-  @CacheControl("public, max-age=300, stale-while-revalidate=600")
+  @CacheTTL(longCacheTtl)
+  @CacheControl(regionsCacheControl)
   listFoods(@Param("slug") slug: string, @Query() query: PaginationQueryDto) {
     return this.contentService.listFoodsByRegion(slug, query);
   }
 
   @Get("regions/:slug/events")
-  @CacheTTL(300_000) // 5 min
-  @CacheControl("public, max-age=120, stale-while-revalidate=300")
+  @CacheTTL(poisCacheTtl)
+  @CacheControl(poisCacheControl)
   listEvents(@Param("slug") slug: string, @Query() query: PaginationQueryDto) {
     return this.contentService.listEventsByRegion(slug, query);
   }
