@@ -29,7 +29,6 @@ const DiscoverRegions = dynamic(() => import('./DiscoverRegions').then(m => ({ d
 const CulturalEvents = dynamic(() => import('./CulturalEvents').then(m => ({ default: m.CulturalEvents })), { ssr: false });
 const UniqueExperiences = dynamic(() => import('./UniqueExperiences').then(m => ({ default: m.UniqueExperiences })), { ssr: false });
 const CuisineShowcase = dynamic(() => import('./CuisineShowcase').then(m => ({ default: m.CuisineShowcase })), { ssr: false });
-const Testimonials = dynamic(() => import('./Testimonials').then(m => ({ default: m.Testimonials })), { ssr: false });
 const MicroStory = dynamic(() => import('./MicroStory').then(m => ({ default: m.MicroStory })), { ssr: false });
 const HumanConnection = dynamic(() => import('./HumanConnection').then(m => ({ default: m.HumanConnection })), { ssr: false });
 
@@ -453,9 +452,6 @@ export const LandingPage = () => {
                             </div>
                         </div>
                     </section>
-
-                    {/* ═══════════════════ TESTIMONIALS ═══════════════════ */}
-                    <Testimonials />
 
                     {/* ═══════════════════ CATEGORIES QUICK LINKS ═══════════════════ */}
                     <section className="py-24 px-4">

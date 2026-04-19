@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
     MapPin, ArrowRight, Waves, Landmark, PawPrint, Mountain,
-    UtensilsCrossed, Star, Plane, Quote, Sun, Flame, Umbrella, TreePine, Compass,
+    UtensilsCrossed, Plane, Quote, Sun, Flame, Umbrella, TreePine, Compass,
     Calendar, ShieldCheck
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
@@ -13,7 +13,7 @@ import { UNIQUE_EXPERIENCES } from '../../data/experiences';
 import { CULTURE_ITEMS } from '../../data/culture';
 import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 import { REGIONS } from '../../data/regions';
-import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '../../data/home';
+import { STATS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '../../data/home';
 import { CATEGORIES } from '../../data/categories';
 import { CULTURAL_EVENTS, SRI_LANKAN_CUISINE } from '../../data/index';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -694,48 +694,7 @@ export const MobileLandingPage = () => {
                     </div>
                 </motion.section>
 
-                {/* ─── 14. Traveler Reviews ─── */}
-                <motion.section {...fadeInUp}>
-                    <div className="flex items-center justify-between mb-5">
-                        <div>
-                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Travelers Say</h2>
-                            <p className="text-xs text-base-content/50 mt-0.5">Real stories, real adventures</p>
-                        </div>
-                    </div>
-                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
-                        {TESTIMONIALS.map((review, i) => (
-                            <motion.div
-                                key={review.id}
-                                initial={{ opacity: 0, x: 30 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.4, delay: i * 0.06 }}
-                                className="snap-start shrink-0 w-[260px] bg-base-100 rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-base-300/50"
-                            >
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-base-200 shrink-0 relative">
-                                        <ImageWithFallback src={review.avatar} alt={review.name} className="w-full h-full object-cover" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-bold text-base-content truncate">{review.name}</p>
-                                        <p className="text-[10px] text-base-content/50 font-medium">{review.country}</p>
-                                    </div>
-                                </div>
-                                <p className="text-xs text-base-content/70 leading-relaxed line-clamp-4 mb-3">&ldquo;{review.quote}&rdquo;</p>
-                                <div className="flex gap-0.5">
-                                    {Array.from({ length: 5 }).map((_, idx) => (
-                                        <Star
-                                            key={idx}
-                                            className={`w-3.5 h-3.5 ${idx < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-base-content/15'}`}
-                                        />
-                                    ))}
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-                </motion.section>
-
-                {/* ─── 15. Plan Trip CTA ─── */}
+                {/* ─── 14. Plan Trip CTA ─── */}
                 <motion.section {...fadeInUp}>
                     <div className="bg-gradient-to-br from-primary via-primary to-accent rounded-3xl p-6 text-white text-center shadow-[0_12px_40px_-12px_rgba(14,77,100,0.4)]">
                         <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-4">
