@@ -8,6 +8,7 @@ type SheetEntry = {
   categorySlug: string;
   shortDescription: string;
   sourceUrl: string;
+  sourceImageUrl?: string;
   lat?: number;
   lng?: number;
 };
@@ -48,6 +49,14 @@ async function main() {
     if (!entry.shortDescription) errors.push(`${prefix}.shortDescription is required`);
     if (!entry.sourceUrl || !/^https?:\/\//.test(entry.sourceUrl)) {
       errors.push(`${prefix}.sourceUrl must be an absolute URL`);
+    }
+    if (entry.sourceImageUrl != null && entry.sourceImageUrl.trim() !== '') {
+      const value = entry.sourceImageUrl.trim();
+      const isAbsoluteUrl = /^https?:\/\//.test(value);
+      const isLocalPath = value.startsWith('/');
+      if (!isAbsoluteUrl && !isLocalPath) {
+        errors.push(`${prefix}.sourceImageUrl must be an absolute URL or a local /path when provided`);
+      }
     }
     if (!entry.categorySlug || !ALLOWED_CATEGORIES.has(entry.categorySlug)) {
       errors.push(`${prefix}.categorySlug must be one of: ${Array.from(ALLOWED_CATEGORIES).join(', ')}`);

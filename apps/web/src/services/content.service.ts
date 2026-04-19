@@ -105,7 +105,10 @@ export async function fetchAllPois(params?: {
 }): Promise<PoiItem[]> {
   const query = new URLSearchParams();
   if (params?.category) query.set("category", params.category);
-  if (params?.district) query.set("district", params.district);
+  if (params?.district) {
+    const normalizedDistrict = params.district.replace(/\s+District$/i, "").trim();
+    query.set("district", normalizedDistrict);
+  }
   if (params?.highlighted) query.set("highlighted", "true");
   const qs = query.toString();
 

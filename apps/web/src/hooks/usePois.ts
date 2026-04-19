@@ -13,6 +13,10 @@ export function usePois(params?: { category?: string; district?: string; highlig
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refetchCount, setRefetchCount] = useState(0);
+  const allowFallback = process.env.NEXT_PUBLIC_ALLOW_POI_FALLBACK === "true";
+  const category = params?.category;
+  const district = params?.district;
+  const highlighted = params?.highlighted;
 
   const refetch = useCallback(() => setRefetchCount((c) => c + 1), []);
 
@@ -21,28 +25,32 @@ export function usePois(params?: { category?: string; district?: string; highlig
 
     async function load() {
       try {
-        const data = await fetchAllPois(params);
+        const data = await fetchAllPois({ category, district, highlighted });
         if (!cancelled) {
           setPois(data);
           setError(null);
         }
       } catch (err) {
         if (!cancelled) {
-          // Fallback to hardcoded data — exclude non-visitable categories
-          const EXCLUDED = ['cuisine', 'culture', 'event'];
-          let fallback: PoiItem[] = (POIS as unknown as PoiItem[]).filter(
-            (p) => !EXCLUDED.includes(p.category)
-          );
-          if (params?.category) {
-            fallback = fallback.filter((p) => p.category === params.category);
+          if (allowFallback) {
+            // Optional fallback for offline demos only.
+            const EXCLUDED = ['cuisine', 'culture', 'event'];
+            let fallback: PoiItem[] = (POIS as unknown as PoiItem[]).filter(
+              (p) => !EXCLUDED.includes(p.category)
+            );
+            if (category) {
+              fallback = fallback.filter((p) => p.category === category);
+            }
+            if (district) {
+              fallback = fallback.filter((p) => (p.district || p.location || '').includes(district));
+            }
+            if (highlighted) {
+              fallback = fallback.filter((p) => p.highlighted);
+            }
+            setPois(fallback);
+          } else {
+            setPois([]);
           }
-          if (params?.district) {
-            fallback = fallback.filter((p) => (p.district || p.location || '').includes(params.district!));
-          }
-          if (params?.highlighted) {
-            fallback = fallback.filter((p) => p.highlighted);
-          }
-          setPois(fallback);
           setError((err as Error).message);
         }
       } finally {
@@ -52,7 +60,7 @@ export function usePois(params?: { category?: string; district?: string; highlig
 
     load();
     return () => { cancelled = true; };
-  }, [params?.category, params?.district, params?.highlighted, refetchCount]);
+  }, [category, district, highlighted, allowFallback, refetchCount]);
 
   return { pois, loading, error, refetch };
 }
@@ -106,6 +114,7 @@ export function usePoi(id: string | null, isAdmin = false) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refetchCount, setRefetchCount] = useState(0);
+  const allowFallback = process.env.NEXT_PUBLIC_ALLOW_POI_FALLBACK === "true";
 
   const refetch = useCallback(() => setRefetchCount((c) => c + 1), []);
 
@@ -141,9 +150,12 @@ export function usePoi(id: string | null, isAdmin = false) {
         }
       } catch (err) {
         if (!cancelled) {
-          // Fallback to hardcoded data
-          const match = (POIS as unknown as PoiItem[]).find((p) => p.id === id);
-          setPoi(match || null);
+          if (allowFallback) {
+            const match = (POIS as unknown as PoiItem[]).find((p) => p.id === id);
+            setPoi(match || null);
+          } else {
+            setPoi(null);
+          }
           setNearbyServices([]);
           setError((err as Error).message);
         }
@@ -154,7 +166,7 @@ export function usePoi(id: string | null, isAdmin = false) {
 
     load();
     return () => { cancelled = true; };
-  }, [id, isAdmin, refetchCount]);
+  }, [id, isAdmin, refetchCount, allowFallback]);
 
   return { poi, nearbyServices, loading, error, refetch };
 }

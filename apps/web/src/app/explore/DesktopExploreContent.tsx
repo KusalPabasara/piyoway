@@ -80,6 +80,11 @@ export default function DesktopExploreContent() {
         setIsSelectMode(false);
     }, []);
 
+    const normalizeDistrictName = (name: string | null | undefined) => {
+        if (!name) return '';
+        return name.replace(/\s+District$/i, '').trim().toLowerCase();
+    };
+
     useEffect(() => {
         if (!isAdvancedFilterOpen) return;
 
@@ -176,7 +181,9 @@ export default function DesktopExploreContent() {
 
             let matchDistrict = true;
             if (selectedDistrict) {
-                matchDistrict = item.district === selectedDistrict || (item.location || '').toLowerCase().includes(selectedDistrict.toLowerCase());
+                const selectedNormalized = normalizeDistrictName(selectedDistrict);
+                const itemDistrictNormalized = normalizeDistrictName(item.district);
+                matchDistrict = itemDistrictNormalized === selectedNormalized || (item.location || '').toLowerCase().includes(selectedNormalized);
             }
 
             return matchRegion && matchCategory && matchSearch && matchDistrict;
@@ -185,11 +192,6 @@ export default function DesktopExploreContent() {
 
     const districtOptions = useMemo(() => getDistrictsForRegion(selectedRegion), [selectedRegion]);
     const panelDistrictOptions = useMemo(() => getDistrictsForRegion(panelRegion), [panelRegion]);
-
-    const normalizeDistrictName = useCallback((name: string | null | undefined) => {
-        if (!name) return '';
-        return name.replace(/\s+District$/i, '').trim().toLowerCase();
-    }, []);
 
     const regionDistrictCount = useMemo(() => {
         return Object.fromEntries(

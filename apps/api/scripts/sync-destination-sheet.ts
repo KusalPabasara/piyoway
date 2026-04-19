@@ -9,6 +9,7 @@ type SheetEntry = {
   categorySlug: string;
   shortDescription: string;
   sourceUrl: string;
+  sourceImageUrl?: string;
   lat?: number;
   lng?: number;
 };
@@ -69,11 +70,15 @@ async function main() {
 
   let creates = 0;
   let updates = 0;
+  const desiredIds = new Set<string>();
 
   for (const entry of sheet.entries) {
     const id = `sheet_${entry.slug}`;
+    desiredIds.add(id);
     const category = await ensureCategory(entry.categorySlug);
     const existing = await prisma.pOI.findUnique({ where: { id } });
+    const normalizedSourceImageUrl = entry.sourceImageUrl?.trim();
+    const images = normalizedSourceImageUrl ? [normalizedSourceImageUrl] : [];
 
     const sharedFields = {
       regionId: region.id,
@@ -88,6 +93,7 @@ async function main() {
       location: `${entry.district}, Sri Lanka`,
       lat: typeof entry.lat === 'number' ? entry.lat : null,
       lng: typeof entry.lng === 'number' ? entry.lng : null,
+      images,
       priceLevel: PriceLevel.LOW,
       durationMin: 120,
       duration: '2-3 Hours',
@@ -126,12 +132,29 @@ async function main() {
     }
   }
 
+  const staleGeneratedPois = await prisma.pOI.findMany({
+    where: {
+      id: { startsWith: 'sheet_' },
+      NOT: { id: { in: Array.from(desiredIds) } },
+    },
+    select: { id: true, title: true },
+  });
+
+  if (apply && staleGeneratedPois.length > 0) {
+    await prisma.pOI.deleteMany({
+      where: {
+        id: { in: staleGeneratedPois.map((poi) => poi.id) },
+      },
+    });
+  }
+
   const mode = apply ? 'APPLY' : 'DRY-RUN';
   console.log(`[${mode}] Destination sync complete`);
   console.log(`- version: ${sheet.version}`);
   console.log(`- entries: ${sheet.entries.length}`);
   console.log(`- creates: ${creates}`);
   console.log(`- updates: ${updates}`);
+  console.log(`- staleGeneratedPois: ${staleGeneratedPois.length}`);
 }
 
 main()

@@ -12,6 +12,7 @@ type SheetItem = {
   categorySlug: string;
   shortDescription: string;
   sourceUrl: string;
+  sourceType: string;
   lat?: number;
   lng?: number;
 };
@@ -53,9 +54,49 @@ const DISTRICTS: DistrictSeed[] = [
 
 const CATEGORY_HINTS: Array<{ regex: RegExp; category: string }> = [
   { regex: /beach|bay|lagoon|reef/i, category: 'beach' },
-  { regex: /forest|park|reserve|waterfall|peak|mount|hill|lake/i, category: 'nature' },
-  { regex: /temple|stupa|fort|museum|palace|monastery|church|mosque|kovil|cave/i, category: 'heritage' },
-  { regex: /festival|event/i, category: 'experience' },
+  { regex: /forest|park|reserve|waterfall|peak|mount|hill|lake|garden/i, category: 'nature' },
+  { regex: /temple|stupa|fort|museum|palace|monastery|church|mosque|kovil|cave|ruins|castle|memorial|heritage|archaeological/i, category: 'heritage' },
+  { regex: /festival|event|surf|safari|boat|hike|viewpoint|zoo|aquarium|theme park/i, category: 'experience' },
+];
+
+const DESTINATION_TAGS = [
+  'tourism',
+  'historic',
+  'natural',
+  'leisure',
+  'amenity',
+  'man_made',
+  'waterway',
+];
+
+const DESTINATION_VALUES = [
+  'attraction',
+  'viewpoint',
+  'zoo',
+  'theme_park',
+  'museum',
+  'gallery',
+  'artwork',
+  'ruins',
+  'archaeological_site',
+  'castle',
+  'fort',
+  'memorial',
+  'monument',
+  'park',
+  'garden',
+  'nature_reserve',
+  'beach',
+  'waterfall',
+  'peak',
+  'hot_spring',
+  'safari_park',
+  'fountain',
+  'place_of_worship',
+  'mall',
+  'restaurant',
+  'cafe',
+  'tourist_information',
 ];
 
 const slugify = (value: string) =>
@@ -84,6 +125,39 @@ const fetchJson = async <T>(url: string): Promise<T> => {
   return (await response.json()) as T;
 };
 
+const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
+
+const fetchOverpass = async <T>(query: string): Promise<T> => {
+  let lastError: unknown = null;
+
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'User-Agent': 'piyoway-content-bot/1.0 (+https://piyoway.com)',
+        },
+        body: `data=${encodeURIComponent(query)}`,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Overpass request failed (${response.status}) from ${endpoint}`);
+      }
+
+      return (await response.json()) as T;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Overpass request failed');
+};
+
 const getDistrictCenter = async (district: string) => {
   const query = encodeURIComponent(`${district} District, Sri Lanka`);
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`;
@@ -95,32 +169,101 @@ const getDistrictCenter = async (district: string) => {
   };
 };
 
-const getWikipediaNearby = async (lat: number, lng: number) => {
-  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&list=geosearch&gscoord=${lat}|${lng}&gsradius=40000&gslimit=30&origin=*`;
-  const payload = await fetchJson<{
-    query?: {
-      geosearch?: Array<{ title: string; lat: number; lon: number }>;
-    };
-  }>(url);
-  return payload.query?.geosearch ?? [];
+type OverpassElement = {
+  type: string;
+  id: number;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
 };
 
-const searchWikipedia = async (query: string) => {
-  const encoded = encodeURIComponent(query);
-  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&list=search&srsearch=${encoded}&srlimit=20&origin=*`;
-  const payload = await fetchJson<{
-    query?: {
-      search?: Array<{ title: string }>;
-    };
-  }>(url);
-  return payload.query?.search ?? [];
+const BLOCKED_NAME_PATTERNS = [
+  /district$/i,
+  /division$/i,
+  /school/i,
+  /college/i,
+  /hospital/i,
+  /station/i,
+  /airport/i,
+  /road$/i,
+  /junction$/i,
+  /post office/i,
+  /police station/i,
+  /bus stand/i,
+  /market road/i,
+  /administrative/i,
+];
+
+const normalizeTitle = (value: string) => value.replace(/\s+/g, ' ').trim();
+
+const isLikelyDestination = (title: string) => {
+  if (!title || title.length < 3) return false;
+  return !BLOCKED_NAME_PATTERNS.some((pattern) => pattern.test(title));
 };
 
-const isLikelyDestination = (title: string, district: string) => {
-  const blocked = /railway station|hospital|school|college|airport|district|division|electorate/i;
-  if (blocked.test(title)) return false;
-  if (title.toLowerCase() === district.toLowerCase()) return false;
-  return true;
+const scoreDestination = (tags: Record<string, string> | undefined) => {
+  if (!tags) return 0;
+  let score = 0;
+  if (tags.tourism === 'attraction') score += 8;
+  if (tags.tourism === 'museum') score += 8;
+  if (tags.historic) score += 7;
+  if (tags.natural) score += 6;
+  if (tags.leisure === 'park' || tags.leisure === 'garden') score += 5;
+  if (tags.amenity === 'place_of_worship') score += 5;
+  if (tags.tourism === 'viewpoint') score += 5;
+  if (tags.tourism === 'zoo' || tags.tourism === 'theme_park') score += 6;
+  if (tags.name) score += 1;
+  return score;
+};
+
+const buildOverpassQuery = (lat: number, lng: number) => {
+  const clauses = DESTINATION_TAGS.map((tag) => {
+    const matcher = `["${tag}"~"${DESTINATION_VALUES.join('|')}",i]`;
+    return [
+      `  node(around:25000,${lat},${lng})${matcher};`,
+      `  way(around:25000,${lat},${lng})${matcher};`,
+      `  relation(around:25000,${lat},${lng})${matcher};`,
+    ].join('\n');
+  }).join('\n');
+
+  return `
+[out:json][timeout:60];
+(
+${clauses}
+);
+out center tags;
+`;
+};
+
+const getOverpassDestinations = async (lat: number, lng: number) => {
+  const payload = await fetchOverpass<{ elements?: OverpassElement[] }>(buildOverpassQuery(lat, lng));
+  return (payload.elements ?? [])
+    .map((element) => {
+      const tags = element.tags || {};
+      const title = normalizeTitle(tags.name || tags['name:en'] || tags.operator || '');
+      const coords = element.lat != null && element.lon != null
+        ? { lat: element.lat, lng: element.lon }
+        : element.center
+          ? { lat: element.center.lat, lng: element.center.lon }
+          : null;
+      if (!coords || !isLikelyDestination(title)) return null;
+
+      const categorySlug = getCategoryForTitle(`${title} ${Object.values(tags).join(' ')}`);
+      const sourceUrl = `https://www.openstreetmap.org/${element.type}/${element.id}`;
+      return {
+        slug: slugify(title),
+        title,
+        categorySlug,
+        sourceUrl,
+        sourceType: 'openstreetmap',
+        lat: coords.lat,
+        lng: coords.lng,
+        tags,
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+    .sort((a, b) => scoreDestination(b.tags) - scoreDestination(a.tags) || a.title.localeCompare(b.title));
 };
 
 async function main() {
@@ -140,36 +283,24 @@ async function main() {
         continue;
       }
 
-      const nearby = await getWikipediaNearby(center.lat, center.lng);
-      const geoCandidates = nearby.filter((x) => isLikelyDestination(x.title, district.name));
-
-      const fallbackSearch =
-        geoCandidates.length >= perDistrict
-          ? []
-          : await searchWikipedia(`tourist attractions in ${district.name} District Sri Lanka`);
-
-      const mergedTitles = [
-        ...geoCandidates.map((x) => ({ title: x.title, lat: x.lat, lon: x.lon })),
-        ...fallbackSearch.map((x) => ({ title: x.title, lat: center.lat, lon: center.lng })),
-      ];
-
-      const filtered = mergedTitles.filter((x) => isLikelyDestination(x.title, district.name)).slice(0, perDistrict);
+      const nearby = await getOverpassDestinations(center.lat, center.lng);
+      const filtered = nearby.slice(0, perDistrict);
 
       for (const row of filtered) {
         const slugBase = slugify(`${district.name}-${row.title}`);
         if (!slugBase || seen.has(slugBase)) continue;
         seen.add(slugBase);
 
-        const wikiTitle = encodeURIComponent(row.title.replace(/\s+/g, '_'));
         entries.push({
           slug: slugBase,
           title: row.title,
           district: district.name,
-          categorySlug: getCategoryForTitle(row.title),
-          shortDescription: `Popular destination near ${district.name}, Sri Lanka.`,
-          sourceUrl: `https://en.wikipedia.org/wiki/${wikiTitle}`,
+          categorySlug: row.categorySlug,
+          shortDescription: `Real tourist destination in ${district.name}, Sri Lanka.`,
+          sourceUrl: row.sourceUrl,
+          sourceType: row.sourceType,
           lat: row.lat,
-          lng: row.lon,
+          lng: row.lng,
         });
       }
 
@@ -182,7 +313,7 @@ async function main() {
   const sheet: DestinationSheet = {
     version: `generated-${new Date().toISOString().slice(0, 10)}`,
     generatedAt: new Date().toISOString(),
-    source: 'OpenStreetMap Nominatim + Wikipedia GeoSearch',
+    source: 'OpenStreetMap Overpass + Nominatim',
     entries,
   };
 

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -128,6 +128,10 @@ export const MobileExplorePage = () => {
         return map;
     }, [activeTrip]);
 
+    const normalizeDistrictName = useCallback((value: string | null | undefined) => {
+        return String(value || '').replace(/\s+District$/i, '').trim().toLowerCase();
+    }, []);
+
     useEffect(() => {
         if (!isProfileMenuOpen) return;
 
@@ -247,8 +251,8 @@ export const MobileExplorePage = () => {
 
             let matchDistrict = true;
             if (selectedDistrict) {
-                const districtNormalized = String(selectedDistrict || '').replace(/\s+District$/i, '').trim().toLowerCase();
-                const itemDistrictNormalized = String(item.district || '').replace(/\s+District$/i, '').trim().toLowerCase();
+                const districtNormalized = normalizeDistrictName(selectedDistrict);
+                const itemDistrictNormalized = normalizeDistrictName(item.district);
                 matchDistrict = itemDistrictNormalized === districtNormalized;
             }
 
