@@ -419,43 +419,43 @@ export default function ProfilePage() {
                         <div className="grid grid-cols-4 gap-1.5">
                         <button
                             onClick={() => setActiveTab("trips")}
-                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "trips"
+                            className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${activeTab === "trips"
                                 ? "bg-primary text-primary-content shadow-sm"
                                 : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
                                 }`}
                         >
                             <MapPin className="h-4 w-4" />
-                            <span className="truncate">Trips</span>
+                            <span className="whitespace-nowrap">Trips</span>
                         </button>
                         <button
                             onClick={() => setActiveTab("reviews")}
-                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "reviews"
+                            className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${activeTab === "reviews"
                                 ? "bg-primary text-primary-content shadow-sm"
                                 : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
                                 }`}
                         >
                             <Edit3 className="h-4 w-4" />
-                            <span className="truncate">Reviews</span>
+                            <span className="whitespace-nowrap">Reviews</span>
                         </button>
                         <button
                             onClick={() => setActiveTab("photos")}
-                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "photos"
+                            className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${activeTab === "photos"
                                 ? "bg-primary text-primary-content shadow-sm"
                                 : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
                                 }`}
                         >
                             <Camera className="h-4 w-4" />
-                            <span className="truncate">Photos</span>
+                            <span className="whitespace-nowrap">Photos</span>
                         </button>
                         <button
                             onClick={() => setActiveTab("settings")}
-                            className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${activeTab === "settings"
+                            className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${activeTab === "settings"
                                 ? "bg-primary text-primary-content shadow-sm"
                                 : "text-base-content/65 hover:bg-base-200/70 hover:text-base-content"
                                 }`}
                         >
                             <Settings className="h-4 w-4" />
-                            <span className="truncate">Settings</span>
+                            <span className="whitespace-nowrap">Settings</span>
                         </button>
                         </div>
                     </div>
