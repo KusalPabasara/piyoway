@@ -9,7 +9,8 @@ import {
     Calendar, ShieldCheck
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
-import { FEATURED_EXPERIENCES, UNIQUE_EXPERIENCES } from '../../data/experiences';
+import { UNIQUE_EXPERIENCES } from '../../data/experiences';
+import { CULTURE_ITEMS } from '../../data/culture';
 import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 import { REGIONS } from '../../data/regions';
 import { STATS, TESTIMONIALS, SEASONAL_HIGHLIGHTS, LOCALS, HERO_SLIDES } from '../../data/home';
@@ -20,7 +21,7 @@ import { MobilePoweredBy } from './MobilePoweredBy';
 import { useAuth } from '../../context/AuthContext';
 import { Chatbot } from '../common/Chatbot';
 
-type FeaturedExperience = {
+type CultureHighlight = {
     id: string;
     slug: string;
     name: string;
@@ -29,13 +30,20 @@ type FeaturedExperience = {
     description: string;
 };
 
-const FALLBACK_FEATURED: FeaturedExperience[] = FEATURED_EXPERIENCES.map(exp => ({
-    id: exp.id,
-    slug: exp.slug,
-    name: exp.name,
-    location: exp.location,
-    image: exp.image,
-    description: exp.description,
+const toDiscoverSlug = (value: string) =>
+    String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+const FALLBACK_CULTURE: CultureHighlight[] = CULTURE_ITEMS.slice(0, 3).map((item) => ({
+    id: item.id,
+    slug: toDiscoverSlug(item.title || item.id),
+    name: item.title,
+    location: item.location || item.region || item.district || '',
+    image: item.image,
+    description: item.shortDescription,
 }));
 
 type CuisineDish = {
@@ -126,16 +134,16 @@ export const MobileLandingPage = () => {
         }))
     );
     const profileMenuRef = useRef<HTMLDivElement | null>(null);
-    const [featured, setFeatured] = useState<FeaturedExperience[]>(FALLBACK_FEATURED);
+    const [cultureHighlights, setCultureHighlights] = useState<CultureHighlight[]>(FALLBACK_CULTURE);
     const [cuisineDishes, setCuisineDishes] = useState<CuisineDish[]>(FALLBACK_CUISINE);
 
     useEffect(() => {
         let active = true;
-        getDiscoverItems('EXPERIENCE', true)
+        getDiscoverItems('CULTURE', true)
             .then((res) => {
                 const items: DiscoverContentItem[] = res?.items || [];
                 if (active && items.length > 0) {
-                    setFeatured(items.slice(0, 3).map((item) => ({
+                    setCultureHighlights(items.slice(0, 3).map((item) => ({
                         id: item.id,
                         slug: item.slug,
                         name: item.title,
@@ -433,37 +441,35 @@ export const MobileLandingPage = () => {
                     </div>
                 </motion.section>
 
-                {/* ─── 7. Featured Experiences ─── */}
+                {/* ─── 7. Cultural Highlights ─── */}
                 <motion.section {...fadeInUp}>
                     <div className="flex items-center justify-between mb-5">
                         <div>
-                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Featured</h2>
-                            <p className="text-xs text-base-content/50 mt-0.5">Handpicked experiences</p>
+                            <p className="text-[10px] text-secondary font-bold uppercase tracking-widest mb-1">Culture & Heritage</p>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Cultural Highlights</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Living traditions and heritage stories</p>
                         </div>
-                        <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
+                        <Link href="/discover#culture" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full shrink-0">See All</Link>
                     </div>
                     <div className="flex flex-col gap-4">
-                        {featured.map((exp, i) => (
+                        {cultureHighlights.slice(0, 3).map((item, i) => (
                             <motion.div
-                                key={exp.id}
+                                key={item.id}
                                 initial={{ opacity: 0, y: 16 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.4, delay: i * 0.08 }}
                             >
-                                <Link href={`/discover/${exp.slug}`} className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[140px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform">
+                                <Link href={`/discover/${item.slug}`} className="flex bg-base-100 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] overflow-hidden h-[140px] border border-base-300/50 p-2 active:scale-[0.97] transition-transform">
                                     <div className="w-[124px] shrink-0 relative rounded-2xl overflow-hidden">
-                                        <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover" />
-                                        <div className="absolute top-2 left-2 bg-black/30 backdrop-blur-md text-white text-[8px] font-bold px-2 py-1 rounded-lg flex items-center gap-0.5">
-                                            <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" /> 4.9
-                                        </div>
+                                        <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover" />
                                     </div>
                                     <div className="p-3 pl-4 flex flex-col justify-center flex-1">
                                         <div className="flex items-center gap-1 text-[9px] text-secondary font-bold uppercase tracking-widest mb-1.5">
-                                            <MapPin className="w-3 h-3" /> <span className="truncate">{exp.location}</span>
+                                            <MapPin className="w-3 h-3" /> <span className="truncate">{item.location}</span>
                                         </div>
-                                        <h3 className="font-black text-sm leading-snug text-base-content mb-1.5 line-clamp-2 tracking-tight">{exp.name}</h3>
-                                        <p className="text-[11px] text-base-content/50 line-clamp-2 leading-relaxed">{exp.description}</p>
+                                        <h3 className="font-black text-sm leading-snug text-base-content mb-1.5 line-clamp-2 tracking-tight">{item.name}</h3>
+                                        <p className="text-[11px] text-base-content/50 line-clamp-2 leading-relaxed">{item.description}</p>
                                     </div>
                                 </Link>
                             </motion.div>
@@ -475,40 +481,44 @@ export const MobileLandingPage = () => {
                 <motion.section {...fadeInUp}>
                     <div className="flex items-center justify-between mb-5">
                         <div>
-                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Festivals</h2>
-                            <p className="text-xs text-base-content/50 mt-0.5">Celebrate with Sri Lanka</p>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Celebrate with Sri Lanka</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Festivals and cultural events</p>
                         </div>
+                        <Link href="/discover#events" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full shrink-0">See All</Link>
                     </div>
                     <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
-                        {CULTURAL_EVENTS.map((event, i) => (
-                            <motion.div
-                                key={event.id}
-                                initial={{ opacity: 0, x: 30 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.4, delay: i * 0.06 }}
-                            >
-                                <div className="snap-start shrink-0 w-[220px] relative h-[300px] rounded-3xl overflow-hidden shadow-soft">
-                                    <ImageWithFallback src={event.image} alt={event.title} className="w-full h-full object-cover" />
-                                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
-                                        maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
-                                        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
-                                    }} />
-                                    {event.date && (
-                                        <div className="absolute top-3 left-3 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[9px] font-bold px-2.5 py-1 rounded-xl z-10">
-                                            {event.date}
+                        {CULTURAL_EVENTS.map((event, i) => {
+                            const eventSlug = toDiscoverSlug(event.id || event.title);
+                            return (
+                                <motion.div
+                                    key={event.id}
+                                    initial={{ opacity: 0, x: 30 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.4, delay: i * 0.06 }}
+                                >
+                                    <Link href={`/discover/${eventSlug}`} className="snap-start shrink-0 w-[220px] relative h-[300px] rounded-3xl overflow-hidden shadow-soft active:scale-95 transition-transform block">
+                                        <ImageWithFallback src={event.image} alt={event.title} className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[1] pointer-events-none" style={{
+                                            maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)',
+                                            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0) 100%)'
+                                        }} />
+                                        {event.date && (
+                                            <div className="absolute top-3 left-3 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[9px] font-bold px-2.5 py-1 rounded-xl z-10">
+                                                {event.date}
+                                            </div>
+                                        )}
+                                        <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
+                                            <div className="flex items-center gap-1 text-[9px] text-white/70 font-medium mb-1">
+                                                <MapPin className="w-3 h-3" /> {event.location}
+                                            </div>
+                                            <h3 className="font-black font-display text-base tracking-tight mb-1">{event.title}</h3>
+                                            <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{event.shortDescription}</p>
                                         </div>
-                                    )}
-                                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
-                                        <div className="flex items-center gap-1 text-[9px] text-white/70 font-medium mb-1">
-                                            <MapPin className="w-3 h-3" /> {event.location}
-                                        </div>
-                                        <h3 className="font-black font-display text-base tracking-tight mb-1">{event.title}</h3>
-                                        <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{event.shortDescription}</p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
+                                    </Link>
+                                </motion.div>
+                            );
+                        })}
                     </div>
                 </motion.section>
 
@@ -516,10 +526,10 @@ export const MobileLandingPage = () => {
                 <motion.section {...fadeInUp}>
                     <div className="flex items-center justify-between mb-5">
                         <div>
-                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Bucket List</h2>
-                            <p className="text-xs text-base-content/50 mt-0.5">Only in Sri Lanka</p>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Only in Sri Lanka</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Unique experiences & bucket list</p>
                         </div>
-                        <Link href="/discover" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full">See All</Link>
+                        <Link href="/discover#experiences" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full shrink-0">See All</Link>
                     </div>
                     <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {bucketItems.map((exp, i) => (
@@ -553,9 +563,10 @@ export const MobileLandingPage = () => {
                 <motion.section {...fadeInUp}>
                     <div className="flex items-center justify-between mb-5">
                         <div>
-                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Flavours</h2>
-                            <p className="text-xs text-base-content/50 mt-0.5">Sri Lankan Cuisine</p>
+                            <h2 className="text-xl font-black text-base-content font-display tracking-tight">Sri Lankan Cuisine</h2>
+                            <p className="text-xs text-base-content/50 mt-0.5">Flavours of the island</p>
                         </div>
+                        <Link href="/discover#cuisine" className="text-xs font-bold text-primary bg-primary/5 px-3 py-1.5 rounded-full shrink-0">See All</Link>
                     </div>
                     <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-hide">
                         {cuisineDishes.map((dish, i) => (

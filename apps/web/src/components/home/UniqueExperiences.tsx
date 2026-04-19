@@ -78,7 +78,7 @@ export const UniqueExperiences = () => {
                         </p>
                     </div>
                     <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
-                        View bucket list
+                        View experiences
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Link>
                 </div>
