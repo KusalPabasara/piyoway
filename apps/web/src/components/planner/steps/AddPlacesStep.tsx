@@ -95,7 +95,8 @@ export const AddPlacesStep = () => {
                     title: s.title || s.name,
                     image: s.images?.[0] || '/images/placeholder.svg',
                     category: s.categorySlug || 'Place',
-                    rating: s.score ? Math.min(s.score / 20, 5) : 4.5,
+                    // Keep rating compact (e.g. 4.6) to avoid mobile card overflow.
+                    rating: s.score ? Math.round(Math.min(s.score / 20, 5) * 10) / 10 : 4.5,
                     duration: s.durationMin
                         ? (s.durationMin >= 60 ? `${Math.round(s.durationMin / 60)} hours` : `${s.durationMin} min`)
                         : '1-2 hours',
@@ -291,8 +292,8 @@ export const AddPlacesStep = () => {
 
             {/* AI Suggestions Results */}
             {suggestionsLoaded && suggestions.length > 0 && (
-                <div className="mb-6 max-w-4xl mx-auto px-4">
-                    <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 p-5">
+                <div className="mb-6 max-w-4xl mx-auto px-2 sm:px-4">
+                    <div className="bg-gradient-to-br from-accent/5 to-primary/5 rounded-2xl border border-accent/20 p-3 sm:p-5">
                         <div className="flex items-center gap-2 mb-4">
                             <Bot className="w-5 h-5 text-accent" />
                             <h3 className="font-bold text-sm text-accent">AI Suggestions</h3>
@@ -300,7 +301,7 @@ export const AddPlacesStep = () => {
                         </div>
                         <div className="grid sm:grid-cols-2 gap-3">
                             {suggestions.map(place => (
-                                <div key={place.id} className="bg-base-100 rounded-xl p-3 border border-base-200 flex items-start gap-3 group hover:border-primary/30 transition-all">
+                                <div key={place.id} className="bg-base-100 rounded-xl p-3 border border-base-200 flex items-start gap-3 group hover:border-primary/30 transition-all w-full min-w-0 overflow-hidden">
                                     <div className="w-14 h-14 rounded-lg overflow-hidden bg-base-200 flex-shrink-0">
                                         <img
                                             src={place.image}
@@ -310,9 +311,9 @@ export const AddPlacesStep = () => {
                                         />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <h4 className="font-semibold text-sm truncate">{place.title}</h4>
-                                        <div className="flex items-center gap-2 text-[10px] text-base-content/50 mt-0.5">
-                                            <span className="flex items-center gap-0.5"><Star className="w-3 h-3 fill-warning text-warning" /> {place.rating}</span>
+                                        <h4 className="font-semibold text-sm leading-snug line-clamp-2 sm:line-clamp-1 break-words">{place.title}</h4>
+                                        <div className="flex flex-wrap items-center gap-2 text-[10px] text-base-content/50 mt-0.5">
+                                            <span className="flex items-center gap-0.5"><Star className="w-3 h-3 fill-warning text-warning" /> {place.rating.toFixed(1)}</span>
                                             <span className="flex items-center gap-0.5"><Clock className="w-3 h-3" /> {place.duration}</span>
                                         </div>
                                         <p className="text-[10px] text-primary/70 mt-0.5 line-clamp-2">{place.reason}</p>
