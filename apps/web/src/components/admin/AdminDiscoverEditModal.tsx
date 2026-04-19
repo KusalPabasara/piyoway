@@ -439,7 +439,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
       }
     };
     loadData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, itemId]);
 
   // ── Handlers ─────────────────────────────────────────────────────────
@@ -677,15 +677,13 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             return (
               <button type="button" key={c.value}
                 onClick={() => updateField('discoverCategory', c.value)}
-                className={`flex flex-col items-center text-center gap-1.5 px-3 py-3 rounded-lg border cursor-pointer transition-all ${
-                  selected
+                className={`flex flex-col items-center text-center gap-1.5 px-3 py-3 rounded-lg border cursor-pointer transition-all ${selected
                     ? 'bg-primary/5 border-primary/30'
                     : 'bg-base-100 border-base-300/40 hover:border-base-300'
-                }`}
+                  }`}
               >
-                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                  selected ? 'bg-primary border-primary' : 'border-base-300'
-                }`}>
+                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${selected ? 'bg-primary border-primary' : 'border-base-300'
+                  }`}>
                   {selected && <Check className="w-3 h-3 text-white" />}
                 </div>
                 <span className={`text-xs font-semibold ${selected ? 'text-base-content' : 'text-base-content/60'}`}>
@@ -706,14 +704,14 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             <button type="button" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors" onClick={() => updateField('primaryImage', '')}>
               <X className="w-3.5 h-3.5" />
             </button>
-            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-white transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+            <label className={`absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 bg-slate-900/80 text-white shadow-md backdrop-blur-sm text-xs font-semibold cursor-pointer hover:bg-slate-800/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary/60 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
               {uploadingImage ? <span className="loading loading-spinner loading-xs" /> : <ImageIcon className="w-3.5 h-3.5" />}
               {uploadingImage ? 'Uploading...' : 'Change'}
               <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); e.target.value = ''; }} />
             </label>
           </div>
         ) : (
-          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-black/[0.1] bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
+          <label className={`flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed border-base-300/60 bg-base-100/50 cursor-pointer hover:border-primary/40 hover:bg-primary/5 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary/20 transition-all ${uploadingImage ? 'opacity-50 pointer-events-none' : ''}`}>
             {uploadingImage ? (
               <><span className="loading loading-spinner loading-sm" /><span className="text-xs text-base-content/40">Uploading...</span></>
             ) : (
@@ -785,8 +783,8 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                 {SPICE_LEVELS.map(s => (
                   <button key={s.value} type="button" onClick={() => updateField('spiceLevel', s.value)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${form.spiceLevel === s.value
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-base-100 text-base-content/50 border-base-300/50 hover:border-primary/30'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-base-100 text-base-content/50 border-base-300/50 hover:border-primary/30'
                       }`}
                   >{s.label}</button>
                 ))}
@@ -891,13 +889,11 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
             const selected = form.tagIds.includes(t.id);
             return (
               <button key={t.id} type="button" onClick={() => toggleTag(t.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all border ${
-                  selected ? 'bg-primary/10 text-primary border-primary/20' : 'bg-base-100 text-base-content/40 border-base-300/40 hover:border-base-300'
-                }`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all border ${selected ? 'bg-primary/10 text-primary border-primary/20' : 'bg-base-100 text-base-content/40 border-base-300/40 hover:border-base-300'
+                  }`}
               >
-                <div className={`w-3 h-3 rounded-sm border flex items-center justify-center shrink-0 transition-all ${
-                  selected ? 'bg-primary border-primary' : 'border-base-300'
-                }`}>
+                <div className={`w-3 h-3 rounded-sm border flex items-center justify-center shrink-0 transition-all ${selected ? 'bg-primary border-primary' : 'border-base-300'
+                  }`}>
                   {selected && <Check className="w-2 h-2 text-white" />}
                 </div>
                 {t.name}
@@ -996,12 +992,10 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
               {TRANSPORT_MODE_OPTIONS.map(t => {
                 const active = form.transportModes.includes(t.key);
                 return (
-                  <label key={t.key} className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${
-                    active ? 'bg-green-50 border-green-200/50 dark:bg-green-500/5 dark:border-green-500/20' : 'bg-base-100 border-base-300/40'
-                  }`}>
-                    <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all ${
-                      active ? 'bg-green-500 border-green-500' : 'border-base-300'
+                  <label key={t.key} className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${active ? 'bg-green-50 border-green-200/50 dark:bg-green-500/5 dark:border-green-500/20' : 'bg-base-100 border-base-300/40'
                     }`}>
+                    <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all ${active ? 'bg-green-500 border-green-500' : 'border-base-300'
+                      }`}>
                       {active && <Check className="w-2.5 h-2.5 text-white" />}
                     </div>
                     <input type="checkbox" className="hidden"
@@ -1055,7 +1049,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
       <Section title={recommendationLabel} count={form.recommendations.length}>
         <div className="space-y-3 pt-1">
           {group === 'cuisine' && form.recommendations.length > 0 && (
-            <div className="rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.04] to-white p-3.5 space-y-3">
+            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.08] to-base-100 p-3.5 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-primary/70">Cuisine Map Picker</p>
@@ -1063,8 +1057,8 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                     Select a place below, then drop or drag its marker on this shared map.
                   </p>
                 </div>
-                <div className="rounded-lg bg-white/80 border border-primary/10 px-3 py-2 text-right shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-base-content/35">Editing</p>
+                <div className="rounded-lg bg-base-100/90 border border-base-300/60 px-3 py-2 text-right shadow-sm">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-base-content/60">Editing</p>
                   <p className="text-sm font-semibold text-base-content">
                     {form.recommendations[selectedCuisineLocationIndex]?.name || `Place #${selectedCuisineLocationIndex + 1}`}
                   </p>
@@ -1089,11 +1083,10 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
 
           {form.recommendations.map((rec, i) => (
             <div key={i} className="space-y-1">
-              <div className={`border rounded-xl bg-base-200/30 transition-all ${
-                group === 'cuisine' && selectedCuisineLocationIndex === i
+              <div className={`border rounded-xl bg-base-200/30 transition-all ${group === 'cuisine' && selectedCuisineLocationIndex === i
                   ? 'border-primary/30 shadow-sm'
                   : 'border-base-300/40'
-              }`}>
+                }`}>
                 <div className="flex items-center gap-2 px-3 py-3">
                   <button
                     type="button"
@@ -1110,11 +1103,10 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                         setSelectedCuisineLocationIndex(i);
                         if (!expandedRecommendationIndexes.includes(i)) toggleRecommendationCard(i);
                       }}
-                      className={`shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all ${
-                        selectedCuisineLocationIndex === i
+                      className={`shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all ${selectedCuisineLocationIndex === i
                           ? 'bg-primary text-white border-primary'
-                          : 'bg-white text-base-content/45 border-base-300/40 hover:border-primary/20'
-                      }`}
+                          : 'bg-base-100 text-base-content/70 border-base-300/60 hover:border-primary/30'
+                        }`}
                     >
                       <MapPin className="w-3 h-3" />
                       {selectedCuisineLocationIndex === i ? 'Active Pin' : 'Edit Pin'}
@@ -1124,7 +1116,7 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[10px] font-bold text-base-content/30 uppercase">{recommendationItemLabel} #{i + 1}</span>
                       <span className="text-sm font-semibold text-base-content truncate">{rec.name || `Untitled ${recommendationItemLabel}`}</span>
-                      <span className="inline-flex items-center px-2 py-0.5 bg-white text-base-content/45 text-[10px] font-bold uppercase rounded-md border border-base-300/40">{rec.type.replace(/_/g, ' ')}</span>
+                      <span className="inline-flex items-center px-2 py-0.5 bg-base-100 text-base-content/70 text-[10px] font-bold uppercase rounded-md border border-base-300/60">{rec.type.replace(/_/g, ' ')}</span>
                     </div>
                     <div className="mt-1 flex items-center gap-3 flex-wrap text-[11px] text-base-content/40">
                       {(rec.location || rec.district) && <span>{rec.location || 'Location'}{rec.district ? `, ${rec.district}` : ''}</span>}
@@ -1190,46 +1182,46 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
 
       {group !== 'cuisine' && (
         <Section title="Important Places Nearby" count={form.nearbyPlaces.length}>
-        <div className="space-y-3 pt-1">
-          {form.nearbyPlaces.map((place, i) => (
-            <div key={i} className="border border-base-300/40 rounded-lg p-3 space-y-2 bg-base-200/30">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-base-content/30 uppercase">Place #{i + 1}</span>
-                <button type="button" onClick={() => removePlace(i)} className="text-base-content/25 hover:text-red-500 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+          <div className="space-y-3 pt-1">
+            {form.nearbyPlaces.map((place, i) => (
+              <div key={i} className="border border-base-300/40 rounded-lg p-3 space-y-2 bg-base-200/30">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-base-content/30 uppercase">Place #{i + 1}</span>
+                  <button type="button" onClick={() => removePlace(i)} className="text-base-content/25 hover:text-red-500 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="text" className={inputClass} value={place.name} onChange={e => updatePlace(i, 'name', e.target.value)} placeholder="Place name" />
+                  <select className={`${inputClass} cursor-pointer`} value={place.type} onChange={e => updatePlace(i, 'type', e.target.value)}>
+                    {PLACE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="text" className={inputClass} value={place.distance} onChange={e => updatePlace(i, 'distance', e.target.value)} placeholder="Distance" />
+                  <input type="text" className={inputClass} value={place.description} onChange={e => updatePlace(i, 'description', e.target.value)} placeholder="Brief description" />
+                </div>
+                <MiniLocationPicker
+                  lat={place.lat}
+                  lng={place.lng}
+                  label={`${place.name || `Place #${i + 1}`} location`}
+                  onLocationChange={(lat, lng, locationName, district) => {
+                    updatePlace(i, 'lat', lat);
+                    updatePlace(i, 'lng', lng);
+                    if (locationName && !place.name) updatePlace(i, 'name', locationName);
+                  }}
+                />
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" className={inputClass} value={place.name} onChange={e => updatePlace(i, 'name', e.target.value)} placeholder="Place name" />
-                <select className={`${inputClass} cursor-pointer`} value={place.type} onChange={e => updatePlace(i, 'type', e.target.value)}>
-                  {PLACE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" className={inputClass} value={place.distance} onChange={e => updatePlace(i, 'distance', e.target.value)} placeholder="Distance" />
-                <input type="text" className={inputClass} value={place.description} onChange={e => updatePlace(i, 'description', e.target.value)} placeholder="Brief description" />
-              </div>
-              <MiniLocationPicker
-                lat={place.lat}
-                lng={place.lng}
-                label={`${place.name || `Place #${i + 1}`} location`}
-                onLocationChange={(lat, lng, locationName, district) => {
-                  updatePlace(i, 'lat', lat);
-                  updatePlace(i, 'lng', lng);
-                  if (locationName && !place.name) updatePlace(i, 'name', locationName);
-                }}
-              />
-            </div>
-          ))}
+            ))}
 
-          {form.nearbyPlaces.length === 0 && (
-            <div className="text-center py-4 text-base-content/25 text-xs border border-dashed border-base-300/40 rounded-lg">
-              No important places added yet
-            </div>
-          )}
+            {form.nearbyPlaces.length === 0 && (
+              <div className="text-center py-4 text-base-content/25 text-xs border border-dashed border-base-300/40 rounded-lg">
+                No important places added yet
+              </div>
+            )}
 
-          <button type="button" onClick={addPlace}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-dashed border-base-300/50 text-xs font-semibold text-base-content/40 hover:text-primary hover:border-primary/30 transition-all"
-          ><Plus className="w-3.5 h-3.5" /> Add Place</button>
-        </div>
+            <button type="button" onClick={addPlace}
+              className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-dashed border-base-300/50 text-xs font-semibold text-base-content/40 hover:text-primary hover:border-primary/30 transition-all"
+            ><Plus className="w-3.5 h-3.5" /> Add Place</button>
+          </div>
         </Section>
       )}
     </div>
@@ -1303,13 +1295,12 @@ export function AdminDiscoverEditModal({ isOpen, onClose, itemId, onSaveSuccess 
                     <button
                       key={s.id}
                       onClick={() => setStep(i)}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[11px] font-bold transition-all ${
-                        isActive
+                      className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[11px] font-bold transition-all ${isActive
                           ? 'bg-primary text-white'
                           : isDone
                             ? 'text-primary/60 hover:bg-primary/5'
                             : 'text-base-content/30 hover:text-base-content/50 hover:bg-base-200/60'
-                      }`}
+                        }`}
                     >
                       {isDone && <Check className="w-3 h-3" />}
                       <span>{s.label}</span>

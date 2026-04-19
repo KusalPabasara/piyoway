@@ -167,7 +167,7 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
           )}
         </GoogleMap>
         {reverseLoading && (
-          <div className="absolute top-2 left-2 z-10 flex items-center gap-1 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-medium text-primary shadow-sm">
+          <div className="absolute top-2 left-2 z-10 flex items-center gap-1 bg-base-100/95 border border-base-300/60 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-medium text-primary shadow-sm">
             <Loader2 className="w-3 h-3 animate-spin" />
             Locating...
           </div>
@@ -181,7 +181,7 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
         <button
           type="button"
           onClick={() => setFullscreen(!fullscreen)}
-          className="absolute top-2 right-2 z-10 flex items-center justify-center w-7 h-7 rounded-lg bg-white/90 backdrop-blur-sm border border-base-300/40 shadow-sm text-base-content/50 hover:text-base-content/80 hover:bg-white transition-all"
+          className="absolute top-2 right-2 z-10 flex items-center justify-center w-7 h-7 rounded-lg bg-base-100/90 backdrop-blur-sm border border-base-300/60 shadow-sm text-base-content/70 hover:text-base-content hover:bg-base-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all"
           title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
         >
           {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -217,7 +217,7 @@ export default function MiniLocationPicker({ lat, lng, onLocationChange, label }
 
       {/* Fullscreen overlay */}
       {fullscreen && (
-        <div className="fixed inset-0 z-[300] bg-white flex flex-col">
+        <div className="fixed inset-0 z-[300] bg-base-100 flex flex-col">
           <div className="flex items-center justify-between px-4 py-3 border-b border-base-300/40 shrink-0">
             <span className="text-sm font-bold text-base-content">{label || 'Map Picker'}</span>
             <button

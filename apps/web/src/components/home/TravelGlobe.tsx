@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { useEffect } from 'react';
 import { CountryGeoData } from '../../lib/geoData';
 
 type TravelGlobeProps = {
@@ -19,5 +20,9 @@ const TravelGlobeInner = dynamic(() => import('./TravelGlobeInner'), {
 });
 
 export default function TravelGlobe(props: TravelGlobeProps) {
+    useEffect(() => {
+        void import('./TravelGlobeInner');
+    }, []);
+
     return <TravelGlobeInner {...props} />;
 }

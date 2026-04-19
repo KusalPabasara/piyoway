@@ -44,6 +44,7 @@ function LoginForm() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [mobileScale, setMobileScale] = useState(1);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
+  const [turnstileReady, setTurnstileReady] = useState<boolean>(!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   // Admin OTP 2FA state
   const [otpStep, setOtpStep] = useState(false);
   const [otpSessionToken, setOtpSessionToken] = useState("");
@@ -139,6 +140,17 @@ function LoginForm() {
     };
   }, [error, success, showPassword, rememberMe]);
 
+  // Handle Turnstile token success
+  const handleTurnstileSuccess = useCallback((token: string) => {
+    setTurnstileToken(token);
+    setTurnstileReady(true);
+  }, []);
+
+  // Handle Turnstile errors or expiry
+  const handleTurnstileError = useCallback(() => {
+    setTurnstileReady(false);
+  }, []);
+
   // Handle OAuth login
   const handleOAuthLogin = (provider: "google" | "facebook") => {
     // Facebook OAuth is blocked inside Facebook's own in-app browser (IAB).
@@ -222,6 +234,14 @@ function LoginForm() {
       setLoading(false);
     }
   }
+
+  // Reset Turnstile after OTP expiry or if user goes back
+  useEffect(() => {
+    if (otpStep) {
+      // Reset Turnstile when OTP step is shown, so next login attempt can verify again
+      setTurnstileReady(!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+    }
+  }, [otpStep]);
 
   async function onOtpSubmit(event: FormEvent) {
     event.preventDefault();
@@ -433,7 +453,9 @@ function LoginForm() {
             {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
               <Turnstile
                 siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-                onSuccess={setTurnstileToken}
+                onSuccess={handleTurnstileSuccess}
+                onError={handleTurnstileError}
+                onExpire={handleTurnstileError}
                 options={{ appearance: "interaction-only" }}
                 className="hidden"
               />
@@ -443,7 +465,8 @@ function LoginForm() {
             <button
               className="btn btn-primary w-full rounded-2xl h-12 text-base font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all font-display"
               type="submit"
-              disabled={loading}
+              disabled={loading || !turnstileReady}
+              title={!turnstileReady ? "Initializing bot protection..." : ""}
             >
               {loading ? <span className="loading loading-spinner loading-md"></span> : "Sign in"}
             </button>

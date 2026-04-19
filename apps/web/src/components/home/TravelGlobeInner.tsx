@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState, useRef, useMemo } from 'react';
-import { useWindowSize } from 'usehooks-ts';
 
 // Suppress THREE.Clock deprecation warning from globe.gl / three-render-objects internals.
 // This is a third-party library warning that cannot be fixed via upgrade (globe.gl latest still uses THREE.Clock).
@@ -32,6 +31,19 @@ type TravelGlobeProps = {
 // Preload the GLB model once (module-level cache)
 let cachedPlaneModel: THREE.Group | null = null;
 const loader = new GLTFLoader();
+
+const EARTH_TEXTURE_URL = '/images/globe/earth-blue-marble.jpg';
+const EARTH_BUMP_URL = '/images/globe/earth-topology.png';
+
+function preloadImage(src: string) {
+    if (typeof window === 'undefined') return;
+    const img = new Image();
+    img.src = src;
+}
+
+preloadImage(EARTH_TEXTURE_URL);
+preloadImage(EARTH_BUMP_URL);
+
 loader.load('/models/plane_a340.glb', (gltf) => {
     cachedPlaneModel = gltf.scene;
     cachedPlaneModel.scale.set(0.003, 0.003, 0.003);
@@ -121,21 +133,48 @@ export default function TravelGlobeInner({ origin, originName, alignRight = true
     const globeRef = useRef<any>(null);
     const [globeReady, setGlobeReady] = useState(false);
     const [isFlying, setIsFlying] = useState(false);
+    const [viewportWidth, setViewportWidth] = useState(() => {
+        if (typeof window === 'undefined') return 1200;
+        return document.documentElement.clientWidth || window.innerWidth || 1200;
+    });
     const planeObjRef = useRef<THREE.Group | null>(null);
     const arcCurveRef = useRef<THREE.CubicBezierCurve3 | null>(null);
     const trailLineRef = useRef<Line2 | null>(null);
-    const { width } = useWindowSize();
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        let rafId: number | null = null;
+        const updateViewportWidth = () => {
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(() => {
+                const nextWidth = document.documentElement.clientWidth || window.innerWidth || 1200;
+                setViewportWidth((prev) => (Math.abs(prev - nextWidth) < 2 ? prev : nextWidth));
+            });
+        };
+
+        updateViewportWidth();
+        window.addEventListener('resize', updateViewportWidth, { passive: true });
+        window.visualViewport?.addEventListener?.('resize', updateViewportWidth);
+
+        return () => {
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', updateViewportWidth);
+            window.visualViewport?.removeEventListener?.('resize', updateViewportWidth);
+        };
+    }, []);
 
     const TRAIL_SEGMENTS = 200;
 
     // Responsive globe sizing — full screen width canvas
     const globeSize = useMemo(() => {
-        return width || 1200;
-    }, [width]);
+        return Math.max(320, Math.round(viewportWidth || 1200));
+    }, [viewportWidth]);
 
     // Camera animation when origin changes (or when globe first becomes ready)
     useEffect(() => {
         if (!globeReady || !globeRef.current) return;
+        const globeInstance = globeRef.current;
 
         // Shift the camera view so the globe sphere renders on the right side of the canvas.
         // The offset scales down at tablet/mobile widths so the globe stays fully visible.
@@ -144,7 +183,7 @@ export default function TravelGlobeInner({ origin, originName, alignRight = true
             camera.fov = 85;
             // >1200px desktop: 20% right-shift; 768-1200px tablet: 8%; <768px mobile: centered
             const shiftFactor = alignRight
-                ? (width > 1200 ? 0.2 : width > 768 ? 0.08 : 0)
+                ? (viewportWidth > 1200 ? 0.2 : viewportWidth > 768 ? 0.08 : 0)
                 : 0;
             const offsetX = Math.round(globeSize * shiftFactor);
             const offsetY = Math.round(globeSize * -0.01);
@@ -345,15 +384,15 @@ export default function TravelGlobeInner({ origin, originName, alignRight = true
             if (timeoutId2) clearTimeout(timeoutId2);
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
             // Clean up trail line
-            if (trailLineRef.current && globeRef.current) {
-                const scene = globeRef.current.scene();
+            if (trailLineRef.current && globeInstance) {
+                const scene = globeInstance.scene();
                 scene.remove(trailLineRef.current);
                 trailLineRef.current.geometry.dispose();
                 (trailLineRef.current.material as THREE.Material).dispose();
                 trailLineRef.current = null;
             }
         };
-    }, [origin, globeReady, alignRight, width, globeSize]);
+    }, [origin, globeReady, alignRight, viewportWidth, globeSize]);
 
     // Pre-compute the Bezier curve that matches the arc's internal curve
     const arcCurve = useMemo(() => {
@@ -402,8 +441,8 @@ export default function TravelGlobeInner({ origin, originName, alignRight = true
                     width={globeSize}
                     height={globeSize}
                     backgroundColor="rgba(0,0,0,0)"
-                    globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
-                    bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
+                    globeImageUrl={EARTH_TEXTURE_URL}
+                    bumpImageUrl={EARTH_BUMP_URL}
 
 
                     // Custom Layer: 3D Airplane

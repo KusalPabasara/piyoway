@@ -41,6 +41,7 @@ function RegisterForm() {
   const [currentSlide, setCurrentSlide] = useState(1);
   const [mobileScale, setMobileScale] = useState(1);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
+  const [turnstileReady, setTurnstileReady] = useState<boolean>(!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const fitShellRef = useRef<HTMLDivElement | null>(null);
   const fitContentRef = useRef<HTMLDivElement | null>(null);
 
@@ -100,6 +101,17 @@ function RegisterForm() {
     };
   }, [error, success, showPassword, agreedToTerms]);
 
+  // Handle Turnstile token success
+  const handleTurnstileSuccess = (token: string) => {
+    setTurnstileToken(token);
+    setTurnstileReady(true);
+  };
+
+  // Handle Turnstile errors or expiry
+  const handleTurnstileError = () => {
+    setTurnstileReady(false);
+  };
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
@@ -149,6 +161,8 @@ function RegisterForm() {
 
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Registration failed");
+      // Reset Turnstile on error so user can try again
+      setTurnstileReady(!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
     } finally {
       setLoading(false);
     }
@@ -163,220 +177,225 @@ function RegisterForm() {
           className="w-full"
           style={{ transform: `scale(${mobileScale})`, transformOrigin: "top center" }}
         >
-        {/* Mobile Header */}
-        <div className="-mx-5 mb-6 border-b border-base-300/40 bg-base-100/88 px-5 py-4 backdrop-blur-2xl sm:-mx-10 sm:px-10 lg:hidden">
-          <div className="flex items-center justify-center">
-            <Link href="/" className="relative mx-auto block h-20 w-full max-w-[320px]">
-              <Image
-                src="/images/logo1.webp"
-                alt="Piyoway"
-                fill
-                className="navbar-logo-light object-contain object-center scale-[1.22]"
-                priority
-                unoptimized
-              />
-              <Image
-                src="/images/logo2.webp"
-                alt="Piyoway"
-                fill
-                className="navbar-logo-dark object-contain object-center scale-[1.22]"
-                priority
-                unoptimized
-              />
-            </Link>
-          </div>
-        </div>
-
-        <div className="auth-mobile-fit mx-auto w-full max-w-md rounded-3xl border border-base-300 bg-base-100/95 p-5 shadow-sm sm:p-6 lg:mt-26 lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none">
-          <div className="mb-8">
-            <h1 className="mb-3 font-display text-3xl font-bold text-base-content md:text-4xl">Create Account</h1>
-            <p className="text-base-content/60">Start your journey to the Wonder of Asia.</p>
+          {/* Mobile Header */}
+          <div className="-mx-5 mb-6 border-b border-base-300/40 bg-base-100/88 px-5 py-4 backdrop-blur-2xl sm:-mx-10 sm:px-10 lg:hidden">
+            <div className="flex items-center justify-center">
+              <Link href="/" className="relative mx-auto block h-20 w-full max-w-[320px]">
+                <Image
+                  src="/images/logo1.webp"
+                  alt="Piyoway"
+                  fill
+                  className="navbar-logo-light object-contain object-center scale-[1.22]"
+                  priority
+                  unoptimized
+                />
+                <Image
+                  src="/images/logo2.webp"
+                  alt="Piyoway"
+                  fill
+                  className="navbar-logo-dark object-contain object-center scale-[1.22]"
+                  priority
+                  unoptimized
+                />
+              </Link>
+            </div>
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-5 sm:space-y-5">
-            {/* Name Field */}
-            <div className="form-control w-full">
-              <label className="label">
-                <span className="label-text font-semibold text-base-content">Full Name</span>
-              </label>
-              <div className="relative">
-                <User className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
-                <input
-                  type="text"
-                  placeholder="John Doe"
-                  className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
+          <div className="auth-mobile-fit mx-auto w-full max-w-md rounded-3xl border border-base-300 bg-base-100/95 p-5 shadow-sm sm:p-6 lg:mt-26 lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none">
+            <div className="mb-8">
+              <h1 className="mb-3 font-display text-3xl font-bold text-base-content md:text-4xl">Create Account</h1>
+              <p className="text-base-content/60">Start your journey to the Wonder of Asia.</p>
             </div>
 
-            {/* Email Field */}
-            <div className="form-control w-full">
-              <label className="label">
-                <span className="label-text font-semibold text-base-content">Email</span>
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
-                <input
-                  type="email"
-                  placeholder="name@example.com"
-                  className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Country Field */}
-            <div className="form-control w-full">
-              <label className="label">
-                <span className="label-text font-semibold text-base-content">Country</span>
-              </label>
-              <div className="relative">
-                <Globe className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
-                <select
-                  className="login-input select select-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 appearance-none text-base-content"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  required
-                >
-                  <option value="">Select your country</option>
-                  <option value="Sri Lanka">Sri Lanka</option>
-                  <option value="United Kingdom">United Kingdom</option>
-                  <option value="United States">United States</option>
-                  <option value="Australia">Australia</option>
-                  <option value="Canada">Canada</option>
-                  <option value="Germany">Germany</option>
-                  <option value="France">France</option>
-                  <option value="India">India</option>
-                  <option value="Japan">Japan</option>
-                  <option value="China">China</option>
-                  <option value="South Korea">South Korea</option>
-                  <option value="Netherlands">Netherlands</option>
-                  <option value="Russia">Russia</option>
-                  <option value="Italy">Italy</option>
-                  <option value="Spain">Spain</option>
-                  <option value="Brazil">Brazil</option>
-                  <option value="Singapore">Singapore</option>
-                  <option value="Malaysia">Malaysia</option>
-                  <option value="Thailand">Thailand</option>
-                  <option value="New Zealand">New Zealand</option>
-                  <option value="South Africa">South Africa</option>
-                  <option value="UAE">UAE</option>
-                  <option value="Saudi Arabia">Saudi Arabia</option>
-                  <option value="Maldives">Maldives</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Password Fields */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <form onSubmit={onSubmit} className="space-y-5 sm:space-y-5">
+              {/* Name Field */}
               <div className="form-control w-full">
                 <label className="label">
-                  <span className="label-text font-semibold text-base-content">Password</span>
+                  <span className="label-text font-semibold text-base-content">Full Name</span>
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
+                  <User className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
                   <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
+                    type="text"
+                    placeholder="John Doe"
                     className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    minLength={8}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                     required
                   />
                 </div>
               </div>
+
+              {/* Email Field */}
               <div className="form-control w-full">
                 <label className="label">
-                  <span className="label-text font-semibold text-base-content">Confirm</span>
+                  <span className="label-text font-semibold text-base-content">Email</span>
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
+                  <Mail className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
                   <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
+                    type="email"
+                    placeholder="name@example.com"
                     className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-3.5 text-base-content/40 hover:text-base-content transition-colors"
+                </div>
+              </div>
+
+              {/* Country Field */}
+              <div className="form-control w-full">
+                <label className="label">
+                  <span className="label-text font-semibold text-base-content">Country</span>
+                </label>
+                <div className="relative">
+                  <Globe className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
+                  <select
+                    className="login-input select select-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 appearance-none text-base-content"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    required
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
+                    <option value="">Select your country</option>
+                    <option value="Sri Lanka">Sri Lanka</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="United States">United States</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Germany">Germany</option>
+                    <option value="France">France</option>
+                    <option value="India">India</option>
+                    <option value="Japan">Japan</option>
+                    <option value="China">China</option>
+                    <option value="South Korea">South Korea</option>
+                    <option value="Netherlands">Netherlands</option>
+                    <option value="Russia">Russia</option>
+                    <option value="Italy">Italy</option>
+                    <option value="Spain">Spain</option>
+                    <option value="Brazil">Brazil</option>
+                    <option value="Singapore">Singapore</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Thailand">Thailand</option>
+                    <option value="New Zealand">New Zealand</option>
+                    <option value="South Africa">South Africa</option>
+                    <option value="UAE">UAE</option>
+                    <option value="Saudi Arabia">Saudi Arabia</option>
+                    <option value="Maldives">Maldives</option>
+                  </select>
                 </div>
               </div>
-            </div>
 
-            {/* Terms Checkbox */}
-            <div className="flex items-start gap-3 mt-2">
-              <div className="pt-0.5">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary checkbox-sm rounded-md"
-                  checked={agreedToTerms}
-                  onChange={(e) => setAgreedToTerms(e.target.checked)}
-                />
+              {/* Password Fields */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="form-control w-full">
+                  <label className="label">
+                    <span className="label-text font-semibold text-base-content">Password</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      minLength={8}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="form-control w-full">
+                  <label className="label">
+                    <span className="label-text font-semibold text-base-content">Confirm</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-3.5 w-5 h-5 text-base-content/40" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      className="login-input input input-bordered w-full pl-12 rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/20 bg-base-100/50 text-base-content placeholder:text-base-content/45"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-3.5 text-base-content/40 hover:text-base-content transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    </button>
+                  </div>
+                </div>
               </div>
-              <span className="text-sm text-base-content/70">
-                I agree to the <Link href="/terms" className="login-link-accent text-primary hover:underline font-medium">Terms of Service</Link> and <Link href="/privacy" className="login-link-accent text-primary hover:underline font-medium">Privacy Policy</Link>.
-              </span>
-            </div>
 
-            {/* Error & Success Messages */}
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="flex items-center gap-2 text-sm text-error bg-error/10 p-3 rounded-xl border border-error/20"
-                >
-                  <X className="w-4 h-4 shrink-0" />
-                  {error}
-                </motion.div>
+              {/* Terms Checkbox */}
+              <div className="flex items-start gap-3 mt-2">
+                <div className="pt-0.5">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-primary checkbox-sm rounded-md"
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                  />
+                </div>
+                <span className="text-sm text-base-content/70">
+                  I agree to the <Link href="/terms" className="login-link-accent text-primary hover:underline font-medium">Terms of Service</Link> and <Link href="/privacy" className="login-link-accent text-primary hover:underline font-medium">Privacy Policy</Link>.
+                </span>
+              </div>
+
+              {/* Error & Success Messages */}
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="flex items-center gap-2 text-sm text-error bg-error/10 p-3 rounded-xl border border-error/20"
+                  >
+                    <X className="w-4 h-4 shrink-0" />
+                    {error}
+                  </motion.div>
+                )}
+                {success && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="flex items-center gap-2 text-sm text-success bg-success/10 p-3 rounded-xl border border-success/20"
+                  >
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                    {success}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Turnstile invisible bot protection — tourists never see this unless flagged as suspicious */}
+              {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+                <Turnstile
+                  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                  onSuccess={handleTurnstileSuccess}
+                  onError={handleTurnstileError}
+                  onExpire={handleTurnstileError}
+                  options={{ appearance: "interaction-only" }}
+                  className="hidden"
+                />
               )}
-              {success && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="flex items-center gap-2 text-sm text-success bg-success/10 p-3 rounded-xl border border-success/20"
-                >
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                  {success}
-                </motion.div>
-              )}
-            </AnimatePresence>
 
-            {/* Turnstile invisible bot protection — tourists never see this unless flagged as suspicious */}
-            {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-              <Turnstile
-                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-                onSuccess={setTurnstileToken}
-                options={{ appearance: "interaction-only" }}
-                className="hidden"
-              />
-            )}
+              {/* Submit Button */}
+              <button
+                className="btn btn-primary w-full rounded-2xl h-12 text-base font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all font-display mt-2"
+                type="submit"
+                disabled={loading || !turnstileReady}
+                title={!turnstileReady ? "Initializing bot protection..." : ""}
+              >
+                {loading ? <span className="loading loading-spinner loading-md"></span> : "Create Account"}
+              </button>
 
-            {/* Submit Button */}
-            <button
-              className="btn btn-primary w-full rounded-2xl h-12 text-base font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all font-display mt-2"
-              type="submit"
-              disabled={loading}
-            >
-              {loading ? <span className="loading loading-spinner loading-md"></span> : "Create Account"}
-            </button>
+            </form>
 
-          </form>
+          </div>
 
           <p className="mt-7 text-center text-sm sm:mt-8">
             Already have an account?{" "}
@@ -393,7 +412,6 @@ function RegisterForm() {
 
         {/* Guaranteed space between form card and bottom of the viewport */}
         <div className="h-10 w-full lg:hidden flex-shrink-0 invisible" />
-        </div>
 
         <div className="absolute top-8 left-8 hidden lg:block">
           <Link href="/" className="relative block h-12 w-[185px]">

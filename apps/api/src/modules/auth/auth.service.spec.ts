@@ -34,7 +34,7 @@ describe("AuthService", () => {
   } as unknown as TurnstileService;
 
   const otpService = {
-    sendAdminOtp: jest.fn(),
+    sendOtp: jest.fn(),
     verifyOtp: jest.fn()
   } as unknown as OtpService;
 
@@ -86,5 +86,23 @@ describe("AuthService", () => {
     expect(result.accessToken).toBe("access");
     expect(result.refreshToken).toBe("refresh");
     expect(result.user.email).toBe("test@example.com");
+  });
+
+  it("should require OTP for admin logins", async () => {
+    const user = {
+      id: "u1",
+      email: "admin@example.com",
+      passwordHash: "hashed-password",
+      role: UserRole.ADMIN
+    };
+
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(user);
+    (otpService.sendOtp as jest.Mock).mockResolvedValue(undefined);
+    (jwtService.sign as jest.Mock).mockReturnValue("otp-session");
+
+    const result = await service.login({ email: "admin@example.com", password: "Password123" });
+
+    expect('requiresOtp' in result).toBe(true);
+    expect(otpService.sendOtp).toHaveBeenCalledWith("u1", "admin@example.com");
   });
 });

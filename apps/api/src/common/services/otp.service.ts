@@ -10,9 +10,10 @@ import { PrismaService } from "../../prisma/prisma.service";
  * defaults to piyoway@gmail.com) via Gmail SMTP using an App Password.
  *
  * Required env vars:
- *   GMAIL_USER          – the Gmail address that sends (e.g. piyoway@gmail.com)
- *   GMAIL_APP_PASSWORD  – 16-char App Password from Google Account > Security > 2-Step
- *   ADMIN_OTP_EMAIL     – destination address (defaults to GMAIL_USER)
+ *   GMAIL_USER               – the Gmail address that sends (e.g. piyoway@gmail.com)
+ *   GMAIL_APP_PASSWORD       – 16-char App Password from Google Account > Security > 2-Step
+ *   ADMIN_OTP_EMAIL          – destination address (defaults to GMAIL_USER)
+ *   ADMIN_OTP_TERMINAL_ONLY  – when "true" in non-production, logs OTP to terminal and skips email
  */
 @Injectable()
 export class OtpService {
@@ -28,7 +29,7 @@ export class OtpService {
     },
   });
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   /**
    * Generate a 6-digit OTP, hash it, store in DB, email it.
@@ -50,9 +51,16 @@ export class OtpService {
     });
 
     const destination = process.env.ADMIN_OTP_EMAIL || process.env.GMAIL_USER || "piyoway@gmail.com";
+    const terminalOnly = process.env.NODE_ENV !== "production" && process.env.ADMIN_OTP_TERMINAL_ONLY === "true";
+
+    if (terminalOnly) {
+      // Local dev: keep OTP verification flow, but surface the code in terminal instead of sending email.
+      this.logger.warn(`[OTP][DEV] Terminal mode enabled — OTP code for ${userEmail}: ${code}`);
+      return;
+    }
 
     if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-      // Dev/CI: just log the code so development isn't blocked
+      // Dev/CI fallback when email creds are missing
       this.logger.warn(`[OTP] GMAIL_USER/GMAIL_APP_PASSWORD not set — OTP code for ${userEmail}: ${code}`);
       return;
     }

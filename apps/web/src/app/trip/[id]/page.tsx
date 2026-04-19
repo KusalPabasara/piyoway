@@ -1002,15 +1002,15 @@ export default function ActiveTripPage() {
                                 {travelPack.tips.length > 0 && (
                                     <div className="rounded-2xl border border-base-200/70 bg-base-100 p-5 shadow-sm">
                                         <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
-                                        <ShieldAlert className="w-5 h-5 text-secondary" />
+                                            <ShieldAlert className="w-5 h-5 text-secondary" />
                                             Safety & Tips
-                                    </h3>
-                                    <ul className="space-y-2">
-                                        {travelPack.tips.map((tip, i) => (
-                                            <li key={i} className="flex items-start gap-2.5 text-sm text-base-content/70">
-                                                <span className="w-5 h-5 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                    <Info className="w-3 h-3 text-secondary" />
-                                                </span>
+                                        </h3>
+                                        <ul className="space-y-2">
+                                            {travelPack.tips.map((tip, i) => (
+                                                <li key={i} className="flex items-start gap-2.5 text-sm text-base-content/70">
+                                                    <span className="w-5 h-5 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                                        <Info className="w-3 h-3 text-secondary" />
+                                                    </span>
                                                     {tip}
                                                 </li>
                                             ))}

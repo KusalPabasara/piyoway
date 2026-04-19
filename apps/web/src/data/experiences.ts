@@ -21,6 +21,7 @@ import { DiscoverItem } from './types';
 export const FEATURED_EXPERIENCES = [
     {
         id: '1',
+        slug: 'pekoe-trail',
         name: 'The Pekoe Trail',
         location: 'Central Highlands',
         image: '/images/experiences/proketail.webp',
@@ -28,6 +29,7 @@ export const FEATURED_EXPERIENCES = [
     },
     {
         id: '2',
+        slug: 'train-to-ella',
         name: 'Train to Ella',
         location: 'Kandy to Ella',
         image: '/images/experiences/train.webp',
@@ -35,6 +37,7 @@ export const FEATURED_EXPERIENCES = [
     },
     {
         id: '3',
+        slug: 'leopard-safari',
         name: 'Leopard Safari',
         location: 'Yala National Park',
         image: '/images/experiences/leopard_safari.webp',
