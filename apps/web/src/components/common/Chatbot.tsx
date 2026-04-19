@@ -8,12 +8,32 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
     const { isOpen, prefill, openChat, closeChat, clearPrefill } = useChat();
     const [inputValue, setInputValue] = useState("");
     const [isMaximized, setIsMaximized] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
     const [messages, setMessages] = useState<{ role: 'bot' | 'user'; text: string }[]>([
         { role: 'bot', text: "Ayubowan! 🙏 I'm your Sri Lanka travel expert. Ask me anything about itineraries, food, or hidden gems!" }
     ]);
     const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        const mql = window.matchMedia('(max-width: 767px)');
+        const update = () => setIsMobile(mql.matches);
+        update();
+        mql.addEventListener('change', update);
+        return () => mql.removeEventListener('change', update);
+    }, []);
+
+    useEffect(() => {
+        if (!isOpen || !isMaximized) return;
+
+        const originalOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = originalOverflow;
+        };
+    }, [isOpen, isMaximized]);
 
     const toggleChat = () => {
         if (isOpen) { closeChat(); setIsMaximized(false); }
@@ -38,7 +58,6 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
         setMessages(prev => [...prev, { role: 'user', text }]);
         setInputValue("");
         setIsTyping(true);
-        // Simulate bot response
         setTimeout(() => {
             setMessages(prev => [...prev, {
                 role: 'bot',
@@ -58,44 +77,95 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
         }
     };
 
-    const chatWidth = isMaximized ? 'w-[560px] md:w-[640px]' : 'w-80 md:w-96';
-    const chatHeight = isMaximized ? 'max-h-[85vh]' : 'max-h-[600px]';
+    const compactTarget = isMobile
+        ? {
+            right: '1rem',
+            bottom: '6rem',
+            width: 'calc(100vw - 2rem)',
+            height: 'min(60vh, 460px)',
+            borderRadius: '1rem',
+        }
+        : {
+            right: '1.5rem',
+            bottom: '1.5rem',
+            width: '24rem',
+            height: '600px',
+            borderRadius: '1rem',
+        };
+
+    const maximizedTarget = {
+        right: '0px',
+        bottom: '0px',
+        width: '100vw',
+        height: '100dvh',
+        borderRadius: '0px',
+    };
+
+    const panelTarget = isMaximized ? maximizedTarget : compactTarget;
 
     return (
-        <div className="fixed bottom-24 md:bottom-6 right-6 z-[120] flex flex-col items-end gap-4 pointer-events-none">
+        <>
+            {/* Backdrop for maximized state */}
+            <AnimatePresence>
+                {isOpen && isMaximized && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        onClick={() => setIsMaximized(false)}
+                        className="fixed inset-0 z-[199] bg-black/50 backdrop-blur-sm"
+                    />
+                )}
+            </AnimatePresence>
+
+            {/* Chat panel */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                        layout
-                        className={`chatbot-panel bg-base-100 rounded-2xl shadow-2xl border border-base-content/10 ${chatWidth} overflow-hidden pointer-events-auto flex flex-col ${chatHeight} transition-all duration-300`}
+                        key="chatbot-panel"
+                        initial={{ ...compactTarget, opacity: 0, scale: 0.92, y: 16 }}
+                        animate={{ ...panelTarget, opacity: 1, scale: 1, y: 0 }}
+                        exit={{ ...panelTarget, opacity: 0, scale: 0.92, y: 16 }}
+                        transition={{
+                            type: 'spring',
+                            stiffness: 320,
+                            damping: 34,
+                            mass: 0.9,
+                            opacity: { duration: 0.2 },
+                            scale: { duration: 0.25 },
+                        }}
+                        className="chatbot-panel fixed z-[200] bg-base-100 shadow-2xl border border-base-content/10 flex flex-col overflow-hidden"
+                        style={{ transformOrigin: isMaximized ? 'center center' : 'bottom right' }}
                     >
                         {/* Header */}
                         <div className="chatbot-header bg-gradient-to-r from-primary via-primary to-primary/90 p-4 text-white flex justify-between items-center flex-shrink-0">
-                            <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center backdrop-blur-sm shrink-0">
                                     <Bot className="w-5 h-5" />
                                 </div>
-                                <div>
-                                    <h3 className="font-bold font-display text-sm">Piyoway AI</h3>
+                                <div className="min-w-0">
+                                    <h3 className="font-bold font-display text-sm truncate">Piyoway AI</h3>
                                     <p className="chatbot-status-text text-[10px] opacity-80 flex items-center gap-1.5">
                                         <span className="chatbot-status-dot w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
                                         Online • Ready to help
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 shrink-0">
                                 <button
-                                    onClick={() => setIsMaximized(!isMaximized)}
+                                    onClick={() => setIsMaximized(v => !v)}
                                     className="p-1.5 hover:bg-white/15 rounded-lg transition-colors"
                                     title={isMaximized ? 'Minimize' : 'Maximize'}
+                                    aria-label={isMaximized ? 'Minimize chat' : 'Maximize chat'}
                                 >
                                     {isMaximized ? <Minimize2 className="w-4 h-4 opacity-80" /> : <Maximize2 className="w-4 h-4 opacity-80" />}
                                 </button>
-                                <button onClick={closeChat} className="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+                                <button
+                                    onClick={() => { closeChat(); setIsMaximized(false); }}
+                                    className="p-1.5 hover:bg-white/15 rounded-lg transition-colors"
+                                    aria-label="Close chat"
+                                >
                                     <X className="w-4 h-4 opacity-80" />
                                 </button>
                             </div>
@@ -119,7 +189,6 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                 </div>
                             ))}
 
-                            {/* Typing indicator */}
                             {isTyping && (
                                 <div className="flex items-end gap-2">
                                     <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mb-1">
@@ -135,7 +204,6 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                                 </div>
                             )}
 
-                            {/* Suggestions (only show initially) */}
                             {messages.length === 1 && (
                                 <div className="pl-9 flex flex-wrap gap-1.5">
                                     {getSuggestions().map((s, i) => (
@@ -179,28 +247,38 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                 )}
             </AnimatePresence>
 
-            {/* FAB Toggle Button */}
-            <button
-                onClick={toggleChat}
-                className="chatbot-fab group w-14 h-14 bg-primary text-white rounded-full shadow-xl shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer pointer-events-auto relative"
-            >
-                <AnimatePresence mode="wait">
-                    {isOpen ? (
-                        <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                            <X className="w-6 h-6" />
-                        </motion.div>
-                    ) : (
-                        <motion.div key="open" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.15 }}>
-                            <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-                                <path fill="currentColor" d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-                                <circle cx="8" cy="10" r="1.2" fill="white" opacity="0.95" />
-                                <circle cx="12" cy="10" r="1.2" fill="white" opacity="0.95" />
-                                <circle cx="16" cy="10" r="1.2" fill="white" opacity="0.95" />
-                            </svg>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </button>
-        </div>
+            {/* FAB Toggle Button — hidden while maximized */}
+            <AnimatePresence>
+                {!isMaximized && (
+                    <motion.button
+                        key="chatbot-fab"
+                        initial={{ opacity: 0, scale: 0.6 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.6 }}
+                        transition={{ duration: 0.18 }}
+                        onClick={toggleChat}
+                        className="chatbot-fab group fixed bottom-24 right-4 md:bottom-6 md:right-6 z-[120] w-14 h-14 bg-primary text-white rounded-full shadow-xl shadow-primary/25 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+                        aria-label={isOpen ? 'Close chat' : 'Open chat'}
+                    >
+                        <AnimatePresence mode="wait">
+                            {isOpen ? (
+                                <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                                    <X className="w-6 h-6" />
+                                </motion.div>
+                            ) : (
+                                <motion.div key="open" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.15 }}>
+                                    <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+                                        <path fill="currentColor" d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+                                        <circle cx="8" cy="10" r="1.2" fill="white" opacity="0.95" />
+                                        <circle cx="12" cy="10" r="1.2" fill="white" opacity="0.95" />
+                                        <circle cx="16" cy="10" r="1.2" fill="white" opacity="0.95" />
+                                    </svg>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </motion.button>
+                )}
+            </AnimatePresence>
+        </>
     );
 };
