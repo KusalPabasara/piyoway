@@ -37,6 +37,16 @@ const CATEGORY_ACCENT: Record<string, { bg: string; text: string; border: string
 
 const cardStagger = (i: number) => ({ delay: 0.05 * i });
 
+function dedupeDiscoverItems(input: DiscoverContentItem[]): DiscoverContentItem[] {
+    const seen = new Set<string>();
+    return input.filter((item) => {
+        const key = `${String(item.category || '').toLowerCase()}:${String(item.title || '').trim().toLowerCase()}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+}
+
 export default function DiscoverPage() {
     const [isMobileView, setIsMobileView] = useState(false);
 
@@ -120,7 +130,7 @@ export default function DiscoverPage() {
                     ? await getAdminDiscoverItems(activeTab === 'all' ? undefined : CATEGORY_MAP[activeTab])
                     : await getDiscoverItems(activeTab === 'all' ? undefined : CATEGORY_MAP[activeTab]);
                 if (!active) return;
-                setItems(data.items || []);
+                setItems(dedupeDiscoverItems(data.items || []));
             } catch (err: any) {
                 if (!active) return;
                 setError(err.message || 'Failed to load discover content');
