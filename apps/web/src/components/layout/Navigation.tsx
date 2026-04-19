@@ -328,6 +328,17 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
     const messagesEndRef = React.useRef<HTMLDivElement>(null);
     const inputRef = React.useRef<HTMLInputElement>(null);
 
+    useEffect(() => {
+        if (!isOpen || !isMaximized) return;
+
+        const originalOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = originalOverflow;
+        };
+    }, [isOpen, isMaximized]);
+
     const toggleChat = () => {
         if (isOpen) { closeChat(); setIsMaximized(false); }
         else openChat();
@@ -564,14 +575,14 @@ export const Chatbot = ({ currentPage }: { currentPage: string }) => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm items-center justify-center p-4 md:p-8 ${hideOnMobile ? 'hidden md:flex' : 'flex'}`}
+                        className={`fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm items-stretch justify-stretch p-0 md:items-center md:justify-center md:p-8 ${hideOnMobile ? 'hidden md:flex' : 'flex'}`}
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                            className="chatbot-panel w-full h-full max-w-5xl bg-base-100 flex flex-col rounded-xl overflow-hidden shadow-2xl border border-base-content/10"
+                            className="chatbot-panel w-screen h-[100dvh] md:w-full md:h-full max-w-none md:max-w-5xl bg-base-100 flex flex-col rounded-none md:rounded-xl overflow-hidden shadow-2xl border-0 md:border md:border-base-content/10"
                         >
                             {renderChatContent(true)}
                         </motion.div>

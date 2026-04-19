@@ -403,15 +403,15 @@ export const MobileLandingPage = () => {
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.3, delay: i * 0.08 }}
-                                className="snap-start shrink-0 bg-base-100 rounded-2xl p-4 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] border border-base-300/50 min-w-[140px] text-center"
+                                className="snap-start shrink-0 bg-base-200 rounded-2xl p-4 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] border border-base-300/70 min-w-[140px] text-center"
                             >
-                                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-2.5 text-primary">
+                                <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center mx-auto mb-2.5 text-primary">
                                     {STAT_ICONS[stat.icon] || <Landmark className="w-5 h-5" />}
                                 </div>
                                 <div className="text-2xl font-black text-primary font-display leading-none">
                                     {stat.value.toLocaleString()}{stat.suffix || ''}
                                 </div>
-                                <p className="text-[10px] text-base-content/50 font-bold uppercase tracking-wider mt-1.5 leading-tight">{stat.label}</p>
+                                <p className="text-[10px] text-base-content/60 font-bold uppercase tracking-wider mt-1.5 leading-tight">{stat.label}</p>
                             </motion.div>
                         ))}
                     </div>
