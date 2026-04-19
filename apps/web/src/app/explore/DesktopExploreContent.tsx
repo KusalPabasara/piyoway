@@ -27,6 +27,7 @@ export default function DesktopExploreContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const listContainerRef = useRef<HTMLDivElement | null>(null);
     const filterPopoverRef = useRef<HTMLDivElement | null>(null);
 
     const [selectedRegion, setSelectedRegion] = useState<string | null>(searchParams.get("region") || null);
@@ -34,6 +35,7 @@ export default function DesktopExploreContent() {
     const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get("category") || null);
     const [searchQuery, setSearchQuery] = useState("");
     const [hoveredPoi, setHoveredPoi] = useState<string | null>(null);
+    const [scrollHighlightedPoi, setScrollHighlightedPoi] = useState<string | null>(null);
     const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState(false);
     const [sortOption, setSortOption] = useState<'default' | 'rated' | 'visited'>('default');
     const [panelRegion, setPanelRegion] = useState<string | null>(selectedRegion);
@@ -237,6 +239,64 @@ export default function DesktopExploreContent() {
         })), [displayedContent, addedPoiIds]);
 
     const hasFilters = selectedRegion || selectedCategory || selectedDistrict;
+
+    useEffect(() => {
+        if (!displayedContent.length || !mapPois.length) {
+            setScrollHighlightedPoi(null);
+            return;
+        }
+
+        let rafId: number | null = null;
+
+        const updateHighlightedByScroll = () => {
+            rafId = null;
+
+            const containerRect = listContainerRef.current?.getBoundingClientRect();
+            if (!containerRect) return;
+
+            const viewportCenterY = containerRect.top + containerRect.height / 2;
+            let closestId: string | null = null;
+            let closestDistance = Number.POSITIVE_INFINITY;
+
+            for (const item of displayedContent) {
+                const itemId = String(item.id);
+                const el = cardRefs.current[itemId];
+                if (!el) continue;
+
+                const rect = el.getBoundingClientRect();
+                const isVisibleInList = rect.bottom > containerRect.top && rect.top < containerRect.bottom;
+                if (!isVisibleInList) continue;
+
+                const cardCenterY = rect.top + rect.height / 2;
+                const distance = Math.abs(cardCenterY - viewportCenterY);
+
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestId = itemId;
+                }
+            }
+
+            setScrollHighlightedPoi((prev) => (prev === closestId ? prev : closestId));
+        };
+
+        const scheduleUpdate = () => {
+            if (rafId !== null) return;
+            rafId = requestAnimationFrame(updateHighlightedByScroll);
+        };
+
+        scheduleUpdate();
+        const scrollContainer = listContainerRef.current;
+        scrollContainer?.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate);
+
+        return () => {
+            scrollContainer?.removeEventListener('scroll', scheduleUpdate);
+            window.removeEventListener('resize', scheduleUpdate);
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+            }
+        };
+    }, [displayedContent, mapPois.length]);
 
     const clearFilters = () => {
         setSelectedRegion(null);
@@ -814,7 +874,7 @@ export default function DesktopExploreContent() {
                     <div className="flex flex-col lg:flex-row gap-6 h-full">
 
                         {/* Cards Grid (Left) */}
-                        <div className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
+                        <div ref={listContainerRef} className="flex-1 order-2 lg:order-1 lg:h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-2 hide-scrollbar">
                             <div className="explore-results-bar mb-4 flex items-center justify-between sticky top-0 glass-panel bg-base-100/90 z-10 py-2 px-1 rounded-none">
                                 <p className="explore-results-text text-sm font-medium text-base-content/70">
                                     {poisLoading ? 'Loading...' : `${displayedContent.length} ${displayedContent.length === 1 ? "destination" : "destinations"} found`}
@@ -832,8 +892,8 @@ export default function DesktopExploreContent() {
                                     {displayedContent.map((item, index) => (
                                         <div
                                             key={item.id}
-                                            ref={el => { cardRefs.current[item.id] = el; }}
-                                            onMouseEnter={() => setHoveredPoi(item.id)}
+                                            ref={el => { cardRefs.current[String(item.id)] = el; }}
+                                            onMouseEnter={() => setHoveredPoi(String(item.id))}
                                             onMouseLeave={() => setHoveredPoi(null)}
                                         >
                                             <PoiCard
@@ -846,7 +906,7 @@ export default function DesktopExploreContent() {
                                                 price={item.price || 'Free'}
                                                 duration={item.duration || '2-3 hrs'}
                                                 tags={item.tags || []}
-                                                isHighlighted={hoveredPoi === item.id}
+                                                isHighlighted={(hoveredPoi ?? scrollHighlightedPoi) === String(item.id)}
                                                 onClick={() => router.push(`/explore/${item.id}`)}
                                                 onAddToTrip={() => handleAddToTrip(item)}
                                                 onAdminRefresh={refetchPois}
@@ -876,7 +936,7 @@ export default function DesktopExploreContent() {
                                     allPois={POIS as any}
                                     selectedRegion={selectedRegion}
                                     selectedDistrict={selectedDistrict}
-                                    highlightedPoiId={hoveredPoi}
+                                    highlightedPoiId={hoveredPoi ?? scrollHighlightedPoi}
                                     onSelectDistrict={handleMapDistrictSelect}
                                     onClearFilters={clearFilters}
                                     showClearFilters={Boolean(selectedRegion || selectedDistrict || selectedCategory || searchQuery)}

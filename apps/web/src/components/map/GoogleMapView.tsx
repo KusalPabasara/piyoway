@@ -82,6 +82,36 @@ const getPillLabelIcon = (title: string) => {
   };
 };
 
+const getGlowRingIcon = (isActive: boolean) => {
+  const size = isActive ? 108 : 92;
+  const radius = isActive ? 34 : 28;
+  const coreRadius = isActive ? 12 : 10;
+  const glowOpacity = isActive ? 0.42 : 0.34;
+  const ringOpacity = isActive ? 0.95 : 0.82;
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <defs>
+        <radialGradient id="piyowayMapGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(34,211,238,${glowOpacity})"/>
+          <stop offset="60%" stop-color="rgba(56,189,248,0.22)"/>
+          <stop offset="100%" stop-color="rgba(56,189,248,0)"/>
+        </radialGradient>
+      </defs>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="url(#piyowayMapGlow)"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${coreRadius}" fill="rgba(14,165,233,0.36)"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${coreRadius + 6}" fill="none" stroke="rgba(103,232,249,${ringOpacity})" stroke-width="2.6"/>
+    </svg>
+  `;
+
+  return {
+    url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+    size: new google.maps.Size(size, size),
+    scaledSize: new google.maps.Size(size, size),
+    anchor: new google.maps.Point(size / 2, size / 2),
+  };
+};
+
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -591,34 +621,12 @@ export default function GoogleMapView({
         return (
           <Fragment key={poi.id}>
             {showGlow && (
-              <>
-                {/* Outer glow ring — CircleF avoids deprecated google.maps.Marker */}
-                <CircleF
-                  center={{ lat: poi.latitude, lng: poi.longitude }}
-                  radius={isActive ? 90 : 70}
-                  options={{
-                    fillColor: "#2563eb",
-                    fillOpacity: isActive ? 0.2 : 0.14,
-                    strokeOpacity: 0,
-                    clickable: false,
-                    zIndex: isActive ? 8 : 6,
-                  }}
-                />
-                {/* Inner glow ring */}
-                <CircleF
-                  center={{ lat: poi.latitude, lng: poi.longitude }}
-                  radius={isActive ? 55 : 45}
-                  options={{
-                    fillColor: "#1d4ed8",
-                    fillOpacity: isActive ? 0.26 : 0.2,
-                    strokeColor: "#1e3a8a",
-                    strokeOpacity: 0.95,
-                    strokeWeight: isActive ? 2.2 : 1.8,
-                    clickable: false,
-                    zIndex: isActive ? 9 : 7,
-                  }}
-                />
-              </>
+              <MarkerF
+                position={{ lat: poi.latitude, lng: poi.longitude }}
+                clickable={false}
+                zIndex={isActive ? 14 : 10}
+                icon={getGlowRingIcon(isActive)}
+              />
             )}
 
             <MarkerF
