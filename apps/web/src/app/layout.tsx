@@ -90,7 +90,7 @@ export const metadata: Metadata = {
 import { AuthProvider } from "../context/AuthContext";
 import { ChatProvider } from "../context/ChatContext";
 import { ThemeProvider } from "../components/ThemeProvider";
-import { FeedbackButton } from "../components/common/FeedbackButton";
+import { RouteAwareFeedbackButton } from "../components/common/RouteAwareFeedbackButton";
 import { RenderStabilityMode } from "../components/common/RenderStabilityMode";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -111,7 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem={true} disableTransitionOnChange>
             <ChatProvider>
               {children}
-              <FeedbackButton />
+              <RouteAwareFeedbackButton />
             </ChatProvider>
           </ThemeProvider>
         </AuthProvider>
