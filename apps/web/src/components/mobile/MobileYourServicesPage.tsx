@@ -438,22 +438,58 @@ export function MobileYourServicesPage() {
             }}
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <input value={guideForm.fullName} onChange={(e) => setGuideForm((prev) => ({ ...prev, fullName: e.target.value }))} required placeholder="Full name" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.email} onChange={(e) => setGuideForm((prev) => ({ ...prev, email: e.target.value }))} required type="email" placeholder="Email" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.phone} onChange={(e) => setGuideForm((prev) => ({ ...prev, phone: e.target.value }))} placeholder="Phone" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.whatsapp} onChange={(e) => setGuideForm((prev) => ({ ...prev, whatsapp: e.target.value }))} placeholder="WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.languages} onChange={(e) => setGuideForm((prev) => ({ ...prev, languages: e.target.value }))} placeholder="Languages" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.certifications} onChange={(e) => setGuideForm((prev) => ({ ...prev, certifications: e.target.value }))} placeholder="Certifications" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Full Name</span>
+                <input value={guideForm.fullName} onChange={(e) => setGuideForm((prev) => ({ ...prev, fullName: e.target.value }))} required placeholder="e.g., Nimal Perera" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Email Address</span>
+                <input value={guideForm.email} onChange={(e) => setGuideForm((prev) => ({ ...prev, email: e.target.value }))} required type="email" placeholder="e.g., guide@example.com" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Phone Number (optional)</span>
+                <input value={guideForm.phone} onChange={(e) => setGuideForm((prev) => ({ ...prev, phone: e.target.value }))} placeholder="e.g., +94 71 234 5678" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">WhatsApp Number (optional)</span>
+                <input value={guideForm.whatsapp} onChange={(e) => setGuideForm((prev) => ({ ...prev, whatsapp: e.target.value }))} placeholder="e.g., +94 77 123 4567" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Languages You Speak</span>
+                <input value={guideForm.languages} onChange={(e) => setGuideForm((prev) => ({ ...prev, languages: e.target.value }))} placeholder="e.g., English, Sinhala" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Certifications (optional)</span>
+                <input value={guideForm.certifications} onChange={(e) => setGuideForm((prev) => ({ ...prev, certifications: e.target.value }))} placeholder="e.g., National Tour Guide License" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
             </div>
-            <input value={guideForm.specialization} onChange={(e) => setGuideForm((prev) => ({ ...prev, specialization: e.target.value }))} required placeholder="Heritage Tours" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-            <input value={guideForm.workingArea} onChange={(e) => setGuideForm((prev) => ({ ...prev, workingArea: e.target.value }))} required placeholder="Galle" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            <label className="space-y-1 block">
+              <span className="text-[11px] font-semibold text-base-content/80">Specialization Areas</span>
+              <input value={guideForm.specialization} onChange={(e) => setGuideForm((prev) => ({ ...prev, specialization: e.target.value }))} required placeholder="e.g., Heritage Tours, Wildlife Safari" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            </label>
+            <label className="space-y-1 block">
+              <span className="text-[11px] font-semibold text-base-content/80">Working Areas</span>
+              <input value={guideForm.workingArea} onChange={(e) => setGuideForm((prev) => ({ ...prev, workingArea: e.target.value }))} required placeholder="e.g., Galle, Matara" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+            </label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <input value={guideForm.experienceStartYear} onChange={(e) => setGuideForm((prev) => ({ ...prev, experienceStartYear: e.target.value }))} required type="number" min="1990" max="2100" placeholder="2023" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.pricingAmount} onChange={(e) => setGuideForm((prev) => ({ ...prev, pricingAmount: e.target.value }))} required type="number" min="1" placeholder="30" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={guideForm.pricingUnit} onChange={(e) => setGuideForm((prev) => ({ ...prev, pricingUnit: e.target.value }))} required placeholder="day" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Experience Start Year</span>
+                <input value={guideForm.experienceStartYear} onChange={(e) => setGuideForm((prev) => ({ ...prev, experienceStartYear: e.target.value }))} required type="number" min="1990" max="2100" placeholder="e.g., 2021" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Pricing Amount (USD)</span>
+                <input value={guideForm.pricingAmount} onChange={(e) => setGuideForm((prev) => ({ ...prev, pricingAmount: e.target.value }))} required type="number" min="1" placeholder="e.g., 30" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Pricing Unit</span>
+                <input value={guideForm.pricingUnit} onChange={(e) => setGuideForm((prev) => ({ ...prev, pricingUnit: e.target.value }))} required placeholder="e.g., day" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <input value={guideForm.preferredContact} onChange={(e) => setGuideForm((prev) => ({ ...prev, preferredContact: e.target.value }))} placeholder="Preferred contact" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Preferred Contact Method</span>
+                <input value={guideForm.preferredContact} onChange={(e) => setGuideForm((prev) => ({ ...prev, preferredContact: e.target.value }))} placeholder="e.g., WhatsApp" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
               <label className="flex items-center gap-2 rounded-lg border border-base-300 bg-base-100 px-3 text-sm text-base-content/75">
                 <input checked={guideForm.islandWide} onChange={(e) => setGuideForm((prev) => ({ ...prev, islandWide: e.target.checked }))} type="checkbox" />
                 Available island-wide
@@ -478,7 +514,10 @@ export function MobileYourServicesPage() {
               />
               {guideForm.profileImage && <p className="text-[11px] text-base-content/60">Image uploaded and attached.</p>}
             </div>
-            <textarea value={guideForm.bio} onChange={(e) => setGuideForm((prev) => ({ ...prev, bio: e.target.value }))} placeholder="Short bio" rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" />
+            <label className="space-y-1 block">
+              <span className="text-[11px] font-semibold text-base-content/80">Short Bio</span>
+              <textarea value={guideForm.bio} onChange={(e) => setGuideForm((prev) => ({ ...prev, bio: e.target.value }))} placeholder="Briefly describe your experience, strengths, and tour style." rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" />
+            </label>
             <button type="submit" disabled={guideSubmitting || guideUploading} className="w-full h-10 rounded-lg bg-primary text-primary-content text-sm font-semibold disabled:opacity-60">
               {guideUploading ? 'Uploading image...' : guideSubmitting ? 'Submitting...' : 'Submit Application'}
             </button>
@@ -549,17 +588,44 @@ export function MobileYourServicesPage() {
               }}
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input value={form.fullName} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], fullName: e.target.value } }))} required placeholder="Full name" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-                <input value={form.email} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], email: e.target.value } }))} required type="email" placeholder="Email" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-                <input value={form.phone} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], phone: e.target.value } }))} placeholder="Phone" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-                <input value={form.whatsapp} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], whatsapp: e.target.value } }))} placeholder="WhatsApp" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">Your Full Name</span>
+                  <input value={form.fullName} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], fullName: e.target.value } }))} required placeholder="e.g., Pasidu Mihiranga" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">Email Address</span>
+                  <input value={form.email} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], email: e.target.value } }))} required type="email" placeholder="e.g., service@example.com" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">Phone Number (optional)</span>
+                  <input value={form.phone} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], phone: e.target.value } }))} placeholder="e.g., +94 71 234 5678" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">WhatsApp Number (optional)</span>
+                  <input value={form.whatsapp} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], whatsapp: e.target.value } }))} placeholder="e.g., +94 77 123 4567" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
               </div>
-              <input value={form.businessName} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], businessName: e.target.value } }))} required placeholder="Business / Service name" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-              <input value={form.serviceArea} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], serviceArea: e.target.value } }))} required placeholder="Service area" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Business / Service Name</span>
+                <input value={form.businessName} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], businessName: e.target.value } }))} required placeholder="e.g., Southern Trails Transport" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Service Areas</span>
+                <input value={form.serviceArea} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], serviceArea: e.target.value } }))} required placeholder="e.g., Galle, Matara (comma separated)" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+              </label>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <input value={form.pricingInfo} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], pricingInfo: e.target.value } }))} required placeholder="Pricing info" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-                <input value={form.availability} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], availability: e.target.value } }))} required placeholder="Availability" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
-                <input value={form.preferredContact} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], preferredContact: e.target.value } }))} placeholder="Preferred contact" className="h-10 rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">Pricing Information</span>
+                  <input value={form.pricingInfo} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], pricingInfo: e.target.value } }))} required placeholder="e.g., $30/day or LKR 8,000/night" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">Availability</span>
+                  <input value={form.availability} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], availability: e.target.value } }))} required placeholder="e.g., Daily 8:00 AM - 8:00 PM" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-semibold text-base-content/80">Preferred Contact Method</span>
+                  <input value={form.preferredContact} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], preferredContact: e.target.value } }))} placeholder="e.g., WhatsApp" className="h-10 w-full rounded-lg border border-base-300 bg-base-100 px-3 text-sm" />
+                </label>
               </div>
               <div className="space-y-2">
                 <input
@@ -580,7 +646,10 @@ export function MobileYourServicesPage() {
                 />
                 {form.image && <p className="text-[11px] text-base-content/60">Image uploaded and attached.</p>}
               </div>
-              <textarea value={form.details} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], details: e.target.value } }))} placeholder="Short description" rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" />
+              <label className="space-y-1 block">
+                <span className="text-[11px] font-semibold text-base-content/80">Service Description</span>
+                <textarea value={form.details} onChange={(e) => setServiceForms((prev) => ({ ...prev, [tab]: { ...prev[tab], details: e.target.value } }))} placeholder="Explain your service, key features, and why travelers should choose you." rows={4} className="w-full rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" />
+              </label>
               <button type="submit" disabled={submitting || uploading} className="w-full h-10 rounded-lg bg-primary text-primary-content text-sm font-semibold disabled:opacity-60">
                 {uploading ? 'Uploading image...' : submitting ? 'Submitting...' : 'Submit Request'}
               </button>
@@ -737,9 +806,9 @@ export function MobileYourServicesPage() {
                     <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {guide.islandWide ? 'Island-wide' : (guide.workingAreas?.join(', ') || 'Working area pending')}</p>
                   </div>
 
-                  <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                  <Link href={`/listings/${guide.id}`} className="mt-4 block w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors text-center">
                     View Guide Details
-                  </button>
+                  </Link>
                 </div>
               </motion.article>
             ))}
@@ -787,9 +856,9 @@ export function MobileYourServicesPage() {
                     <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.workingAreas?.join(', ') || item.contact || 'Galle'}</p>
                   </div>
 
-                  <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                  <Link href={`/listings/${item.id}`} className="mt-4 block w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors text-center">
                     View Transport Details
-                  </button>
+                  </Link>
                 </div>
               </motion.article>
             ))}
@@ -837,9 +906,9 @@ export function MobileYourServicesPage() {
                     <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.workingAreas?.join(', ') || item.contact || 'Galle'}</p>
                   </div>
 
-                  <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
+                  <Link href={`/listings/${item.id}`} className="mt-4 block w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors text-center">
                     View Hotel Details
-                  </button>
+                  </Link>
                 </div>
               </motion.article>
             ))}
@@ -887,9 +956,9 @@ export function MobileYourServicesPage() {
                     <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" /> {item.location || 'Galle'}</p>
                   </div>
 
-                  <button className="mt-4 w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors">
-                    Restaurant Listing
-                  </button>
+                  <Link href={`/discover/${item.slug}`} className="mt-4 block w-full rounded-lg border border-base-300 bg-base-200/70 py-2 text-xs font-semibold text-base-content hover:bg-base-300/70 transition-colors text-center">
+                    View Restaurant Details
+                  </Link>
                 </div>
               </motion.article>
             ))}
