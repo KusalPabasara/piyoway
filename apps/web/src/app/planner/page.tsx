@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Header, Footer, Chatbot } from '../../components/layout/Navigation';
-import { ThemeToggle } from '../../components/ThemeToggle';
 import { MobileBottomNav } from '../../components/mobile/MobileBottomNav';
 import { MobilePoweredBy } from '../../components/mobile/MobilePoweredBy';
 import { ManualBuilderView } from '../../components/planner/ManualBuilderView';
@@ -311,7 +310,6 @@ function TripPlannerContent() {
                                 <Image src="/images/logo2.webp" alt="Piyoway" fill className="navbar-logo-dark object-contain object-left" priority unoptimized />
                             </Link>
                             <div className="flex items-center gap-2.5">
-                                <ThemeToggle />
                                 {!authLoading && user ? (
                                     <div className="relative" ref={profileMenuRef}>
                                         <button
