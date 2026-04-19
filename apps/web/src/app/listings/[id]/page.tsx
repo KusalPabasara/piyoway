@@ -140,7 +140,7 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
             className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-black/45 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xl shadow-md hover:bg-black/60 transition-all"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Your Services
+            Back
           </Link>
         </div>
 
@@ -284,7 +284,7 @@ export default async function ListingDetailPage({ params }: { params: { id: stri
 
             <Link href="/YourServices" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-base-300 bg-base-200/70 px-4 py-2.5 text-sm font-semibold text-base-content hover:bg-base-300/70 transition-colors">
               <ArrowLeft className="h-4 w-4" />
-              Back to Services
+              Back
             </Link>
           </aside>
         </section>
