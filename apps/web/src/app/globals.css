@@ -227,37 +227,37 @@ body {
 
 /* Explore admin quick toolbar */
 .admin-quick-toolbar {
-  background: hsl(var(--b2) / 0.9);
-  border: 1px solid hsl(var(--b3) / 0.78);
-  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.35);
+  background: hsl(var(--b2) / 0.72);
+  border: 1px solid hsl(var(--b3) / 0.5);
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.2);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 .admin-quick-badge {
-  background: hsl(43 92% 50% / 0.1);
+  background: hsl(43 92% 50% / 0.15);
 }
 
 .admin-quick-add {
-  color: hsl(151 66% 38%);
+  color: hsl(151 75% 35%);
 }
 
 .admin-quick-add:hover {
-  color: hsl(151 62% 32%);
-  background: hsl(151 66% 38% / 0.16);
+  color: hsl(151 75% 28%);
+  background: hsl(151 66% 38% / 0.18);
 }
 
 .admin-quick-muted {
-  color: hsl(var(--bc) / 0.56);
+  color: hsl(var(--bc) / 0.5);
 }
 
 .admin-quick-muted:hover {
-  color: hsl(var(--bc) / 0.88);
-  background: hsl(var(--bc) / 0.1);
+  color: hsl(var(--bc) / 0.75);
+  background: hsl(var(--bc) / 0.12);
 }
 
 .admin-quick-separator {
-  background: hsl(var(--bc) / 0.14);
+  background: hsl(var(--bc) / 0.15);
 }
 
 /* Device-targeted fallback mode for Android GPU/compositing glitches.
@@ -293,27 +293,28 @@ html.reduced-effects .planner-footer-nav {
 }
 
 [data-theme='sltour-dark'] .admin-quick-toolbar {
-  background: rgba(10, 18, 30, 0.9);
-  border-color: rgba(120, 146, 175, 0.3);
-  box-shadow: 0 14px 30px -18px rgba(2, 6, 23, 0.9);
+  background: rgba(30, 35, 48, 0.6);
+  border-color: rgba(100, 120, 140, 0.25);
+  box-shadow: 0 14px 30px -18px rgba(2, 6, 23, 0.6);
 }
 
 [data-theme='sltour-dark'] .admin-quick-badge {
-  background: hsl(43 92% 50% / 0.14);
+  background: hsl(43 92% 50% / 0.18);
 }
 
 [data-theme='sltour-dark'] .admin-quick-add {
-  color: hsl(151 68% 54%);
+  color: hsl(151 75% 55%);
 }
 
 [data-theme='sltour-dark'] .admin-quick-add:hover {
-  color: hsl(151 70% 60%);
-  background: hsl(151 68% 54% / 0.16);
+  color: hsl(151 75% 65%);
+  background: hsl(151 68% 54% / 0.18);
 }
 
 [data-theme='sltour-dark'] .admin-quick-muted {
-  color: hsl(210 14% 76%);
+  color: hsl(210 14% 68%);
 }
+
 
 [data-theme='sltour-dark'] .admin-quick-muted:hover {
   color: hsl(210 20% 96%);
