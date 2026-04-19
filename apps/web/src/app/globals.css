@@ -4,6 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-inter: "Segoe UI";
+  --font-poppins: "Trebuchet MS";
+  --font-montserrat: "Arial";
+  --font-playball: "Brush Script MT";
+}
+
 html,
 body {
   min-height: 100%;

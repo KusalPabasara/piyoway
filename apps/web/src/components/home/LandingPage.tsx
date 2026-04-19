@@ -14,6 +14,7 @@ import { StatsBanner } from './StatsBanner';
 import { SeasonalBanner } from './SeasonalBanner';
 import { useAuth } from '../../context/AuthContext';
 import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
+import { fetchWeather, type WeatherData } from '../../services/weather.service';
 
 type CultureHighlight = {
     id: string;
@@ -79,9 +80,13 @@ const categoryIcons: Record<string, React.ReactNode> = {
     'Experiences': <Compass className="w-8 h-8" />,
 };
 
+type HeroWithBackgroundProps = {
+    heroWeather: WeatherData | null;
+};
+
 // Isolated hero + fixed background — manages its own carousel / scroll state
 // so that state changes here never re-render the content sections below.
-const HeroWithBackground = memo(function HeroWithBackground() {
+const HeroWithBackground = memo(function HeroWithBackground({ heroWeather }: HeroWithBackgroundProps) {
     const router = useRouter();
     const [currentSlide, setCurrentSlide] = useState(0);
     const [scrolledPastHero, setScrolledPastHero] = useState(false);
@@ -128,6 +133,7 @@ const HeroWithBackground = memo(function HeroWithBackground() {
     }, [startCarousel, stopCarousel]);
 
     const slide = HERO_SLIDES[currentSlide];
+    const heroIsRainy = (heroWeather?.current.conditionText || '').toLowerCase().includes('rain');
 
     return (
         <>
@@ -249,12 +255,16 @@ const HeroWithBackground = memo(function HeroWithBackground() {
                         </div>
                         <LiveClock />
                         <div className="flex items-center gap-3 px-2">
-                            <Sun className="text-secondary w-7 h-7 shrink-0" />
+                            {heroIsRainy ? (
+                                <CloudRain className="text-primary w-7 h-7 shrink-0" />
+                            ) : (
+                                <Sun className="text-secondary w-7 h-7 shrink-0" />
+                            )}
                             <div className="min-w-0">
                                 <p className="text-[9px] text-white/50 uppercase font-bold tracking-widest">Weather</p>
                                 <div className="flex items-center gap-1.5">
-                                    <p className="text-xs font-bold text-white">29°C</p>
-                                    <span className="text-[9px] font-bold text-secondary uppercase">Sunny</span>
+                                    <p className="text-xs font-bold text-white">{heroWeather ? `${Math.round(heroWeather.current.tempC)}°C` : '--'}</p>
+                                    <span className="text-[9px] font-bold text-secondary uppercase">{heroWeather?.current.conditionText ?? 'Live data unavailable'}</span>
                                 </div>
                             </div>
                         </div>
@@ -285,6 +295,8 @@ export const LandingPage = () => {
     const { user } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
     const [cultureHighlights, setCultureHighlights] = useState<CultureHighlight[]>(FALLBACK_CULTURE);
+    const [galleWeather, setGalleWeather] = useState<WeatherData | null>(null);
+    const [kandyWeather, setKandyWeather] = useState<WeatherData | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -306,9 +318,37 @@ export const LandingPage = () => {
         return () => { active = false; };
     }, []);
 
+    useEffect(() => {
+        let active = true;
+
+        const loadHomeWeather = async () => {
+            try {
+                const [galleData, kandyData] = await Promise.all([
+                    fetchWeather(6.0535, 80.2210, 1),
+                    fetchWeather(7.2906, 80.6337, 1),
+                ]);
+
+                if (!active) return;
+                setGalleWeather(galleData);
+                setKandyWeather(kandyData);
+            } catch {
+                // Keep static fallback values when API is unavailable.
+            }
+        };
+
+        void loadHomeWeather();
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const galleIsRainy = (galleWeather?.current.conditionText || '').toLowerCase().includes('rain');
+    const kandyIsRainy = (kandyWeather?.current.conditionText || '').toLowerCase().includes('rain');
+
     return (
         <div className="min-h-screen">
-            <HeroWithBackground />
+            <HeroWithBackground heroWeather={galleWeather} />
 
             {/* ═══════════════════ ALL CONTENT (scrolls over the fixed blurred bg) ═══════════════════ */}
             <div className="relative z-10">
@@ -498,19 +538,27 @@ export const LandingPage = () => {
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="landing-card-surface bg-white p-6 rounded-xl shadow-soft border border-base-200/50 hover:shadow-card transition-shadow duration-200">
                                             <div className="flex justify-between items-center mb-4">
-                                                <Sun className="text-secondary w-8 h-8" />
-                                                <span className="text-2xl font-bold text-base-content">29°C</span>
+                                                {galleIsRainy ? (
+                                                    <CloudRain className="text-primary w-8 h-8" />
+                                                ) : (
+                                                    <Sun className="text-secondary w-8 h-8" />
+                                                )}
+                                                <span className="text-2xl font-bold text-base-content">{galleWeather ? `${Math.round(galleWeather.current.tempC)}°C` : '--'}</span>
                                             </div>
                                             <p className="font-bold text-base-content">Galle, SL</p>
-                                            <p className="text-xs text-base-content/60 mt-1">Sunny with ocean breeze</p>
+                                            <p className="text-xs text-base-content/60 mt-1">{galleWeather?.current.conditionText ?? 'Live data unavailable'}</p>
                                         </div>
                                         <div className="landing-card-surface bg-white p-6 rounded-xl shadow-sm border border-base-200">
                                             <div className="flex justify-between items-center mb-4">
-                                                <CloudRain className="text-primary w-8 h-8" />
-                                                <span className="text-2xl font-bold text-base-content">24°C</span>
+                                                {kandyIsRainy ? (
+                                                    <CloudRain className="text-primary w-8 h-8" />
+                                                ) : (
+                                                    <Sun className="text-secondary w-8 h-8" />
+                                                )}
+                                                <span className="text-2xl font-bold text-base-content">{kandyWeather ? `${Math.round(kandyWeather.current.tempC)}°C` : '--'}</span>
                                             </div>
                                             <p className="font-bold text-base-content">Kandy, SL</p>
-                                            <p className="text-xs text-base-content/60 mt-1">Light rain expected</p>
+                                            <p className="text-xs text-base-content/60 mt-1">{kandyWeather?.current.conditionText ?? 'Live data unavailable'}</p>
                                         </div>
                                     </div>
                                 </div>

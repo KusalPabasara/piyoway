@@ -60,7 +60,7 @@ const nextConfig = {
 // On VPS Docker builds (no token), disable source map upload to save memory.
 const hasSentryToken = Boolean(process.env.SENTRY_AUTH_TOKEN);
 
-export default withSentryConfig(nextConfig, {
+const sentryConfig = withSentryConfig(nextConfig, {
   org: "university-of-moratuwa-44",
   project: "javascript-nextjs",
 
@@ -77,9 +77,16 @@ export default withSentryConfig(nextConfig, {
   // Hides Sentry source maps from browser devtools
   hideSourceMaps: true,
 
-  // Reduces bundle size by tree-shaking debug code
-  disableLogger: true,
-
-  // Automatically tree-shake unneeded Sentry code
-  automaticVercelMonitors: false,
+  webpack: {
+    treeshake: {
+      removeDebugLogging: true,
+    },
+    automaticVercelMonitors: false,
+  },
 });
+
+// In local/dev environments, skip Sentry's Next.js webpack wrapping to avoid
+// deprecated config file entrypoint resolution and keep startup noise-free.
+const shouldUseSentryWrapper = process.env.NODE_ENV === 'production' || hasSentryToken;
+
+export default shouldUseSentryWrapper ? sentryConfig : nextConfig;

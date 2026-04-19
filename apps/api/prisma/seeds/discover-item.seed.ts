@@ -792,29 +792,6 @@ const discoverItemSeeds: DiscoverItemSeed[] = [
     status: PublishStatus.PUBLISHED,
   },
   {
-    slug: 'poson-poya-galle',
-    category: DiscoverCategory.EVENT,
-    title: 'Poson Poya Celebrations',
-    subtitle: 'Arrival of Buddhism',
-    image: 'https://res.cloudinary.com/dfpz2s0rk/image/upload/v1775503448/piyoway/people/male-portrait-3.jpg',
-    shortDescription: 'Celebrate the introduction of Buddhism to Sri Lanka during Poson full moon.',
-    longDescription: 'Poson commemorates the introduction of Buddhism to Sri Lanka in 236 BC. Temples in Galle hold special services, processions with traditional dancers and drummers parade through streets, and devotees dressed in white visit sacred sites. A deeply spiritual experience.',
-    highlights: ['Temple processions', 'Traditional dancers', 'White-clad devotees', 'Special ceremonies'],
-    tips: ['Wear white or modest clothing', 'Remove shoes at temples', 'Be respectful during ceremonies'],
-    location: 'Temples throughout Galle',
-    bestTime: 'Full Moon in June',
-    tags: ['festival', 'religious', 'cultural', 'tradition'],
-    dateLabel: 'June Full Moon',
-    monthLabel: 'June',
-    regionLabel: 'Galle',
-    district: 'Galle',
-    price: 'Free',
-    rating: 4.6,
-    duration: '1 day',
-    highlighted: false,
-    status: PublishStatus.PUBLISHED,
-  },
-  {
     slug: 'surf-season-opening',
     category: DiscoverCategory.EVENT,
     title: 'South Coast Surf Season',
@@ -846,7 +823,7 @@ export async function seedDiscoverItems(prisma: PrismaClient): Promise<void> {
 
   // Remove legacy duplicate slugs introduced by older seed variants.
   // This keeps production/dev data consistent across repeated deploys.
-  const legacyDuplicateSlugs = ['tuktuk-safari'];
+  const legacyDuplicateSlugs = ['tuktuk-safari', 'poson-poya-galle'];
   await prisma.discoverItem.deleteMany({
     where: { slug: { in: legacyDuplicateSlugs } },
   });

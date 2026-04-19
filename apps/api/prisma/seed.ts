@@ -12,6 +12,9 @@ import { seedDiscoverItems } from "./seeds/discover-item.seed";
 
 const prisma = new PrismaClient();
 
+const isProduction = process.env.NODE_ENV === "production";
+const runDiscoverSeeders = !isProduction || process.env.SEED_DISCOVER_IN_PRODUCTION === "true";
+
 type SeedPoi = {
   id: string;
   title: string;
@@ -884,7 +887,7 @@ const locationSeeds = [
 
 async function seedEssentialsData() {
   console.log("=== Seeding Essentials Data ===");
-  
+
   // Emergency Contacts
   for (const contact of emergencySeeds) {
     await prisma.emergencyContact.upsert({
@@ -1175,8 +1178,13 @@ async function main() {
     nearbyServices: nearbyServiceSeeds.length
   });
 
-  await seedDiscoverContent(prisma);
-  await seedDiscoverItems(prisma);
+  if (runDiscoverSeeders) {
+    await seedDiscoverContent(prisma);
+    await seedDiscoverItems(prisma);
+  } else {
+    console.log("Skipping discover seeders in production (set SEED_DISCOVER_IN_PRODUCTION=true to override).");
+  }
+
   await seedEssentialsData();
 }
 
