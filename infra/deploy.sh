@@ -104,6 +104,10 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T -e PRISMA_HIDE_
 echo "==> Seeding database..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T -e PRISMA_HIDE_UPDATE_MESSAGE=1 api npx prisma db seed
 
+# Sync destination sheet entries into POIs
+echo "==> Syncing destination sheet entries..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T api npm run content:sync:apply
+
 # Remove old/dangling images to save disk space (35GB VPS)
 echo "==> Cleaning up old images..."
 docker system prune -af --filter "until=1h" 2>/dev/null || true
