@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { parse } from "next-useragent";
+import { Suspense } from "react";
 import { Header, Footer } from "../../components/layout/Navigation";
+import { MobileTermsPage } from "../../components/mobile/MobileTermsPage";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -23,6 +27,17 @@ const BODY = "text-sm md:text-base text-base-content/80 leading-relaxed";
 const LIST = "list-disc list-outside space-y-2 pl-5 text-sm md:text-base text-base-content/80";
 
 export default function TermsOfServicePage() {
+  const reqHeaders = headers();
+  const ua = parse(reqHeaders.get('user-agent') || '');
+
+  if (ua.isMobile) {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><span className="loading loading-spinner loading-lg"></span></div>}>
+        <MobileTermsPage />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-base-100 font-sans">
       <Header />

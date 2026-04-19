@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { parse } from "next-useragent";
+import { Suspense } from "react";
 import { Header, Footer } from "../../components/layout/Navigation";
+import { MobilePrivacyPage } from "../../components/mobile/MobilePrivacyPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -24,6 +28,17 @@ const BODY = "text-sm md:text-base text-base-content/80 leading-relaxed";
 const LIST = "list-disc list-outside space-y-2 pl-5 text-sm md:text-base text-base-content/80";
 
 export default function PrivacyPolicyPage() {
+  const reqHeaders = headers();
+  const ua = parse(reqHeaders.get('user-agent') || '');
+
+  if (ua.isMobile) {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><span className="loading loading-spinner loading-lg"></span></div>}>
+        <MobilePrivacyPage />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-base-100 font-sans">
       <Header />
