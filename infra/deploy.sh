@@ -108,6 +108,24 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T -e PRISMA_HIDE_
 echo "==> Syncing destination sheet entries..."
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T api npm run content:sync:apply
 
+# Clear in-memory API cache so updated POIs are visible immediately
+echo "==> Restarting API to refresh runtime cache..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" restart api
+
+echo "==> Waiting for API after cache refresh..."
+for i in $(seq 1 60); do
+  if curl -sf http://127.0.0.1:4000/api/v1/health > /dev/null 2>&1; then
+    echo "==> API healthy after restart (${i}s)"
+    break
+  fi
+  if [ "$i" -eq 60 ]; then
+    echo "ERROR: API did not become healthy after restart"
+    docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" logs api --tail=80
+    exit 1
+  fi
+  sleep 1
+done
+
 # Remove old/dangling images to save disk space (35GB VPS)
 echo "==> Cleaning up old images..."
 docker system prune -af --filter "until=1h" 2>/dev/null || true
