@@ -69,17 +69,17 @@ export function AdminDiscoverToolbar({
 
   return (
     <>
-      {/* Inline horizontal toolbar — theme-optimized */}
-      <div className="flex items-center gap-0.5 bg-base-200/70 dark:bg-neutral/90 backdrop-blur-md rounded-full p-1.5 shadow-lg border border-base-300/40 dark:border-white/[0.06] shrink-0 transition-colors">
+      {/* Inline horizontal toolbar — sits next to trip cart */}
+      <div className="admin-quick-toolbar flex items-center gap-0.5 rounded-full p-1 shrink-0">
         {/* Admin badge */}
-        <div className="flex items-center justify-center w-8 h-8 rounded-full" title="Admin Mode">
-          <ShieldCheck className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+        <div className="admin-quick-badge flex items-center justify-center w-8 h-8 rounded-full" title="Admin Mode">
+          <ShieldCheck className="w-4 h-4 text-amber-500 dark:text-amber-300" />
         </div>
 
         {/* Add new discover item */}
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-green-600 dark:text-green-400 hover:bg-green-500/20 hover:text-green-700 dark:hover:text-green-300 transition-all"
+          className="admin-quick-add flex items-center justify-center w-8 h-8 rounded-full transition-all"
           title="Add New Discover Item"
         >
           <Plus className="w-4 h-4" />
@@ -89,8 +89,8 @@ export function AdminDiscoverToolbar({
         <button
           onClick={onToggleSelect}
           className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${isSelectMode
-            ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400'
-            : 'text-base-content/50 dark:text-white/60 hover:bg-base-300/50 dark:hover:bg-white/10 hover:text-base-content dark:hover:text-white'
+            ? 'bg-sky-500/22 text-sky-200 dark:text-sky-200'
+            : 'admin-quick-muted'
             }`}
           title={isSelectMode ? 'Exit Select Mode' : 'Select Items'}
         >
@@ -106,7 +106,7 @@ export function AdminDiscoverToolbar({
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={() => setShowDeleteConfirm(true)}
-              className="flex items-center justify-center w-8 h-8 rounded-full text-red-600 dark:text-red-400 hover:bg-red-500/20 dark:hover:bg-red-500/20 hover:text-red-700 dark:hover:text-red-300 transition-all overflow-hidden"
+              className="flex items-center justify-center w-8 h-8 rounded-full text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all overflow-hidden"
               title={`Delete ${selectedIds.length} selected`}
               disabled={isDeleting}
             >
@@ -120,12 +120,12 @@ export function AdminDiscoverToolbar({
         </AnimatePresence>
 
         {/* Separator */}
-        <div className="w-px h-4 bg-base-300/40 dark:bg-white/15 mx-0.5" />
+        <div className="admin-quick-separator w-px h-4 mx-0.5" />
 
         {/* Dashboard */}
         <Link
           href="/admin"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-base-content/50 dark:text-white/60 hover:bg-base-300/50 dark:hover:bg-white/10 hover:text-base-content dark:hover:text-white transition-all"
+          className="admin-quick-muted flex items-center justify-center w-8 h-8 rounded-full transition-all"
           title="Dashboard"
         >
           <LayoutDashboard className="w-4 h-4" />
@@ -135,12 +135,12 @@ export function AdminDiscoverToolbar({
       {/* Selection count bar */}
       {isSelectMode && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-x-0 bottom-6 z-[220] flex justify-center px-4 pointer-events-none">
-          <div className="pointer-events-auto inline-flex max-w-full items-center gap-3 bg-base-100/95 dark:bg-neutral/95 backdrop-blur-md text-base-content dark:text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl border border-base-300/30 dark:border-white/[0.08]">
+          <div className="admin-quick-selection-bar pointer-events-auto inline-flex max-w-full items-center gap-3 text-sm font-semibold px-5 py-3 rounded-full shadow-xl">
             <CheckSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <span className="whitespace-nowrap">{selectedIds.length} selected</span>
             {selectedIds.length > 0 && (
               <>
-                <div className="w-px h-4 bg-base-300/40 dark:bg-white/15 shrink-0" />
+                <div className="admin-quick-selection-separator w-px h-4 shrink-0" />
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
                   disabled={isDeleting}
