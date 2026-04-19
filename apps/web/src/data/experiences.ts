@@ -37,11 +37,11 @@ export const FEATURED_EXPERIENCES = [
     },
     {
         id: '3',
-        slug: 'leopard-safari',
-        name: 'Leopard Safari',
-        location: 'Yala National Park',
-        image: '/images/experiences/leopard_safari.webp',
-        description: 'Spot the elusive leopards and elephants in the wild.'
+        slug: 'stilt-fishing',
+        name: 'Stilt Fishing',
+        location: 'Weligama & Koggala Coast',
+        image: '/images/experiences/stilt_fishing.webp',
+        description: 'Watch fishermen perched on wooden poles rising from the Indian Ocean, a centuries-old technique unique to southern Sri Lanka.'
     }
 ];
 

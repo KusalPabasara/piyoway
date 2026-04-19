@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Footer } from '../layout/Navigation';
 import { HERO_SLIDES, SEASONAL_HIGHLIGHTS } from '../../data/home';
-import { FEATURED_EXPERIENCES } from '../../data/experiences';
+import { CULTURE_ITEMS } from '../../data/culture';
 import { CATEGORIES } from '../../data/categories';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { StatsBanner } from './StatsBanner';
@@ -15,7 +15,7 @@ import { SeasonalBanner } from './SeasonalBanner';
 import { useAuth } from '../../context/AuthContext';
 import { DiscoverContentItem, getDiscoverItems } from '../../services/discover.service';
 
-type FeaturedExperience = {
+type CultureHighlight = {
     id: string;
     slug: string;
     name: string;
@@ -266,27 +266,34 @@ const HeroWithBackground = memo(function HeroWithBackground() {
     );
 });
 
-const FALLBACK_FEATURED: FeaturedExperience[] = FEATURED_EXPERIENCES.map(exp => ({
-    id: exp.id,
-    slug: exp.slug,
-    name: exp.name,
-    location: exp.location,
-    image: exp.image,
-    description: exp.description,
+const toDiscoverSlug = (value: string) =>
+    String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+const FALLBACK_CULTURE: CultureHighlight[] = CULTURE_ITEMS.slice(0, 3).map((item) => ({
+    id: item.id,
+    slug: toDiscoverSlug(item.title || item.id),
+    name: item.title,
+    location: item.location || item.region || item.district || '',
+    image: item.image,
+    description: item.shortDescription,
 }));
 
 export const LandingPage = () => {
     const { user } = useAuth();
     const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
-    const [featured, setFeatured] = useState<FeaturedExperience[]>(FALLBACK_FEATURED);
+    const [cultureHighlights, setCultureHighlights] = useState<CultureHighlight[]>(FALLBACK_CULTURE);
 
     useEffect(() => {
         let active = true;
-        getDiscoverItems('EXPERIENCE', true)
+        getDiscoverItems('CULTURE', true)
             .then((res) => {
                 const items: DiscoverContentItem[] = res?.items || [];
                 if (active && items.length > 0) {
-                    setFeatured(items.slice(0, 3).map((item) => ({
+                    setCultureHighlights(items.slice(0, 3).map((item) => ({
                         id: item.id,
                         slug: item.slug,
                         name: item.title,
@@ -331,46 +338,46 @@ export const LandingPage = () => {
                     {/* ═══════════════════ DISCOVER REGIONS ═══════════════════ */}
                     <DiscoverRegions />
 
-                    {/* ═══════════════════ FEATURED EXPERIENCES ═══════════════════ */}
+                    {/* ═══════════════════ CULTURAL HIGHLIGHTS ═══════════════════ */}
                     <section className="py-24 px-4">
                         <div className="max-w-7xl mx-auto">
                             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                                 <div>
-                                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Must-Do</p>
-                                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Featured Experiences</h2>
+                                    <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-2">Culture & Heritage</p>
+                                    <h2 className="text-3xl md:text-4xl font-bold text-white font-display">Cultural Highlights</h2>
                                     <p className="text-white/60 mt-2 max-w-lg">
-                                        Iconic adventures that define Sri Lanka — from ancient rock fortresses to world-famous train journeys.
+                                        Living traditions, heritage walks, and artisan stories that reveal the island&apos;s cultural character.
                                     </p>
                                 </div>
-                                <Link href="/discover#experiences" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
-                                    Browse all experiences
+                                <Link href="/discover#culture" className="inline-flex items-center gap-2 text-secondary font-bold hover:text-white transition-colors group">
+                                    Browse all culture
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                 </Link>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                {featured.map((exp, index) => (
+                                {cultureHighlights.slice(0, 3).map((item, index) => (
                                     <motion.div
-                                        key={exp.id}
+                                        key={item.id}
                                         initial={{ opacity: 0, y: 30 }}
                                         whileInView={{ opacity: 1, y: 0 }}
                                         viewport={{ once: true }}
                                         transition={{ delay: index * 0.1, duration: 0.5 }}
                                     >
-                                        <Link href={`/discover/${exp.slug}`} className="night-image-card group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
-                                            <ImageWithFallback src={exp.image} alt={exp.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                        <Link href={`/discover/${item.slug}`} className="night-image-card group relative block h-[420px] rounded-xl overflow-hidden shadow-card hover:shadow-float transition-shadow duration-300">
+                                            <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                             {/* Fading Transparent Glass Overlay */}
                                             <div className="night-image-overlay absolute inset-0 bg-black/40 backdrop-blur-md z-[1] pointer-events-none" style={{
                                                 maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)',
                                                 WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)'
                                             }} />
-                                            
+
                                             <div className="night-image-info absolute bottom-0 left-0 right-0 p-7 text-white z-10">
                                                 <div className="night-image-subtitle flex items-center gap-2 text-secondary font-bold text-xs uppercase tracking-widest mb-3">
                                                     <MapPin className="w-3.5 h-3.5" />
-                                                    {exp.location}
+                                                    {item.location}
                                                 </div>
-                                                <h3 className="night-image-title text-2xl font-bold mb-2 font-display">{exp.name}</h3>
-                                                <p className="night-image-subtitle text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{exp.description}</p>
+                                                <h3 className="night-image-title text-2xl font-bold mb-2 font-display">{item.name}</h3>
+                                                <p className="night-image-subtitle text-sm text-white/75 leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">{item.description}</p>
                                             </div>
                                         </Link>
                                     </motion.div>
