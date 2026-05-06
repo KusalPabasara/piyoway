@@ -5,8 +5,13 @@ import { parse } from 'next-useragent';
 export const metadata: Metadata = {
   title: "Explore Galle — Points of Interest",
   description:
-    "Explore beaches, heritage sites, nature spots and experiences across Galle, Sri Lanka. Filter by category and find your next adventure.",
+    "Explore beaches, heritage sites, nature spots and local experiences across Galle, Sri Lanka. Filter by category and find your next adventure.",
   alternates: { canonical: "https://piyoway.com/explore" },
+  keywords: [
+    "things to do in Galle", "Galle attractions", "Galle Fort", "beaches in Galle",
+    "Unawatuna beach", "Mirissa beach", "Hikkaduwa beach", "Sri Lankan food guide",
+    "wildlife safari Sri Lanka", "cultural tours Sri Lanka", "adventure travel Sri Lanka",
+  ],
   openGraph: {
     url: "https://piyoway.com/explore",
     title: "Explore Galle — Points of Interest | Piyoway",

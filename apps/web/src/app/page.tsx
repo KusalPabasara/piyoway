@@ -3,14 +3,19 @@ import { headers } from 'next/headers';
 import { parse } from 'next-useragent';
 
 export const metadata: Metadata = {
-  title: "Piyoway — Your Galle Travel Guide",
+  title: "Piyoway — Sri Lanka Travel Guide & AI Itinerary Planner",
   description:
-    "Discover the best places to visit in Galle, Sri Lanka. Explore beaches, the historic fort, local food, events and build a personalised itinerary.",
+    "Your AI-powered travel guide for Sri Lanka. Explore Galle Fort, beaches, local food and plan a personalised itinerary in minutes. Find hotels, guides & visa info.",
   alternates: { canonical: "https://piyoway.com" },
+  keywords: [
+    "Sri Lanka travel guide", "AI travel planner Sri Lanka", "Galle travel guide",
+    "Sri Lanka itinerary", "things to do in Sri Lanka", "Sri Lanka tourism",
+    "visit Sri Lanka", "Galle Fort", "best beaches in Sri Lanka", "Sri Lanka Visa",
+  ],
   openGraph: {
     url: "https://piyoway.com",
-    title: "Piyoway — Your Galle Travel Guide",
-    description: "Discover the best of Galle, Sri Lanka — beaches, heritage, food and more.",
+    title: "Piyoway — Sri Lanka Travel Guide & AI Itinerary Planner",
+    description: "AI-powered travel guide for Sri Lanka. Explore Galle, find hotels, guides & plan your perfect itinerary.",
   },
 };
 import { Header, Chatbot } from '../components/layout/Navigation';

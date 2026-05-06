@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Travel Essentials for Galle",
+  title: "Sri Lanka Travel Essentials — Visa, Transport & Tips",
   description:
-    "Essential travel information for Galle, Sri Lanka — currency, transport, emergency contacts, language phrases and local tips.",
+    "Essential travel information for Sri Lanka and Galle — visa requirements, currency, transport options (car hire, tuk tuk, train), emergency contacts and local tips.",
   alternates: { canonical: "https://piyoway.com/essentials" },
+  keywords: [
+    "Sri Lanka Visa", "Sri Lanka transport guide", "car hire Sri Lanka",
+    "tuk tuk rental Sri Lanka", "bike rental Sri Lanka", "train travel Sri Lanka",
+    "Sri Lanka road trip", "Sri Lanka travel tips", "Galle travel tips",
+  ],
   openGraph: {
     url: "https://piyoway.com/essentials",
-    title: "Travel Essentials for Galle, Sri Lanka | Piyoway",
-    description: "Currency, transport, emergency contacts and local tips for visiting Galle.",
+    title: "Sri Lanka Travel Essentials — Visa, Transport & Tips | Piyoway",
+    description: "Visa requirements, transport, currency and local tips for Sri Lanka and Galle.",
   },
 };
 
