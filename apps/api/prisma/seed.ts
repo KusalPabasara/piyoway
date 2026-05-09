@@ -681,19 +681,6 @@ const listingSeeds: Array<{
     { id: "seed-listing-03", type: ListingType.HOTEL, name: "Rumassala View Hotel", contact: "+94-91-000-1003", pricingRange: "MEDIUM", description: "Hillside hotel with sea-view rooms." },
     // Guide listings with full profile data
     {
-      id: "seed-listing-04",
-      type: ListingType.GUIDE,
-      name: "Anura Kumara",
-      contact: "+94-77-100-1004",
-      pricingRange: "$30 / day",
-      description: "Experienced heritage guide specializing in Galle Fort history and colonial architecture.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
-      languages: ["English", "Sinhala", "German"],
-      specialization: "Heritage",
-      experience: "12 Years",
-      rating: 4.9
-    },
-    {
       id: "seed-listing-05",
       type: ListingType.GUIDE,
       name: "Dilini Perera",
