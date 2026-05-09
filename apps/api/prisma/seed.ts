@@ -681,19 +681,6 @@ const listingSeeds: Array<{
     { id: "seed-listing-03", type: ListingType.HOTEL, name: "Rumassala View Hotel", contact: "+94-91-000-1003", pricingRange: "MEDIUM", description: "Hillside hotel with sea-view rooms." },
     // Guide listings with full profile data
     {
-      id: "seed-listing-04",
-      type: ListingType.GUIDE,
-      name: "Anura Kumara",
-      contact: "+94-77-100-1004",
-      pricingRange: "$30 / day",
-      description: "Experienced heritage guide specializing in Galle Fort history and colonial architecture.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=crop&h=400&w=400&q=80",
-      languages: ["English", "Sinhala", "German"],
-      specialization: "Heritage",
-      experience: "12 Years",
-      rating: 4.9
-    },
-    {
       id: "seed-listing-05",
       type: ListingType.GUIDE,
       name: "Dilini Perera",
@@ -1153,21 +1140,41 @@ async function main() {
     });
   }
 
-  // Seed nearby services — clear existing and re-create
-  await prisma.nearbyService.deleteMany({});
+  // Seed nearby services — idempotent (check before creating)
   for (const ns of nearbyServiceSeeds) {
-    await prisma.nearbyService.create({
-      data: {
+    const existing = await prisma.nearbyService.findFirst({
+      where: {
         poiId: ns.poiId,
         type: ns.type,
         name: ns.name,
-        phone: ns.phone,
-        distance: ns.distance,
-        address: ns.address,
-        lat: ns.lat,
-        lng: ns.lng,
-      }
+      },
     });
+
+    if (existing) {
+      await prisma.nearbyService.update({
+        where: { id: existing.id },
+        data: {
+          phone: ns.phone,
+          distance: ns.distance,
+          address: ns.address,
+          lat: ns.lat,
+          lng: ns.lng,
+        },
+      });
+    } else {
+      await prisma.nearbyService.create({
+        data: {
+          poiId: ns.poiId,
+          type: ns.type,
+          name: ns.name,
+          phone: ns.phone,
+          distance: ns.distance,
+          address: ns.address,
+          lat: ns.lat,
+          lng: ns.lng,
+        },
+      });
+    }
   }
 
   console.log("Seed complete", {
