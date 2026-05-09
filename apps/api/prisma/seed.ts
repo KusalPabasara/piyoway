@@ -1140,21 +1140,41 @@ async function main() {
     });
   }
 
-  // Seed nearby services — clear existing and re-create
-  await prisma.nearbyService.deleteMany({});
+  // Seed nearby services — idempotent (check before creating)
   for (const ns of nearbyServiceSeeds) {
-    await prisma.nearbyService.create({
-      data: {
+    const existing = await prisma.nearbyService.findFirst({
+      where: {
         poiId: ns.poiId,
         type: ns.type,
         name: ns.name,
-        phone: ns.phone,
-        distance: ns.distance,
-        address: ns.address,
-        lat: ns.lat,
-        lng: ns.lng,
-      }
+      },
     });
+
+    if (existing) {
+      await prisma.nearbyService.update({
+        where: { id: existing.id },
+        data: {
+          phone: ns.phone,
+          distance: ns.distance,
+          address: ns.address,
+          lat: ns.lat,
+          lng: ns.lng,
+        },
+      });
+    } else {
+      await prisma.nearbyService.create({
+        data: {
+          poiId: ns.poiId,
+          type: ns.type,
+          name: ns.name,
+          phone: ns.phone,
+          distance: ns.distance,
+          address: ns.address,
+          lat: ns.lat,
+          lng: ns.lng,
+        },
+      });
+    }
   }
 
   console.log("Seed complete", {
