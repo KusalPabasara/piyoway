@@ -1,45 +1,48 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Inter, Poppins, Montserrat, Playball } from "next/font/google";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const playball = Playball({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-playball",
+  display: "swap",
+});
 
 const BASE_URL = "https://piyoway.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Piyoway — Sri Lanka Travel Guide & AI Itinerary Planner",
+    default: "Piyoway — Discover Galle, Sri Lanka",
     template: "%s | Piyoway",
   },
   description:
-    "Your AI-powered travel guide for Sri Lanka. Plan itineraries, find local guides, hotels & restaurants in Galle, Colombo, Kandy, Ella and Sigiriya. Sri Lanka visa info, transport, beaches & more.",
+    "Your smart tourist guide for Galle, Sri Lanka. Explore historic forts, beaches, food, events and plan the perfect itinerary in minutes.",
   keywords: [
-    // Core brand & Galle
-    "Piyoway", "Galle", "Galle Fort", "things to do in Galle", "Galle travel guide",
-    "beaches in Galle", "Unawatuna", "Mirissa", "Hikkaduwa",
-    // General Sri Lanka travel
-    "Sri Lanka", "Sri Lanka travel", "Sri Lanka tourism", "travel to Sri Lanka",
-    "visit Sri Lanka", "Sri Lanka itinerary", "Sri Lanka holiday packages",
-    "Sri Lanka travel guide", "Sri Lanka travel tips", "Sri Lanka backpacking guide",
-    // Cities & destinations
-    "Colombo", "Kandy", "Ella", "Sigiriya", "Sigiriya Rock Fortress travel",
-    "things to do in Sigiriya",
-    // Hotels & accommodation
-    "Sri Lanka hotels", "best hotels in Sri Lanka", "luxury hotels Sri Lanka",
-    "budget hotels Sri Lanka", "beach resorts Sri Lanka", "boutique hotels Sri Lanka",
-    "Sigiriya hotels",
-    // Guides & tours
-    "Sri Lanka tour guide", "private guide Sri Lanka", "local guides Sri Lanka",
-    "Sigiriya guide", "tourist guide", "cultural tours Sri Lanka",
-    // AI planner
-    "AI travel planner Sri Lanka", "AI travel guide Sri Lanka", "smart itinerary Sri Lanka",
-    "personalized travel planner", "AI tourism Sri Lanka", "itinerary",
-    // Transport
-    "Sri Lanka transport guide", "car hire Sri Lanka", "tuk tuk rental Sri Lanka",
-    "bike rental Sri Lanka", "train travel Sri Lanka", "Sri Lanka road trip",
-    // Activities & food
-    "Sri Lankan food guide", "best beaches in Sri Lanka", "wildlife safari Sri Lanka",
-    "adventure travel Sri Lanka", "travel",
-    // Visa
-    "Sri Lanka Visa",
+    "Galle", "Sri Lanka", "tourist guide", "Galle Fort", "travel", "itinerary",
+    "beaches", "things to do in Galle", "Piyoway",
   ],
   authors: [{ name: "Piyoway", url: BASE_URL }],
   creator: "Piyoway",
@@ -54,28 +57,28 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: BASE_URL,
     siteName: "Piyoway",
-    title: "Piyoway — Sri Lanka Travel Guide & AI Itinerary Planner",
+    title: "Piyoway — Discover Galle, Sri Lanka",
     description:
-      "AI-powered travel guide for Sri Lanka. Plan itineraries, find guides, hotels & restaurants in Galle, Colombo, Kandy, Ella and Sigiriya.",
+      "Smart tourist guide for Galle, Sri Lanka. Explore POIs, beaches, food and build your perfect itinerary.",
     images: [
       {
         url: "/images/og-default.jpg",
         width: 1200,
         height: 630,
-        alt: "Piyoway — Sri Lanka Travel Guide & AI Itinerary Planner",
+        alt: "Piyoway — Discover Galle, Sri Lanka",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Piyoway — Sri Lanka Travel Guide & AI Itinerary Planner",
+    title: "Piyoway — Discover Galle, Sri Lanka",
     description:
-      "AI-powered travel guide for Sri Lanka. Plan itineraries, find guides, hotels & restaurants in Galle, Colombo, Kandy, Ella and Sigiriya.",
+      "Smart tourist guide for Galle, Sri Lanka. Explore POIs, beaches, food and build your perfect itinerary.",
     images: ["/images/og-default.jpg"],
     creator: "@piyoway",
   },
   icons: {
-    icon: "/favicon.svg",
+    icon: "/favicon.png",
     apple: "/images/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
@@ -87,12 +90,11 @@ export const metadata: Metadata = {
 import { AuthProvider } from "../context/AuthContext";
 import { ChatProvider } from "../context/ChatContext";
 import { ThemeProvider } from "../components/ThemeProvider";
-import { RouteAwareFeedbackButton } from "../components/common/RouteAwareFeedbackButton";
-import { RenderStabilityMode } from "../components/common/RenderStabilityMode";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning
+      className={`${inter.variable} ${poppins.variable} ${montserrat.variable} ${playball.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -102,12 +104,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-base-100 text-base-content">
-        <RenderStabilityMode />
         <AuthProvider>
           <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem={true} disableTransitionOnChange>
             <ChatProvider>
               {children}
-              <RouteAwareFeedbackButton />
             </ChatProvider>
           </ThemeProvider>
         </AuthProvider>
