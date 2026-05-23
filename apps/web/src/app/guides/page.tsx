@@ -174,6 +174,31 @@ const fetchCuisineItemsStrict = async (): Promise<{ items: any[] }> => {
   return { items: json.data.items };
 };
 
+const clampRating = (rating?: number) => {
+  if (typeof rating !== 'number' || Number.isNaN(rating)) return 0;
+  return Math.max(0, Math.min(5, rating));
+};
+
+const renderRatingStars = (rating?: number) => {
+  const safeRating = clampRating(rating);
+  return (
+    <div className="mt-3 flex items-center gap-1">
+      {Array.from({ length: 5 }).map((_, i) => {
+        const fill = Math.max(0, Math.min(1, safeRating - i));
+        return (
+          <span key={i} className="relative inline-block h-3.5 w-3.5">
+            <Star className="absolute inset-0 h-3.5 w-3.5 text-base-300" />
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+              <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
+            </span>
+          </span>
+        );
+      })}
+      <span className="text-xs text-base-content/70 ml-1">{safeRating.toFixed(1)}</span>
+    </div>
+  );
+};
+
 const getGuideContact = (guide: Guide) => guide.whatsapp || guide.phone || guide.email || 'Contact on request';
 
 export default function GuidesPage() {
@@ -713,8 +738,8 @@ export default function GuidesPage() {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`relative flex items-center gap-1.5 md:gap-2 px-3.5 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all duration-200 whitespace-nowrap shrink-0 ${isActive
-                      ? 'bg-primary text-white shadow-md shadow-primary/25'
-                      : 'text-base-content/60 hover:bg-base-200/60 hover:text-base-content'
+                    ? 'bg-primary text-white shadow-md shadow-primary/25'
+                    : 'text-base-content/60 hover:bg-base-200/60 hover:text-base-content'
                     }`}
                 >
                   {tab.icon}
@@ -774,12 +799,7 @@ export default function GuidesPage() {
                         <h3 className="text-base-content font-bold text-lg leading-tight">{guide.name}</h3>
                         <p className="text-base-content/65 text-xs mt-1">{guide.specializationAreas?.[0] || guide.specialization || 'General Guide'}</p>
 
-                        <div className="mt-3 flex items-center gap-1 text-amber-400">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(guide.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                          ))}
-                          <span className="text-xs text-base-content/70 ml-1">{(guide.rating || 0).toFixed(1)}</span>
-                        </div>
+                        {renderRatingStars(guide.rating)}
 
                         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                           {(guide.languages || ['English']).slice(0, 3).map((language) => (
@@ -943,12 +963,7 @@ export default function GuidesPage() {
                         <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
                         <p className="text-base-content/65 text-xs mt-1">Transport</p>
 
-                        <div className="mt-3 flex items-center gap-1 text-amber-400">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                          ))}
-                          <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
-                        </div>
+                        {renderRatingStars(item.rating)}
 
                         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                           <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Private Trips</span>
@@ -991,12 +1006,7 @@ export default function GuidesPage() {
                         <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
                         <p className="text-base-content/65 text-xs mt-1">Hotel</p>
 
-                        <div className="mt-3 flex items-center gap-1 text-amber-400">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                          ))}
-                          <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
-                        </div>
+                        {renderRatingStars(item.rating)}
 
                         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                           <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Stay</span>
@@ -1040,12 +1050,7 @@ export default function GuidesPage() {
                           <h3 className="text-base-content font-bold text-lg leading-tight line-clamp-2">{item.title}</h3>
                           <p className="text-base-content/65 text-xs mt-1">Restaurant</p>
 
-                          <div className="mt-3 flex items-center gap-1 text-amber-400">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                            ))}
-                            <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
-                          </div>
+                          {renderRatingStars(item.rating)}
 
                           <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                             <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Cuisine</span>

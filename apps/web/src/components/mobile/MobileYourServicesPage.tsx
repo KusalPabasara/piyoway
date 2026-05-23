@@ -190,6 +190,31 @@ const buildPricingInfo = (amount: string, unit: string) => {
   return `$${parsed} / ${unit || 'day'}`;
 };
 
+const clampRating = (rating?: number) => {
+  if (typeof rating !== 'number' || Number.isNaN(rating)) return 0;
+  return Math.max(0, Math.min(5, rating));
+};
+
+const renderRatingStars = (rating?: number) => {
+  const safeRating = clampRating(rating);
+  return (
+    <div className="mt-3 flex items-center gap-1">
+      {Array.from({ length: 5 }).map((_, i) => {
+        const fill = Math.max(0, Math.min(1, safeRating - i));
+        return (
+          <span key={i} className="relative inline-block h-3.5 w-3.5">
+            <Star className="absolute inset-0 h-3.5 w-3.5 text-base-300" />
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+              <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
+            </span>
+          </span>
+        );
+      })}
+      <span className="text-xs text-base-content/70 ml-1">{safeRating.toFixed(1)}</span>
+    </div>
+  );
+};
+
 export function MobileYourServicesPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -725,8 +750,8 @@ export function MobileYourServicesPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap border transition-all ${isActive
-                    ? 'bg-primary text-white border-primary shadow-md shadow-primary/20'
-                    : 'bg-base-100 text-base-content/75 border-base-300/60'
+                  ? 'bg-primary text-white border-primary shadow-md shadow-primary/20'
+                  : 'bg-base-100 text-base-content/75 border-base-300/60'
                   }`}
               >
                 {tab.icon}
@@ -784,12 +809,7 @@ export function MobileYourServicesPage() {
                   <h3 className="text-base-content font-bold text-2xl leading-tight">{guide.name}</h3>
                   <p className="text-base-content/65 text-xs mt-1">{guide.specializationAreas?.[0] || guide.specialization || 'General Guide'}</p>
 
-                  <div className="mt-3 flex items-center gap-1 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(guide.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                    ))}
-                    <span className="text-xs text-base-content/70 ml-1">{(guide.rating || 0).toFixed(1)}</span>
-                  </div>
+                  {renderRatingStars(guide.rating)}
 
                   <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                     {(guide.languages || ['English']).slice(0, 3).map((language) => (
@@ -841,12 +861,7 @@ export function MobileYourServicesPage() {
                   <h3 className="text-base-content font-bold text-2xl leading-tight">{item.name}</h3>
                   <p className="text-base-content/65 text-xs mt-1">Transport Service</p>
 
-                  <div className="mt-3 flex items-center gap-1 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                    ))}
-                    <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
-                  </div>
+                  {renderRatingStars(item.rating)}
 
                   <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Private Trips</span>
@@ -891,12 +906,7 @@ export function MobileYourServicesPage() {
                   <h3 className="text-base-content font-bold text-2xl leading-tight">{item.name}</h3>
                   <p className="text-base-content/65 text-xs mt-1">Hotel</p>
 
-                  <div className="mt-3 flex items-center gap-1 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                    ))}
-                    <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
-                  </div>
+                  {renderRatingStars(item.rating)}
 
                   <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Stay</span>
@@ -941,12 +951,7 @@ export function MobileYourServicesPage() {
                   <h3 className="text-base-content font-bold text-2xl leading-tight line-clamp-2">{item.title}</h3>
                   <p className="text-base-content/65 text-xs mt-1">Restaurant</p>
 
-                  <div className="mt-3 flex items-center gap-1 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(item.rating || 0) ? 'fill-amber-400' : 'text-base-300'}`} />
-                    ))}
-                    <span className="text-xs text-base-content/70 ml-1">{(item.rating || 0).toFixed(1)}</span>
-                  </div>
+                  {renderRatingStars(item.rating)}
 
                   <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/25">Cuisine</span>
