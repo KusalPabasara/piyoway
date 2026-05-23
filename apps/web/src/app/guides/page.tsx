@@ -712,11 +712,10 @@ export default function GuidesPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex items-center gap-1.5 md:gap-2 px-3.5 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all duration-200 whitespace-nowrap shrink-0 ${
-                    isActive
+                  className={`relative flex items-center gap-1.5 md:gap-2 px-3.5 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all duration-200 whitespace-nowrap shrink-0 ${isActive
                       ? 'bg-primary text-white shadow-md shadow-primary/25'
                       : 'text-base-content/60 hover:bg-base-200/60 hover:text-base-content'
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   {tab.label}
@@ -934,8 +933,12 @@ export default function GuidesPage() {
                       className="rounded-2xl border border-base-300/70 bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <div className="flex flex-col items-center text-center">
-                        <div className="h-20 w-20 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center mb-3">
-                          <Bus className="h-8 w-8 text-primary" />
+                        <div className="relative h-20 w-20 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center mb-3 overflow-hidden">
+                          {item.image ? (
+                            <ImageWithFallback src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <Bus className="h-8 w-8 text-primary" />
+                          )}
                         </div>
                         <h3 className="text-base-content font-bold text-lg leading-tight">{item.name}</h3>
                         <p className="text-base-content/65 text-xs mt-1">Transport</p>
