@@ -1,5 +1,16 @@
 # Piyoway Tourist Guide (Galle MVP)
 
+Live product: [piyoway.com](https://piyoway.com)
+
+## Contributors
+
+Piyoway is a Gmora team project developed by [Pasidu-Mihiranga](https://github.com/Pasidu-Mihiranga),
+[sasindu345](https://github.com/sasindu345), [KusalPabasara](https://github.com/KusalPabasara),
+[Oxshadha](https://github.com/Oxshadha), [ThanojBuddhima](https://github.com/ThanojBuddhima), and
+[Sapuni-Pathirana](https://github.com/Sapuni-Pathirana). The genuine commit history and authorship are retained.
+
+All committed environment templates contain placeholders only; supply your own credentials for local development.
+
 Monorepo scaffold for:
 - `apps/web`: Next.js + TypeScript + Tailwind + DaisyUI + PWA-ready assets
 - `apps/api`: NestJS + TypeScript + Prisma + PostgreSQL

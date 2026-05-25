@@ -78,7 +78,11 @@ export const metadata: Metadata = {
     creator: "@piyoway",
   },
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-16.png", type: "image/png", sizes: "16x16" },
+    ],
     apple: "/images/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
